@@ -410,6 +410,12 @@ export function pgPorDefecto(p: Personaje, dado: string): number {
   // Regla de la mesa: a nivel 1, dado máximo + CON + 1 (el mismo +1 que en cada subida).
   return Math.max(1, c + 1 + modificador(car(p, 'CON')));
 }
+/** Cambia los PG máximos sin quitar vida actual: si suben, la actual sube lo mismo; si bajan, solo se recorta al nuevo máximo. */
+export function cambiarPgMax(p: Personaje, max: number) {
+  const d = max - p.pg.max;
+  p.pg.max = max;
+  p.pg.actual = d > 0 ? p.pg.actual + d : Math.min(p.pg.actual, max);
+}
 /** Nivel al que llega el personaje contando los niveles que aún no ha subido (pendientes de tirar). */
 export const nivelObjetivo = (p: Personaje) => p.nivel + (p.subidasPendientes || 0);
 /**

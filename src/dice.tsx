@@ -165,13 +165,26 @@ export function PanelDados() {
   );
 }
 
-export function Contador({ valor, set, min = -999, max = 999, signo }: { valor: number; set: (n: number) => void; min?: number; max?: number; signo?: boolean }) {
+export function Contador({ valor, set, min = -999, max = 999, signo, editable }: { valor: number; set: (n: number) => void; min?: number; max?: number; signo?: boolean; editable?: boolean }) {
   return (
     <span className="contador">
       <button type="button" onClick={() => set(Math.max(min, valor - 1))}>−</button>
-      <span>{signo ? conSigno(valor) : valor}</span>
+      {editable ? <NumeroAlSoltar valor={valor} set={(n) => set(Math.max(min, Math.min(max, n)))} /> : <span>{signo ? conSigno(valor) : valor}</span>}
       <button type="button" onClick={() => set(Math.min(max, valor + 1))}>+</button>
     </span>
+  );
+}
+
+/** Número que se escribe a mano y se aplica al salir del campo o pulsar Intro (no en cada tecla). */
+export function NumeroAlSoltar({ valor, set, className = 'contador-num' }: { valor: number; set: (n: number) => void; className?: string }) {
+  const [txt, setTxt] = useState<string | null>(null);
+  const aplicar = () => { if (txt !== null) { const n = parseInt(txt, 10); if (!isNaN(n)) set(n); } setTxt(null); };
+  return (
+    <input className={className} inputMode="numeric" value={txt ?? String(valor)}
+      onFocus={(e) => { setTxt(String(valor)); e.target.select(); }}
+      onChange={(e) => setTxt(e.target.value.replace(/[^\d-]/g, ''))}
+      onBlur={aplicar}
+      onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
   );
 }
 

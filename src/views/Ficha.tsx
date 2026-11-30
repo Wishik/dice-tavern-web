@@ -9,7 +9,7 @@ import { DadoIcono, PanelDados, useDados } from '../dice';
 import { Asistente } from './Asistente';
 import { SubidaPasos } from './SubidaPasos';
 import { ModalMejoraNivel, mejorasPendientes } from './MejoraNivel';
-import { subirUnNivel, ajustarCinturon, capacidadCinturon, car, conSigno, espaciosUsados, modificador, pgExtra } from '../rules';
+import { subirUnNivel, ajustarCinturon, capacidadCinturon, car, conSigno, espaciosUsados, modificador, pgExtra, pgPorDefecto, cambiarPgMax } from '../rules';
 import { Etiqueta, Modal, PuntoRojo } from '../ui';
 import { fijarRazas } from '../recursosTexto';
 import { GANAS_MULTICLASE, clasesDe, cumpleRequisito, fijarClases, textoClases, textoRequisito } from '../multiclase';
@@ -278,12 +278,26 @@ function AvisoMejora() {
 
 /** PG extra de dotes y rasgos (Duro, Don de la fortaleza, Resistencia dracónica): se suma o se quita solo la diferencia. */
 function SincronizarPG() {
-  const { p, upd } = useFicha();
+  const { p, upd, clases } = useFicha();
   const extra = pgExtra(p).reduce((s, x) => s + x.valor, 0);
+  const dado = clases?.find((c) => c.nombre === p.clase)?.atributos.dadoGolpe ?? '';
+  const base = dado ? pgPorDefecto(p, dado) : 0;
+  const nivel1 = p.nivel === 1 && !p.subidasPendientes && !p.multiclase?.length;
   useEffect(() => {
-    if (!p.clase || extra === (p.pgExtra ?? 0)) return;
-    upd((x) => { const d = extra - (x.pgExtra ?? 0); x.pgExtra = extra; x.pg.max = Math.max(1, x.pg.max + d); x.pg.actual = Math.min(x.pg.max, x.pg.actual + Math.max(0, d)); });
-  }, [extra, p.pgExtra, p.clase, upd]);
+    if (!p.clase) return;
+    const def = base + extra;
+    const cambiaExtra = extra !== (p.pgExtra ?? 0);
+    // A nivel 1 los PG máximos siguen al valor por defecto (dado + CON + 1 + dotes) mientras no se hayan corregido a mano.
+    const sigue = nivel1 && base > 0 && p.pgDefNivel1 !== def && (p.pgDefNivel1 === undefined || p.pg.max === p.pgDefNivel1);
+    if (!cambiaExtra && !sigue) return;
+    upd((x) => {
+      const d = extra - (x.pgExtra ?? 0);
+      x.pgExtra = extra;
+      if (sigue) { cambiarPgMax(x, def); x.pgDefNivel1 = def; return; }
+      cambiarPgMax(x, Math.max(1, x.pg.max + d));
+      if (x.pgDefNivel1 !== undefined) x.pgDefNivel1 += d;
+    });
+  }, [extra, base, nivel1, p.pgExtra, p.pgDefNivel1, p.pg.max, p.clase, upd]);
   return null;
 }
 

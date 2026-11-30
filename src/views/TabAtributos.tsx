@@ -5,8 +5,8 @@ import { Bloq, useFicha } from './Ficha';
 import { ChipsEstados } from '../estados';
 import { useState } from 'react';
 import { BotonAnadir, Etiqueta, Modal, Numero, Seccion, Texto } from '../ui';
-import { Contador, useDados } from '../dice';
-import { car, carPermanente, CONJUNTO_ESTANDAR, aplicarConjuntoEstandar, avisosIniciativa, avisosTirada, pgExtra, bonoCompetencia, calcularCA, conDados, conSigno, textoMod, desgloseCar, uid, type LineaDesglose, estadoCarga, iniciativa, modificador, percepcionPasiva, pgPorDefecto, valorPrueba } from '../rules';
+import { Contador, NumeroAlSoltar, useDados } from '../dice';
+import { car, carPermanente, CONJUNTO_ESTANDAR, aplicarConjuntoEstandar, avisosIniciativa, avisosTirada, pgExtra, bonoCompetencia, calcularCA, conDados, conSigno, textoMod, desgloseCar, uid, type LineaDesglose, estadoCarga, iniciativa, modificador, percepcionPasiva, pgPorDefecto, valorPrueba, cambiarPgMax } from '../rules';
 import { bonoVelocidad, velocidadRasgo } from '../bonos';
 import { sumaEquipo } from '../bonosObjetos';
 import { ATRIBUTOS, NOMBRE_ATRIBUTO, type Atributo, type RecursoExtra } from '../types';
@@ -55,7 +55,7 @@ export function TabAtributos() {
       <div className="fila-3-tarjetas">
         <Seccion titulo="PG (vida)" className="pg">
           <div className="pg-actual">
-            <Contador valor={p.pg.actual} set={(n) => upd((x) => { x.pg.actual = Math.min(n, x.pg.max); })} min={-99} max={p.pg.max} />
+            <Contador editable valor={p.pg.actual} set={(n) => upd((x) => { x.pg.actual = Math.min(n, x.pg.max); })} min={-99} max={p.pg.max} />
             <button className="de enlace-max" disabled={bloqueado} onClick={() => setCorregir(true)} title={L('Corregir máximo', 'Исправить максимум')}>/ {p.pg.max}</button>
           </div>
           {pgExtra(p).length > 0 && <p className="nota pequena centro">{L('Incluye', 'Включая')} {pgExtra(p).map((x) => `+${x.valor} ${x.texto}`).join(', ')}</p>}
@@ -63,11 +63,11 @@ export function TabAtributos() {
           {corregir && (
             <Modal titulo="Corregir PG máximos" onClose={() => setCorregir(false)}>
               <p className="nota">{L('Los PG máximos suben solos al tirar el dado de golpe al subir de nivel. Cámbialos aquí solo si hay que corregir algo.', 'Максимум хитов растёт сам, когда бросаешь кость хитов при повышении уровня. Меняй здесь, только если нужно что-то исправить.')}</p>
-              <Etiqueta texto="PG máximos"><Numero valor={p.pg.max} min={1} set={(n) => upd((x) => { x.pg.max = n; x.pg.actual = Math.min(x.pg.actual, n); })} /></Etiqueta>
+              <Etiqueta texto="PG máximos"><NumeroAlSoltar className="campo numero" valor={p.pg.max} set={(n) => upd((x) => { cambiarPgMax(x, Math.max(1, n)); })} /></Etiqueta>
             </Modal>
           )}
           {!bloqueado && pgDef > 0 && p.nivel === 1 && p.pg.max !== pgDef && (
-            <button className="btn enlace pequeno" onClick={() => upd((x) => { const sube = x.pg.actual === x.pg.max || x.pg.actual === 0; x.pg.max = pgDef; if (sube) x.pg.actual = pgDef; })}>↺ {L('Por defecto', 'По умолчанию')}: {pgDef}</button>
+            <button className="btn enlace pequeno" onClick={() => upd((x) => { cambiarPgMax(x, pgDef); x.pgDefNivel1 = pgDef; })}>↺ {L('Por defecto', 'По умолчанию')}: {pgDef}</button>
           )}
           <div className="barra-vida"><div style={{ width: `${p.pg.max ? Math.max(0, Math.min(100, (p.pg.actual / p.pg.max) * 100)) : 0}%` }} /></div>
         </Seccion>
