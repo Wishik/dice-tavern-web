@@ -2,6 +2,7 @@ import { imagenRaza, retratoRaza } from '../imagenesRazas';
 import { aplicarClase, aplicarRaza, aplicarSubclase, aplicarTrasfondo } from '../creacion';
 import { Fragment, useRef, useState } from 'react';
 import { Bloq, useFicha } from './Ficha';
+import { useDados } from '../dice';
 import { Etiqueta, Modal, Numero, PuntoRojo, Seccion, Texto, TextoLargo, comprimirFoto } from '../ui';
 import { listaIdiomas, HUECOS_IDIOMAS_ANTIGUOS, type Hueco } from '../rules';
 import { car, HUECOS_IDIOMAS, HUECOS_OFICIOS, HUECOS_PROFESIONES, aplicarConjuntoEstandar, aplicarExperiencia, caracteristicasSinTocar, huecoDisponible, idHabilidad, cambiarNivel, nivelObjetivo, idiomasDeTexto, pgPorDefecto, pxParaSubir, RASGOS_IDIOMA } from '../rules';
@@ -373,14 +374,41 @@ function Multiclase({ abrir, setAbrir }: { abrir: boolean; setAbrir: (b: boolean
 }
 
 /** Nivel con − y +: se sube de uno en uno (tirar y elegir lo de ese nivel antes de poder subir otro). */
+/** PG que se sumaron al subir a `nivel`: lo guardado en la hoja, si no el historial de tiradas; null si no se sabe. */
+export function pgDeNivel(p: Personaje, nivel: number, historial: { etiqueta: string; total: number }[]): number | null {
+  const g = p.pgSubidas?.[nivel];
+  if (g != null) return g;
+  const re = new RegExp(`^(PG al subir a nivel|Хиты за уровень) ${nivel}$`);
+  const t = historial.find((h) => re.test(h.etiqueta)); // el historial va del más nuevo al más viejo
+  return t ? Math.max(1, t.total) : null;
+}
+
 function NivelPasos() {
-  const { p, upd } = useFicha();
+  const { p, upd, clases } = useFicha();
+  const { historial } = useDados();
+  const bajar = () => {
+    if ((p.subidasPendientes || 0) > 0) { upd((x) => { cambiarNivel(x, nivelObjetivo(x) - 1); }); return; }
+    const lvl = p.nivel;
+    let g = pgDeNivel(p, lvl, historial);
+    if (g == null) {
+      const dado = Number((buscarClase(clases, p.clase)?.atributos.dadoGolpe ?? 'd8').replace(/\D/g, '')) || 8;
+      g = Math.max(1, Math.floor(dado / 2) + 1 + 1 + Math.floor((car(p, 'CON') - 10) / 2));
+      if (!confirm(L(`No encuentro la tirada de PG del nivel ${lvl}. Se quitarán ${g} PG (la media del dado de golpe +1 + CON). ¿Bajar de nivel?`, `Не нашёл бросок хитов за уровень ${lvl}. Будет снято ${g} хитов (среднее кости +1 + ТЕЛ). Понизить уровень?`))) return;
+    }
+    const quita = g;
+    upd((x) => {
+      x.pg.max = Math.max(1, x.pg.max - quita);
+      x.pg.actual = Math.min(x.pg.actual, x.pg.max);
+      if (x.pgSubidas) delete x.pgSubidas[lvl];
+      cambiarNivel(x, lvl - 1);
+    });
+  };
   const pend = p.subidasPendientes || 0;
   const subiendo = pend > 0 || !!p.subida;
   return (
     <div className="nivel-pasos">
       <button type="button" className="btn pequeno" disabled={nivelObjetivo(p) <= 1} title={L('Bajar un nivel', 'Понизить уровень')}
-        onClick={() => upd((x) => { cambiarNivel(x, nivelObjetivo(x) - 1); })}>−</button>
+        onClick={bajar}>−</button>
       <strong>{nivelObjetivo(p)}</strong>
       <button type="button" className="btn pequeno" disabled={nivelObjetivo(p) >= 20 || subiendo} title={subiendo ? L('Termina primero la subida de nivel', 'Сначала закончи повышение уровня') : L('Subir un nivel', 'Повысить уровень')}
         onClick={() => upd((x) => { cambiarNivel(x, nivelObjetivo(x) + 1); })}>+</button>

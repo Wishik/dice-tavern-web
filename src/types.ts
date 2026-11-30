@@ -165,6 +165,8 @@ export interface Personaje {
   dgUsados: number;
   /** Subidas de nivel cuyo dado de golpe aún no se ha tirado (al tirar se suma a los PG máximos). */
   subidasPendientes: number;
+  /** PG ganados en la tirada de cada nivel (nivel → PG), para quitarlos al bajar de nivel. */
+  pgSubidas?: Record<number, number>;
   /** Las subidas pendientes ya no están sumadas en `nivel` (se suben de una en una). */
   nivelV2?: boolean;
   nivelV3?: boolean;

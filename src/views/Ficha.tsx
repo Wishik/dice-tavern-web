@@ -244,6 +244,7 @@ function SubidaNivel() {
               // Para la subida paso a paso: niveles de cada clase antes de esta tanda de subidas.
               // Subida paso a paso: niveles de cada clase antes de este nivel; luego se elige todo lo de este nivel.
               x.subida = { i: 0, antes: Object.fromEntries(clasesDe(x).map((c) => [c.clase, c.nivel])) };
+              x.pgSubidas = { ...(x.pgSubidas ?? {}), [x.nivel + 1]: gana };
               x.pg.max += gana; x.pg.actual += gana; subirUnNivel(x, clase);
             });
             setClase(p.clase);
