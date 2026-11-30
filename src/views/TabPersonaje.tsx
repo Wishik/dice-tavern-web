@@ -47,7 +47,7 @@ export function TabPersonaje() {
           <div className="datos-basicos">
             <Etiqueta texto="Nombre"><Texto valor={p.nombre} set={(s) => upd((x) => { x.nombre = s; })} /></Etiqueta>
             <div className="fila-2">
-              <Etiqueta texto="Nivel"><Bloq><Numero valor={nivelObjetivo(p)} min={1} max={20} set={(n) => upd((x) => { cambiarNivel(x, n); })} /></Bloq></Etiqueta>
+              <Etiqueta texto="Nivel"><Bloq><NivelPasos /></Bloq></Etiqueta>
               <Etiqueta texto="Exp."><button type="button" className="campo boton-exp" onClick={() => setVerExp(true)}>{p.exp}{pxParaSubir(p.nivel) !== null && <small> / {pxParaSubir(p.nivel)}</small>}</button></Etiqueta>
             </div>
             {pxParaSubir(p.nivel) !== null && <div className="barra-exp"><div style={{ width: `${Math.min(100, (p.exp / pxParaSubir(p.nivel)!) * 100)}%` }} /></div>}
@@ -317,7 +317,7 @@ function ModalExperiencia({ onClose }: { onClose: () => void }) {
       <details className="corregir">
         <summary>{L('Corregir a mano', 'Исправить вручную')}</summary>
         <div className="fila-2">
-          <Etiqueta texto="Nivel"><Bloq><Numero valor={nivelObjetivo(p)} min={1} max={20} set={(v) => upd((x) => { cambiarNivel(x, v); })} /></Bloq></Etiqueta>
+          <Etiqueta texto="Nivel"><Bloq><NivelPasos /></Bloq></Etiqueta>
           <Etiqueta texto="PX actuales"><Numero valor={p.exp} min={0} set={(v) => upd((x) => { x.exp = v; })} /></Etiqueta>
         </div>
       </details>
@@ -368,6 +368,22 @@ function Multiclase({ abrir, setAbrir }: { abrir: boolean; setAbrir: (b: boolean
         </Etiqueta>
       ) : <button className="btn enlace pequeno" onClick={() => setAbrir(true)}>＋ {L('Multiclase: añadir otra clase', 'Мультикласс: добавить класс')}</button>)}
       {otras.length > 0 && <p className="nota pequena">{otras.map((m) => `${T(RU_CLASES, m.clase)}: ${L(GANAS_MULTICLASE[m.clase]?.[0] ?? '', GANAS_MULTICLASE[m.clase]?.[1] ?? '')}`).join(' · ')}</p>}
+    </div>
+  );
+}
+
+/** Nivel con − y +: se sube de uno en uno (tirar y elegir lo de ese nivel antes de poder subir otro). */
+function NivelPasos() {
+  const { p, upd } = useFicha();
+  const pend = p.subidasPendientes || 0;
+  const subiendo = pend > 0 || !!p.subida;
+  return (
+    <div className="nivel-pasos">
+      <button type="button" className="btn pequeno" disabled={nivelObjetivo(p) <= 1} title={L('Bajar un nivel', 'Понизить уровень')}
+        onClick={() => upd((x) => { cambiarNivel(x, nivelObjetivo(x) - 1); })}>−</button>
+      <strong>{nivelObjetivo(p)}</strong>
+      <button type="button" className="btn pequeno" disabled={nivelObjetivo(p) >= 20 || subiendo} title={subiendo ? L('Termina primero la subida de nivel', 'Сначала закончи повышение уровня') : L('Subir un nivel', 'Повысить уровень')}
+        onClick={() => upd((x) => { cambiarNivel(x, nivelObjetivo(x) + 1); })}>+</button>
     </div>
   );
 }

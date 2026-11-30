@@ -989,3 +989,5 @@ fieldset.bloq:disabled .campo, fieldset.bloq:disabled select { background: #d9cc
 .tirada-car small { font-weight: 400; opacity: .7; }
 .puntos-car { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 4px; }
 .comp-auto { opacity: .6; }
+.nivel-pasos { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-right: 8px; }
+.nivel-pasos strong { font-size: 1.2em; min-width: 2ch; text-align: center; }

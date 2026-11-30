@@ -47,6 +47,8 @@ export function normalizar(p: Partial<Personaje>): Personaje {
   if (!p.caV2) { out.bonusCA = 0; out.caV2 = true; }
   // nivelV2: antes el nivel ya incluía las subidas pendientes; ahora se suben de una en una.
   if (!p.nivelV2) { if (out.subidasPendientes > 0) out.nivel = Math.max(1, out.nivel - out.subidasPendientes); out.nivelV2 = true; }
+  // nivelV3: ya no se suben varios niveles de golpe; lo pendiente se queda en uno.
+  if (!p.nivelV3) { if (out.subidasPendientes > 1) out.subidasPendientes = 1; out.nivelV3 = true; }
   // pgV2: los PG de nivel 1 antes no sumaban el +1 de la mesa (dado máx. + CON + 1): se suma una vez.
   if (!p.pgV2) { if (out.clase && out.pg?.max > 0) { const lleno = out.pg.actual >= out.pg.max; out.pg = { ...out.pg, max: out.pg.max + 1, actual: lleno ? out.pg.max + 1 : out.pg.actual }; } out.pgV2 = true; }
   out.ca = '';

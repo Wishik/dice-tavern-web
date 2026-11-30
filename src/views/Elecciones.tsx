@@ -18,7 +18,7 @@ export function Elecciones({ soloPendientes }: { soloPendientes?: boolean }) {
   if (!lista.length) return null;
   const pendientes = eleccionesPendientes(p, lista);
   if (soloPendientes && !pendientes) return null;
-  const orden = [...lista.filter((e) => faltan(p, e) > 0), ...(soloPendientes ? [] : lista.filter((e) => faltan(p, e) === 0))];
+  const orden = [...lista.filter((e) => faltan(p, e) > 0), ...(soloPendientes ? [] : lista.filter((e) => faltan(p, e) === 0 && !e.equipo))];
   return (
     <Seccion titulo={L('Por elegir', 'Нужно выбрать')} aviso={pendientes}>
       <p className="nota pequena">{pendientes > 0

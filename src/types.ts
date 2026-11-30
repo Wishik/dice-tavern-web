@@ -167,6 +167,7 @@ export interface Personaje {
   subidasPendientes: number;
   /** Las subidas pendientes ya no están sumadas en `nivel` (se suben de una en una). */
   nivelV2?: boolean;
+  nivelV3?: boolean;
   caracteristicas: Record<Atributo, number>;
   bonusIniciativa: number;
   velocidad: { andando: number; corriendo: number; trepando: string; nadando: string; volando: string };
