@@ -151,10 +151,10 @@ export const tieneDote = (p: Personaje, n: string) => p.dotes.some((d) => d.nomb
 export const iniciativa = (p: Personaje) => valorPrueba(p, 'DES') + (p.bonusIniciativa || 0) + sumaEquipo(p, 'iniciativa') + (tieneDote(p, 'Alerta') ? bonoCompetencia(nivelTotal(p)) : 0);
 /** Avisos al tirar iniciativa (los de una prueba de Destreza + ventaja de Instinto salvaje). */
 export const avisosIniciativa = (p: Personaje) => [...avisosTirada(p, 'prueba', 'DES'), ...ventajaIniciativa(p).map((o) => L(`Ventaja por ${o}.`, `Преимущество: ${o}.`))];
-/** PG máximos extra que dan dotes y rasgos (Duro, Don de la fortaleza, Resistencia dracónica). */
+/** PG máximos extra que dan dotes y rasgos (Duro: el +1 por nivel pasa a +2, o sea +1 más por nivel; Don de la fortaleza; Resistencia dracónica). */
 export function pgExtra(p: Personaje): { texto: string; valor: number }[] {
   const out: { texto: string; valor: number }[] = [];
-  if (tieneDote(p, 'Duro')) out.push({ texto: 'Duro', valor: 2 * nivelTotal(p) });
+  if (tieneDote(p, 'Duro')) out.push({ texto: 'Duro', valor: nivelTotal(p) });
   if (tieneDote(p, 'Don de la fortaleza')) out.push({ texto: 'Don de la fortaleza', valor: 40 });
   const hech = clasesDe(p).find((c) => c.clase === 'Hechicero');
   if (hech && hech.nivel >= 3 && /drac[oó]nica/i.test(hech.subclase)) out.push({ texto: 'Resistencia dracónica', valor: hech.nivel });
