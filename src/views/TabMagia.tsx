@@ -59,7 +59,7 @@ export function TabMagia() {
             <button className="conjuro-nombre" onClick={() => setVer({ c, def: d, plus: mas })}>
               <strong>{nombreMejorado(td(c.nombre), mas)}{c.adicional ? <small className="etq-nivel"> · {c.nivel ? `${L('Nv', 'Ур')} ${c.nivel}` : L('Truco', 'Заговор')}</small> : null}</strong>
               {c.base && <small>{L('Propio, basado en', 'Своё, на основе')} {td(c.base)}</small>}
-              {c.origen && <small className="origen-conjuro">{destinoFijo(c) ? <span className="etq-fijo">📌 {L('Fijo', 'Постоянное')}</span> : '✨'} {origenTexto(c.origen)}</small>}
+              {(c.origen || destinoFijo(c)) && <small className="origen-conjuro">{destinoFijo(c) ? <span className="etq-fijo">📌 {L('Fijo', 'Постоянное')}</span> : '✨'} {c.origen ? origenTexto(c.origen) : L('Añadido en otros conjuros', 'Добавлено в другие заклинания')}</small>}
               {d && <small>{td(d.escuela)} · {td(d.tiempo)} · {td(d.alcance)}{/concentración/i.test(d.duracion) ? L(' · Conc.', ' · Конц.') : ''}</small>}
               {(() => {
                 // Ataque y CD de este conjuro (según la característica de su grupo), solo si los pide.
@@ -84,19 +84,29 @@ export function TabMagia() {
   const [listaAnadir, setListaAnadir] = useState('');
   const abrirOtros = (lista: string) => { setListaAnadir(lista); setAnadir('adicional'); };
   const nombresLanzadoras = (lanzadoras.length ? lanzadoras : magia.filter((m) => CARACTERISTICA_CONJUROS[m.clase] && (m.nTrucos || m.nConj))).map((m) => m.clase);
-  const atrDe = (c: ConjuroPersonaje) => atributoGrupo(p, grupoDe(p, c), nombresLanzadoras, razas);
+  const atrPropio = (c: ConjuroPersonaje) => atributoGrupo(p, grupoDe(p, c), nombresLanzadoras, razas);
+  // Los que van dentro de una clase usan la característica de esa clase.
+  const atrDe = (c: ConjuroPersonaje) => { const k = destinoFijo(c); return k ? atrClase(k) : atrPropio(c); };
   // Conjuros fijos (de raza, dote, subclase o invocación) con la misma característica que una clase lanzadora:
   // van dentro de esa clase. Primero la clase de la que dependen; si no se sabe, la principal o la de más nivel.
   const atrClase = (k: string) => atributoGrupo(p, { id: `clase:${k}`, tipo: 'clase', clase: k }, nombresLanzadoras, razas);
   const bloques = grupos.filter((m) => m.clase && CARACTERISTICA_CONJUROS[m.clase]);
   const destinoFijo = (c: ConjuroPersonaje): string | null => {
-    if (!c.adicional || !c.origen) return null;
-    const a = atrDe(c);
-    const cand = a ? bloques.filter((m) => atrClase(m.clase) === a) : [];
-    if (!cand.length) return null;
+    if (!c.adicional || !bloques.length) return null;
+    const prefer = (l: MagiaClase[]) => l.length ? (l.find((m) => m.clase === p.clase) ?? [...l].sort((x, y) => y.nivel - x.nivel)[0]).clase : null;
     const dep = grupoDe(p, c).clase;
+    if (!c.origen) {
+      // Añadidos a mano en «Otros conjuros»: a la clase de su lista («Añadir aquí»), o a la clase cuya lista lo tiene;
+      // si no es de ninguna de tus clases, a la principal (o la lanzadora de más nivel).
+      if (dep && bloques.some((m) => m.clase === dep)) return dep;
+      const lista = def(c.nombre)?.clases ?? [];
+      return prefer(bloques.filter((m) => lista.includes(m.clase.toLowerCase()))) ?? prefer(bloques);
+    }
+    // De raza, dote, subclase o invocación: solo si usan la misma característica que la clase.
+    const a = atrPropio(c);
+    const cand = a ? bloques.filter((m) => atrClase(m.clase) === a) : [];
     if (dep) return cand.some((m) => m.clase === dep) ? dep : null;
-    return (cand.find((m) => m.clase === p.clase) ?? [...cand].sort((x, y) => y.nivel - x.nivel)[0]).clase;
+    return prefer(cand);
   };
   /** Tipo, escuela y clase del conjuro (para los bonus con «Se aplica a»). */
   const infoDe = (c: ConjuroPersonaje): InfoConjuro => {
@@ -200,7 +210,7 @@ export function TabMagia() {
         );
       })}
       <Seccion titulo={L('Otros conjuros', 'Другие заклинания')} aviso={pendientes.length} className="otros-conjuros">
-        <p className="nota pequena">{L('De tu subclase, raza, dotes, invocaciones u objetos. No cuentan para el límite de tu clase. Los de tu raza y tus dotes (✨) se añaden solos al llegar al nivel.', 'От расы, черт, воззваний или предметов. Не считаются в лимит класса. Заклинания от расы и черт (✨) добавляются сами, когда доходишь до нужного уровня.')}</p>
+        <p className="nota pequena">{L('Para conjuros fijos de tu subclase, raza, dotes, invocaciones u objetos: no cuentan para el límite de tu clase. Los que añadas aquí se colocan solos dentro de los conjuros de su clase, marcados como 📌 Fijo (aquí solo quedan los que no encajan en ninguna clase). Los de tu raza y tus dotes se añaden solos al llegar al nivel.', 'От расы, черт, воззваний или предметов. Не считаются в лимит класса. Заклинания от расы и черт (✨) добавляются сами, когда доходишь до нужного уровня.')}</p>
         {pendientes.map((c) => (
           <button key={c.id} className="aviso-rojo elegir-conjuro" onClick={() => setElegir(c)}>
             <PuntoRojo /> {L(`«${td(c.fuente.rasgo)}» te deja elegir ${cantidadEleccion(c.elegir!, p) > 1 ? `${cantidadEleccion(c.elegir!, p)} conjuros` : 'un conjuro'}: toca para escoger`, `«${td(c.fuente.rasgo)}» даёт выбрать ${cantidadEleccion(c.elegir!, p) > 1 ? `${cantidadEleccion(c.elegir!, p)} заклинания` : 'заклинание'}: нажми, чтобы выбрать`)}
