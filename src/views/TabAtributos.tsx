@@ -142,14 +142,17 @@ export function TabAtributos() {
       <div className="rejilla-caracteristicas">
         {ATRIBUTOS.map((a) => {
           const ef = car(p, a);
+          const perm = carPermanente(p, a);
+          // Sin nada sumado ni restado: se edita el número base. Si algo cambia (aunque se compense, p. ej. +1 de raza y −1 temporal), se muestra el total.
+          const sinCambios = ef === p.caracteristicas[a] && perm === p.caracteristicas[a];
           const m = modificador(ef);
           return (
             <div key={a} className="caracteristica">
               <div className="car-nombre">{T(RU_NOMBRE_ATRIBUTO, NOMBRE_ATRIBUTO[a])}</div>
-              {ef === p.caracteristicas[a]
+              {sinCambios
                 ? <Bloq><Numero valor={p.caracteristicas[a]} min={1} max={30} set={(n) => upd((x) => { x.caracteristicas[a] = n; })} className="car-valor" /></Bloq>
-                : <button className={`campo car-valor car-cambiado ${ef < carPermanente(p, a) ? 'debuff' : ef > carPermanente(p, a) ? 'buff' : ''}`} onClick={() => setDesglose(a)} title={L(`Base ${p.caracteristicas[a]}: toca para ver de dónde sale`, `База ${p.caracteristicas[a]}: нажми, чтобы посмотреть, откуда`)}>{ef}</button>}
-              <button className="car-desglose" onClick={() => setDesglose(a)} title={L('De dónde sale y bonus', 'Откуда и бонусы')}>{ef !== p.caracteristicas[a] ? 'ⓘ' : '＋'}</button>
+                : <button className={`campo car-valor car-cambiado ${ef < perm ? 'debuff' : ef > perm ? 'buff' : ''}`} onClick={() => setDesglose(a)} title={L(`Base ${p.caracteristicas[a]}: toca para ver de dónde sale`, `База ${p.caracteristicas[a]}: нажми, чтобы посмотреть, откуда`)}>{ef}</button>}
+              <button className="car-desglose" onClick={() => setDesglose(a)} title={L('De dónde sale y bonus', 'Откуда и бонусы')}>{!sinCambios ? 'ⓘ' : '＋'}</button>
               <button className="car-mod" onClick={() => tirarD20(L(`Prueba de ${NOMBRE_ATRIBUTO[a]}`, `Проверка: ${T(RU_NOMBRE_ATRIBUTO, NOMBRE_ATRIBUTO[a])}`), valorPrueba(p, a), avisosTirada(p, 'prueba', a))} title={L('Tirar prueba', 'Бросить проверку')}>{conSigno(m)}{valorPrueba(p, a) !== m && <small className="extra-rasgo">{conSigno(valorPrueba(p, a) - m)}</small>}</button>
             </div>
           );
