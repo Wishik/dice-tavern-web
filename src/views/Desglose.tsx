@@ -19,12 +19,14 @@ export function ListaDesglose({ lineas }: { lineas: LineaDesglose[] }) {
 
 /** Desglose de un número (CA, característica, habilidad, salvación) con bonus a mano.
  *  Se edita un borrador: solo «Guardar» lo guarda; cerrar (✕, fuera o Esc) lo descarta. */
-export function ModalDesglose({ donde, titulo, calcular, onClose, nota, conSignoTotal, base, dados, textoTotal, tiposDano }: {
+export function ModalDesglose({ donde, titulo, calcular, onClose, nota, conSignoTotal, base, dados, textoTotal, tiposDano, unUso }: {
   donde: string; titulo: string; onClose: () => void; nota?: string; conSignoTotal?: boolean;
   /** Deja poner un dado (+1d4, −1d6…) en vez de un número. */
   dados?: boolean;
   /** Bonus de daño: deja elegir el tipo; el texto es la opción por defecto («Del arma»). */
   tiposDano?: string;
+  /** Deja marcar «Quitar después de tirar». */
+  unUso?: boolean;
   /** Texto del total en el título (p. ej. «+5 +1d4»); si no, el número. */
   textoTotal?: (p: Personaje) => string;
   /** Puntuación base editable (características): también va al borrador. */
@@ -37,7 +39,7 @@ export function ModalDesglose({ donde, titulo, calcular, onClose, nota, conSigno
   const prev: Personaje = { ...p, bonosExtra: [...(p.bonosExtra ?? []).filter((b) => b.donde !== donde), ...borr] };
   if (base) base.aplicar(prev, baseBorr);
   const { lineas, total } = calcular(prev);
-  const cambiar = (id: string, c: Partial<{ origen: string; valor: number; dado: string | undefined; tipoDano: string | undefined }>) => setBorr((l) => l.map((b) => (b.id === id ? { ...b, ...c } : b)));
+  const cambiar = (id: string, c: Partial<{ origen: string; valor: number; dado: string | undefined; tipoDano: string | undefined; unUso: boolean }>) => setBorr((l) => l.map((b) => (b.id === id ? { ...b, ...c } : b)));
   const guardar = () => {
     upd((x) => { if (base && baseBorr !== base.valor) base.aplicar(x, baseBorr); x.bonosExtra = [...(x.bonosExtra ?? []).filter((b) => b.donde !== donde), ...borr.filter((b) => b.valor !== 0 || b.dado || b.origen.trim()).map((b) => ({ ...b, origen: b.origen.trim() || L('Bonus', 'Бонус') }))]; });
     onClose();
@@ -74,6 +76,7 @@ export function ModalDesglose({ donde, titulo, calcular, onClose, nota, conSigno
               </div>;
             })() : <Numero valor={b.valor} min={-30} max={30} ancho={64} set={(n) => cambiar(b.id, { valor: n })} />}
             <button className="btn icono" title={L('Quitar', 'Убрать')} onClick={() => setBorr((l) => l.filter((y) => y.id !== b.id))}>✕</button>
+            {unUso && <label className="check-un-uso"><input type="checkbox" checked={!!b.unUso} onChange={(e) => cambiar(b.id, { unUso: e.target.checked })} /> {L('Quitar después de tirar (solo una tirada)', 'Убрать после броска (на один бросок)')}</label>}
           </li>
         ))}
       </ul>

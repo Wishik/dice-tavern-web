@@ -248,7 +248,7 @@ function EditorArma({ it, set }: { it: Item; set: (f: (y: Item) => void) => void
       <div className="rejilla-campos">
         {conDistancia && <Etiqueta texto={L('Distancia (pies)', 'Дистанция (фт)')}><input className="campo" value={rango} placeholder="20/60" onChange={(e) => cambiarProps(marcadas, e.target.value.replace(/[^\d/]/g, ''))} /></Etiqueta>}
         {marcadas.includes('Versátil') && <Etiqueta texto={L('Daño a dos manos', 'Урон двумя руками')}>
-          <select className="campo" value={versatil || '1d8'} onChange={(e) => cambiarProps(marcadas, rango, e.target.value)}>{['1d6', '1d8', '1d10', '1d12', '2d4', '2d6'].map((d) => <option key={d}>{d}</option>)}</select>
+          <SelectorDado valor={leerDano(versatil || '1d8')} set={(n, c) => cambiarProps(marcadas, rango, `${n || 1}d${c}`)} />
         </Etiqueta>}
       </div>
       <h4>✨ {L('Daño extra (mágico, elemental…)', 'Доп. урон (магия, стихия…)')}</h4>

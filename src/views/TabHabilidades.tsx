@@ -2,7 +2,7 @@ import { dadosEn } from '../bonos';
 import { useFicha } from './Ficha';
 import { Check, PuntoRojo, Seccion } from '../ui';
 import { useDados } from '../dice';
-import { HABILIDADES, avisosTirada, textoBonos, bonosManoEn, claseTemporal, temporalesEn, conDados, conSigno, textoMod, desgloseHabilidad, desgloseSalvacion, idHabilidad, valorHabilidad, valorSalvacion } from '../rules';
+import { HABILIDADES, avisosTirada, gastarUnUso, textoBonos, bonosManoEn, claseTemporal, temporalesEn, conDados, conSigno, textoMod, desgloseHabilidad, desgloseSalvacion, idHabilidad, valorHabilidad, valorSalvacion } from '../rules';
 import { ModalDesglose } from './Desglose';
 import { ATRIBUTOS, NOMBRE_ATRIBUTO, type Atributo } from '../types';
 import { buscarClase } from '../avisos';
@@ -87,7 +87,7 @@ export function TabHabilidades() {
                 <Check valor={p.salvaciones[a].comp} set={(b) => upd((x) => { x.salvaciones[a].comp = b; })} titulo="Competencia" />
                 <span className="lt-nombre">{T(RU_NOMBRE_ATRIBUTO, NOMBRE_ATRIBUTO[a])}</span>
                 <BotonBonus donde={`salv:${a}`} />
-                <button className={`lt-valor ${claseTemporal(temporalesEn(p, `salv:${a}`))}`} onClick={() => tirarD20(L(`Salvación de ${NOMBRE_ATRIBUTO[a]}`, `Спасбросок: ${T(RU_NOMBRE_ATRIBUTO, NOMBRE_ATRIBUTO[a])}`), conDados(v, dadosEn(p, `salv:${a}`)), avisosTirada(p, 'salvacion', a), undefined, 'salvacion')}>{textoMod(conDados(v, dadosEn(p, `salv:${a}`)))}</button>
+                <button className={`lt-valor ${claseTemporal(temporalesEn(p, `salv:${a}`))}`} onClick={() => tirarD20(L(`Salvación de ${NOMBRE_ATRIBUTO[a]}`, `Спасбросок: ${T(RU_NOMBRE_ATRIBUTO, NOMBRE_ATRIBUTO[a])}`), conDados(v, dadosEn(p, `salv:${a}`)), avisosTirada(p, 'salvacion', a), () => upd((x) => gastarUnUso(x, [`salv:${a}`])), 'salvacion')}>{textoMod(conDados(v, dadosEn(p, `salv:${a}`)))}</button>
               </li>
             );
           })}
@@ -104,7 +104,7 @@ export function TabHabilidades() {
         </div>
       </Seccion>
       <p className="nota">{L('C = competencia, P = pericia. El botón ＋ junto al número enseña de dónde sale y deja añadir, cambiar o quitar bonus a mano (✎). Si hay bonus a mano u objetos, el número sale en verde si sube, en rojo si baja y en naranja si se compensan. Los bonos de raza y dotes ya se suman solos: no los repitas.', 'В = владение, К = компетентность. Кнопка ＋ рядом с числом показывает, из чего оно складывается, и позволяет добавить, изменить или убрать свои бонусы (✎). Если есть свои бонусы, число зелёное. Бонусы расы и черт уже прибавлены сами: не дублируй их.')}</p>
-      {desglose && <ModalDesglose dados donde={desglose} titulo={tituloDesglose(desglose)} conSignoTotal onClose={() => setDesglose(null)}
+      {desglose && <ModalDesglose dados unUso donde={desglose} titulo={tituloDesglose(desglose)} conSignoTotal onClose={() => setDesglose(null)}
         textoTotal={(q) => { const [t, id] = desglose.split(':'); const v = t === 'salv' ? valorSalvacion(q, id as Atributo) : valorHabilidad(q, id); return String(textoMod(conDados(v, dadosEn(q, desglose)))); }}
         calcular={(q) => { const [t, id] = desglose.split(':'); const lineas = t === 'salv' ? desgloseSalvacion(q, id as Atributo) : desgloseHabilidad(q, id); return { lineas, total: lineas.reduce((s, x) => s + x.valor, 0) }; }}
         nota={L('Competencia y pericia se marcan con las casillas C y P.', 'Владение и компетентность отмечаются галочками В и К.')} />}
@@ -138,7 +138,7 @@ function Grupo({ grupo, titulo, sugeridas }: { grupo: string; titulo: string; su
               <span className="lt-nombre">{T(RU_HABILIDADES, h.id) === h.id ? h.nombre : T(RU_HABILIDADES, h.id)} <small>({T(RU_ATRIBUTOS, h.atributo.slice(0, 3))})</small>{sugeridas.has(h.id) && !st.comp && !r.comp && <span className="sugerida">◆</span>}
                 </span>
               <BotonBonus donde={`hab:${h.id}`} />
-              <button className={`lt-valor ${claseTemporal(temporalesEn(p, `hab:${h.id}`))}`} onClick={() => tirarD20(T(RU_HABILIDADES, h.id) === h.id ? h.nombre : T(RU_HABILIDADES, h.id), conDados(v, dadosEn(p, `hab:${h.id}`)), [...r.notas, ...avisosTirada(p, 'habilidad', h.atributo, h.id)], undefined, 'habilidad')}>{textoMod(conDados(v, dadosEn(p, `hab:${h.id}`)))}</button>
+              <button className={`lt-valor ${claseTemporal(temporalesEn(p, `hab:${h.id}`))}`} onClick={() => tirarD20(T(RU_HABILIDADES, h.id) === h.id ? h.nombre : T(RU_HABILIDADES, h.id), conDados(v, dadosEn(p, `hab:${h.id}`)), [...r.notas, ...avisosTirada(p, 'habilidad', h.atributo, h.id)], () => upd((x) => gastarUnUso(x, [`hab:${h.id}`])), 'habilidad')}>{textoMod(conDados(v, dadosEn(p, `hab:${h.id}`)))}</button>
             </li>
           );
         })}

@@ -8,7 +8,7 @@ import { Contador, useDados } from '../dice';
 import { ATRIBUTOS, NOMBRE_ATRIBUTO, type Atributo, type Personaje } from '../types';
 import { useDatos, type Conjuro } from '../data';
 import type { ConjuroPersonaje } from '../types';
-import { CARACTERISTICA_CONJUROS, textoBonos, bonosManoEn, claseTemporal, temporalesEn, conDados, conSigno, textoMod, dadosConjuro, mejoraCalculada, mejoraNivelSuperior, multiplicadorTruco } from '../rules';
+import { CARACTERISTICA_CONJUROS, gastarUnUso, textoBonos, bonosManoEn, claseTemporal, temporalesEn, conDados, conSigno, textoMod, dadosConjuro, mejoraCalculada, mejoraNivelSuperior, multiplicadorTruco } from '../rules';
 import { L, T, RU_CLASES, RU_NOMBRE_ATRIBUTO } from '../i18n';
 import { esMulticlase, nivelEn } from '../multiclase';
 import { claseDeConjuro, type MagiaClase } from '../avisos';
@@ -142,7 +142,6 @@ export function TabMagia() {
           </div>
         )}
       </Seccion>
-      <BonusConjuros />
       {grupos.map((m) => {
         const propios = conIdx.filter(({ c }) => !c.adicional && (multi ? claseDeConjuro(p, c) === m.clase : true)).sort((a, b) => a.c.nombre.localeCompare(b.c.nombre, 'es'));
         const porNivel = NIVELES.map((_, i) => propios.filter(({ c, idx }) => c.nivel === i && !ocultos.has(idx)));
@@ -387,13 +386,14 @@ function Lanzar({ texto: completo, nivel, nombre, atr }: { texto: string; nivel:
   const lanzar = () => {
     if (espacio > maxNormal && !confirm(L(`Ahora tu nivel máximo de conjuro es ${maxNormal}. ¿Lanzarlo igualmente a nivel ${espacio}?`, `Сейчас твой максимальный уровень заклинаний — ${maxNormal}. Всё равно наложить на ${espacio} уровне?`))) return;
     if (conMana && p.pm.actual < espacio) { alert(L(`No te queda maná suficiente: necesitas ${espacio} y tienes ${p.pm.actual}.`, `Не хватает маны: нужно ${espacio}, у тебя ${p.pm.actual}.`)); return; }
-    if (conMana) upd((x) => { x.pm.actual = Math.max(0, x.pm.actual - espacio); });
+    upd((x) => { if (conMana) x.pm.actual = Math.max(0, x.pm.actual - espacio); if (pideSalvacion && !dados.length) gastarUnUso(x, ['conj:cd']); });
     setLanzado(conMana ? L(`Lanzado a nivel ${espacio}: −${espacio} maná (te quedan ${p.pm.actual - espacio}).`, `Наложено на ${espacio} уровне: −${espacio} маны (осталось ${p.pm.actual - espacio}).`) : L(`Lanzado a nivel ${espacio}.`, `Наложено на ${espacio} уровне.`));
   };
   const hayTiradas = pideAtaque || pideSalvacion || dados.length > 0;
   if (nivel === 0 && !hayTiradas) return null;
   return (
     <div className="lanzar">
+      {(pideAtaque || pideSalvacion || (dados.length > 0 && !soloCura)) && !ajeno && <BonusConjuros ataque={pideAtaque} dano={dados.length > 0 && !soloCura} cd={pideSalvacion} />}
       {nivel > 0 && (
         <div className="fila-lanzar">
           <label className="etiqueta espacio-conjuro"><span>{L('Lanzar a nivel', 'Накладывать на уровне')}</span>
@@ -412,9 +412,9 @@ function Lanzar({ texto: completo, nivel, nombre, atr }: { texto: string; nivel:
       {hayTiradas && at === null && dados.length === 0
         ? <p className="nota">{L('Para lanzar con ataque, elige la «Característica de conjuro» de su grupo en la lista.', 'Чтобы атаковать заклинанием, выбери заклинательную характеристику его группы в списке.')}</p>
         : <div className="fila-botones">
-            {at !== null && pideAtaque && <button className="btn primario" onClick={() => tirarD20(`${L('Ataque', 'Атака')}: ${nombre}`, conDados(at, dadosAtaqueConjuro(p)), [], undefined, 'combate')}>🎲 {L('Ataque', 'Атака')} {textoMod(conDados(at, dadosAtaqueConjuro(p)))}{proy ? ` (${L('uno por', 'по одной на')} ${proy.nombre.replace(/s$/, '')} · ×${proy.n})` : ''}</button>}
+            {at !== null && pideAtaque && <button className="btn primario" onClick={() => tirarD20(`${L('Ataque', 'Атака')}: ${nombre}`, conDados(at, dadosAtaqueConjuro(p)), [], () => upd((x) => gastarUnUso(x, ['conj:atq'])), 'combate')}>🎲 {L('Ataque', 'Атака')} {textoMod(conDados(at, dadosAtaqueConjuro(p)))}{proy ? ` (${L('uno por', 'по одной на')} ${proy.nombre.replace(/s$/, '')} · ×${proy.n})` : ''}</button>}
             {cd !== null && pideSalvacion && <span className="cd-chip">{L('El objetivo salva contra CD', 'Цель делает спасбросок, Сл')} <strong>{cd}</strong></span>}
-            {dados.map((d, i) => <button key={d} className="btn" onClick={() => tirar(`${nombre}${nivel > 0 ? ` (${L('nivel', 'ур.')} ${espacio})` : ''} (${d})`, d, 'normal', 'combate', partesDe(i))}>🎲 {i === 0 && nivel > 0 ? `${cura && !pideAtaque && !pideSalvacion ? L('Curación', 'Лечение') : L('Daño', 'Урон')} ${L('a nivel', 'на ур.')} ${espacio}${proy ? (pideAtaque ? ` (${L('por', 'за')} ${proy.nombre.replace(/s$/, '')})` : ` (${proy.n} ${proy.nombre})`) : ''}: ` : ''}{d}</button>)}
+            {dados.map((d, i) => <button key={d} className="btn" onClick={() => { tirar(`${nombre}${nivel > 0 ? ` (${L('nivel', 'ур.')} ${espacio})` : ''} (${d})`, d, 'normal', 'combate', partesDe(i)); upd((x) => gastarUnUso(x, soloCura ? [] : ['conj:dano', ...(pideSalvacion ? ['conj:cd'] : [])])); }}>🎲 {i === 0 && nivel > 0 ? `${cura && !pideAtaque && !pideSalvacion ? L('Curación', 'Лечение') : L('Daño', 'Урон')} ${L('a nivel', 'на ур.')} ${espacio}${proy ? (pideAtaque ? ` (${L('por', 'за')} ${proy.nombre.replace(/s$/, '')})` : ` (${proy.n} ${proy.nombre})`) : ''}: ` : ''}{d}</button>)}
             {uno && <button className="btn" onClick={() => tirar(`${nombre}: 1 ${proy!.nombre.replace(/s$/, '')}`, uno, 'normal', 'combate')}>🎲 {L(`1 ${proy!.nombre.replace(/s$/, '')}`, '1 шт.')}: {uno}</button>}
             {proy && <p className="nota pequena">{pideAtaque ? L(`Lanzas ${proy.n} ${proy.nombre}: haz una tirada de ataque por cada uno y tira el daño de los que acierten.`, `${proy.n}: совершай атаку за каждый и бросай урон за попавшие.`) : L(`${proy.n} ${proy.nombre}: tira todos juntos o de uno en uno si van a enemigos distintos.`, `${proy.n}: бросай все сразу или по одному, если цели разные.`)}</p>}
           </div>}
@@ -467,19 +467,18 @@ function ModalElegir({ c, todos, otras, onCambiar, onClose }: { c: Concesion & {
 }
 
 /** Bonus temporales para todos los conjuros (de cualquier clase): ataque y daño con número o dados, CD solo número. */
-function BonusConjuros() {
+function BonusConjuros({ ataque, dano, cd }: { ataque: boolean; dano: boolean; cd: boolean }) {
   const { p } = useFicha();
   const [abierto, setAbierto] = useState<null | 'conj:atq' | 'conj:dano' | 'conj:cd'>(null);
   const filas = [
-    { k: 'conj:atq' as const, t: L('Ataque', 'Атака'), dados: true },
-    { k: 'conj:dano' as const, t: L('Daño', 'Урон'), dados: true },
-    { k: 'conj:cd' as const, t: L('CD', 'Сл'), dados: false },
+    { k: 'conj:atq' as const, t: L('Bonus al ataque', 'Бонус к атаке'), dados: true, ver: ataque },
+    { k: 'conj:dano' as const, t: L('Bonus al daño', 'Бонус к урону'), dados: true, ver: dano },
+    { k: 'conj:cd' as const, t: L('Bonus a la CD', 'Бонус к Сл'), dados: false, ver: cd },
   ];
   const texto = (q: Personaje, k: string) => textoBonos(numConj(q, k), dadosConj(q, k));
   return (
-    <Seccion titulo={L('Bonus de conjuros', 'Бонусы заклинаний')} className="bonus-conjuros">
-      <p className="nota pequena">{L('Bonus temporales que se suman a todos tus conjuros, sean de la clase que sean. El daño no se suma a las curaciones.', 'Временные бонусы ко всем заклинаниям любого класса. Урон не прибавляется к лечению.')}</p>
-      {filas.map(({ k, t }) => {
+    <div className="bonus-conjuros">
+      {filas.filter((f) => f.ver).map(({ k, t }) => {
         const l = bonosManoEn(p, k);
         return (
           <div key={k} className="tirada-arma">
@@ -488,9 +487,12 @@ function BonusConjuros() {
           </div>
         );
       })}
-      {abierto && <ModalDesglose dados={abierto !== 'conj:cd'} tiposDano={abierto === 'conj:dano' ? L('Del conjuro', 'Как у заклинания') : undefined} donde={abierto} titulo={`${L('Bonus de conjuros', 'Бонусы заклинаний')} · ${filas.find((f) => f.k === abierto)!.t}`} onClose={() => setAbierto(null)}
+      {/* Dentro del modal del conjuro: que los clics del bonus no cierren el conjuro. */}
+      {abierto && <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}><ModalDesglose dados={abierto !== 'conj:cd'} tiposDano={abierto === 'conj:dano' ? L('Del conjuro', 'Как у заклинания') : undefined} donde={abierto} titulo={`${L('Bonus de conjuros', 'Бонусы заклинаний')} · ${filas.find((f) => f.k === abierto)!.t}`} onClose={() => setAbierto(null)}
         textoTotal={(q) => texto(q, abierto)}
-        calcular={(q) => ({ lineas: bonosManoEn(q, abierto).map((b) => ({ texto: b.origen, valor: b.valor || 0, id: b.id })), total: numConj(q, abierto) })} />}
-    </Seccion>
+        calcular={(q) => ({ lineas: bonosManoEn(q, abierto).map((b) => ({ texto: b.origen, valor: b.valor || 0, id: b.id })), total: numConj(q, abierto) })}
+        nota={undefined} unUso /></div>}
+      <p className="nota pequena">{L('Los bonus de conjuros valen para todos tus conjuros (de cualquier clase). El daño no se suma a las curaciones.', 'Бонусы заклинаний действуют на все твои заклинания (любого класса). Урон не прибавляется к лечению.')}</p>
+    </div>
   );
 }

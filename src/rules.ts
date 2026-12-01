@@ -106,6 +106,10 @@ export function idHabilidad(nombre: string): string | undefined {
 }
 
 /** Bonus puestos a mano en un sitio (`hab:sigilo`, `salv:FUE`, `CA`, `FUE`...). */
+/** Quita los bonus a mano «solo para una tirada» de esos sitios (después de tirar). */
+export function gastarUnUso(p: Personaje, dondes: string[]) {
+  if (p.bonosExtra?.some((b) => b.unUso && dondes.includes(b.donde))) p.bonosExtra = p.bonosExtra.filter((b) => !(b.unUso && dondes.includes(b.donde)));
+}
 export const bonosManoEn = (p: Personaje, donde: string) => (p.bonosExtra ?? []).filter((b) => b.donde === donde);
 /** Color de lo temporal: verde si en total sube, rojo si baja, naranja si hay subidas y bajadas que se compensan. */
 export function claseTemporal(vals: number[]): '' | 'con-bonus' | 'con-malus' | 'con-mixto' {

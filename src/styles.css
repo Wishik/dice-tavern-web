@@ -1036,3 +1036,7 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .valores-conjuro-fila { display: flex; gap: 12px; flex-wrap: wrap; font-weight: 600; color: var(--tinta); } .valores-conjuro-fila .con-bonus { color: #2e7d32; } .valores-conjuro-fila .con-malus { color: var(--rojo); } .valores-conjuro-fila .con-mixto { color: #d9730d; }
 .dano-por-tipo { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin: 6px 0; font-size: 16px; color: var(--pergamino); } .dano-por-tipo strong { color: var(--oro-claro); font-size: 20px; }
 .bono-dados .tipo-dano-bono { flex: 1 1 100%; }
+.bonos-propios .check-un-uso { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--tinta-suave); }
+.bonos-propios .check-un-uso input { width: 20px; height: 20px; accent-color: var(--oro); }
+.bonos-propios li { padding-bottom: 6px; border-bottom: 1px dashed #c9ad7a; }
+.bonos-propios li.con-dados > .check-un-uso { grid-row: 3; }

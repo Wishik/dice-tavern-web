@@ -4,7 +4,7 @@ import { dadosEquipo, dadosPropioArma } from '../bonosObjetos';
 import { useFicha } from './Ficha';
 import { BotonAnadir, Etiqueta, Numero, Seccion, Texto } from '../ui';
 import { useDados } from '../dice';
-import { CARACTERISTICA_CONJUROS, MAX_MUNICION, textoBonos, bonosManoEn, claseTemporal, mediaDado, temporalesEn, conDados, textoMod, esArmaMonje, ataqueConjuros, avisosTirada, bonoArma, cdConjuros, conSigno, parseFormula, usaMunicion } from '../rules';
+import { CARACTERISTICA_CONJUROS, MAX_MUNICION, gastarUnUso, textoBonos, bonosManoEn, claseTemporal, mediaDado, temporalesEn, conDados, textoMod, esArmaMonje, ataqueConjuros, avisosTirada, bonoArma, cdConjuros, conSigno, parseFormula, usaMunicion } from '../rules';
 import { ATRIBUTOS, NOMBRE_ATRIBUTO, type Atributo, type Item, type Personaje } from '../types';
 import { L, T, RU_ATRIBUTOS, RU_CLASES, RU_NOMBRE_ATRIBUTO } from '../i18n';
 import { tr } from '../ru';
@@ -104,7 +104,7 @@ export function TabCombate() {
               ...partesBonosMano(bonosManoEn(p, kDa)),
               ...act.filter((x) => x.dano).map((x) => ({ formula: x.dano!, tipo: x.tipo })),
             ]);
-            const tirarDano = (titulo: string, d: string) => { tirar(`${titulo}: ${td(it.nombre)}${nombres(act)}`, formula(d), 'normal', 'combate', partes(d)); upd((x) => apagarDeUnGolpe(x, act)); };
+            const tirarDano = (titulo: string, d: string) => { tirar(`${titulo}: ${td(it.nombre)}${nombres(act)}`, formula(d), 'normal', 'combate', partes(d)); upd((x) => { apagarDeUnGolpe(x, act); gastarUnUso(x, [kDa]); }); };
             const municion = usaMunicion(it);
             const sinMunicion = municion && !(it.municion ?? 0);
             return (
@@ -134,7 +134,7 @@ export function TabCombate() {
                     <button type="button" className={`bonus-mano ${bonosManoEn(p, kAt).length ? 'con' : ''} ${colorMano(kAt, '_')}`} title={L('Bonus temporales al ataque', 'Временные бонусы к атаке')} onClick={() => setBonoArmaAbierto({ donde: kAt, titulo: `${L('Ataque', 'Атака')} · ${natural ? it.nombre : td(it.nombre)}`, base: ataqueBase + bonoAt(act), texto: (x) => String(textoMod(conDados(ataqueBase + bonoAt(act) + manoNum(x, kAt), [...dadosAt.slice(0, dadosAt.length - manoDados(p, kAt).length), ...manoDados(x, kAt)]))) })}>{textoBono(kAt)}</button>
                     <button className={`lt-valor ${colorMano(kAt, 'ataque')}`} disabled={sinMunicion} onClick={() => {
                       if (municion) upd((x) => { const y = ref(x); if (y) y.municion = Math.max(0, (y.municion ?? 0) - 1); });
-                      tirarD20(`${L('Ataque', 'Атака')}: ${td(it.nombre)}${nombres(act.filter((x) => x.ataque))}`, conDados(ataque, dadosAt), avisosTirada(p, 'ataque', atr), undefined, 'combate');
+                      tirarD20(`${L('Ataque', 'Атака')}: ${td(it.nombre)}${nombres(act.filter((x) => x.ataque))}`, conDados(ataque, dadosAt), avisosTirada(p, 'ataque', atr), () => upd((x) => gastarUnUso(x, [kAt])), 'combate');
                     }}>{textoMod(conDados(ataque, dadosAt))}</button>
                   </div>
                   {dado && <div className="tirada-arma">
@@ -169,7 +169,7 @@ export function TabCombate() {
         {llevadas.length > 0 && <p className="nota pequena">{L('Ataque = competencia + FUE (DES si es a distancia; la mejor si es sutil), o la característica que elijas en «Ataque con». Daño = dado del arma + el modificador de «Daño con». Cada ataque con arco o ballesta gasta 1 de munición.', 'Атака = бонус мастерства + СИЛ (ЛОВ для дальнобойного; лучшая для фехтовального) или характеристика, выбранная в «Атака от». Урон = кость оружия + модификатор из «Урон от». Каждый выстрел из лука или арбалета тратит 1 боеприпас.')}</p>}
       </Seccion>
 
-      {bonoArmaAbierto && <ModalDesglose dados tiposDano={bonoArmaAbierto.donde.startsWith('dano:') ? L('Del arma', 'Как у оружия') : undefined} donde={bonoArmaAbierto.donde} titulo={bonoArmaAbierto.titulo} onClose={() => setBonoArmaAbierto(null)}
+      {bonoArmaAbierto && <ModalDesglose dados unUso tiposDano={bonoArmaAbierto.donde.startsWith('dano:') ? L('Del arma', 'Как у оружия') : undefined} donde={bonoArmaAbierto.donde} titulo={bonoArmaAbierto.titulo} onClose={() => setBonoArmaAbierto(null)}
         textoTotal={bonoArmaAbierto.texto}
         calcular={(x) => ({ lineas: [...(bonoArmaAbierto.base !== undefined ? [{ texto: L('Sin bonus temporales', 'Без временных бонусов'), valor: bonoArmaAbierto.base }] : []), ...bonosManoEn(x, bonoArmaAbierto.donde).map((b) => ({ texto: b.origen, valor: b.valor || 0, id: b.id }))], total: (bonoArmaAbierto.base ?? 0) + manoNum(x, bonoArmaAbierto.donde) })} />}
       <Seccion titulo="Otros ataques">
