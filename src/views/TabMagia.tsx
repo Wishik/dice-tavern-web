@@ -1,7 +1,7 @@
 import { Fragment, useState } from 'react';
 import { dadosAtaqueConjuro, dadosConj, numConj } from '../bonos';
 import { ModalDesglose } from './Desglose';
-import { sumarDano } from '../potenciadores';
+import { partesPorTipo, sumarDano, tipoDanoConjuro, tipoDeTexto } from '../potenciadores';
 import { useFicha } from './Ficha';
 import { BotonAnadir, Buscador, Check, Etiqueta, Modal, PuntoRojo, Seccion, Texto, TextoLargo } from '../ui';
 import { Contador, useDados } from '../dice';
@@ -377,7 +377,11 @@ function Lanzar({ texto: completo, nivel, nombre, atr }: { texto: string; nivel:
   // Bonus generales de daño de conjuros (apartado «Bonus de conjuros»): no se suman a las curaciones.
   const soloCura = cura && !pideAtaque && !pideSalvacion;
   const extraDano = [...dadosConj(p, 'conj:dano'), ...(numConj(p, 'conj:dano') ? [conSigno(numConj(p, 'conj:dano'))] : [])];
+  const dadosBase = dados;
   if (!soloCura && extraDano.length) dados = dados.map((d) => sumarDano(d, extraDano));
+  // Daño por tipo: el del conjuro y aparte los bonus a mano que nombran otro tipo.
+  const tipoConj = tipoDanoConjuro(texto);
+  const partesDe = (i: number) => soloCura ? undefined : partesPorTipo(tipoConj, [{ formula: dadosBase[i] }, ...bonosManoEn(p, 'conj:dano').flatMap((b) => [...(b.valor ? [{ formula: conSigno(b.valor), tipo: tipoDeTexto(b.origen) }] : []), ...(b.dado ? [{ formula: b.dado, tipo: tipoDeTexto(b.origen) }] : [])])]);
   const mejoraTruco = nivel === 0 && /mejora de truco/i.test(texto) && multiplicadorTruco(p.nivel) > 1;
   const conMana = p.pm.max > 0;
   const lanzar = () => {
@@ -410,7 +414,7 @@ function Lanzar({ texto: completo, nivel, nombre, atr }: { texto: string; nivel:
         : <div className="fila-botones">
             {at !== null && pideAtaque && <button className="btn primario" onClick={() => tirarD20(`${L('Ataque', 'Атака')}: ${nombre}`, conDados(at, dadosAtaqueConjuro(p)), [], undefined, 'combate')}>🎲 {L('Ataque', 'Атака')} {textoMod(conDados(at, dadosAtaqueConjuro(p)))}{proy ? ` (${L('uno por', 'по одной на')} ${proy.nombre.replace(/s$/, '')} · ×${proy.n})` : ''}</button>}
             {cd !== null && pideSalvacion && <span className="cd-chip">{L('El objetivo salva contra CD', 'Цель делает спасбросок, Сл')} <strong>{cd}</strong></span>}
-            {dados.map((d, i) => <button key={d} className="btn" onClick={() => tirar(`${nombre}${nivel > 0 ? ` (${L('nivel', 'ур.')} ${espacio})` : ''} (${d})`, d, 'normal', 'combate')}>🎲 {i === 0 && nivel > 0 ? `${cura && !pideAtaque && !pideSalvacion ? L('Curación', 'Лечение') : L('Daño', 'Урон')} ${L('a nivel', 'на ур.')} ${espacio}${proy ? (pideAtaque ? ` (${L('por', 'за')} ${proy.nombre.replace(/s$/, '')})` : ` (${proy.n} ${proy.nombre})`) : ''}: ` : ''}{d}</button>)}
+            {dados.map((d, i) => <button key={d} className="btn" onClick={() => tirar(`${nombre}${nivel > 0 ? ` (${L('nivel', 'ур.')} ${espacio})` : ''} (${d})`, d, 'normal', 'combate', partesDe(i))}>🎲 {i === 0 && nivel > 0 ? `${cura && !pideAtaque && !pideSalvacion ? L('Curación', 'Лечение') : L('Daño', 'Урон')} ${L('a nivel', 'на ур.')} ${espacio}${proy ? (pideAtaque ? ` (${L('por', 'за')} ${proy.nombre.replace(/s$/, '')})` : ` (${proy.n} ${proy.nombre})`) : ''}: ` : ''}{d}</button>)}
             {uno && <button className="btn" onClick={() => tirar(`${nombre}: 1 ${proy!.nombre.replace(/s$/, '')}`, uno, 'normal', 'combate')}>🎲 {L(`1 ${proy!.nombre.replace(/s$/, '')}`, '1 шт.')}: {uno}</button>}
             {proy && <p className="nota pequena">{pideAtaque ? L(`Lanzas ${proy.n} ${proy.nombre}: haz una tirada de ataque por cada uno y tira el daño de los que acierten.`, `${proy.n}: совершай атаку за каждый и бросай урон за попавшие.`) : L(`${proy.n} ${proy.nombre}: tira todos juntos o de uno en uno si van a enemigos distintos.`, `${proy.n}: бросай все сразу или по одному, если цели разные.`)}</p>}
           </div>}

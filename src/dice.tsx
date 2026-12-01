@@ -17,14 +17,19 @@ export interface Tirada {
   critico?: 'exito' | 'fallo';
   hora: number;
   tipo?: TipoTirada;
+  /** Daño separado por tipo (Perforante 7, Fuego 4…), si la tirada lo trae. */
+  porTipo?: { tipo: string; total: number }[];
 }
+/** Parte de una tirada de daño con su tipo. */
+export interface ParteDano { formula: string; tipo: string }
 
 /** Quien quiera enterarse de cada tirada (el combate del máster apunta las de los enemigos). */
 const oyentes = new Set<(t: Tirada) => void>();
 export const escucharTiradas = (f: (t: Tirada) => void) => { oyentes.add(f); return () => { oyentes.delete(f); }; };
 
 interface Ctx {
-  tirar: (etiqueta: string, formula: string, modo?: Modo, tipo?: TipoTirada) => Tirada | null;
+  /** Con `partes`, cada parte se tira por separado y el resultado enseña el daño por tipo (la fórmula es la suma). */
+  tirar: (etiqueta: string, formula: string, modo?: Modo, tipo?: TipoTirada, partes?: ParteDano[]) => Tirada | null;
   /** `avisos`: motivos de ventaja/desventaja que se muestran antes de tirar. */
   tirarD20: (etiqueta: string, mod: number | string, avisos?: string[], alTirar?: (total: number) => void, tipo?: TipoTirada) => void;
   historial: Tirada[];
@@ -41,21 +46,32 @@ export function DiceProvider({ children }: { children: ReactNode }) {
   const [actual, setActual] = useState<Tirada | null>(null);
   const [pendiente, setPendiente] = useState<{ etiqueta: string; mod: number | string; avisos: string[]; alTirar?: (total: number) => void; tipo?: TipoTirada } | null>(null);
 
-  const tirar = useCallback((etiqueta: string, formula: string, modo: Modo = 'normal', tipo?: TipoTirada) => {
-    const f = parseFormula(formula);
-    if (!f) return null;
+  const tirar = useCallback((etiqueta: string, formula: string, modo: Modo = 'normal', tipo?: TipoTirada, partes?: ParteDano[]) => {
+    const lista = partes?.length ? partes.map((x) => ({ ...x, f: parseFormula(x.formula) })) : [{ formula, tipo: '', f: parseFormula(formula) }];
+    if (lista.some((x) => !x.f)) return null;
     const dados: Tirada['dados'] = [];
-    for (const g of f.dados) {
-      const n = Math.abs(g.n);
-      if (g.caras === 20 && n === 1 && modo !== 'normal') {
-        const a = d(20), b = d(20);
-        const keepA = modo === 'ventaja' ? a >= b : a <= b;
-        dados.push({ caras: 20, valor: a, descartado: !keepA }, { caras: 20, valor: b, descartado: keepA });
-      } else for (let i = 0; i < n; i++) dados.push({ caras: g.caras, valor: d(g.caras) * Math.sign(g.n) });
+    let modTotal = 0;
+    const porTipoMapa = new Map<string, number>();
+    for (const parte of lista) {
+      const f = parte.f!;
+      let suma = f.mod;
+      for (const g of f.dados) {
+        const n = Math.abs(g.n);
+        if (g.caras === 20 && n === 1 && modo !== 'normal') {
+          const a = d(20), b = d(20);
+          const keepA = modo === 'ventaja' ? a >= b : a <= b;
+          dados.push({ caras: 20, valor: a, descartado: !keepA }, { caras: 20, valor: b, descartado: keepA });
+          suma += keepA ? a : b;
+        } else for (let i = 0; i < n; i++) { const v = d(g.caras) * Math.sign(g.n); dados.push({ caras: g.caras, valor: v }); suma += v; }
+      }
+      modTotal += f.mod;
+      porTipoMapa.set(parte.tipo, (porTipoMapa.get(parte.tipo) ?? 0) + suma);
     }
+    const f = { mod: modTotal, dados: lista.flatMap((x) => x.f!.dados) };
     const total = dados.filter((x) => !x.descartado).reduce((s, x) => s + x.valor, 0) + f.mod;
+    const porTipo = partes?.length && partes.some((x) => x.tipo) ? [...porTipoMapa].map(([t, n]) => ({ tipo: t || L('Sin tipo', 'Без типа'), total: n })) : undefined;
     const d20 = dados.find((x) => x.caras === 20 && !x.descartado);
-    const t: Tirada = { id: ++contador, etiqueta, formula, dados, mod: f.mod, total, modo, hora: Date.now(), tipo,
+    const t: Tirada = { id: ++contador, etiqueta, formula, dados, mod: f.mod, total, modo, hora: Date.now(), tipo, porTipo,
       critico: d20 && f.dados.length === 1 ? (d20.valor === 20 ? 'exito' : d20.valor === 1 ? 'fallo' : undefined) : undefined };
     setHistorial((h) => [t, ...h].slice(0, 50));
     setActual(t);
@@ -113,6 +129,7 @@ function ResultadoTirada({ t, onClose }: { t: Tirada; onClose: () => void }) {
               {t.dados.map((x, i) => <span key={i} className={`chip-dado ${x.descartado ? 'descartado' : ''}`}>d{x.caras}: {x.valor}</span>)}
               {t.mod !== 0 && <span className="chip-dado mod">{conSigno(t.mod)}</span>}
             </div>
+            {t.porTipo && <div className="dano-por-tipo">{t.porTipo.map((x) => <span key={x.tipo}><strong>{x.total}</strong> {x.tipo.toLowerCase()}</span>)}</div>}
             {t.modo !== 'normal' && <div className="nota">{t.modo === 'ventaja' ? L('Con ventaja', 'С преимуществом') : L('Con desventaja', 'С помехой')}</div>}
             {t.critico === 'exito' && <div className="critico-texto">{L('¡CRÍTICO!', 'КРИТ!')}</div>}
             {t.critico === 'fallo' && <div className="critico-texto">{L('Pifia…', 'Провал…')}</div>}

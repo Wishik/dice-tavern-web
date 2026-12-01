@@ -14,6 +14,8 @@ export interface Potenciador {
   id: string; es: string; ru: string;
   /** Qué suma: al ataque (número) y/o al daño (fórmula, p. ej. «+2» o «+3d6»). */
   ataque?: number; dano?: string;
+  /** Tipo de daño de lo que suma, si no es el del arma (Radiante, Veneno…). */
+  tipo?: string;
   /** Solo para un golpe: se desactiva sola después de tirar el daño. Si no, dura hasta que la apagues. */
   unaVez?: boolean;
   /** Armas a las que se aplica. */
@@ -40,18 +42,18 @@ const DEFS: Record<string, Def> = {
     nota_es: 'Daño con armas de Fuerza. Se gasta 1 furia al encenderla.', nota_ru: 'Урон оружием на Силе. При включении тратится 1 ярость.' }) },
   golpeBrutal: { clase: 'Bárbaro', nivel: 9, crear: (p) => ({ es: 'Golpe brutal', ru: 'Жестокий удар', dano: p.nivel >= 17 ? '+2d10' : '+1d10', unaVez: true, nota_es: 'Con Ataque temerario.', nota_ru: 'С безрассудной атакой.' }) },
   frenesi: { clase: 'Bárbaro', subclase: 'Senda del berserker', nivel: 3, crear: (p, c) => ({ es: 'Frenesí', ru: 'Бешенство', dano: `+${parseInt(columna(c, p, 'Daño de furia').replace('+', ''), 10) || 2}d6`, unaVez: true, nota_es: 'Enfurecido + Ataque temerario, al primer objetivo.', nota_ru: 'В ярости + безрассудная атака, по первой цели.' }) },
-  furiaDivina: { clase: 'Bárbaro', subclase: 'Senda del fanático', nivel: 3, crear: (p) => ({ es: 'Furia divina', ru: 'Божественная ярость', dano: `+1d6+${Math.floor(p.nivel / 2)}`, unaVez: true, nota_es: 'Enfurecido, primera criatura a la que aciertes en el turno.', nota_ru: 'В ярости, первое попадание за ход.' }) },
+  furiaDivina: { clase: 'Bárbaro', subclase: 'Senda del fanático', nivel: 3, crear: (p) => ({ tipo: 'Necrótico o radiante', es: 'Furia divina', ru: 'Божественная ярость', dano: `+1d6+${Math.floor(p.nivel / 2)}`, unaVez: true, nota_es: 'Enfurecido, primera criatura a la que aciertes en el turno.', nota_ru: 'В ярости, первое попадание за ход.' }) },
   furtivo: { clase: 'Pícaro', crear: (p, c) => ({ es: 'Ataque furtivo', ru: 'Скрытая атака', dano: `+${columna(c, p, 'Ataque furtivo') || '1d6'}`, unaVez: true, armas: 'sutilODistancia', nota_es: '1 vez por turno, con ventaja o con un aliado al lado del objetivo.', nota_ru: '1 раз за ход, с преимуществом или если союзник рядом с целью.' }) },
   asesinar: { clase: 'Pícaro', subclase: 'Asesino', nivel: 3, crear: (p) => ({ es: 'Asesinar', ru: 'Убийство', dano: `+${p.nivel}`, unaVez: true, nota_es: 'Ataque furtivo en el primer asalto del combate.', nota_ru: 'Скрытая атака в первом раунде боя.' }) },
-  golpeDivino: { clase: 'Clérigo', nivel: 7, crear: (p) => ({ es: 'Golpe divino', ru: 'Божественный удар', dano: p.nivel >= 14 ? '+2d8' : '+1d8', unaVez: true, nota_es: '1 vez por turno, necrótico o radiante.', nota_ru: '1 раз за ход, некротический или излучение.' }) },
-  golpePrimordial: { clase: 'Druida', nivel: 7, crear: (p) => ({ es: 'Golpe primordial', ru: 'Первородный удар', dano: p.nivel >= 15 ? '+2d8' : '+1d8', unaVez: true, nota_es: 'Si elegiste Golpe primordial en Furia elemental.', nota_ru: 'Если выбран «Первородный удар» в «Стихийной ярости».' }) },
-  golpesRadiantes: { clase: 'Paladín', nivel: 11, crear: () => ({ es: 'Golpes radiantes', ru: 'Сияющие удары', dano: '+1d8', armas: 'cac', nota_es: 'Cada golpe cuerpo a cuerpo.', nota_ru: 'Каждый удар в ближнем бою.' }) },
+  golpeDivino: { clase: 'Clérigo', nivel: 7, crear: (p) => ({ tipo: 'Radiante o necrótico', es: 'Golpe divino', ru: 'Божественный удар', dano: p.nivel >= 14 ? '+2d8' : '+1d8', unaVez: true, nota_es: '1 vez por turno, necrótico o radiante.', nota_ru: '1 раз за ход, некротический или излучение.' }) },
+  golpePrimordial: { clase: 'Druida', nivel: 7, crear: (p) => ({ tipo: 'Elemental', es: 'Golpe primordial', ru: 'Первородный удар', dano: p.nivel >= 15 ? '+2d8' : '+1d8', unaVez: true, nota_es: 'Si elegiste Golpe primordial en Furia elemental.', nota_ru: 'Если выбран «Первородный удар» в «Стихийной ярости».' }) },
+  golpesRadiantes: { clase: 'Paladín', nivel: 11, crear: () => ({ tipo: 'Radiante', es: 'Golpes radiantes', ru: 'Сияющие удары', dano: '+1d8', armas: 'cac', nota_es: 'Cada golpe cuerpo a cuerpo.', nota_ru: 'Каждый удар в ближнем бою.' }) },
   presaCazador: { clase: 'Explorador', subclase: 'Cazador', nivel: 3, crear: () => ({ es: 'Asesino de colosos', ru: 'Убийца колоссов', dano: '+1d8', unaVez: true, nota_es: '1 vez por turno, si el objetivo no tiene todos sus PG.', nota_ru: '1 раз за ход, если у цели не полные хиты.' }) },
   golpePavoroso: { clase: 'Explorador', subclase: 'Acechador en la penumbra', nivel: 3, crear: () => ({ es: 'Golpe pavoroso', ru: 'Ужасающий удар', dano: '+2d6', unaVez: true, nota_es: 'Daño psíquico.', nota_ru: 'Психический урон.' }) },
   golpesPavorososFeerico: { clase: 'Explorador', subclase: 'Errante feérico', nivel: 3, crear: (p) => ({ es: 'Golpes pavorosos', ru: 'Ужасающие удары', dano: p.nivel >= 11 ? '+1d6' : '+1d4', unaVez: true, nota_es: 'Psíquico, 1 vez por turno por objetivo.', nota_ru: 'Психический, 1 раз за ход по цели.' }) },
   supremacia: { clase: 'Guerrero', subclase: 'Maestro del combate', nivel: 3, crear: (p) => ({ es: 'Dado de supremacía', ru: 'Кость превосходства', dano: `+1${porNivel(p.nivel, [[3, 'd8'], [10, 'd10'], [18, 'd12']])}`, unaVez: true, gasta: 'dadosSupremacia', nota_es: 'Maniobra que suma el dado al daño.', nota_ru: 'Манёвр, добавляющий кость к урону.' }) },
   // ---------- Razas
-  altosCielos: { rasgo: 'Poder de los Altos Cielos', crear: (p) => ({ es: 'Poder de los Altos Cielos', ru: 'Сила высших небес', dano: `+1${porNivel(p.nivel, [[1, 'd6'], [5, 'd8'], [11, 'd10'], [17, 'd12']])}`, nota_es: '1 minuto; todo el daño es radiante.', nota_ru: '1 минута; весь урон — излучение.' }) },
+  altosCielos: { rasgo: 'Poder de los Altos Cielos', crear: (p) => ({ tipo: 'Radiante', es: 'Poder de los Altos Cielos', ru: 'Сила высших небес', dano: `+1${porNivel(p.nivel, [[1, 'd6'], [5, 'd8'], [11, 'd10'], [17, 'd12']])}`, nota_es: '1 minuto; todo el daño es radiante.', nota_ru: '1 минута; весь урон — излучение.' }) },
   nueveInfiernos: { rasgo: 'Poder de los Nueve Infiernos', crear: (p) => ({ es: 'Poder de los Nueve Infiernos', ru: 'Сила Девяти Преисподних', dano: `+2${porNivel(p.nivel, [[1, 'd4'], [5, 'd6'], [11, 'd8'], [17, 'd10']])}`, nota_es: '1 minuto; daño necrótico o de fuego.', nota_ru: '1 минута; некротический урон или огонь.' }) },
   furiaColina: { rasgo: 'Furia de la Colina', crear: (p) => (pctPG(p) < 0.5 ? { es: 'Furia de la Colina', ru: 'Ярость холмов', dano: pctPG(p) < 0.25 ? '+3' : '+2', nota_es: 'Por estar por debajo de la mitad de PG.', nota_ru: 'Хитов меньше половины.' } : null) },
   tranceTrol: { razas: TROLES, crear: (p) => { const x = pctPG(p); return { es: 'Trance trol (Rabiar)', ru: 'Транс тролля (ярость)', dano: x > 0.75 ? '+1d4' : x >= 0.5 ? '+1d6' : x >= 0.25 ? '+1d8' : '+1d10', unaVez: true, gasta: 'trance', nota_es: 'Según tus PG actuales.', nota_ru: 'Зависит от текущих хитов.' }; } },
@@ -62,7 +64,7 @@ const DEFS: Record<string, Def> = {
   equipo: { rasgo: 'Trabajo en equipo', crear: () => ({ es: 'Trabajo en equipo', ru: 'Командная работа', ataque: 1, nota_es: 'Un aliado a 5 pies del objetivo.', nota_ru: 'Союзник в 5 фт от цели.' }) },
   jinetes: { rasgo: 'Pequeños Jinetes', crear: () => ({ es: 'Pequeños jinetes', ru: 'Маленькие всадники', ataque: 1, nota_es: 'Montando una criatura pequeña, lobo o huargo.', nota_ru: 'Верхом на маленьком существе, волке или варге.' }) },
   arremetida: { rasgo: 'Arremetida Brutal', crear: () => ({ es: 'Arremetida brutal', ru: 'Жестокий натиск', dano: '+1d6', unaVez: true, nota_es: 'Tras moverte 20 pies en carga.', nota_ru: 'После рывка на 20 фт.' }) },
-  venenos: { rasgo: 'Improvisador de Venenos', crear: () => ({ es: 'Arma envenenada', ru: 'Отравленное оружие', dano: '+1d4', unaVez: true, nota_es: 'Daño de veneno + TS de Constitución.', nota_ru: 'Урон ядом + спасбросок Телосложения.' }) },
+  venenos: { rasgo: 'Improvisador de Venenos', crear: () => ({ tipo: 'Veneno', es: 'Arma envenenada', ru: 'Отравленное оружие', dano: '+1d4', unaVez: true, nota_es: 'Daño de veneno + TS de Constitución.', nota_ru: 'Урон ядом + спасбросок Телосложения.' }) },
   golpePreciso: { rasgo: 'Golpe Preciso', crear: () => ({ es: 'Golpe preciso', ru: 'Точный удар', ataque: -1, dano: '+2', unaVez: true, armas: 'cac', nota_es: 'Cuerpo a cuerpo: −1 al ataque, +2 al daño.', nota_ru: 'Ближний бой: −1 к атаке, +2 к урону.' }) },
   iraControlada: { rasgo: 'Ira controlada', crear: () => ({ es: 'Ira controlada', ru: 'Сдержанный гнев', dano: '+2', unaVez: true, nota_es: 'Contra quien te acaba de dañar.', nota_ru: 'Против того, кто тебя только что ранил.' }) },
   // ---------- Dotes
@@ -114,6 +116,23 @@ export function aplicaArma(pt: Potenciador, it: Item, atr: 'FUE' | 'DES' | strin
 }
 
 /** Suma las fórmulas de daño extra: «1d8+3» + [«+3d6», «+2»] → «1d8+3+3d6+2». */
+const TIPOS_DANO = ['Ácido', 'Contundente', 'Cortante', 'Frío', 'Fuego', 'Fuerza', 'Necrótico', 'Perforante', 'Psíquico', 'Radiante', 'Relámpago', 'Trueno', 'Veneno'];
+const sinTilde = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+/** Tipo de daño que nombra un texto («fuego», «daño de frío», «Bendición radiante»…), o '' si no nombra ninguno. */
+export function tipoDeTexto(t: string): string {
+  const n = sinTilde(t);
+  const tt = TIPOS_DANO.find((x) => new RegExp(`\\b${sinTilde(x)}\\b`).test(n));
+  if (tt) return tt;
+  return /\brayo\b/.test(n) && /dano|daño|relampago/.test(n) ? 'Relámpago' : '';
+}
+/** Tipo de daño de un conjuro: el primero que dice «daño de X» (o «X» junto a «daño»). */
+export const tipoDanoConjuro = (texto: string) => { const m = texto.match(/da[ñn]o\s+(?:de\s+)?([a-záéíóúñ]+)/i); return (m && tipoDeTexto(m[1])) || ''; };
+/** Junta las partes de una tirada de daño por tipo (las que no dicen tipo van con `tipoBase`) y las compacta. */
+export function partesPorTipo(tipoBase: string, partes: { formula: string; tipo?: string }[]): { formula: string; tipo: string }[] {
+  const m = new Map<string, string[]>();
+  for (const x of partes) { if (!x.formula) continue; const t = x.tipo || tipoBase; m.set(t, [...(m.get(t) ?? []), /^[+-]/.test(x.formula) ? x.formula : `+${x.formula}`]); }
+  return [...m].map(([tipo, fs]) => ({ tipo, formula: compactarFormula(fs.join('')) })).filter((x) => x.formula !== '0');
+}
 export const sumarDano = (base: string, extras: string[]) => compactarFormula([base, ...extras.map((e) => (/^[+-]/.test(e) ? e : `+${e}`))].join(''));
 
 /**

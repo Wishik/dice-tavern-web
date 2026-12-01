@@ -1034,3 +1034,4 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .bonus-conjuros .tirada-arma { grid-template-columns: 1fr auto; }
 .valores-conjuro strong.con-bonus { color: #2e7d32; } .valores-conjuro strong.con-malus { color: var(--rojo); } .valores-conjuro strong.con-mixto { color: #d9730d; }
 .valores-conjuro-fila { display: flex; gap: 12px; flex-wrap: wrap; font-weight: 600; color: var(--tinta); } .valores-conjuro-fila .con-bonus { color: #2e7d32; } .valores-conjuro-fila .con-malus { color: var(--rojo); } .valores-conjuro-fila .con-mixto { color: #d9730d; }
+.dano-por-tipo { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin: 6px 0; font-size: 16px; color: var(--pergamino); } .dano-por-tipo strong { color: var(--oro-claro); font-size: 20px; }
