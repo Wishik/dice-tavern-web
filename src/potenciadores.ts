@@ -2,7 +2,7 @@ import { clasesDe, nivelTotal, vistaClase } from './multiclase';
 import { buscarClase } from './avisos';
 import type { Clase } from './data';
 import type { Item, Personaje } from './types';
-import { bonoCompetencia } from './rules';
+import { bonoCompetencia, compactarFormula } from './rules';
 import { RASGOS_FIJOS } from './fijos';
 import { recursosPersonaje } from './recursos';
 
@@ -114,7 +114,7 @@ export function aplicaArma(pt: Potenciador, it: Item, atr: 'FUE' | 'DES' | strin
 }
 
 /** Suma las fórmulas de daño extra: «1d8+3» + [«+3d6», «+2»] → «1d8+3+3d6+2». */
-export const sumarDano = (base: string, extras: string[]) => [base, ...extras.map((e) => (/^[+-]/.test(e) ? e : `+${e}`))].join('');
+export const sumarDano = (base: string, extras: string[]) => compactarFormula([base, ...extras.map((e) => (/^[+-]/.test(e) ? e : `+${e}`))].join(''));
 
 /**
  * Enciende o apaga un potenciador. Al encenderlo gasta 1 uso de su recurso si el personaje lo tiene;

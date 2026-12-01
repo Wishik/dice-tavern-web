@@ -4,7 +4,7 @@ import { dadosEquipo, dadosPropioArma } from '../bonosObjetos';
 import { useFicha } from './Ficha';
 import { BotonAnadir, Etiqueta, Numero, Seccion, Texto } from '../ui';
 import { useDados } from '../dice';
-import { CARACTERISTICA_CONJUROS, MAX_MUNICION, bonosManoEn, claseTemporal, mediaDado, temporalesEn, conDados, textoMod, esArmaMonje, ataqueConjuros, avisosTirada, bonoArma, cdConjuros, conSigno, parseFormula, usaMunicion } from '../rules';
+import { CARACTERISTICA_CONJUROS, MAX_MUNICION, textoBonos, bonosManoEn, claseTemporal, mediaDado, temporalesEn, conDados, textoMod, esArmaMonje, ataqueConjuros, avisosTirada, bonoArma, cdConjuros, conSigno, parseFormula, usaMunicion } from '../rules';
 import { ATRIBUTOS, NOMBRE_ATRIBUTO, type Atributo, type Item, type Personaje } from '../types';
 import { L, T, RU_ATRIBUTOS, RU_CLASES, RU_NOMBRE_ATRIBUTO } from '../i18n';
 import { tr } from '../ru';
@@ -59,7 +59,7 @@ export function TabCombate() {
   const manoNum = (x: Personaje, donde: string) => bonosManoEn(x, donde).reduce((s2, b) => s2 + (b.valor || 0), 0);
   const manoDados = (x: Personaje, donde: string) => bonosManoEn(x, donde).map((b) => b.dado).filter(Boolean) as string[];
   const colorMano = (donde: string, general: string) => claseTemporal([...bonosManoEn(p, donde).map((b) => (b.dado ? mediaDado(b.dado) : 0) + (b.valor || 0)), ...temporalesEn(p, general).filter((v) => v)]);
-  const textoBono = (donde: string) => { const l = bonosManoEn(p, donde); if (!l.length) return '＋'; const n = manoNum(p, donde); return [n ? conSigno(n) : '', ...manoDados(p, donde)].filter(Boolean).join(' ').replace(/^$/, '±0'); };
+  const textoBono = (donde: string) => (bonosManoEn(p, donde).length ? textoBonos(manoNum(p, donde), manoDados(p, donde)) : '＋');
   return (
     <div className="tab">
       <Seccion titulo="Ataques por turno">

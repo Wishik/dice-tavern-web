@@ -51,7 +51,20 @@ export function desgloseCar(p: Personaje, a: Atributo): LineaDesglose[] {
 export const modificador = (valor: number) => Math.floor((valor - 10) / 2);
 export const conSigno = (n: number) => (n >= 0 ? `+${n}` : `${n}`);
 /** Bonificador con dados de objetos: 3 y ['1d4'] → «+3+1d4» (para tirar y mostrar); sin dados, el número. */
-export const conDados = (n: number, dados: string[]): number | string => (dados.length ? `${conSigno(n)}${dados.map((d) => (d.startsWith('-') ? d : `+${d.replace(/^\+/, '')}`)).join('')}` : n);
+export const conDados = (n: number, dados: string[]): number | string => (dados.length ? compactarFormula(`${conSigno(n)}${dados.map((d) => (d.startsWith('-') ? d : `+${d.replace(/^\+/, '')}`)).join('')}`, true) : n);
+/** Texto de unos bonus a mano: «+1 +2d4», o «+1d6» si no hay número. */
+export const textoBonos = (n: number, dados: string[]) => { if (!dados.length) return conSigno(n); const f = String(conDados(n, dados)); return textoMod(n ? f : f.replace(/^[+-]0/, '')); };
+/** Junta los dados iguales y los números: «1d4+3+1d6+1d4-1» → «2d4+1d6+2». Con `modPrimero`, el número va delante («+5+2d4»). Si no se entiende, la deja igual. */
+export function compactarFormula(f: string, modPrimero = false): string {
+  const r = parseFormula(f);
+  if (!r) return f;
+  const caras = new Map<number, number>();
+  for (const d of r.dados) caras.set(d.caras, (caras.get(d.caras) ?? 0) + d.n);
+  const partes = [...caras].filter(([, n]) => n).map(([c, n]) => `${n < 0 ? '-' : '+'}${Math.abs(n)}d${c}`);
+  if (modPrimero) return `${conSigno(r.mod)}${partes.join('')}`;
+  const txt = `${partes.join('')}${r.mod ? conSigno(r.mod) : ''}`.replace(/^\+/, '');
+  return txt || '0';
+}
 export const textoMod = (m: number | string) => (typeof m === 'number' ? conSigno(m) : m.replace(/\+/g, ' +').replace(/-/g, ' -').trim());
 
 /** Bonificador por competencia según nivel (1-4: +2, 5-8: +3, 9-12: +4, 13-16: +5, 17+: +6). */

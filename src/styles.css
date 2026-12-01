@@ -1030,3 +1030,6 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .bonos-propios li.con-dados > .btn.icono { grid-column: 2; grid-row: 1; }
 .bono-dados .tipo-bono { width: 96px; }
 .mas-bono { font-weight: 700; color: var(--tinta-suave); }
+
+.bonus-conjuros .tirada-arma { grid-template-columns: 1fr auto; }
+.valores-conjuro strong.con-bonus { color: #2e7d32; } .valores-conjuro strong.con-malus { color: var(--rojo); } .valores-conjuro strong.con-mixto { color: #d9730d; }

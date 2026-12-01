@@ -35,8 +35,17 @@ describe('potenciadores', () => {
     expect(aplicaArma(f, arma('Sutil, Ligera'), 'DES', false)).toBe(true);
     expect(aplicaArma(f, arma('Pesada'), 'FUE', false)).toBe(false);
     alternarPotenciador(p, f, picaro);
-    expect(sumarDano('1d6+3', ['+3d6'])).toBe('1d6+3+3d6');
+    expect(sumarDano('1d6+3', ['+3d6'])).toBe('4d6+3');
     apagarDeUnGolpe(p, [f]);
     expect(p.potenciadores).toEqual([]);
+  });
+});
+
+describe('fórmulas compactas', () => {
+  it('junta dados iguales y números', async () => {
+    const { compactarFormula, conDados } = await import('../rules');
+    expect(compactarFormula('1d4+3+1d6+1d4-1')).toBe('2d4+1d6+2');
+    expect(compactarFormula('1d8+2-1d8')).toBe('2');
+    expect(conDados(5, ['+1d4', '1d4', '-1d6'])).toBe('+5+2d4-1d6');
   });
 });

@@ -2,7 +2,7 @@ import { dadosEn } from '../bonos';
 import { useFicha } from './Ficha';
 import { Check, PuntoRojo, Seccion } from '../ui';
 import { useDados } from '../dice';
-import { HABILIDADES, avisosTirada, bonosManoEn, claseTemporal, temporalesEn, conDados, conSigno, textoMod, desgloseHabilidad, desgloseSalvacion, idHabilidad, valorHabilidad, valorSalvacion } from '../rules';
+import { HABILIDADES, avisosTirada, textoBonos, bonosManoEn, claseTemporal, temporalesEn, conDados, conSigno, textoMod, desgloseHabilidad, desgloseSalvacion, idHabilidad, valorHabilidad, valorSalvacion } from '../rules';
 import { ModalDesglose } from './Desglose';
 import { ATRIBUTOS, NOMBRE_ATRIBUTO, type Atributo } from '../types';
 import { buscarClase } from '../avisos';
@@ -21,7 +21,7 @@ function BotonBonus({ donde }: { donde: string }) {
   const l = bonosManoEn(p, donde);
   const suma = l.reduce((s, b) => s + (b.valor || 0), 0);
   const dd = l.map((b) => b.dado).filter(Boolean) as string[];
-  const texto = [suma || !dd.length ? conSigno(suma) : '', ...dd].filter(Boolean).join(' ');
+  const texto = textoBonos(suma, dd);
   return <button type="button" className={`bonus-mano ${l.length ? 'con' : ''} ${claseTemporal(temporalesEn(p, donde).slice(0, l.length))}`} onClick={() => abrir(donde)} title={L('De dónde sale y bonus a mano', 'Откуда и свои бонусы')}>{l.length ? texto : '＋'}</button>;
 }
 
