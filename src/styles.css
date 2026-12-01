@@ -1008,3 +1008,6 @@ fieldset.bloq:disabled .car-valor { color: var(--tinta, #2a1d12); -webkit-text-f
 @media (max-width: 539px) { .fila-3-tarjetas > :last-child:nth-child(3) { grid-column: 1 / -1; } }
 .tab > .vacio { color: #c9b38e; }
 select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed; opacity: 1; }
+.numero-signo { display: inline-flex; align-items: stretch; gap: 4px; min-width: 0; }
+.numero-signo > .campo { flex: 1; min-width: 0; }
+.numero-signo > .signo { flex: none; width: 34px; padding: 0; font-size: 18px; }

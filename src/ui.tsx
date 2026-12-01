@@ -118,7 +118,9 @@ export function Numero({ valor, set, min, max, className = '', ancho }: { valor:
   const [txt, setTxt] = useState(String(valor ?? 0));
   const foco = useRef(false);
   useEffect(() => { if (!foco.current) setTxt(String(valor ?? 0)); }, [valor]);
-  return (
+  const lim = (n: number) => Math.max(min ?? -99999, Math.min(max ?? 99999, n));
+  // El teclado numérico del iPhone no tiene «−»: si el número puede ser negativo, un botón ± le cambia el signo.
+  const input = (
     <input className={`campo numero ${className}`} inputMode="numeric" value={txt} style={ancho ? { width: ancho } : undefined}
       onFocus={(e) => { foco.current = true; e.target.select(); }}
       onBlur={() => { foco.current = false; setTxt(String(valor ?? 0)); }}
@@ -128,6 +130,14 @@ export function Numero({ valor, set, min, max, className = '', ancho }: { valor:
         if (!isNaN(n)) set(Math.max(min ?? -99999, Math.min(max ?? 99999, n)));
         else if (e.target.value === '') set(min && min > 0 ? min : 0);
       }} />
+  );
+  if ((min ?? -1) >= 0) return input;
+  return (
+    <span className="numero-signo">
+      {input}
+      <button type="button" className="btn icono signo" title={tr('Cambiar el signo (+/−)')} onMouseDown={(e) => e.preventDefault()}
+        onClick={() => { const n = lim(-(valor ?? 0)); set(n); setTxt(String(n)); }}>±</button>
+    </span>
   );
 }
 
