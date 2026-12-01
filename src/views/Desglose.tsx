@@ -4,9 +4,14 @@ import { BotonAnadir, Modal, Numero } from '../ui';
 import { conSigno, uid, type LineaDesglose } from '../rules';
 import { TIPOS_DANO } from '../potenciadores';
 import type { Personaje } from '../types';
+import { filtroVacio, type FiltroConjuro } from '../bonos';
 import { L } from '../i18n';
 
 const CARAS = ['4', '6', '8', '10', '12', '20', '100'];
+/** Opciones de «Se aplica a» de los bonus de conjuros. «Daño» = cualquier conjuro que haga daño. */
+export const TIPOS_CONJURO = ['Daño', 'Curación', ...TIPOS_DANO.filter((t) => t !== 'Verdadero')];
+export const ESCUELAS = ['Abjuración', 'Adivinación', 'Conjuración', 'Encantamiento', 'Evocación', 'Ilusionismo', 'Nigromancia', 'Transmutación'];
+export const CLASES_MAGIA = ['Bardo', 'Brujo', 'Clérigo', 'Druida', 'Explorador', 'Hechicero', 'Mago', 'Paladín', 'Guerrero', 'Pícaro'];
 
 /** Cada número con su origen (los puestos a mano, en cursiva). */
 export function ListaDesglose({ lineas }: { lineas: LineaDesglose[] }) {
@@ -19,7 +24,7 @@ export function ListaDesglose({ lineas }: { lineas: LineaDesglose[] }) {
 
 /** Desglose de un número (CA, característica, habilidad, salvación) con bonus a mano.
  *  Se edita un borrador: solo «Guardar» lo guarda; cerrar (✕, fuera o Esc) lo descarta. */
-export function ModalDesglose({ donde, titulo, calcular, onClose, nota, conSignoTotal, base, dados, textoTotal, tiposDano, unUso, unUsoPorDefecto }: {
+export function ModalDesglose({ donde, titulo, calcular, onClose, nota, conSignoTotal, base, dados, textoTotal, tiposDano, unUso, unUsoPorDefecto, filtroConjuro }: {
   donde: string; titulo: string; onClose: () => void; nota?: string; conSignoTotal?: boolean;
   /** Deja poner un dado (+1d4, −1d6…) en vez de un número. */
   dados?: boolean;
@@ -29,6 +34,8 @@ export function ModalDesglose({ donde, titulo, calcular, onClose, nota, conSigno
   unUso?: boolean;
   /** Los bonus nuevos vienen ya marcados como «solo una tirada». */
   unUsoPorDefecto?: boolean;
+  /** Bonus de conjuros: cada uno puede valer solo para ciertos tipos de daño, escuelas o clases. */
+  filtroConjuro?: boolean;
   /** Texto del total en el título (p. ej. «+5 +1d4»); si no, el número. */
   textoTotal?: (p: Personaje) => string;
   /** Puntuación base editable (características): también va al borrador. */
@@ -41,7 +48,8 @@ export function ModalDesglose({ donde, titulo, calcular, onClose, nota, conSigno
   const prev: Personaje = { ...p, bonosExtra: [...(p.bonosExtra ?? []).filter((b) => b.donde !== donde), ...borr] };
   if (base) base.aplicar(prev, baseBorr);
   const { lineas, total } = calcular(prev);
-  const cambiar = (id: string, c: Partial<{ origen: string; valor: number; dado: string | undefined; tipoDano: string | undefined; unUso: boolean }>) => setBorr((l) => l.map((b) => (b.id === id ? { ...b, ...c } : b)));
+  const [filtroAbierto, setFiltroAbierto] = useState<string | null>(null);
+  const cambiar = (id: string, c: Partial<{ origen: string; valor: number; dado: string | undefined; tipoDano: string | undefined; unUso: boolean; filtro: FiltroConjuro | undefined }>) => setBorr((l) => l.map((b) => (b.id === id ? { ...b, ...c } : b)));
   const guardar = () => {
     upd((x) => { if (base && baseBorr !== base.valor) base.aplicar(x, baseBorr); x.bonosExtra = [...(x.bonosExtra ?? []).filter((b) => b.donde !== donde), ...borr.filter((b) => b.valor !== 0 || b.dado || b.origen.trim()).map((b) => ({ ...b, origen: b.origen.trim() || L('Bonus', 'Бонус') }))]; });
     onClose();
@@ -78,6 +86,29 @@ export function ModalDesglose({ donde, titulo, calcular, onClose, nota, conSigno
               </div>;
             })() : <Numero valor={b.valor} min={-30} max={30} ancho={64} set={(n) => cambiar(b.id, { valor: n })} />}
             <button className="btn icono" title={L('Quitar', 'Убрать')} onClick={() => setBorr((l) => l.filter((y) => y.id !== b.id))}>✕</button>
+            {filtroConjuro && (() => {
+              const f = b.filtro ?? {};
+              const resumen = filtroVacio(f) ? L('Todos los conjuros', 'Все заклинания') : [f.tipos?.join(' o '), f.escuelas?.join(' o '), f.clases?.join(' o ')].filter(Boolean).join(' + ');
+              const alternar = (k: keyof FiltroConjuro, v: string) => {
+                const l = f[k] ?? [];
+                const n = { ...f, [k]: l.includes(v) ? l.filter((x) => x !== v) : [...l, v] };
+                cambiar(b.id, { filtro: filtroVacio(n) ? undefined : n });
+              };
+              const grupo = (k: keyof FiltroConjuro, titulo: string, ops: string[]) => (
+                <div className="filtro-grupo"><small>{titulo}</small>
+                  <div className="chips">{ops.map((o) => <button key={o} type="button" className={`chip ${f[k]?.includes(o) ? 'activo' : ''}`} onClick={() => alternar(k, o)}>{o}</button>)}</div>
+                </div>
+              );
+              return <div className="filtro-conjuro">
+                <button type="button" className="btn enlace pequeno" onClick={() => setFiltroAbierto(filtroAbierto === b.id ? null : b.id)}>🎯 {L('Se aplica a', 'Действует на')}: <strong>{resumen}</strong> {filtroAbierto === b.id ? '▴' : '▾'}</button>
+                {filtroAbierto === b.id && <>
+                  <p className="nota pequena">{L('Sin marcar nada vale para todos. Si marcas varios del mismo apartado, vale cualquiera (fuego o frío); si marcas de apartados distintos, tiene que cumplir todos (fuego y Brujo).', 'Если ничего не отмечено — на все. Внутри раздела — любое из отмеченных; между разделами — все условия.')}</p>
+                  {grupo('tipos', L('Tipo de conjuro', 'Тип заклинания'), TIPOS_CONJURO)}
+                  {grupo('escuelas', L('Escuela', 'Школа'), ESCUELAS)}
+                  {grupo('clases', L('Clase', 'Класс'), CLASES_MAGIA)}
+                </>}
+              </div>;
+            })()}
             {unUso && <label className="check-un-uso"><input type="checkbox" checked={!!b.unUso} onChange={(e) => cambiar(b.id, { unUso: e.target.checked })} /> {L('Quitar después de tirar (solo una tirada)', 'Убрать после броска (на один бросок)')}</label>}
           </li>
         ))}

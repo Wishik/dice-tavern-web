@@ -1,6 +1,6 @@
 import { ajustarMulticlase, asignarNivel, clasesDe, conSubclase, nivelEn, nivelTotal } from './multiclase';
 import type { Atributo, Item, Moneda, Personaje } from './types';
-import { ventajaIniciativa, ventajasRasgos, bonoAtaqueArma, bonoAtaqueConjuro, bonoCdConjuro, bonoFuerzaCarga, bonoHabilidad, bonoPrueba, bonoSalvacion, bonosCA, bonosActivos, lineasBonos } from './bonos';
+import { ventajaIniciativa, ventajasRasgos, bonoAtaqueArma, bonoAtaqueConjuro, bonoCdConjuro, bonoFuerzaCarga, bonoHabilidad, bonoPrueba, bonoSalvacion, bonosCA, bonosActivos, lineasBonos, aplicaFiltro, type InfoConjuro } from './bonos';
 import { NOMBRE_ATRIBUTO } from './types';
 import { bonoPropioArma, bonosEquipoEn, sumaEquipo } from './bonosObjetos';
 import { L, T, RU_NOMBRE_ATRIBUTO } from './i18n';
@@ -107,8 +107,10 @@ export function idHabilidad(nombre: string): string | undefined {
 
 /** Bonus puestos a mano en un sitio (`hab:sigilo`, `salv:FUE`, `CA`, `FUE`...). */
 /** Quita los bonus a mano «solo para una tirada» de esos sitios (después de tirar). */
-export function gastarUnUso(p: Personaje, dondes: string[]) {
-  if (p.bonosExtra?.some((b) => b.unUso && dondes.includes(b.donde))) p.bonosExtra = p.bonosExtra.filter((b) => !(b.unUso && dondes.includes(b.donde)));
+/** Quita los bonus «solo una tirada» de esos sitios (en conjuros, solo los que valían para ese conjuro). */
+export function gastarUnUso(p: Personaje, dondes: string[], info?: InfoConjuro) {
+  const usa = (b: NonNullable<Personaje['bonosExtra']>[number]) => b.unUso && dondes.includes(b.donde) && (!info || aplicaFiltro(b.filtro, info));
+  if (p.bonosExtra?.some(usa)) p.bonosExtra = p.bonosExtra.filter((b) => !usa(b));
 }
 export const bonosManoEn = (p: Personaje, donde: string) => (p.bonosExtra ?? []).filter((b) => b.donde === donde);
 /** Color de lo temporal: verde si en total sube, rojo si baja, naranja si hay subidas y bajadas que se compensan. */
@@ -122,7 +124,7 @@ export function claseTemporal(vals: number[]): '' | 'con-bonus' | 'con-malus' | 
 /** Valor medio con signo de un dado («1d4» → 2.5, «-1d6» → −3.5), para el color. */
 export const mediaDado = (d: string) => { const m = d.match(/^([+-]?)(\d*)d(\d+)$/); return m ? (m[1] === '-' ? -1 : 1) * (parseInt(m[2] || '1', 10) * (parseInt(m[3], 10) + 1)) / 2 : 0; };
 /** Valores temporales de una tirada o casilla: bonus a mano y objetos equipados. */
-export const temporalesEn = (p: Personaje, donde: string) => [...bonosManoEn(p, donde).map((b) => (b.valor || 0) + (b.dado ? mediaDado(b.dado) : 0)), ...bonosEquipoEn(p, donde).map((b) => b.valor)];
+export const temporalesEn = (p: Personaje, donde: string, info?: InfoConjuro) => [...bonosManoEn(p, donde).filter((b) => !donde.startsWith('conj:') || aplicaFiltro(b.filtro, info)).map((b) => (b.valor || 0) + (b.dado ? mediaDado(b.dado) : 0)), ...bonosEquipoEn(p, donde).map((b) => b.valor)];
 /** Temporales de una característica: bonus a mano, objetos y efectos del máster. */
 export const temporalesCar = (p: Personaje, a: Atributo) => [...temporalesEn(p, a), ...(p.efectosCar ?? []).filter((e) => e.atributo === a).map((e) => e.valor)];
 /** Mejoras de los objetos equipados (no se editan aquí: se cambian en el objeto). */

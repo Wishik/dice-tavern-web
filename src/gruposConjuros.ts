@@ -4,7 +4,7 @@ import { CARACTERISTICA_CONJUROS, bonoCompetencia, car, modificador } from './ru
 import { nivelTotal } from './multiclase';
 import { FUENTES, type Fuente } from './conjurosRasgos';
 import { claseDeConjuro } from './avisos';
-import { bonoAtaqueConjuro, bonoCdConjuro } from './bonos';
+import { bonoAtaqueConjuro, bonoCdConjuro, type InfoConjuro } from './bonos';
 
 /**
  * Los conjuros se agrupan por su origen: uno por clase (los que cuentan para su límite) y, en «Otros conjuros»,
@@ -79,8 +79,8 @@ export function fijarAtributoGrupo(x: Personaje, g: GrupoConjuros, a: Atributo |
   x.caracteristicaGrupos = m;
 }
 
-export const cdCon = (p: Personaje, a: Atributo | '') => (a ? 8 + bonoCompetencia(nivelTotal(p)) + modificador(car(p, a)) + bonoCdConjuro(p) : null);
-export const ataqueCon = (p: Personaje, a: Atributo | '') => (a ? bonoCompetencia(nivelTotal(p)) + modificador(car(p, a)) + bonoAtaqueConjuro(p) : null);
+export const cdCon = (p: Personaje, a: Atributo | '', info?: InfoConjuro) => (a ? 8 + bonoCompetencia(nivelTotal(p)) + modificador(car(p, a)) + bonoCdConjuro(p, info) : null);
+export const ataqueCon = (p: Personaje, a: Atributo | '', info?: InfoConjuro) => (a ? bonoCompetencia(nivelTotal(p)) + modificador(car(p, a)) + bonoAtaqueConjuro(p, info) : null);
 
 const ORDEN: TipoGrupo[] = ['raza', 'subclase', 'invocacion', 'lista', 'dote', 'otros'];
 /** Grupos de «Otros conjuros» que tienen algún conjuro, en orden: raciales, los de cada clase (subclase, invocaciones, su lista), dotes, otros. */

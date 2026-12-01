@@ -1040,3 +1040,12 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .bonos-propios .check-un-uso input { width: 20px; height: 20px; accent-color: var(--oro); }
 .bonos-propios li { padding-bottom: 6px; border-bottom: 1px dashed #c9ad7a; }
 .bonos-propios li.con-dados > .check-un-uso { grid-row: 3; }
+/* Bonus de conjuros: «Se aplica a» */
+.bonos-propios .filtro-conjuro { grid-column: 1 / -1; width: 100%; }
+.filtro-conjuro .filtro-grupo { margin: 6px 0; }
+.filtro-conjuro .filtro-grupo small { display: block; opacity: .75; margin-bottom: 3px; }
+.filtro-conjuro .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.filtro-conjuro .chip { font-size: .8rem; padding: 3px 8px; }
+.etq-fijo { font-weight: 600; color: var(--acento, #8a5a00); }
+.bonos-propios li.con-dados > .filtro-conjuro { grid-row: 4; }
+.filtro-conjuro > .btn.enlace { color: #6b3f12; text-align: left; }

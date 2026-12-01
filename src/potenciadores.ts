@@ -127,6 +127,8 @@ export function tipoDeTexto(t: string): string {
 }
 /** Tipo de daño de un conjuro: el primero que dice «daño de X» (o «X» junto a «daño»). */
 export const tipoDanoConjuro = (texto: string) => { const m = texto.match(/da[ñn]o\s+(?:de\s+)?([a-záéíóúñ]+)/i); return (m && tipoDeTexto(m[1])) || ''; };
+/** Todos los tipos de daño que nombra un conjuro («daño de fuego», «daño radiante»…). */
+export const tiposDanoConjuro = (texto: string) => [...new Set([...texto.matchAll(/da[ñn]o\s+(?:de\s+)?([a-záéíóúñ]+)/gi)].map((m) => tipoDeTexto(m[1])).filter(Boolean))];
 /** Junta las partes de una tirada de daño por tipo (las que no dicen tipo van con `tipoBase`) y las compacta. */
 export function partesPorTipo(tipoBase: string, partes: { formula: string; tipo?: string }[]): { formula: string; tipo: string }[] {
   const m = new Map<string, string[]>();
