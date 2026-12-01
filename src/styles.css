@@ -213,7 +213,7 @@ select.campo { appearance: none; background-image: linear-gradient(45deg, transp
 .dg > span { white-space: nowrap; }
 .dg:has(.dado-pequeno + .dado-pequeno) .dado-pequeno { min-width: 0; padding: 8px 10px; font-size: 18px; }
 .dado-pequeno { font-size: 20px; min-width: 60px; }
-.rejilla-caracteristicas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.rejilla-caracteristicas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px 12px; }
 @media (min-width: 720px) { .rejilla-caracteristicas { grid-template-columns: repeat(6, 1fr); } }
 .caracteristica {
   background: linear-gradient(180deg, var(--pergamino), var(--pergamino-2)); color: var(--tinta); border-radius: 14px; padding: 8px 8px 0;
@@ -225,7 +225,7 @@ select.campo { appearance: none; background-image: linear-gradient(45deg, transp
   margin: 2px 0 -14px; width: 46px; height: 46px; border-radius: 50%; border: 3px solid #3a2717; background: #fbf3e0;
   font-weight: 700; font-size: 18px; color: var(--tinta); box-shadow: 0 2px 6px rgba(0,0,0,.3);
 }
-.rejilla-caracteristicas + .nota { margin-top: 16px; color: #bfa884; }
+.rejilla-caracteristicas + .nota { margin-top: 28px; color: #bfa884; }
 .valor-grande { display: block; width: 100%; font-size: 30px; font-weight: 700; text-align: center; background: none; border: none; color: var(--tinta); }
 .campo.valor-grande { background: rgba(255,255,255,.4); }
 .tirable { cursor: pointer; border-radius: 10px; }
@@ -994,3 +994,16 @@ fieldset.bloq:disabled .car-valor { color: var(--tinta, #2a1d12); -webkit-text-f
 .comp-auto { opacity: .6; }
 .nivel-pasos { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-right: 8px; }
 .nivel-pasos strong { font-size: 1.2em; min-width: 2ch; text-align: center; }
+
+/* En filas de dos o más campos, si una etiqueta ocupa dos líneas, los campos siguen alineados abajo. */
+.rejilla-campos > .etiqueta > span, .fila-2 > .etiqueta > span, .fila-3 > .etiqueta > span { margin-bottom: auto; }
+/* Notas: el micrófono no tapa el texto del cuaderno. */
+.con-voz > .campo.cuaderno { padding-right: 46px; }
+/* Botón de añadir suelto sobre el fondo oscuro (p. ej. Monturas): que se vea como los demás. */
+.tab > .btn.anadir { background: var(--pergamino, #f3e6c8); color: var(--tinta); border-color: #a3865a; }
+/* Nivel con − y +: un solo control, como los contadores. */
+.nivel-pasos { border: 1px solid #a3865a; border-radius: 10px; background: rgba(255,255,255,.4); margin-right: 0; min-height: 42px; padding: 0 2px; gap: 0; }
+.nivel-pasos .btn { border: none; background: none; box-shadow: none; min-width: 34px; padding: 0; font-size: 20px; }
+/* En móvil, si una fila de 3 tarjetas queda con una sola abajo, ocupa todo el ancho. */
+@media (max-width: 539px) { .fila-3-tarjetas > :last-child:nth-child(3) { grid-column: 1 / -1; } }
+.tab > .vacio { color: #c9b38e; }

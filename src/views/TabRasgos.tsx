@@ -80,7 +80,7 @@ export function TabRasgos() {
               }
               const op = opcionesMejora(d);
               const m = mejoraDe(d);
-              return <li key={i} className={op ? 'con-mejora' : ''}><button onClick={() => setEditar({ lista: 'dotes', i, e: d })}><strong>{td(d.nombre)}</strong><small className="fuente-dote">{fuenteDote(d, tras?.nombre, tras?.dotes)}</small><span>{td(d.texto).slice(0, 120)}{d.texto.length > 120 ? '…' : ''}</span></button>
+              return <li key={i} className={op ? 'con-mejora' : ''}><button onClick={() => setEditar({ lista: 'dotes', i, e: d })}><strong>{td(d.nombre)}</strong><small className="fuente-dote">{fuenteDote(d, tras?.nombre, tras?.dotes)}</small><span>{td(d.texto ?? '').slice(0, 120)}{(d.texto ?? '').length > 120 ? '…' : ''}</span></button>
                 {op && (mejoraPendiente(d)
                   ? <button className="btn enlace pequeno mejora-dote falta" onClick={() => setMejoraDote(i)}>⚠ {L('Elige a qué característica va el +1', 'Выбери характеристику для +1')}{op.cantidad > 1 ? ' (×2)' : ''}</button>
                   : <span className="nota pequena mejora-dote">📈 {[...new Set(m)].map((a) => `+${m.filter((x) => x === a).length} ${a}`).join(', ')}</span>)}
@@ -107,7 +107,7 @@ export function TabRasgos() {
       )}
 
       {porClase.map(({ c, datos, sub, lista }) => (
-        <Seccion key={c.clase} titulo={`${L(`Rasgos de ${datos!.nombre}`, `Умения: ${T(RU_CLASES, datos!.nombre)}`)}${porClase.length > 1 ? ` ${c.nivel}` : ''}${sub ? ` · ${td(sub.nombre)}` : ''}`}>
+        <Seccion key={c.clase} titulo={sub ? `${T(RU_CLASES, datos!.nombre)} ${c.nivel} · ${td(sub.nombre)}` : `${L(`Rasgos de ${datos!.nombre}`, `Умения: ${T(RU_CLASES, datos!.nombre)}`)}${porClase.length > 1 ? ` ${c.nivel}` : ''}`}>
           <ul className="lista-rasgos">
             {lista.map((r, i) => <li key={i}><button onClick={() => setVer({ titulo: r.nombre, texto: [r.texto, ...r.elegidos.map((x) => `■ ${x.nombre}${x.texto ? `\n${x.texto}` : ''}`)].join('\n\n') })}>
               <strong>{td(r.nombre)}</strong><small>{L('Nivel', 'Уровень')} {r.niveles.join(' / ')}</small>
