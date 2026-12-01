@@ -61,6 +61,18 @@ export function TabMagia() {
               {c.base && <small>{L('Propio, basado en', 'Своё, на основе')} {td(c.base)}</small>}
               {c.origen && <small className="origen-conjuro">✨ {origenTexto(c.origen)}</small>}
               {d && <small>{td(d.escuela)} · {td(d.tiempo)} · {td(d.alcance)}{/concentración/i.test(d.duracion) ? L(' · Conc.', ' · Конц.') : ''}</small>}
+              {(() => {
+                // Ataque y CD de este conjuro (según la característica de su grupo), solo si los pide.
+                const txt = (d?.descripcion ?? c.descripcion ?? '').split('\n■')[0];
+                const a = atrDe(c);
+                const at = /tirada de ataque|ataque de conjuro/i.test(txt) ? ataqueCon(p, a) : null;
+                const cd = /tirada de salvaci[oó]n/i.test(txt) ? cdCon(p, a) : null;
+                if (at === null && cd === null) return null;
+                return <small className="valores-conjuro-fila">
+                  {at !== null && <span className={claseTemporal(temporalesEn(p, 'conj:atq'))}>🎯 {L('Ataque', 'Атака')} {textoMod(conDados(at, dadosAtaqueConjuro(p)))}</span>}
+                  {cd !== null && <span className={claseTemporal(temporalesEn(p, 'conj:cd'))}>🛡️ {L('CD', 'Сл')} {cd}</span>}
+                </small>;
+              })()}
             </button>
           </li>
         );
@@ -85,8 +97,6 @@ export function TabMagia() {
   const CabeceraGrupo = ({ g }: { g: GrupoConjuros }) => {
     const auto = atributoAuto(p, g, nombresLanzadoras, razas);
     const mano = g.tipo === 'clase' && g.clase === p.clase ? p.conjuroCaracteristica : p.caracteristicaGrupos?.[g.id] ?? '';
-    const a = mano || auto;
-    const at = ataqueCon(p, a), cd = cdCon(p, a);
     return (
       <div className="cabecera-grupo">
         <Etiqueta texto="Característica de conjuro">
@@ -95,10 +105,6 @@ export function TabMagia() {
             {ATRIBUTOS.map((k) => <option key={k} value={k}>{T(RU_NOMBRE_ATRIBUTO, NOMBRE_ATRIBUTO[k])}</option>)}
           </select>
         </Etiqueta>
-        <div className="valores-conjuro">
-          <div><small>{L('Ataque', 'Атака')}</small>{at !== null ? <button className={`lt-valor ${claseTemporal(temporalesEn(p, 'conj:atq'))}`} onClick={() => tirarD20(L('Ataque de conjuro', 'Атака заклинанием'), conDados(at, dadosAtaqueConjuro(p)), [], undefined, 'combate')}>{textoMod(conDados(at, dadosAtaqueConjuro(p)))}</button> : <strong>—</strong>}</div>
-          <div><small>{L('CD', 'Сл')}</small><strong className={claseTemporal(temporalesEn(p, 'conj:cd'))}>{cd ?? '—'}</strong></div>
-        </div>
       </div>
     );
   };
