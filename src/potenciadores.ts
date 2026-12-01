@@ -116,7 +116,7 @@ export function aplicaArma(pt: Potenciador, it: Item, atr: 'FUE' | 'DES' | strin
 }
 
 /** Suma las fórmulas de daño extra: «1d8+3» + [«+3d6», «+2»] → «1d8+3+3d6+2». */
-const TIPOS_DANO = ['Ácido', 'Contundente', 'Cortante', 'Frío', 'Fuego', 'Fuerza', 'Necrótico', 'Perforante', 'Psíquico', 'Radiante', 'Relámpago', 'Trueno', 'Veneno'];
+export const TIPOS_DANO = ['Ácido', 'Contundente', 'Cortante', 'Frío', 'Fuego', 'Fuerza', 'Necrótico', 'Perforante', 'Psíquico', 'Radiante', 'Relámpago', 'Trueno', 'Veneno', 'Verdadero'];
 const sinTilde = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 /** Tipo de daño que nombra un texto («fuego», «daño de frío», «Bendición radiante»…), o '' si no nombra ninguno. */
 export function tipoDeTexto(t: string): string {
@@ -133,6 +133,9 @@ export function partesPorTipo(tipoBase: string, partes: { formula: string; tipo?
   for (const x of partes) { if (!x.formula) continue; const t = x.tipo || tipoBase; m.set(t, [...(m.get(t) ?? []), /^[+-]/.test(x.formula) ? x.formula : `+${x.formula}`]); }
   return [...m].map(([tipo, fs]) => ({ tipo, formula: compactarFormula(fs.join('')) })).filter((x) => x.formula !== '0');
 }
+/** Partes de daño de los bonus a mano: con su tipo elegido, o el que nombre su origen, o ninguno (= el del arma/conjuro). */
+export const partesBonosMano = (l: { valor: number; dado?: string; origen: string; tipoDano?: string }[]) =>
+  l.flatMap((b) => { const tipo = b.tipoDano || tipoDeTexto(b.origen); return [...(b.valor ? [{ formula: (b.valor > 0 ? '+' : '') + b.valor, tipo }] : []), ...(b.dado ? [{ formula: b.dado, tipo }] : [])]; });
 export const sumarDano = (base: string, extras: string[]) => compactarFormula([base, ...extras.map((e) => (/^[+-]/.test(e) ? e : `+${e}`))].join(''));
 
 /**

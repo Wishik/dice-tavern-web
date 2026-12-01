@@ -98,7 +98,7 @@ export function EditorBonos({ it, set }: { it: Item; set: (f: (y: Item) => void)
 const CARAS = [4, 6, 8, 10, 12, 20];
 const TIPOS_DANO: [string, string][] = [
   ['Contundente', 'дробящий'], ['Cortante', 'рубящий'], ['Perforante', 'колющий'], ['Ácido', 'кислота'], ['Frío', 'холод'], ['Fuego', 'огонь'],
-  ['Fuerza', 'силовое поле'], ['Necrótico', 'некротический'], ['Psíquico', 'психический'], ['Radiante', 'излучение'], ['Relámpago', 'молния'], ['Trueno', 'звук'], ['Veneno', 'яд'],
+  ['Fuerza', 'силовое поле'], ['Necrótico', 'некротический'], ['Psíquico', 'психический'], ['Radiante', 'излучение'], ['Relámpago', 'молния'], ['Trueno', 'звук'], ['Veneno', 'яд'], ['Verdadero', 'чистый'],
 ];
 /** Categorías de arma: [nombre, ruso, categoría en la base del manual]. */
 export const CATS_ARMA: [string, string, string][] = [
@@ -200,6 +200,9 @@ function SelectorMagico({ it, set, que }: { it: Item; set: (f: (y: Item) => void
 }
 
 const tipoRu = (t: string) => TIPOS_DANO.find(([es]) => es.toLowerCase() === t.toLowerCase());
+/** «Cortante o perforante» → ['Cortante', 'Perforante'] (con el nombre bien escrito de la lista). */
+const tiposDe = (t: string) => t.split(/\s+o\s+|\s*[,/]\s*/i).map((x) => tipoRu(x.trim())?.[0] ?? '').filter(Boolean);
+const unirTipos = (l: string[]) => l.map((x, i) => (i ? x.toLowerCase() : x)).join(' o ');
 
 function EditorArma({ it, set }: { it: Item; set: (f: (y: Item) => void) => void }) {
   const det = it.detalles ?? {};
@@ -222,14 +225,18 @@ function EditorArma({ it, set }: { it: Item; set: (f: (y: Item) => void) => void
         <ElegirBase titulo={L('Tipo de arma', 'Вид оружия')} cat={CATS_ARMA.find((x) => x[0] === categoriaArma(it))?.[2] ?? ''} actual={det['Tipo de arma']}
           onElegir={(o) => set((y) => { y.detalles = { ...(y.detalles ?? {}), ...o.detalles, 'Categoría': categoriaArma(it), 'Tipo de arma': o.nombre }; if (!y.precio) y.precio = o.precio; })} />
         <Etiqueta texto={L('Daño', 'Урон')}><SelectorDado fijo valor={dano} set={(n, c) => setDet('Daño', escribirDano(n, c, dano.tipo))} /></Etiqueta>
-        <Etiqueta texto={L('Tipo de daño', 'Тип урона')}>
-          <select className="campo" value={tipoRu(dano.tipo)?.[0] ?? dano.tipo} onChange={(e) => setDet('Daño', escribirDano(dano.n, dano.caras, e.target.value))}>
-            {!tipoRu(dano.tipo) && dano.tipo && <option value={dano.tipo}>{dano.tipo}</option>}
-            {TIPOS_DANO.map(([es, ru]) => <option key={es} value={es}>{L(es, ru)}</option>)}
-          </select>
-        </Etiqueta>
         <SelectorMagico it={it} set={set} que={L('ataque y daño', 'атака и урон')} />
       </div>
+      <Etiqueta texto={L('Tipo de daño (puedes marcar varios: «cortante o perforante»)', 'Тип урона (можно несколько: «рубящий или колющий»)')}>
+        <div className="chips-estados">
+          {TIPOS_DANO.map(([es, ru]) => {
+            const lista = tiposDe(dano.tipo);
+            const on = lista.includes(es);
+            const nueva = on ? lista.filter((t) => t !== es) : [...lista, es];
+            return <button key={es} type="button" className={`chip pot${on ? ' activo' : ''}`} onClick={() => { if (nueva.length) setDet('Daño', escribirDano(dano.n, dano.caras, unirTipos(nueva))); }}>{on ? '✓ ' : ''}{L(es, ru)}</button>;
+          })}
+        </div>
+      </Etiqueta>
       <Etiqueta texto={L('Propiedades', 'Свойства')}>
         <div className="chips-estados">
           {PROPS.map((x) => {

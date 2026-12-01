@@ -1,7 +1,7 @@
 import { Fragment, useState } from 'react';
 import { dadosAtaqueConjuro, dadosConj, numConj } from '../bonos';
 import { ModalDesglose } from './Desglose';
-import { partesPorTipo, sumarDano, tipoDanoConjuro, tipoDeTexto } from '../potenciadores';
+import { partesBonosMano, partesPorTipo, sumarDano, tipoDanoConjuro } from '../potenciadores';
 import { useFicha } from './Ficha';
 import { BotonAnadir, Buscador, Check, Etiqueta, Modal, PuntoRojo, Seccion, Texto, TextoLargo } from '../ui';
 import { Contador, useDados } from '../dice';
@@ -381,7 +381,7 @@ function Lanzar({ texto: completo, nivel, nombre, atr }: { texto: string; nivel:
   if (!soloCura && extraDano.length) dados = dados.map((d) => sumarDano(d, extraDano));
   // Daño por tipo: el del conjuro y aparte los bonus a mano que nombran otro tipo.
   const tipoConj = tipoDanoConjuro(texto);
-  const partesDe = (i: number) => soloCura ? undefined : partesPorTipo(tipoConj, [{ formula: dadosBase[i] }, ...bonosManoEn(p, 'conj:dano').flatMap((b) => [...(b.valor ? [{ formula: conSigno(b.valor), tipo: tipoDeTexto(b.origen) }] : []), ...(b.dado ? [{ formula: b.dado, tipo: tipoDeTexto(b.origen) }] : [])])]);
+  const partesDe = (i: number) => soloCura ? undefined : partesPorTipo(tipoConj, [{ formula: dadosBase[i] }, ...partesBonosMano(bonosManoEn(p, 'conj:dano'))]);
   const mejoraTruco = nivel === 0 && /mejora de truco/i.test(texto) && multiplicadorTruco(p.nivel) > 1;
   const conMana = p.pm.max > 0;
   const lanzar = () => {
@@ -488,7 +488,7 @@ function BonusConjuros() {
           </div>
         );
       })}
-      {abierto && <ModalDesglose dados={abierto !== 'conj:cd'} donde={abierto} titulo={`${L('Bonus de conjuros', 'Бонусы заклинаний')} · ${filas.find((f) => f.k === abierto)!.t}`} onClose={() => setAbierto(null)}
+      {abierto && <ModalDesglose dados={abierto !== 'conj:cd'} tiposDano={abierto === 'conj:dano' ? L('Del conjuro', 'Как у заклинания') : undefined} donde={abierto} titulo={`${L('Bonus de conjuros', 'Бонусы заклинаний')} · ${filas.find((f) => f.k === abierto)!.t}`} onClose={() => setAbierto(null)}
         textoTotal={(q) => texto(q, abierto)}
         calcular={(q) => ({ lineas: bonosManoEn(q, abierto).map((b) => ({ texto: b.origen, valor: b.valor || 0, id: b.id })), total: numConj(q, abierto) })} />}
     </Seccion>

@@ -12,7 +12,7 @@ import { td } from '../datosRu';
 import { buscarClase } from '../avisos';
 import { armasNaturales, dadoArtesMarciales, dadoMayor } from '../armasNaturales';
 import { recursosPersonaje } from '../recursos';
-import { partesPorTipo, tipoDeTexto, alternarPotenciador, apagarDeUnGolpe, aplicaArma, potenciadoresDisponibles, sumarDano, type Potenciador } from '../potenciadores';
+import { partesBonosMano, partesPorTipo, tipoDeTexto, alternarPotenciador, apagarDeUnGolpe, aplicaArma, potenciadoresDisponibles, sumarDano, type Potenciador } from '../potenciadores';
 import { armasConMaestria, textoMaestria } from '../elecciones';
 import { normalizarTexto } from '../data';
 import { ataquesPorRasgos } from '../multiclase';
@@ -95,13 +95,13 @@ export function TabCombate() {
             const modD = mod + numDano;
             const formula = (d: string) => sumarDano(/d/.test(d) ? `${d}${modD ? conSigno(modD) : ''}` : `${Math.max(1, parseInt(d, 10) + modD)}`, [...(extra ? [extra] : []), ...(it.danoExtra ? [`+${it.danoExtra.split(' ')[0]}`] : []), ...dadosDano, ...extrasDano(act)]);
             // Daño por tipo: el del arma (con sus bonus) y aparte lo que es de otro tipo (1d6 fuego del arma, Golpe radiante, bonus a mano «Fuego»…).
-            const tipoArma = tipoDeTexto(tipo) || tipo.split(/[ ,]/)[0] || '';
+            const tipoArma = /\so\s/i.test(tipo) ? tipo.charAt(0).toUpperCase() + tipo.slice(1) : tipoDeTexto(tipo) || tipo.split(/[ ,]/)[0] || '';
             const partes = (d: string) => partesPorTipo(tipoArma, [
               { formula: /d/.test(d) ? `${d}${conSigno(mod)}` : `${Math.max(1, parseInt(d, 10) + mod)}` },
               ...(extra ? [{ formula: extra }] : []),
               ...(it.danoExtra ? [{ formula: it.danoExtra.split(' ')[0], tipo: tipoDeTexto(it.danoExtra.split(' ').slice(1).join(' ')) }] : []),
               ...[...(natural ? [] : dadosPropioArma(it, 'dano')), ...dadosEquipo(p, 'dano')].map((x) => ({ formula: x })),
-              ...bonosManoEn(p, kDa).flatMap((b) => [...(b.valor ? [{ formula: conSigno(b.valor), tipo: tipoDeTexto(b.origen) }] : []), ...(b.dado ? [{ formula: b.dado, tipo: tipoDeTexto(b.origen) }] : [])]),
+              ...partesBonosMano(bonosManoEn(p, kDa)),
               ...act.filter((x) => x.dano).map((x) => ({ formula: x.dano!, tipo: x.tipo })),
             ]);
             const tirarDano = (titulo: string, d: string) => { tirar(`${titulo}: ${td(it.nombre)}${nombres(act)}`, formula(d), 'normal', 'combate', partes(d)); upd((x) => apagarDeUnGolpe(x, act)); };
@@ -169,7 +169,7 @@ export function TabCombate() {
         {llevadas.length > 0 && <p className="nota pequena">{L('Ataque = competencia + FUE (DES si es a distancia; la mejor si es sutil), o la característica que elijas en «Ataque con». Daño = dado del arma + el modificador de «Daño con». Cada ataque con arco o ballesta gasta 1 de munición.', 'Атака = бонус мастерства + СИЛ (ЛОВ для дальнобойного; лучшая для фехтовального) или характеристика, выбранная в «Атака от». Урон = кость оружия + модификатор из «Урон от». Каждый выстрел из лука или арбалета тратит 1 боеприпас.')}</p>}
       </Seccion>
 
-      {bonoArmaAbierto && <ModalDesglose dados donde={bonoArmaAbierto.donde} titulo={bonoArmaAbierto.titulo} onClose={() => setBonoArmaAbierto(null)}
+      {bonoArmaAbierto && <ModalDesglose dados tiposDano={bonoArmaAbierto.donde.startsWith('dano:') ? L('Del arma', 'Как у оружия') : undefined} donde={bonoArmaAbierto.donde} titulo={bonoArmaAbierto.titulo} onClose={() => setBonoArmaAbierto(null)}
         textoTotal={bonoArmaAbierto.texto}
         calcular={(x) => ({ lineas: [...(bonoArmaAbierto.base !== undefined ? [{ texto: L('Sin bonus temporales', 'Без временных бонусов'), valor: bonoArmaAbierto.base }] : []), ...bonosManoEn(x, bonoArmaAbierto.donde).map((b) => ({ texto: b.origen, valor: b.valor || 0, id: b.id }))], total: (bonoArmaAbierto.base ?? 0) + manoNum(x, bonoArmaAbierto.donde) })} />}
       <Seccion titulo="Otros ataques">
