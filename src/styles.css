@@ -1011,3 +1011,7 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .numero-signo { display: inline-flex; align-items: stretch; gap: 4px; min-width: 0; }
 .numero-signo > .campo { flex: 1; min-width: 0; }
 .numero-signo > .signo { flex: none; width: 34px; padding: 0; font-size: 18px; }
+.valor-grande.con-malus, .lt-valor.con-malus { color: var(--rojo); }
+.lt-valor.con-malus { border-color: var(--rojo); }
+.valor-grande.con-mixto, .lt-valor.con-mixto, .car-cambiado.mixto { color: #d9730d !important; }
+.lt-valor.con-mixto { border-color: #d9730d; }

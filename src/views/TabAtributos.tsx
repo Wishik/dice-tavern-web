@@ -6,7 +6,7 @@ import { ChipsEstados } from '../estados';
 import { useState } from 'react';
 import { BotonAnadir, Etiqueta, Modal, Numero, Seccion, Texto } from '../ui';
 import { Contador, NumeroAlSoltar, useDados } from '../dice';
-import { car, carPermanente, CONJUNTO_ESTANDAR, aplicarConjuntoEstandar, avisosIniciativa, avisosTirada, pgExtra, bonoCompetencia, calcularCA, conDados, conSigno, textoMod, desgloseCar, uid, type LineaDesglose, estadoCarga, iniciativa, modificador, percepcionPasiva, pgPorDefecto, valorPrueba, cambiarPgMax } from '../rules';
+import { car, carPermanente, CONJUNTO_ESTANDAR, aplicarConjuntoEstandar, avisosIniciativa, avisosTirada, pgExtra, bonoCompetencia, calcularCA, conDados, conSigno, textoMod, desgloseCar, uid, type LineaDesglose, estadoCarga, iniciativa, modificador, percepcionPasiva, pgPorDefecto, valorPrueba, cambiarPgMax, claseTemporal, temporalesCar, temporalesEn } from '../rules';
 import { bonoVelocidad, velocidadRasgo } from '../bonos';
 import { sumaEquipo } from '../bonosObjetos';
 import { ATRIBUTOS, NOMBRE_ATRIBUTO, type Atributo, type RecursoExtra } from '../types';
@@ -144,14 +144,15 @@ export function TabAtributos() {
           const ef = car(p, a);
           const perm = carPermanente(p, a);
           // Sin nada sumado ni restado: se edita el número base. Si algo cambia (aunque se compense, p. ej. +1 de raza y −1 temporal), se muestra el total.
-          const sinCambios = ef === p.caracteristicas[a] && perm === p.caracteristicas[a];
+          const temp = temporalesCar(p, a);
+          const sinCambios = ef === p.caracteristicas[a] && perm === p.caracteristicas[a] && !temp.some((x) => x);
           const m = modificador(ef);
           return (
             <div key={a} className="caracteristica">
               <div className="car-nombre">{T(RU_NOMBRE_ATRIBUTO, NOMBRE_ATRIBUTO[a])}</div>
               {sinCambios
                 ? <Bloq><Numero valor={p.caracteristicas[a]} min={1} max={30} set={(n) => upd((x) => { x.caracteristicas[a] = n; })} className="car-valor" /></Bloq>
-                : <button className={`campo car-valor car-cambiado ${ef < perm ? 'debuff' : ef > perm ? 'buff' : ''}`} onClick={() => setDesglose(a)} title={L(`Base ${p.caracteristicas[a]}: toca para ver de dónde sale`, `База ${p.caracteristicas[a]}: нажми, чтобы посмотреть, откуда`)}>{ef}</button>}
+                : <button className={`campo car-valor car-cambiado ${ef < perm ? 'debuff' : ef > perm ? 'buff' : claseTemporal(temp) === 'con-mixto' ? 'mixto' : ''}`} onClick={() => setDesglose(a)} title={L(`Base ${p.caracteristicas[a]}: toca para ver de dónde sale`, `База ${p.caracteristicas[a]}: нажми, чтобы посмотреть, откуда`)}>{ef}</button>}
               <button className="car-desglose" onClick={() => setDesglose(a)} title={L('De dónde sale y bonus', 'Откуда и бонусы')}>{!sinCambios ? 'ⓘ' : '＋'}</button>
               <button className="car-mod" onClick={() => tirarD20(L(`Prueba de ${NOMBRE_ATRIBUTO[a]}`, `Проверка: ${T(RU_NOMBRE_ATRIBUTO, NOMBRE_ATRIBUTO[a])}`), valorPrueba(p, a), avisosTirada(p, 'prueba', a))} title={L('Tirar prueba', 'Бросить проверку')}>{conSigno(m)}{valorPrueba(p, a) !== m && <small className="extra-rasgo">{conSigno(valorPrueba(p, a) - m)}</small>}</button>
             </div>
@@ -176,7 +177,7 @@ export function TabAtributos() {
           </div>
         </Seccion>
         <Seccion titulo="CA">
-          <button className={`valor-grande tirable-no ${ca.lineas.some((x) => x.id) ? 'con-bonus' : ''}`} onClick={() => setDesglose('CA')} title={L('De dónde sale', 'Откуда')}>{ca.total}</button>
+          <button className={`valor-grande tirable-no ${claseTemporal([...ca.lineas.filter((x) => x.id).map((x) => x.valor), ...temporalesEn(p, 'CA')])}`} onClick={() => setDesglose('CA')} title={L('De dónde sale', 'Откуда')}>{ca.total}</button>
           <button className="btn enlace pequeno" onClick={() => setDesglose('CA')}>ⓘ {L('Ver y añadir bonus', 'Бонусы')}</button>
         </Seccion>
       </div>

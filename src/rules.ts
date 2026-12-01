@@ -94,6 +94,18 @@ export function idHabilidad(nombre: string): string | undefined {
 
 /** Bonus puestos a mano en un sitio (`hab:sigilo`, `salv:FUE`, `CA`, `FUE`...). */
 export const bonosManoEn = (p: Personaje, donde: string) => (p.bonosExtra ?? []).filter((b) => b.donde === donde);
+/** Color de lo temporal: verde si en total sube, rojo si baja, naranja si hay subidas y bajadas que se compensan. */
+export function claseTemporal(vals: number[]): '' | 'con-bonus' | 'con-malus' | 'con-mixto' {
+  const v = vals.filter((x) => x);
+  const suma = v.reduce((s, x) => s + x, 0);
+  if (suma > 0) return 'con-bonus';
+  if (suma < 0) return 'con-malus';
+  return v.some((x) => x > 0) && v.some((x) => x < 0) ? 'con-mixto' : '';
+}
+/** Valores temporales de una tirada o casilla: bonus a mano y objetos equipados. */
+export const temporalesEn = (p: Personaje, donde: string) => [...bonosManoEn(p, donde).map((b) => b.valor || 0), ...bonosEquipoEn(p, donde).map((b) => b.valor)];
+/** Temporales de una característica: bonus a mano, objetos y efectos del máster. */
+export const temporalesCar = (p: Personaje, a: Atributo) => [...temporalesEn(p, a), ...(p.efectosCar ?? []).filter((e) => e.atributo === a).map((e) => e.valor)];
 /** Mejoras de los objetos equipados (no se editan aquí: se cambian en el objeto). */
 const lineasEquipo = (p: Personaje, donde: string): LineaDesglose[] => bonosEquipoEn(p, donde).map((b) => ({ texto: `🎒 ${b.origen}`, valor: b.valor }));
 const lineasMano = (p: Personaje, donde: string): LineaDesglose[] => [...lineasEquipo(p, donde), ...bonosManoEn(p, donde).map((b) => ({ texto: b.origen || L('Bonus', 'Бонус'), valor: b.valor || 0, id: b.id }))];
