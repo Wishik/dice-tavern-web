@@ -19,7 +19,7 @@ export function ListaDesglose({ lineas }: { lineas: LineaDesglose[] }) {
 
 /** Desglose de un número (CA, característica, habilidad, salvación) con bonus a mano.
  *  Se edita un borrador: solo «Guardar» lo guarda; cerrar (✕, fuera o Esc) lo descarta. */
-export function ModalDesglose({ donde, titulo, calcular, onClose, nota, conSignoTotal, base, dados, textoTotal, tiposDano, unUso }: {
+export function ModalDesglose({ donde, titulo, calcular, onClose, nota, conSignoTotal, base, dados, textoTotal, tiposDano, unUso, unUsoPorDefecto }: {
   donde: string; titulo: string; onClose: () => void; nota?: string; conSignoTotal?: boolean;
   /** Deja poner un dado (+1d4, −1d6…) en vez de un número. */
   dados?: boolean;
@@ -27,6 +27,8 @@ export function ModalDesglose({ donde, titulo, calcular, onClose, nota, conSigno
   tiposDano?: string;
   /** Deja marcar «Quitar después de tirar». */
   unUso?: boolean;
+  /** Los bonus nuevos vienen ya marcados como «solo una tirada». */
+  unUsoPorDefecto?: boolean;
   /** Texto del total en el título (p. ej. «+5 +1d4»); si no, el número. */
   textoTotal?: (p: Personaje) => string;
   /** Puntuación base editable (características): también va al borrador. */
@@ -80,7 +82,7 @@ export function ModalDesglose({ donde, titulo, calcular, onClose, nota, conSigno
           </li>
         ))}
       </ul>
-      <BotonAnadir onClick={() => setBorr((l) => [...l, { id: uid(), donde, valor: dados ? 0 : 1, origen: '' }])}>{L('Añadir bonus', 'Добавить бонус')}</BotonAnadir>
+      <BotonAnadir onClick={() => setBorr((l) => [...l, { id: uid(), donde, valor: dados ? 0 : 1, origen: '', ...(unUso && unUsoPorDefecto ? { unUso: true } : {}) }])}>{L('Añadir bonus', 'Добавить бонус')}</BotonAnadir>
       <p className="nota pequena">{L('Los cambios se guardan al pulsar «Guardar».', 'Изменения сохраняются кнопкой «Сохранить».')}</p>
     </Modal>
   );

@@ -142,6 +142,10 @@ export function TabMagia() {
           </div>
         )}
       </Seccion>
+      <Seccion titulo={L('Bonus de conjuros', 'Бонусы заклинаний')}>
+        <p className="nota pequena">{L('Bonus temporales para todos tus conjuros, de cualquier clase. El daño no se suma a las curaciones. También puedes ponerlos desde dentro de cada conjuro.', 'Временные бонусы ко всем заклинаниям любого класса. Урон не прибавляется к лечению. Их можно добавить и изнутри заклинания.')}</p>
+        <BonusConjuros ataque dano cd />
+      </Seccion>
       {grupos.map((m) => {
         const propios = conIdx.filter(({ c }) => !c.adicional && (multi ? claseDeConjuro(p, c) === m.clase : true)).sort((a, b) => a.c.nombre.localeCompare(b.c.nombre, 'es'));
         const porNivel = NIVELES.map((_, i) => propios.filter(({ c, idx }) => c.nivel === i && !ocultos.has(idx)));
@@ -393,7 +397,7 @@ function Lanzar({ texto: completo, nivel, nombre, atr }: { texto: string; nivel:
   if (nivel === 0 && !hayTiradas) return null;
   return (
     <div className="lanzar">
-      {(pideAtaque || pideSalvacion || (dados.length > 0 && !soloCura)) && !ajeno && <BonusConjuros ataque={pideAtaque} dano={dados.length > 0 && !soloCura} cd={pideSalvacion} />}
+      {(pideAtaque || pideSalvacion || (dados.length > 0 && !soloCura)) && !ajeno && <BonusConjuros dentro ataque={pideAtaque} dano={dados.length > 0 && !soloCura} cd={pideSalvacion} />}
       {nivel > 0 && (
         <div className="fila-lanzar">
           <label className="etiqueta espacio-conjuro"><span>{L('Lanzar a nivel', 'Накладывать на уровне')}</span>
@@ -467,7 +471,7 @@ function ModalElegir({ c, todos, otras, onCambiar, onClose }: { c: Concesion & {
 }
 
 /** Bonus temporales para todos los conjuros (de cualquier clase): ataque y daño con número o dados, CD solo número. */
-function BonusConjuros({ ataque, dano, cd }: { ataque: boolean; dano: boolean; cd: boolean }) {
+function BonusConjuros({ ataque, dano, cd, dentro }: { ataque: boolean; dano: boolean; cd: boolean; dentro?: boolean }) {
   const { p } = useFicha();
   const [abierto, setAbierto] = useState<null | 'conj:atq' | 'conj:dano' | 'conj:cd'>(null);
   const filas = [
@@ -491,8 +495,8 @@ function BonusConjuros({ ataque, dano, cd }: { ataque: boolean; dano: boolean; c
       {abierto && <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}><ModalDesglose dados={abierto !== 'conj:cd'} tiposDano={abierto === 'conj:dano' ? L('Del conjuro', 'Как у заклинания') : undefined} donde={abierto} titulo={`${L('Bonus de conjuros', 'Бонусы заклинаний')} · ${filas.find((f) => f.k === abierto)!.t}`} onClose={() => setAbierto(null)}
         textoTotal={(q) => texto(q, abierto)}
         calcular={(q) => ({ lineas: bonosManoEn(q, abierto).map((b) => ({ texto: b.origen, valor: b.valor || 0, id: b.id })), total: numConj(q, abierto) })}
-        nota={undefined} unUso /></div>}
-      <p className="nota pequena">{L('Los bonus de conjuros valen para todos tus conjuros (de cualquier clase). El daño no se suma a las curaciones.', 'Бонусы заклинаний действуют на все твои заклинания (любого класса). Урон не прибавляется к лечению.')}</p>
+        nota={undefined} unUso unUsoPorDefecto={dentro} /></div>}
+      {dentro && <p className="nota pequena">{L('Los bonus de conjuros valen para todos tus conjuros (de cualquier clase). Aquí los nuevos vienen marcados para quitarse después de tirar.', 'Бонусы заклинаний действуют на все твои заклинания (любого класса). Здесь новые по умолчанию убираются после броска.')}</p>}
     </div>
   );
 }
