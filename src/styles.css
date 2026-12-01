@@ -1007,3 +1007,4 @@ fieldset.bloq:disabled .car-valor { color: var(--tinta, #2a1d12); -webkit-text-f
 /* En móvil, si una fila de 3 tarjetas queda con una sola abajo, ocupa todo el ancho. */
 @media (max-width: 539px) { .fila-3-tarjetas > :last-child:nth-child(3) { grid-column: 1 / -1; } }
 .tab > .vacio { color: #c9b38e; }
+select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed; opacity: 1; }
