@@ -550,6 +550,7 @@ details.corregir summary { cursor: pointer; color: var(--tinta-suave); font-size
 /* ------------------------------------------------ bloqueo, estados, combate */
 fieldset.bloq { border: 0; padding: 0; margin: 0; min-width: 0; display: contents; }
 fieldset.bloq:disabled .campo, fieldset.bloq:disabled select { background: #d9ccb2; color: #7d6a55; cursor: not-allowed; }
+fieldset.bloq:disabled .car-valor { color: var(--tinta, #2a1d12); -webkit-text-fill-color: currentColor; opacity: 1; cursor: default; }
 .franja-estados { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 16px; background: #2a1b11; border-bottom: 1px solid var(--madera-borde); }
 .chips-estados { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
 .chips-estados.editable { cursor: pointer; }
