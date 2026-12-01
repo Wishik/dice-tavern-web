@@ -188,7 +188,7 @@ export function bonosCA(p: Personaje, conArmadura: boolean): { total: number; me
 export const origenesTexto = origenes;
 
 /** Dados que se suman a una tirada: los de los objetos equipados y los de los rasgos (Intuición salvaje…). */
-export const dadosEn = (p: Personaje, donde: string) => [...dadosEquipo(p, donde), ...bonosActivos(p).map((x) => x.b.dados?.[donde]).filter(Boolean) as string[]];
+export const dadosEn = (p: Personaje, donde: string) => [...dadosEquipo(p, donde), ...bonosActivos(p).map((x) => x.b.dados?.[donde]).filter(Boolean) as string[], ...(p.bonosExtra ?? []).filter((b) => b.donde === donde && b.dado).map((b) => b.dado!)];
 /** «Ventaja (Reflejos Felinos)»: rasgos que dan ventaja siempre en esta tirada. */
 export function ventajasRasgos(p: Personaje, tipo: 'salvacion' | 'habilidad', atr: Atributo | null, hab?: string): string[] {
   return bonosActivos(p).filter(({ b }) => (tipo === 'salvacion' && atr && b.ventaja?.salv?.includes(atr)) || (tipo === 'habilidad' && hab && b.ventaja?.hab?.includes(hab))).map((x) => x.origen);

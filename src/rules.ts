@@ -105,7 +105,7 @@ export function claseTemporal(vals: number[]): '' | 'con-bonus' | 'con-malus' | 
 /** Valor medio con signo de un dado («1d4» → 2.5, «-1d6» → −3.5), para el color. */
 export const mediaDado = (d: string) => { const m = d.match(/^([+-]?)(\d*)d(\d+)$/); return m ? (m[1] === '-' ? -1 : 1) * (parseInt(m[2] || '1', 10) * (parseInt(m[3], 10) + 1)) / 2 : 0; };
 /** Valores temporales de una tirada o casilla: bonus a mano y objetos equipados. */
-export const temporalesEn = (p: Personaje, donde: string) => [...bonosManoEn(p, donde).map((b) => b.valor || 0), ...bonosEquipoEn(p, donde).map((b) => b.valor)];
+export const temporalesEn = (p: Personaje, donde: string) => [...bonosManoEn(p, donde).map((b) => (b.valor || 0) + (b.dado ? mediaDado(b.dado) : 0)), ...bonosEquipoEn(p, donde).map((b) => b.valor)];
 /** Temporales de una característica: bonus a mano, objetos y efectos del máster. */
 export const temporalesCar = (p: Personaje, a: Atributo) => [...temporalesEn(p, a), ...(p.efectosCar ?? []).filter((e) => e.atributo === a).map((e) => e.valor)];
 /** Mejoras de los objetos equipados (no se editan aquí: se cambian en el objeto). */

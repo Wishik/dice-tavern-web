@@ -20,7 +20,9 @@ function BotonBonus({ donde }: { donde: string }) {
   const abrir = useContext(AbrirDesglose);
   const l = bonosManoEn(p, donde);
   const suma = l.reduce((s, b) => s + (b.valor || 0), 0);
-  return <button type="button" className={`bonus-mano ${l.length ? 'con' : ''} ${claseTemporal(l.map((b) => b.valor || 0))}`} onClick={() => abrir(donde)} title={L('De dónde sale y bonus a mano', 'Откуда и свои бонусы')}>{l.length ? conSigno(suma) : '＋'}</button>;
+  const dd = l.map((b) => b.dado).filter(Boolean) as string[];
+  const texto = [suma || !dd.length ? conSigno(suma) : '', ...dd].filter(Boolean).join(' ');
+  return <button type="button" className={`bonus-mano ${l.length ? 'con' : ''} ${claseTemporal(temporalesEn(p, donde).slice(0, l.length))}`} onClick={() => abrir(donde)} title={L('De dónde sale y bonus a mano', 'Откуда и свои бонусы')}>{l.length ? texto : '＋'}</button>;
 }
 
 const GRUPOS = [['cognitivas', 'Habilidades cognitivas', 'Умственные навыки'], ['fisicas', 'Habilidades físicas', 'Физические навыки'], ['sociales', 'Habilidades sociales', 'Социальные навыки']] as const;
@@ -102,7 +104,8 @@ export function TabHabilidades() {
         </div>
       </Seccion>
       <p className="nota">{L('C = competencia, P = pericia. El botón ＋ junto al número enseña de dónde sale y deja añadir, cambiar o quitar bonus a mano (✎). Si hay bonus a mano u objetos, el número sale en verde si sube, en rojo si baja y en naranja si se compensan. Los bonos de raza y dotes ya se suman solos: no los repitas.', 'В = владение, К = компетентность. Кнопка ＋ рядом с числом показывает, из чего оно складывается, и позволяет добавить, изменить или убрать свои бонусы (✎). Если есть свои бонусы, число зелёное. Бонусы расы и черт уже прибавлены сами: не дублируй их.')}</p>
-      {desglose && <ModalDesglose donde={desglose} titulo={tituloDesglose(desglose)} conSignoTotal onClose={() => setDesglose(null)}
+      {desglose && <ModalDesglose dados donde={desglose} titulo={tituloDesglose(desglose)} conSignoTotal onClose={() => setDesglose(null)}
+        textoTotal={(q) => { const [t, id] = desglose.split(':'); const v = t === 'salv' ? valorSalvacion(q, id as Atributo) : valorHabilidad(q, id); return String(textoMod(conDados(v, dadosEn(q, desglose)))); }}
         calcular={(q) => { const [t, id] = desglose.split(':'); const lineas = t === 'salv' ? desgloseSalvacion(q, id as Atributo) : desgloseHabilidad(q, id); return { lineas, total: lineas.reduce((s, x) => s + x.valor, 0) }; }}
         nota={L('Competencia y pericia se marcan con las casillas C y P.', 'Владение и компетентность отмечаются галочками В и К.')} />}
     </div>

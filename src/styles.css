@@ -1025,3 +1025,8 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .bonus-mano.con.con-malus { color: var(--rojo); border-color: var(--rojo); }
 .bonus-mano.con.con-mixto { color: #d9730d; border-color: #d9730d; }
 .bonos-propios .tipo-bono { width: 86px; flex: none; }
+.bonos-propios li.con-dados { grid-template-columns: 1fr auto; }
+.bonos-propios li.con-dados > .bono-dados { grid-column: 1 / -1; grid-row: 2; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.bonos-propios li.con-dados > .btn.icono { grid-column: 2; grid-row: 1; }
+.bono-dados .tipo-bono { width: 96px; }
+.mas-bono { font-weight: 700; color: var(--tinta-suave); }

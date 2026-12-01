@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { useFicha } from './Ficha';
 import { BotonAnadir, Modal, Numero } from '../ui';
 import { conSigno, uid, type LineaDesglose } from '../rules';
-import { DADOS_BONO } from '../bonosObjetos';
 import type { Personaje } from '../types';
 import { L } from '../i18n';
+
+const CARAS = ['4', '6', '8', '10', '12', '20', '100'];
 
 /** Cada número con su origen (los puestos a mano, en cursiva). */
 export function ListaDesglose({ lineas }: { lineas: LineaDesglose[] }) {
@@ -45,21 +46,31 @@ export function ModalDesglose({ donde, titulo, calcular, onClose, nota, conSigno
       {(() => { const auto = lineas.filter((x) => !x.id && !(base && x.base)); return auto.length > 0 && <><h4>{L('De dónde sale', 'Из чего складывается')}</h4><ListaDesglose lineas={auto} /></>; })()}
       {nota && lineas.some((x) => !x.id && !(base && x.base)) && <p className="nota pequena">{nota}</p>}
       <h4>{L('Bonus a mano', 'Свои бонусы')}</h4>
-      {borr.length === 0 && <p className="nota pequena">{dados ? L('Ninguno. Añade, por ejemplo, +2 o +1d4 de una bendición, o −1d4 de una maldición.', 'Пока нет. Например, +2 или +1d4 от благословения, −1d4 от проклятия.') : L('Ninguno. Añade, por ejemplo, un objeto mágico o una bendición.', 'Пока нет. Например, магический предмет или благословение.')}</p>}
+      {borr.length === 0 && <p className="nota pequena">{dados ? L('Ninguno. Añade, por ejemplo, +1d4 de una bendición, −1d4 de una maldición o +2. Elige cuántos dados y cuáles, y el número (± para negativo).', 'Пока нет. Например, +2 или +1d4 от благословения, −1d4 от проклятия.') : L('Ninguno. Añade, por ejemplo, un objeto mágico o una bendición.', 'Пока нет. Например, магический предмет или благословение.')}</p>}
       <ul className="bonos-propios">
         {borr.map((b) => (
-          <li key={b.id}>
+          <li key={b.id} className={dados ? 'con-dados' : ''}>
             <input className="campo" value={b.origen} placeholder={L('¿De dónde sale?', 'Откуда?')} onChange={(e) => cambiar(b.id, { origen: e.target.value })} />
-            {dados && <select className="campo tipo-bono" value={b.dado ?? ''} onChange={(e) => cambiar(b.id, { dado: e.target.value || undefined, valor: e.target.value ? 0 : b.valor || 1 })}>
-              <option value="">{L('Número', 'Число')}</option>
-              {DADOS_BONO.filter((d) => d !== '1d20').flatMap((d) => [`+${d}`, `-${d}`]).map((d) => <option key={d} value={d}>{d}</option>)}
-            </select>}
-            {!b.dado && <Numero valor={b.valor} min={-30} max={30} ancho={64} set={(n) => cambiar(b.id, { valor: n })} />}
+            {dados ? (() => {
+              const m = (b.dado ?? '').match(/^([+-]?)(\d+)d(\d+)$/);
+              const n = m ? (m[1] === '-' ? -1 : 1) * parseInt(m[2], 10) : 1;
+              const caras = m ? m[3] : '';
+              const dadoDe = (k: number, c: string) => (k && c ? `${k < 0 ? '-' : '+'}${Math.abs(k)}d${c}` : undefined);
+              return <div className="bono-dados">
+                <Numero valor={n} min={-20} max={20} ancho={52} set={(k) => cambiar(b.id, { dado: dadoDe(k, caras) ?? (caras ? undefined : b.dado) })} />
+                <select className="campo tipo-bono" value={caras} onChange={(e) => cambiar(b.id, { dado: dadoDe(n || 1, e.target.value) })}>
+                  <option value="">{L('sin dado', 'без кости')}</option>
+                  {CARAS.map((c) => <option key={c} value={c}>d{c}</option>)}
+                </select>
+                <span className="mas-bono">+</span>
+                <Numero valor={b.valor} min={-30} max={30} ancho={52} set={(k) => cambiar(b.id, { valor: k })} />
+              </div>;
+            })() : <Numero valor={b.valor} min={-30} max={30} ancho={64} set={(n) => cambiar(b.id, { valor: n })} />}
             <button className="btn icono" title={L('Quitar', 'Убрать')} onClick={() => setBorr((l) => l.filter((y) => y.id !== b.id))}>✕</button>
           </li>
         ))}
       </ul>
-      <BotonAnadir onClick={() => setBorr((l) => [...l, { id: uid(), donde, valor: 1, origen: '' }])}>{L('Añadir bonus', 'Добавить бонус')}</BotonAnadir>
+      <BotonAnadir onClick={() => setBorr((l) => [...l, { id: uid(), donde, valor: dados ? 0 : 1, origen: '' }])}>{L('Añadir bonus', 'Добавить бонус')}</BotonAnadir>
       <p className="nota pequena">{L('Los cambios se guardan al pulsar «Guardar».', 'Изменения сохраняются кнопкой «Сохранить».')}</p>
     </Modal>
   );

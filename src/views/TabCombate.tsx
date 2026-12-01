@@ -56,9 +56,9 @@ export function TabCombate() {
   const ataquesRasgos = ataquesPorRasgos(p, buscarClase(clases, p.clase));
   // Bonus temporales a mano de cada arma (número o dado), como en Habilidades.
   const [bonoArmaAbierto, setBonoArmaAbierto] = useState<{ donde: string; titulo: string; base?: number; texto: (x: Personaje) => string } | null>(null);
-  const manoNum = (x: Personaje, donde: string) => bonosManoEn(x, donde).filter((b) => !b.dado).reduce((s2, b) => s2 + (b.valor || 0), 0);
+  const manoNum = (x: Personaje, donde: string) => bonosManoEn(x, donde).reduce((s2, b) => s2 + (b.valor || 0), 0);
   const manoDados = (x: Personaje, donde: string) => bonosManoEn(x, donde).map((b) => b.dado).filter(Boolean) as string[];
-  const colorMano = (donde: string, general: string) => claseTemporal([...bonosManoEn(p, donde).map((b) => (b.dado ? mediaDado(b.dado) : b.valor || 0)), ...temporalesEn(p, general).filter((v) => v)]);
+  const colorMano = (donde: string, general: string) => claseTemporal([...bonosManoEn(p, donde).map((b) => (b.dado ? mediaDado(b.dado) : 0) + (b.valor || 0)), ...temporalesEn(p, general).filter((v) => v)]);
   const textoBono = (donde: string) => { const l = bonosManoEn(p, donde); if (!l.length) return '＋'; const n = manoNum(p, donde); return [n ? conSigno(n) : '', ...manoDados(p, donde)].filter(Boolean).join(' ').replace(/^$/, '±0'); };
   return (
     <div className="tab">
@@ -83,7 +83,7 @@ export function TabCombate() {
             // Dados de objetos (+1d4 al ataque, +1d6 al daño…): los del arma, los de lo demás que llevas equipado y los puestos a mano.
             const dadosAt = [...(natural ? [] : dadosPropioArma(it, 'ataque')), ...dadosEquipo(p, 'ataque'), ...manoDados(p, kAt)];
             const numDano = manoNum(p, kDa);
-            const dadosDano = [...[...(natural ? [] : dadosPropioArma(it, 'dano')), ...dadosEquipo(p, 'dano')].map((d) => `+${d}`), ...manoDados(p, kDa), ...(numDano ? [conSigno(numDano)] : [])];
+            const dadosDano = [...[...(natural ? [] : dadosPropioArma(it, 'dano')), ...dadosEquipo(p, 'dano')].map((d) => `+${d}`), ...manoDados(p, kDa)];
             const danoTxt = it.detalles?.['Daño'] ?? '';
             // Monje con arma de monje: usa el dado de artes marciales si es mayor que el del arma.
             const artes = !natural && esArmaMonje(it) ? dadoArtesMarciales(p, clase) : null;
@@ -92,7 +92,8 @@ export function TabCombate() {
             const tipo = danoTxt.replace(/^\s*(\d+d\d+|\d+)\s*/i, '');
             const versatilArma = (it.detalles?.['Propiedades'] ?? '').match(/vers[aá]til\s*\((\d+d\d+)\)/i)?.[1];
             const versatil = versatilArma && dadoMayor(versatilArma, artes) !== dado ? dadoMayor(versatilArma, artes) : undefined;
-            const formula = (d: string) => sumarDano(/d/.test(d) ? `${d}${mod ? conSigno(mod) : ''}` : `${Math.max(1, parseInt(d, 10) + mod)}`, [...(extra ? [extra] : []), ...(it.danoExtra ? [`+${it.danoExtra.split(' ')[0]}`] : []), ...dadosDano, ...extrasDano(act)]);
+            const modD = mod + numDano;
+            const formula = (d: string) => sumarDano(/d/.test(d) ? `${d}${modD ? conSigno(modD) : ''}` : `${Math.max(1, parseInt(d, 10) + modD)}`, [...(extra ? [extra] : []), ...(it.danoExtra ? [`+${it.danoExtra.split(' ')[0]}`] : []), ...dadosDano, ...extrasDano(act)]);
             const tirarDano = (titulo: string, f: string) => { tirar(`${titulo}: ${td(it.nombre)}${nombres(act)}`, f, 'normal', 'combate'); upd((x) => apagarDeUnGolpe(x, act)); };
             const municion = usaMunicion(it);
             const sinMunicion = municion && !(it.municion ?? 0);
@@ -128,7 +129,7 @@ export function TabCombate() {
                   </div>
                   {dado && <div className="tirada-arma">
                     <span className="tirada-nombre">🎲 {L('Daño', 'Урон')}</span>
-                    <button type="button" className={`bonus-mano ${bonosManoEn(p, kDa).length ? 'con' : ''} ${colorMano(kDa, '_')}`} title={L('Bonus temporales al daño', 'Временные бонусы к урону')} onClick={() => setBonoArmaAbierto({ donde: kDa, titulo: `${L('Daño', 'Урон')} · ${natural ? it.nombre : td(it.nombre)}`, texto: (x) => { const n = manoNum(x, kDa); return textoMod(sumarDano(`${dado}${mod ? conSigno(mod) : ''}`, [...manoDados(x, kDa), ...(n ? [conSigno(n)] : [])])) as string; } })}>{textoBono(kDa)}</button>
+                    <button type="button" className={`bonus-mano ${bonosManoEn(p, kDa).length ? 'con' : ''} ${colorMano(kDa, '_')}`} title={L('Bonus temporales al daño', 'Временные бонусы к урону')} onClick={() => setBonoArmaAbierto({ donde: kDa, titulo: `${L('Daño', 'Урон')} · ${natural ? it.nombre : td(it.nombre)}`, texto: (x) => { const m2 = mod + manoNum(x, kDa); return textoMod(sumarDano(`${dado}${m2 ? conSigno(m2) : ''}`, manoDados(x, kDa))) as string; } })}>{textoBono(kDa)}</button>
                     <button className={`lt-valor ${colorMano(kDa, 'dano')}`} onClick={() => tirarDano(L('Daño', 'Урон'), formula(dado))}>{textoMod(formula(dado))}</button>
                   </div>}
                   {versatil && <div className="tirada-arma">
