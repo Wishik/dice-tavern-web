@@ -1015,3 +1015,13 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .lt-valor.con-malus { border-color: var(--rojo); }
 .valor-grande.con-mixto, .lt-valor.con-mixto, .car-cambiado.mixto { color: #d9730d !important; }
 .lt-valor.con-mixto { border-color: #d9730d; }
+/* Armas: ataque y daño como las habilidades (nombre, bonus temporal, valor que se tira). */
+.tiradas-arma { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.tirada-arma { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px; padding: 2px 0; border-bottom: 1px dashed #c9ad7a; }
+.tirada-arma:last-child { border-bottom: none; }
+.tirada-nombre { font-weight: 600; }
+.tirada-arma .lt-valor { min-width: 76px; padding: 0 8px; font-size: 16px; }
+.tirada-arma .bonus-mano { width: auto; min-width: 48px; }
+.bonus-mano.con.con-malus { color: var(--rojo); border-color: var(--rojo); }
+.bonus-mano.con.con-mixto { color: #d9730d; border-color: #d9730d; }
+.bonos-propios .tipo-bono { width: 86px; flex: none; }

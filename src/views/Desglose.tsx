@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useFicha } from './Ficha';
 import { BotonAnadir, Modal, Numero } from '../ui';
 import { conSigno, uid, type LineaDesglose } from '../rules';
+import { DADOS_BONO } from '../bonosObjetos';
 import type { Personaje } from '../types';
 import { L } from '../i18n';
 
@@ -16,8 +17,12 @@ export function ListaDesglose({ lineas }: { lineas: LineaDesglose[] }) {
 
 /** Desglose de un número (CA, característica, habilidad, salvación) con bonus a mano.
  *  Se edita un borrador: solo «Guardar» lo guarda; cerrar (✕, fuera o Esc) lo descarta. */
-export function ModalDesglose({ donde, titulo, calcular, onClose, nota, conSignoTotal, base }: {
+export function ModalDesglose({ donde, titulo, calcular, onClose, nota, conSignoTotal, base, dados, textoTotal }: {
   donde: string; titulo: string; onClose: () => void; nota?: string; conSignoTotal?: boolean;
+  /** Deja poner un dado (+1d4, −1d6…) en vez de un número. */
+  dados?: boolean;
+  /** Texto del total en el título (p. ej. «+5 +1d4»); si no, el número. */
+  textoTotal?: (p: Personaje) => string;
   /** Puntuación base editable (características): también va al borrador. */
   base?: { valor: number; min: number; max: number; aplicar: (p: Personaje, n: number) => void };
   calcular: (p: Personaje) => { lineas: LineaDesglose[]; total: number };
@@ -28,24 +33,28 @@ export function ModalDesglose({ donde, titulo, calcular, onClose, nota, conSigno
   const prev: Personaje = { ...p, bonosExtra: [...(p.bonosExtra ?? []).filter((b) => b.donde !== donde), ...borr] };
   if (base) base.aplicar(prev, baseBorr);
   const { lineas, total } = calcular(prev);
-  const cambiar = (id: string, c: Partial<{ origen: string; valor: number }>) => setBorr((l) => l.map((b) => (b.id === id ? { ...b, ...c } : b)));
+  const cambiar = (id: string, c: Partial<{ origen: string; valor: number; dado: string | undefined }>) => setBorr((l) => l.map((b) => (b.id === id ? { ...b, ...c } : b)));
   const guardar = () => {
-    upd((x) => { if (base && baseBorr !== base.valor) base.aplicar(x, baseBorr); x.bonosExtra = [...(x.bonosExtra ?? []).filter((b) => b.donde !== donde), ...borr.filter((b) => b.valor !== 0 || b.origen.trim()).map((b) => ({ ...b, origen: b.origen.trim() || L('Bonus', 'Бонус') }))]; });
+    upd((x) => { if (base && baseBorr !== base.valor) base.aplicar(x, baseBorr); x.bonosExtra = [...(x.bonosExtra ?? []).filter((b) => b.donde !== donde), ...borr.filter((b) => b.valor !== 0 || b.dado || b.origen.trim()).map((b) => ({ ...b, origen: b.origen.trim() || L('Bonus', 'Бонус') }))]; });
     onClose();
   };
   return (
-    <Modal titulo={`${titulo}: ${conSignoTotal ? conSigno(total) : total}`} onClose={onClose}
+    <Modal titulo={`${titulo}: ${textoTotal ? textoTotal(prev) : conSignoTotal ? conSigno(total) : total}`} onClose={onClose}
       pie={<><button className="btn" onClick={onClose}>{L('Cancelar', 'Отмена')}</button><button className="btn primario" onClick={guardar}>{L('Guardar', 'Сохранить')}</button></>}>
       {base && <label className="fila-base"><span>{L('Puntuación base', 'Базовое значение')}</span><Numero valor={baseBorr} min={base.min} max={base.max} ancho={72} set={setBaseBorr} /></label>}
       {(() => { const auto = lineas.filter((x) => !x.id && !(base && x.base)); return auto.length > 0 && <><h4>{L('De dónde sale', 'Из чего складывается')}</h4><ListaDesglose lineas={auto} /></>; })()}
       {nota && lineas.some((x) => !x.id && !(base && x.base)) && <p className="nota pequena">{nota}</p>}
       <h4>{L('Bonus a mano', 'Свои бонусы')}</h4>
-      {borr.length === 0 && <p className="nota pequena">{L('Ninguno. Añade, por ejemplo, un objeto mágico o una bendición.', 'Пока нет. Например, магический предмет или благословение.')}</p>}
+      {borr.length === 0 && <p className="nota pequena">{dados ? L('Ninguno. Añade, por ejemplo, +2 o +1d4 de una bendición, o −1d4 de una maldición.', 'Пока нет. Например, +2 или +1d4 от благословения, −1d4 от проклятия.') : L('Ninguno. Añade, por ejemplo, un objeto mágico o una bendición.', 'Пока нет. Например, магический предмет или благословение.')}</p>}
       <ul className="bonos-propios">
         {borr.map((b) => (
           <li key={b.id}>
             <input className="campo" value={b.origen} placeholder={L('¿De dónde sale?', 'Откуда?')} onChange={(e) => cambiar(b.id, { origen: e.target.value })} />
-            <Numero valor={b.valor} min={-30} max={30} ancho={64} set={(n) => cambiar(b.id, { valor: n })} />
+            {dados && <select className="campo tipo-bono" value={b.dado ?? ''} onChange={(e) => cambiar(b.id, { dado: e.target.value || undefined, valor: e.target.value ? 0 : b.valor || 1 })}>
+              <option value="">{L('Número', 'Число')}</option>
+              {DADOS_BONO.filter((d) => d !== '1d20').flatMap((d) => [`+${d}`, `-${d}`]).map((d) => <option key={d} value={d}>{d}</option>)}
+            </select>}
+            {!b.dado && <Numero valor={b.valor} min={-30} max={30} ancho={64} set={(n) => cambiar(b.id, { valor: n })} />}
             <button className="btn icono" title={L('Quitar', 'Убрать')} onClick={() => setBorr((l) => l.filter((y) => y.id !== b.id))}>✕</button>
           </li>
         ))}

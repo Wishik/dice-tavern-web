@@ -20,7 +20,7 @@ function BotonBonus({ donde }: { donde: string }) {
   const abrir = useContext(AbrirDesglose);
   const l = bonosManoEn(p, donde);
   const suma = l.reduce((s, b) => s + (b.valor || 0), 0);
-  return <button type="button" className={`bonus-mano ${l.length ? 'con' : ''}`} onClick={() => abrir(donde)} title={L('De dónde sale y bonus a mano', 'Откуда и свои бонусы')}>{l.length ? conSigno(suma) : '＋'}</button>;
+  return <button type="button" className={`bonus-mano ${l.length ? 'con' : ''} ${claseTemporal(l.map((b) => b.valor || 0))}`} onClick={() => abrir(donde)} title={L('De dónde sale y bonus a mano', 'Откуда и свои бонусы')}>{l.length ? conSigno(suma) : '＋'}</button>;
 }
 
 const GRUPOS = [['cognitivas', 'Habilidades cognitivas', 'Умственные навыки'], ['fisicas', 'Habilidades físicas', 'Физические навыки'], ['sociales', 'Habilidades sociales', 'Социальные навыки']] as const;

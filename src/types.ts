@@ -204,7 +204,7 @@ export interface Personaje {
   efectosCar?: EfectoCar[];
   /** Bonus puestos a mano en una característica o en la CA (anillo, bendición…), con de dónde salen. */
   /** donde: característica, 'CA', `hab:<id>` (habilidad) o `salv:<Atributo>` (salvación). */
-  bonosExtra?: { id: string; donde: string; valor: number; origen: string }[];
+  bonosExtra?: { id: string; donde: string; valor: number; origen: string; /** Dado temporal en vez de número (p. ej. «1d4» o «-1d4»), solo en ataque/daño de armas. */ dado?: string }[];
   /** Potenciadores de combate encendidos (Furia, Ataque furtivo…), ids de potenciadores.ts. */
   potenciadores?: string[];
   /** Característica elegida para el ataque y el daño de cada arma (id del objeto o «nat:…»). Sin valor: automática. */
