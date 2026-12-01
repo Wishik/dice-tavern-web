@@ -94,7 +94,7 @@ describe('simulación completa', () => {
 
     p.clase = 'Guerrero'; p.nivel = 8; p.dotes = [{ nombre: 'Alerta', descripcion: '' }, { nombre: 'Duro', descripcion: '' }, { nombre: 'Veloz', descripcion: '' }] as unknown as Personaje['dotes'];
     expect(iniciativa(p)).toBe(2 + 3);
-    expect(pgExtra(p)[0].valor).toBe(16);
+    expect(pgExtra(p)[0].valor).toBe(8);
     expect(bonoVelocidad(p)).toBe(10);
 
     p.clase = 'Hechicero'; p.subclase = 'Hechicería dracónica'; p.nivel = 5; p.dotes = [];

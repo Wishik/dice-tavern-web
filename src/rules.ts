@@ -15,10 +15,9 @@ export function car(p: Personaje, a: Atributo): number {
     + sumaEquipo(p, a) + aumentoClase(p, a).reduce((s, x) => s + x.valor, 0) + aumentosDotes(p, a).reduce((s, x) => s + x.valor, 0) + bonoRazaEn(p, a);
   return extra ? Math.max(1, Math.min(30, p.caracteristicas[a] + extra)) : p.caracteristicas[a];
 }
-/** Valor «de por vida»: base + raza + dotes + rasgos de clase + bonus a mano. Lo que no entra (efectos del máster, objetos) es temporal. */
+/** Valor «de por vida»: base + raza + dotes + rasgos de clase. Lo que no entra (bonus a mano, efectos del máster, objetos) es temporal y sale en verde/rojo. */
 export function carPermanente(p: Personaje, a: Atributo): number {
-  const extra = (p.bonosExtra ?? []).filter((b) => b.donde === a).reduce((s, b) => s + (b.valor || 0), 0)
-    + aumentoClase(p, a).reduce((s, x) => s + x.valor, 0) + aumentosDotes(p, a).reduce((s, x) => s + x.valor, 0) + bonoRazaEn(p, a);
+  const extra = aumentoClase(p, a).reduce((s, x) => s + x.valor, 0) + aumentosDotes(p, a).reduce((s, x) => s + x.valor, 0) + bonoRazaEn(p, a);
   return extra ? Math.max(1, Math.min(30, p.caracteristicas[a] + extra)) : p.caracteristicas[a];
 }
 /** +2 / +1 de la raza (elegidos en el asistente). */
