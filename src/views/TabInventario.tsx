@@ -584,19 +584,92 @@ function Rombos({ n, max, set }: { n: number; max: number; set: (n: number) => v
   return <span className="rombos">{Array.from({ length: max }, (_, i) => <button key={i} className={i < n ? 'on' : ''} onClick={() => set(i < n && i === n - 1 ? i : i + 1)} aria-label={`${i + 1}`}>◆</button>)}</span>;
 }
 
+type CampoViaje = 'cuerda' | 'ropa' | 'tienda';
+/** El objeto de inventario que corresponde a una opción marcada del equipo de viaje. */
+function itemViaje(campo: CampoViaje, id: string): Item {
+  const base = { id: uid(), cantidad: 1, tipo: 'otro' as const };
+  if (campo === 'cuerda') { const c = CUERDAS.find((x) => x.id === id)!; return { ...base, nombre: `Cuerda de ${c.nombre.toLowerCase()} (50 pies)`, precio: c.precio, descripcion: c.info }; }
+  if (campo === 'ropa') { const c = ROPAS.find((x) => x.id === id)!; return { ...base, nombre: `Ropa de viaje (${c.nombre.toLowerCase()})`, precio: c.precio, descripcion: '' }; }
+  const t = TIENDAS.find(([n]) => n === id)!;
+  return { ...base, nombre: `Tienda de campaña (${t[0]})`, precio: t[1], descripcion: 'P. = pequeña, M. = mediana, G. = grande.' };
+}
+/** ¿Dónde tienes ya ese objeto (mochila, cinturón o equipado)? */
+function buscarObjeto(p: Personaje, nombre: string): Lugar | null {
+  const igual = (it: Item | null | undefined) => !!it && it.nombre.trim().toLowerCase() === nombre.toLowerCase();
+  const m = p.mochila.findIndex(igual); if (m >= 0) return { zona: 'mochila', i: m };
+  const c = p.cinturon.items.findIndex(igual); if (c >= 0) return { zona: 'cinturon', i: c };
+  const r = RANURAS_EQUIPO.find((x) => igual(p.equipo[x.id])); return r ? { zona: 'equipo', r: r.id } : null;
+}
+const textoLugar = (l: Lugar) => l.zona !== 'equipo' ? (l.zona === 'mochila' ? L('en la mochila', 'в рюкзаке') : L('en el cinturón', 'на поясе')) : L(`equipado (${nombreRanura(l.r)})`, `надет (${nombreRanura(l.r)})`);
+
 function EquipoViaje() {
   const { p, upd } = useFicha();
   const v = p.viaje;
   const s = (f: (v: Personaje['viaje']) => void) => upd((x) => f(x.viaje));
   const [nota, setNota] = useState('');
-  /** Solo cabe uno marcado: si ya hay otro, el nuevo va a la mochila como objeto. */
-  const elegir = <K extends 'cuerda' | 'ropa' | 'tienda'>(campo: K, id: Personaje['viaje'][K], item: { nombre: string; precio: string; descripcion: string }) => {
-    if (!v[campo] || v[campo] === id) { s((x) => { x[campo] = (x[campo] === id ? '' : id) as Personaje['viaje'][K]; }); setNota(''); return; }
-    const nuevo: Item = { id: uid(), nombre: item.nombre, precio: item.precio, descripcion: item.descripcion, cantidad: 1, tipo: 'otro' };
-    if (!cabeEnMochila(p, nuevo)) { setNota(mochilaLlena()); return; }
-    upd((x) => { x.mochila.push(nuevo); });
-    setNota(L(`Ya tienes uno marcado: «${item.nombre}» se ha añadido a la mochila.`, `Уже отмечен другой: «${item.nombre}» добавлен в рюкзак.`));
+  // Solo uno marcado. Otro distinto: si ya lo tienes en el inventario se intercambian; si no, se crea y el antiguo va a la mochila (o donde digas).
+  const [pregunta, setPregunta] = useState<{ campo: CampoViaje; id: string; nuevo: Item; antiguo: Item; existe: Lugar | null; dondeAntiguo?: boolean } | null>(null);
+  const elegir = (campo: CampoViaje, id: string) => {
+    setNota('');
+    if (v[campo] === id) { s((x) => { x[campo] = '' as never; }); return; } // Volver a pulsar = quitarlo (como tirarlo).
+    if (!v[campo]) { s((x) => { x[campo] = id as never; }); return; }
+    const nuevo = itemViaje(campo, id);
+    setPregunta({ campo, id, nuevo, antiguo: itemViaje(campo, v[campo]), existe: buscarObjeto(p, nuevo.nombre) });
   };
+  const marcar = (x: Personaje, q: NonNullable<typeof pregunta>) => { x.viaje[q.campo] = q.id as never; };
+  const intercambiar = () => {
+    const q = pregunta!; const l = q.existe!;
+    upd((x) => {
+      marcar(x, q);
+      if (l.zona === 'equipo') x.equipo[l.r] = q.antiguo;
+      else (l.zona === 'mochila' ? x.mochila : x.cinturon.items).splice(l.i, 1, q.antiguo);
+    });
+    setNota(L(`«${q.nuevo.nombre}» marcado; «${q.antiguo.nombre}» queda ${textoLugar(l)}.`, `Отмечено «${q.nuevo.nombre}»; «${q.antiguo.nombre}» — ${textoLugar(l)}.`));
+    setPregunta(null);
+  };
+  const crear = () => {
+    const q = pregunta!;
+    if (!cabeEnMochila(p, q.antiguo)) { setPregunta({ ...q, dondeAntiguo: true }); return; }
+    upd((x) => { marcar(x, q); x.mochila.push(q.antiguo); });
+    setNota(L(`«${q.nuevo.nombre}» marcado; «${q.antiguo.nombre}» va a la mochila.`, `Отмечено «${q.nuevo.nombre}»; «${q.antiguo.nombre}» — в рюкзак.`));
+    setPregunta(null);
+  };
+  const dejarAntiguo = (d: 'cinturon' | 'suelo' | 'tirar' | RanuraEquipo) => {
+    const q = pregunta!;
+    upd((x) => {
+      marcar(x, q);
+      if (d === 'cinturon') x.cinturon.items.push(q.antiguo);
+      else if (d === 'suelo') x.suelo = [...(x.suelo ?? []), q.antiguo];
+      else if (d !== 'tirar') x.equipo[d] = q.antiguo;
+    });
+    setPregunta(null);
+  };
+  const huecosLibres = RANURAS_EQUIPO.filter((r) => !p.equipo[r.id] && cabeEnRanura(r.id, 'otro'));
+  const modal = pregunta && (
+    <Modal titulo={pregunta.nuevo.nombre} onClose={() => setPregunta(null)}>
+      {pregunta.dondeAntiguo ? <>
+        <p>{L(`La mochila está llena. ¿Dónde quieres dejar «${pregunta.antiguo.nombre}»?`, `Рюкзак полон. Куда деть «${pregunta.antiguo.nombre}»?`)}</p>
+        <div className="lista-opciones">
+          {cabeCinturon(p, pregunta.antiguo) && <button className="btn" onClick={() => dejarAntiguo('cinturon')}>{L('Al cinturón', 'На пояс')}</button>}
+          {huecosLibres.map((r) => <button key={r.id} className="btn" onClick={() => dejarAntiguo(r.id)}>{r.icono} {tr(r.nombre)}</button>)}
+          <button className="btn" onClick={() => dejarAntiguo('suelo')}>🪨 {L('Dejarlo en el suelo', 'Оставить на земле')}</button>
+          <button className="btn peligro-suave" onClick={() => dejarAntiguo('tirar')}>🗑 {L('Tirarlo', 'Выбросить')}</button>
+        </div>
+      </> : pregunta.existe ? <>
+        <p>{L(`Ya posees «${pregunta.nuevo.nombre}» ${textoLugar(pregunta.existe)}. ¿Intercambiar? Se marcará el nuevo y «${pregunta.antiguo.nombre}» ocupará su sitio.`, `У тебя уже есть «${pregunta.nuevo.nombre}» ${textoLugar(pregunta.existe)}. Поменять? Новое будет отмечено, а «${pregunta.antiguo.nombre}» займёт его место.`)}</p>
+        <div className="lista-opciones">
+          <button className="btn primario" onClick={intercambiar}>{L('Sí, intercambiar', 'Да, поменять')}</button>
+          <button className="btn" onClick={() => setPregunta(null)}>{L('No', 'Нет')}</button>
+        </div>
+      </> : <>
+        <p>{L(`¿Crear y equipar «${pregunta.nuevo.nombre}»? «${pregunta.antiguo.nombre}» irá a la mochila.`, `Создать и отметить «${pregunta.nuevo.nombre}»? «${pregunta.antiguo.nombre}» пойдёт в рюкзак.`)}</p>
+        <div className="lista-opciones">
+          <button className="btn primario" onClick={crear}>{L('Sí, crear y equipar', 'Да, создать')}</button>
+          <button className="btn" onClick={() => setPregunta(null)}>{L('No', 'Нет')}</button>
+        </div>
+      </>}
+    </Modal>
+  );
   return (
     <Seccion titulo="Equipo de viaje">
       <ul className="viaje">
@@ -605,16 +678,17 @@ function EquipoViaje() {
         <li><span className="v-nombre">{L('Pedernal', 'Огниво')} <small>(1 po · {L('10 usos', '10 раз')})</small></span><Rombos n={v.pedernal} max={10} set={(n) => s((x) => { x.pedernal = n; })} /></li>
         <li><span className="v-nombre">{L('Antorchas', 'Факелы')} <small>(1 pc/u)</small></span><Rombos n={v.antorchas} max={10} set={(n) => s((x) => { x.antorchas = n; })} /></li>
         <li className="bloque"><span className="v-nombre">{L('Cuerda de 50 pies', 'Верёвка 50 фт')} <small>({L('máx.', 'макс.')} 1)</small></span>
-          <div className="opciones-viaje">{CUERDAS.map((c) => <button key={c.id} className={`opc ${v.cuerda === c.id ? 'sel' : ''}`} onClick={() => elegir('cuerda', c.id, { nombre: `Cuerda de ${c.nombre.toLowerCase()} (50 pies)`, precio: c.precio, descripcion: c.info })}><strong>{tr(c.nombre)}</strong> <small>({c.precio})</small><em>{idioma() === 'ru' ? c.info.replace('Romper CD', 'Разорвать Сл').replace('CA', 'КД').replace('PG', 'хитов') : c.info}</em></button>)}</div></li>
+          <div className="opciones-viaje">{CUERDAS.map((c) => <button key={c.id} className={`opc ${v.cuerda === c.id ? 'sel' : ''}`} onClick={() => elegir('cuerda', c.id)}><strong>{tr(c.nombre)}</strong> <small>({c.precio})</small><em>{idioma() === 'ru' ? c.info.replace('Romper CD', 'Разорвать Сл').replace('CA', 'КД').replace('PG', 'хитов') : c.info}</em></button>)}</div></li>
         <li className="bloque"><span className="v-nombre">{L('Ropa de viaje', 'Дорожная одежда')} <small>({L('máx.', 'макс.')} 1)</small></span>
-          <div className="opciones-viaje">{ROPAS.map((c) => <button key={c.id} className={`opc ${v.ropa === c.id ? 'sel' : ''}`} onClick={() => elegir('ropa', c.id, { nombre: `Ropa de viaje (${c.nombre.toLowerCase()})`, precio: c.precio, descripcion: '' })}><strong>{tr(c.nombre)}</strong> <small>({c.precio})</small></button>)}</div></li>
+          <div className="opciones-viaje">{ROPAS.map((c) => <button key={c.id} className={`opc ${v.ropa === c.id ? 'sel' : ''}`} onClick={() => elegir('ropa', c.id)}><strong>{tr(c.nombre)}</strong> <small>({c.precio})</small></button>)}</div></li>
         <li><label className="v-nombre"><input type="checkbox" checked={v.sacoDormir} onChange={(e) => s((x) => { x.sacoDormir = e.target.checked; })} /> {L('Saco de dormir', 'Спальник')} <small>(1 pp)</small></label></li>
         <li><label className="v-nombre"><input type="checkbox" checked={v.manta} onChange={(e) => s((x) => { x.manta = e.target.checked; })} /> {L('Manta invernal', 'Зимнее одеяло')} <small>(5 pp)</small></label></li>
         <li className="bloque"><span className="v-nombre">{L('Tienda de campaña', 'Палатка')} <small>({L('máx.', 'макс.')} 1)</small></span>
-          <div className="opciones-viaje tiendas">{TIENDAS.map(([n, pr]) => <button key={n} className={`opc ${v.tienda === n ? 'sel' : ''}`} onClick={() => elegir('tienda', n, { nombre: `Tienda de campaña (${n})`, precio: pr, descripcion: 'P. = pequeña, M. = mediana, G. = grande.' })}>{nombreTienda(n)} <small>({pr})</small></button>)}</div></li>
+          <div className="opciones-viaje tiendas">{TIENDAS.map(([n, pr]) => <button key={n} className={`opc ${v.tienda === n ? 'sel' : ''}`} onClick={() => elegir('tienda', n)}>{nombreTienda(n)} <small>({pr})</small></button>)}</div></li>
       </ul>
       {nota && <p className="exito">🎒 {nota}</p>}
-      <p className="nota pequena">{L('Cuerda, ropa y tienda: se marca una. Si eliges otra distinta, va a la mochila.', 'Верёвка, одежда и палатка: отмечается одна. Если выберешь другую, она пойдёт в рюкзак.')}</p>
+      {modal}
+      <p className="nota pequena">{L('Cuerda, ropa y tienda: solo se marca una. Si eliges otra, te pregunta si intercambiarla o crearla; volver a pulsar la marcada la quita.', 'Верёвка, одежда и палатка: отмечается одна. При выборе другой спросит, поменять или создать; повторное нажатие снимает отметку.')}</p>
     </Seccion>
   );
 }
