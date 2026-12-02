@@ -75,3 +75,19 @@ export function quitarCopia(x: Personaje, nombre: string): boolean {
   }
   return true;
 }
+
+/** Quita (u oculta) una copia concreta de un conjuro repetido: «Bola de fuego ++» pasa a «Bola de fuego +». */
+export function quitarCopiaIdx(x: Personaje, i: number, ocultar: boolean) {
+  const c = x.conjuros[i];
+  if (!c) return;
+  x.conjuros.splice(i, 1);
+  if (ocultar) { x.ocultos = { ...(x.ocultos ?? {}), conjuros: [...(x.ocultos?.conjuros ?? []), c] }; return; }
+  if (c.origen) x.conjurosQuitados = [...(x.conjurosQuitados ?? []), `${c.origen}|${c.nombre}`];
+  const quedan = copias(x, c.nombre).length - 1;
+  const k = clave(c.nombre);
+  if (x.mejorasConjuro?.[k]) {
+    const m = { ...x.mejorasConjuro };
+    if (quedan > 0) m[k] = m[k].slice(0, quedan); else delete m[k];
+    x.mejorasConjuro = m;
+  }
+}

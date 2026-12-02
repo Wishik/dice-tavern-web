@@ -155,7 +155,7 @@ export const subclaseEn = (p: Personaje, clase: string) => (p.clase === clase ? 
 export const TERRENOS = ['árido', 'polar', 'templado', 'tropical'];
 export function fuenteActiva(f: Fuente, p: Personaje, razas: Razas | null): boolean {
   if (f.subclase) return rasgoClaseActivo(p, f.rasgo) && nivelEn(p, f.clase!) > 0 && igual(subclaseEn(p, f.clase!), f.subclase) && (!f.terreno || p.elecciones?.['Druida:terreno']?.[0] === f.terreno);
-  if (f.invocacion) return nivelEn(p, 'Brujo') > 0 && (p.elecciones?.['Brujo:invocaciones'] ?? []).some((n) => igual(n, f.rasgo));
+  if (f.invocacion) return nivelEn(p, 'Brujo') > 0 && rasgoClaseActivo(p, 'Invocaciones sobrenaturales') && (p.elecciones?.['Brujo:invocaciones'] ?? []).some((n) => igual(n, f.rasgo));
   if (f.dote) return (p.dotes ?? []).some((d) => igual(d.nombre, f.rasgo));
   if (f.razas && !f.razas.includes(p.raza)) return false;
   if ((p.rasgosRaza ?? []).some((r) => igual(r, f.rasgo))) return true;

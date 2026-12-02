@@ -8,7 +8,7 @@ import { RASGOS_IDIOMA, RASGOS_RECOMENDADOS } from '../rules';
 import { L, T, RU_CLASES, RU_RAZAS } from '../i18n';
 import { td } from '../datosRu';
 import { clasesDe } from '../multiclase';
-import { eleccionesDe, elegido } from '../elecciones';
+import { eleccionesDe, elegido, fijarEleccion } from '../elecciones';
 import { DOTE_MEJORA, mejoraDe, mejoraPendiente, opcionesMejora } from '../mejoras';
 import { esDoteDeEstilo, type Eleccion } from '../elecciones';
 import { ModalElegirMejora, ModalMejoraNivel, mejorasPendientes } from './MejoraNivel';
@@ -30,10 +30,47 @@ export function TabRasgos() {
   const [ver, setVer] = useState<{ titulo: string; texto: string; quitar?: () => void; ocultar?: () => void } | null>(null);
   const [verOcultos, setVerOcultos] = useState(false);
   // Ocultar = sacarlo de su lista (deja de existir) y guardarlo aparte para poder volver a mostrarlo.
-  const ocultarClave = (k: string) => upd((x) => { x.ocultos = { ...(x.ocultos ?? {}), derivados: [...(x.ocultos?.derivados ?? []), k] }; });
-  const quitarClave = (k: string) => upd((x) => { x.eliminados = [...(x.eliminados ?? []), k]; });
-  const ocultarEntrada = (lista: 'dotes' | 'rasgos', i: number) => upd((x) => { const [e] = x[lista].splice(i, 1); if (e) x.ocultos = { ...(x.ocultos ?? {}), [lista]: [...(x.ocultos?.[lista] ?? []), e] }; });
-  const accionesClave = (claves: string[]) => editable ? { ocultar: () => claves.forEach(ocultarClave), quitar: () => { if (confirm(L('¿Quitarlo del personaje? Si quieres poder recuperarlo, mejor ocúltalo.', 'Убрать у персонажа? Если хочешь потом вернуть — лучше скрой.'))) claves.forEach(quitarClave); } } : {};
+  // Lo que depende de algo (lo elegido gracias a ello y sus dotes de estilo) se guarda aparte con su clave y vuelve al mostrarlo.
+  const listaElec = (x: Personaje) => eleccionesDe(x, clases, buscarRaza(razas, x.raza));
+  const sinTilde = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const idsDeRaza = (x: Personaje, n: string) => listaElec(x).filter((e) => { if (!e.id.startsWith('raza:')) return false; const a = sinTilde(e.es.split(':')[0]), b = sinTilde(n); return a.includes(b) || b.includes(a); }).map((e) => e.id);
+  const idsDeDote = (x: Personaje, n: string) => listaElec(x).filter((e) => e.id.startsWith('dote:') && e.origen === n).map((e) => e.id);
+  const guardarDependientes = (x: Personaje, clave: string, ids: string[]) => {
+    if (!ids.length) return;
+    const l = listaElec(x);
+    const paq = { elecciones: {} as Record<string, string[]>, dotes: [] as EntradaTexto[] };
+    for (const id of ids) {
+      const e = l.find((y) => y.id === id);
+      paq.elecciones[id] = x.elecciones?.[id] ?? [];
+      if (!e) continue;
+      if (e.dote) { const org = e.origenDote ?? `Estilo de combate · ${e.id.split(':')[0]}`; paq.dotes.push(...x.dotes.filter((d) => d.origen === org)); }
+      fijarEleccion(x, e, []);
+    }
+    x.ocultos = { ...(x.ocultos ?? {}), dependientes: { ...(x.ocultos?.dependientes ?? {}), [clave]: paq } };
+  };
+  const restaurarDependientes = (x: Personaje, clave: string) => {
+    const paq = x.ocultos?.dependientes?.[clave];
+    if (!paq) return;
+    const dep = { ...x.ocultos!.dependientes! }; delete dep[clave];
+    x.ocultos = { ...x.ocultos, dependientes: dep };
+    const l = listaElec(x);
+    for (const [id, vals] of Object.entries(paq.elecciones)) {
+      const e = l.find((y) => y.id === id);
+      if (e) fijarEleccion(x, e, vals, (n) => paq.dotes.find((d) => d.nombre === n)?.texto ?? '');
+      else x.elecciones = { ...(x.elecciones ?? {}), [id]: vals };
+    }
+  };
+  const ocultarEntrada = (lista: 'dotes' | 'rasgos', i: number) => upd((x) => {
+    const [e] = x[lista].splice(i, 1);
+    if (!e) return;
+    x.ocultos = { ...(x.ocultos ?? {}), [lista]: [...(x.ocultos?.[lista] ?? []), e] };
+    if (lista === 'dotes') guardarDependientes(x, `dote:${e.nombre}`, idsDeDote({ ...x, dotes: [...x.dotes, e] }, e.nombre));
+  });
+  /** Rasgos fijos de raza y de clase: ocultar o quitar por clave (y con ellos lo que dependía de ellos). */
+  const accionesClave = (claves: string[], deps: (x: Personaje) => string[]) => editable ? {
+    ocultar: () => upd((x) => { const ids = deps(x); x.ocultos = { ...(x.ocultos ?? {}), derivados: [...(x.ocultos?.derivados ?? []), ...claves] }; guardarDependientes(x, claves[0], ids); }),
+    quitar: () => { if (confirm(L('¿Quitarlo del personaje? Si quieres poder recuperarlo, mejor ocúltalo.', 'Убрать у персонажа? Если хочешь потом вернуть — лучше скрой.'))) upd((x) => { const ids = deps(x); x.eliminados = [...(x.eliminados ?? []), ...claves]; guardarDependientes(x, claves[0], ids); }); },
+  } : {};
   const [mejoraDote, setMejoraDote] = useState<number | null>(null);
   const [mejoraNivel, setMejoraNivel] = useState(false);
   const pendientesMejora = mejorasPendientes(p, clases, trasfondos);
@@ -64,7 +101,7 @@ export function TabRasgos() {
       // Lo elegido para este rasgo (Estilo de combate → Defensa; Maestría con armas → Espada larga…).
       const elecs = todasElecciones.filter((e) => (e.id.startsWith(`${c.clase}:`)) && rasgoDeEleccion(e, base)?.base === r.base);
       elecs.forEach((e) => usadas.add(e.id));
-      return { ...r, elegidos: elecs.flatMap(deEleccion) };
+      return { ...r, elegidos: elecs.flatMap(deEleccion), elecIds: elecs.map((e) => e.id) };
     });
     return { c, datos, sub: s2, lista };
   }).filter((x) => x.datos);
@@ -107,10 +144,10 @@ export function TabRasgos() {
       {raza && (
         <Seccion titulo={L(`Rasgos de ${raza.nombre}`, `Особенности: ${T(RU_RAZAS, raza.nombre)}`)} aviso={avisos.rasgosRaza}>
           <ul className="lista-rasgos">
-            {raza.rasgosFijos.filter((r) => !inactivo(p, claveRaza(r.nombre))).map((r) => <li key={r.nombre}><button onClick={() => setVer({ titulo: r.nombre, texto: r.texto, ...accionesClave([claveRaza(r.nombre)]) })}><strong>{td(r.nombre)}</strong></button></li>)}
+            {raza.rasgosFijos.filter((r) => !inactivo(p, claveRaza(r.nombre))).map((r) => <li key={r.nombre}><button onClick={() => setVer({ titulo: r.nombre, texto: r.texto, ...accionesClave([claveRaza(r.nombre)], (x) => idsDeRaza(x, r.nombre)) })}><strong>{td(r.nombre)}</strong></button></li>)}
             {p.rasgosRaza.map((n) => {
               const r = opciones.find((o) => o.nombre === n);
-              return <li key={n}><button onClick={() => setVer({ titulo: n, texto: r?.texto ?? '', ...(editable ? { quitar: () => upd((x) => { x.rasgosRaza = x.rasgosRaza.filter((y) => y !== n); }), ocultar: () => upd((x) => { x.rasgosRaza = x.rasgosRaza.filter((y) => y !== n); x.ocultos = { ...(x.ocultos ?? {}), rasgosRaza: [...(x.ocultos?.rasgosRaza ?? []), n] }; }) } : {}) })}><strong>{n}</strong></button></li>;
+              return <li key={n}><button onClick={() => setVer({ titulo: n, texto: r?.texto ?? '', ...(editable ? { quitar: () => upd((x) => { x.rasgosRaza = x.rasgosRaza.filter((y) => y !== n); }), ocultar: () => upd((x) => { const ids = idsDeRaza(x, n); x.rasgosRaza = x.rasgosRaza.filter((y) => y !== n); x.ocultos = { ...(x.ocultos ?? {}), rasgosRaza: [...(x.ocultos?.rasgosRaza ?? []), n] }; guardarDependientes(x, claveRaza(n), ids); }) } : {}) })}><strong>{n}</strong></button></li>;
             })}
           </ul>
           {(editable || avisos.rasgosRaza > 0) && <BotonAnadir aviso={avisos.rasgosRaza > 0} onClick={() => setModal('rasgoRaza')}>{L('Elegir rasgo', 'Выбрать особенность')} ({p.rasgosRaza.length}/{raza.rasgosAElegir})</BotonAnadir>}
@@ -120,7 +157,7 @@ export function TabRasgos() {
       {porClase.map(({ c, datos, sub, lista }) => (
         <Seccion key={c.clase} titulo={sub ? `${T(RU_CLASES, datos!.nombre)} ${c.nivel} · ${td(sub.nombre)}` : `${L(`Rasgos de ${datos!.nombre}`, `Умения: ${T(RU_CLASES, datos!.nombre)}`)}${porClase.length > 1 ? ` ${c.nivel}` : ''}`}>
           <ul className="lista-rasgos">
-            {lista.filter((r) => !r.bases.some((b) => inactivo(p, claveClase(b)))).map((r, i) => <li key={i}><button onClick={() => setVer({ titulo: r.nombre, texto: [r.texto, ...r.elegidos.map((x) => `■ ${x.nombre}${x.texto ? `\n${x.texto}` : ''}`)].join('\n\n'), ...accionesClave(r.bases.map(claveClase)) })}>
+            {lista.filter((r) => !r.bases.some((b) => inactivo(p, claveClase(b)))).map((r, i) => <li key={i}><button onClick={() => setVer({ titulo: r.nombre, texto: [r.texto, ...r.elegidos.map((x) => `■ ${x.nombre}${x.texto ? `\n${x.texto}` : ''}`)].join('\n\n'), ...accionesClave(r.bases.map(claveClase), () => r.elecIds) })}>
               <strong>{td(r.nombre)}</strong><small>{L('Nivel', 'Уровень')} {r.niveles.join(' / ')}</small>
               {r.elegidos.length > 0 && <span className="elegido-rasgo">✓ {r.elegidos.map((x) => td(x.nombre)).join(', ')}</span>}
             </button></li>)}
@@ -151,7 +188,7 @@ export function TabRasgos() {
         <Seccion titulo={L('Ocultos', 'Скрытые')} className="ocultos">
           <p className="nota pequena">{L('Lo oculto no existe a todos los efectos (no suma nada ni da conjuros), pero puedes volver a mostrarlo cuando quieras.', 'Скрытое ни на что не влияет, но его можно вернуть в любой момент.')}</p>
           <button className="btn" onClick={() => setVerOcultos(!verOcultos)}>👁 {verOcultos ? L('Esconder la lista', 'Свернуть') : L(`Ver ocultos (${numOcultos(p)})`, `Показать скрытые (${numOcultos(p)})`)}</button>
-          {verOcultos && <ListaOcultos p={p} editable={editable} mostrar={(f) => upd(f)} />}
+          {verOcultos && <ListaOcultos p={p} editable={editable} mostrar={(f, clave) => upd((x) => { f(x); if (clave) restaurarDependientes(x, clave); })} />}
         </Seccion>
       )}
       {modal === 'rasgoRaza' && (
@@ -243,15 +280,15 @@ function rasgoDeEleccion(e: Eleccion, lista: RasgoBase[]): RasgoBase | undefined
 }
 
 /** Lista de lo oculto (y lo quitado de raza o clase), con «Mostrar» / «Recuperar» en modo editar. */
-function ListaOcultos({ p, editable, mostrar }: { p: Personaje; editable: boolean; mostrar: (f: (x: Personaje) => void) => void }) {
+function ListaOcultos({ p, editable, mostrar }: { p: Personaje; editable: boolean; mostrar: (f: (x: Personaje) => void, clave?: string) => void }) {
   const o = p.ocultos ?? {};
   const nombreClave = (k: string) => k.startsWith('raza:') ? [k.slice(5), L('Rasgo de raza', 'Особенность расы')] : [k.slice(6), L('Rasgo de clase', 'Умение класса')];
   const filas: { k: string; nombre: string; de: string; accion: () => void; recuperar?: boolean }[] = [
-    ...(o.dotes ?? []).map((d, i) => ({ k: `d${i}`, nombre: d.nombre, de: L('Dote', 'Черта'), accion: () => mostrar((x) => { const [e] = x.ocultos!.dotes!.splice(i, 1); if (e) x.dotes.push(e); }) })),
-    ...(o.rasgosRaza ?? []).map((n, i) => ({ k: `r${i}`, nombre: n, de: L('Rasgo de raza', 'Особенность расы'), accion: () => mostrar((x) => { x.ocultos!.rasgosRaza!.splice(i, 1); x.rasgosRaza.push(n); }) })),
+    ...(o.dotes ?? []).map((d, i) => ({ k: `d${i}`, nombre: d.nombre, de: L('Dote', 'Черта'), accion: () => mostrar((x) => { const [e] = x.ocultos!.dotes!.splice(i, 1); if (e) x.dotes.push(e); }, `dote:${d.nombre}`) })),
+    ...(o.rasgosRaza ?? []).map((n, i) => ({ k: `r${i}`, nombre: n, de: L('Rasgo de raza', 'Особенность расы'), accion: () => mostrar((x) => { x.ocultos!.rasgosRaza!.splice(i, 1); x.rasgosRaza.push(n); }, `raza:${n}`) })),
     ...(o.rasgos ?? []).map((d, i) => ({ k: `o${i}`, nombre: d.nombre, de: L('Otro rasgo', 'Другая особенность'), accion: () => mostrar((x) => { const [e] = x.ocultos!.rasgos!.splice(i, 1); if (e) x.rasgos.push(e); }) })),
-    ...(o.derivados ?? []).map((k) => { const [n, de] = nombreClave(k); return { k, nombre: n, de, accion: () => mostrar((x) => { x.ocultos!.derivados = x.ocultos!.derivados!.filter((y) => y !== k); }) }; }),
-    ...(editable ? (p.eliminados ?? []).map((k) => { const [n, de] = nombreClave(k); return { k: `x${k}`, nombre: n, de: `${de} · ${L('quitado', 'убрано')}`, recuperar: true, accion: () => mostrar((x) => { x.eliminados = x.eliminados!.filter((y) => y !== k); }) }; }) : []),
+    ...(o.derivados ?? []).map((k) => { const [n, de] = nombreClave(k); return { k, nombre: n, de, accion: () => mostrar((x) => { x.ocultos!.derivados = x.ocultos!.derivados!.filter((y) => y !== k); }, k) }; }),
+    ...(editable ? (p.eliminados ?? []).map((k) => { const [n, de] = nombreClave(k); return { k: `x${k}`, nombre: n, de: `${de} · ${L('quitado', 'убрано')}`, recuperar: true, accion: () => mostrar((x) => { x.eliminados = x.eliminados!.filter((y) => y !== k); }, k) }; }) : []),
   ];
   return (
     <ul className="lista-rasgos lista-ocultos">

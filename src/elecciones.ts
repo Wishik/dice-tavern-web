@@ -172,7 +172,9 @@ export function eleccionesDe(p: Personaje, clases: Clase[] | null, raza: Raza | 
   const dotes = new Set(p.dotes.map((d) => d.nombre));
   if (dotes.has('Músico')) out.push({ id: 'dote:musico', es: 'Tres instrumentos musicales', ru: 'Три музыкальных инструмента', origen: 'Músico', cantidad: 3, modo: 'chips', opciones: INSTRUMENTOS });
   if (dotes.has('Fabricante')) out.push({ id: 'dote:fabricante', es: 'Tres herramientas de artesano', ru: 'Три набора инструментов ремесленника', origen: 'Fabricante', cantidad: 3, modo: 'lista', opciones: ARTESANO });
-  return out;
+  // Lo que depende de algo oculto no existe (ni queda pendiente) hasta que se vuelva a mostrar.
+  const ocultas = new Set(Object.values(p.ocultos?.dependientes ?? {}).flatMap((d) => Object.keys(d.elecciones)));
+  return ocultas.size ? out.filter((e) => !ocultas.has(e.id)) : out;
 }
 
 export const elegido = (p: Personaje, id: string) => (p.elecciones?.[id] ?? []).filter((s) => s.trim());

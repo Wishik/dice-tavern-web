@@ -65,7 +65,7 @@ function magiaClase(p: Personaje, c: { clase: string; subclase: string; nivel: n
   return {
     clase: c.clase, nivel: c.nivel, limiteTrucos, limiteConjuros,
     conjurosAbierto: !!f && /\+/.test(String(f['Conjuros conocidos'] ?? '')),
-    limitePreparados: f && 'Conjuros preparados' in f ? num(f['Conjuros preparados']) : limiteConjuros,
+    limitePreparados: f && 'Conjuros preparados' in f ? num(f['Conjuros preparados']) : null,
     nivelMaxConjuro: f && 'Nivel máximo de conjuro' in f ? num(f['Nivel máximo de conjuro']) : sub ? sub[2] : null,
     nTrucos: propios.filter((x) => x.nivel === 0).length, nConj: propios.filter((x) => x.nivel > 0).length, nPrep: propios.filter((x) => x.nivel > 0 && x.preparado).length,
   };

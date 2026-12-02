@@ -15,7 +15,7 @@ import { claseDeConjuro, type MagiaClase } from '../avisos';
 import { tr } from '../ru';
 import { td } from '../datosRu';
 import { atributoAuto, atributoGrupo, ataqueCon, cdCon, fijarAtributoGrupo, grupoDe, gruposOtros, type GrupoConjuros } from '../gruposConjuros';
-import { copias, esMejorable, fijarTextoMejorado, fijarUbicacion, nombreMejorado, quitarCopia, resolverMejorados, textoMejorado } from '../conjurosMejorados';
+import { copias, esMejorable, fijarTextoMejorado, fijarUbicacion, nombreMejorado, quitarCopiaIdx, resolverMejorados, textoMejorado } from '../conjurosMejorados';
 import { TERRENOS, subclaseEn, FUENTES, cantidadEleccion, eleccionesPendientes, opcionesEleccion, concesionesActivas, type Concesion, type Fuente } from '../conjurosRasgos';
 
 const nombreNivel = (i: number) => i === 0 ? L('Trucos', 'Заговоры') : `${L('Nivel', 'Уровень')} ${i}`;
@@ -26,6 +26,7 @@ export function TabMagia() {
   const { p, upd, avisos, razas, bloqueado, ajeno } = useFicha();
   const [fijoPend, setFijoPend] = useState<ConjuroPersonaje | null>(null);
   const [fijoEditar, setFijoEditar] = useState<number | null>(null);
+  const [elegirCopia, setElegirCopia] = useState<{ ocultar: boolean; idx: number[]; nombre: string } | null>(null);
   const todos = useDatos<Conjuro[]>('spells');
   const [elegir, setElegir] = useState<(Concesion & { fuente: Fuente }) | null>(null);
   const pendientes = eleccionesPendientes(p, razas);
@@ -251,11 +252,11 @@ export function TabMagia() {
               {porNivel.slice(1).map((lista, k) => lista.length > 0 && (
                 <div key={k}>
                   <h5 className="nivel-sub">{nombreNivel(k + 1)}</h5>
-                  <ListaConjuros lista={lista} preparar m={m} />
+                  <ListaConjuros lista={lista} preparar={m.limitePreparados !== null} m={m} />
                 </div>
               ))}
               <BotonAnadir aviso={faltanC > 0} onClick={() => m.limiteConjuros !== null && !m.conjurosAbierto && m.nConj >= m.limiteConjuros ? lleno('conjuros', m.limiteConjuros, m.nivel) : setAnadir('conjuro', m.clase)}>Añadir conjuro</BotonAnadir>
-              {m.nConj > 0 && <p className="nota pequena">{L('● = preparado: los que tienes listos para lanzar hoy. Márcalos tras un descanso largo si tu clase prepara conjuros.', '● = подготовлено: то, что готово к накладыванию сегодня. Отмечай после долгого отдыха, если твой класс готовит заклинания.')}</p>}
+              {m.nConj > 0 && m.limitePreparados !== null && <p className="nota pequena">{L('● = preparado: los que tienes listos para lanzar hoy. Márcalos tras un descanso largo si tu clase prepara conjuros.', '● = подготовлено: то, что готово к накладыванию сегодня. Отмечай после долгого отдыха, если твой класс готовит заклинания.')}</p>}
             </div>
           </Seccion>
         );
@@ -284,6 +285,19 @@ export function TabMagia() {
         <BotonAnadir onClick={() => abrirOtros('')}>{L('Añadir a otros conjuros', 'Добавить в другие заклинания')}</BotonAnadir>
         {conElecciones.length > pendientes.length && <p className="nota pequena"><button className="btn enlace pequeno" onClick={() => setElegir(conElecciones.find((c) => !pendientes.includes(c))!)}>{L('Cambiar conjuros elegidos de raza o dote', 'Поменять выбранные заклинания расы или черты')}</button></p>}
       </Seccion>
+      {elegirCopia && (
+        <Modal titulo={elegirCopia.ocultar ? L('¿Qué copia ocultas?', 'Какую копию скрыть?') : L('¿Qué copia quitas?', 'Какую копию убрать?')} onClose={() => setElegirCopia(null)}>
+          <p className="nota">{L(`Tienes «${td(elegirCopia.nombre)}» de varios sitios. Elige cuál ${elegirCopia.ocultar ? 'ocultar' : 'quitar'}; se queda el resto.`, `«${td(elegirCopia.nombre)}» получено из нескольких мест. Выбери, какое ${elegirCopia.ocultar ? 'скрыть' : 'убрать'}.`)}</p>
+          <ul className="lista-rasgos">
+            {elegirCopia.idx.map((i) => { const c = p.conjuros[i]; return c && (
+              <li key={i}><button onClick={() => { upd((x) => quitarCopiaIdx(x, i, elegirCopia.ocultar)); setElegirCopia(null); }}>
+                <strong>{destinoFijo(c) ? L(`Conjuros de ${destinoFijo(c)}`, `Заклинания: ${T(RU_CLASES, destinoFijo(c)!)}`) : nombreGrupo(grupoDe(p, c))}</strong>
+                <small>{c.origen ? `✨ ${origenTexto(c.origen)}` : c.adicional ? `📌 ${textoFijo(c.fijo)}` : L('Aprendido con la clase', 'Выучено классом')}</small>
+              </button></li>
+            ); })}
+          </ul>
+        </Modal>
+      )}
       {fijoPend && <ModalFijo nombre={fijoPend.nombre} clases={bloques.map((m) => m.clase)} inicial={fijoInicial(fijoPend)} onClose={() => setFijoPend(null)}
         onGuardar={(fj) => { upd((x) => { x.conjuros.push(conFijo({ ...fijoPend }, fj)); }); setFijoPend(null); }} />}
       {fijoEditar !== null && p.conjuros[fijoEditar] && <ModalFijo nombre={p.conjuros[fijoEditar].nombre} clases={bloques.map((m) => m.clase)} inicial={p.conjuros[fijoEditar].fijo ?? fijoInicial(p.conjuros[fijoEditar])} onClose={() => setFijoEditar(null)}
@@ -370,9 +384,18 @@ export function TabMagia() {
       )}
       {ver && (
         <Modal titulo={nombreMejorado(td(ver.c.nombre), ver.plus ?? 0)} onClose={() => setVer(null)}
-          pie={<>{ver.plus ? (copias(p, ver.c.nombre).some((i) => !p.conjuros[i].origen)
-              ? <button className="btn peligro" onClick={() => { upd((x) => { quitarCopia(x, ver.c.nombre); }); setVer(null); }}>{L(`Quitar «${nombreMejorado(td(ver.c.nombre), ver.plus)}» (vuelve a ${nombreMejorado(td(ver.c.nombre), ver.plus - 1)})`, `Убрать «${nombreMejorado(td(ver.c.nombre), ver.plus)}» (вернётся ${nombreMejorado(td(ver.c.nombre), ver.plus - 1)})`)}</button>
-              : <span className="nota">✨ {L('Todas las copias te las dan rasgos o dotes', 'Все копии дают умения или черты')}</span>)
+          pie={<>{ver.plus ? (() => {
+              // Qué copias se pueden quitar: si unas son fijas y otras no, primero las que no; si todas son iguales, se pregunta cuál.
+              const todas = copias(p, ver.c.nombre).filter((i) => editable || !p.conjuros[i].adicional);
+              const libres = todas.filter((i) => !p.conjuros[i].adicional);
+              const cands = libres.length && libres.length < todas.length ? libres : todas;
+              const accion = (ocultar: boolean) => { if (cands.length === 1) { upd((x) => quitarCopiaIdx(x, cands[0], ocultar)); setVer(null); } else { setElegirCopia({ ocultar, idx: cands, nombre: ver.c.nombre }); setVer(null); } };
+              if (!cands.length) return <span className="nota">📌 {L('Las copias son fijas: se quitan en modo editar.', 'Копии постоянные: убираются в режиме правки.')}</span>;
+              return <>
+                {editable && <button className="btn" onClick={() => accion(true)}>🙈 {L('Ocultar una copia', 'Скрыть копию')}</button>}
+                <button className="btn peligro" onClick={() => accion(false)}>{L(`Quitar una copia (queda ${nombreMejorado(td(ver.c.nombre), ver.plus - 1)})`, `Убрать копию (останется ${nombreMejorado(td(ver.c.nombre), ver.plus - 1)})`)}</button>
+              </>;
+            })()
             : ver.c.adicional && (bloqueado || ajeno) ? <span className="nota">📌 {ver.c.origen ? `${L('Te lo da', 'Даёт')}: ${origenTexto(ver.c.origen)}. ` : ''}{L('Conjuro fijo: se quita en modo editar (candado de la lista de personajes).', 'Постоянное заклинание: убирается в режиме правки.')}</span>
             : ajeno ? null : <button className="btn peligro" onClick={() => {
               if (ver.c.origen && !confirm(L(`«${td(ver.c.nombre)}» te lo da ${origenTexto(ver.c.origen)}. ¿Quitarlo igualmente? No se volverá a poner solo.`, `«${td(ver.c.nombre)}» даёт ${origenTexto(ver.c.origen)}. Всё равно убрать? Само больше не добавится.`))) return;
