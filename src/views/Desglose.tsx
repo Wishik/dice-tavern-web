@@ -118,3 +118,29 @@ export function ModalDesglose({ donde, titulo, calcular, onClose, nota, conSigno
     </Modal>
   );
 }
+
+/** «Se aplica a»: filtro de un bonus de conjuros por tipo, escuela y clase (sin marcar = todos). */
+export function EditorFiltroConjuro({ filtro, set }: { filtro?: FiltroConjuro; set: (f: FiltroConjuro | undefined) => void }) {
+  const [abierto, setAbierto] = useState(false);
+  const f = filtro ?? {};
+  const resumen = filtroVacio(f) ? L('Todos los conjuros', 'Все заклинания') : [f.tipos?.join(' o '), f.escuelas?.join(' o '), f.clases?.join(' o ')].filter(Boolean).join(' + ');
+  const alternar = (k: keyof FiltroConjuro, v: string) => {
+    const l = f[k] ?? [];
+    const n = { ...f, [k]: l.includes(v) ? l.filter((x) => x !== v) : [...l, v] };
+    set(filtroVacio(n) ? undefined : n);
+  };
+  const grupo = (k: keyof FiltroConjuro, titulo: string, ops: string[]) => (
+    <div className="filtro-grupo"><small>{titulo}</small>
+      <div className="chips">{ops.map((o) => <button key={o} type="button" className={`chip ${f[k]?.includes(o) ? 'activo' : ''}`} onClick={() => alternar(k, o)}>{o}</button>)}</div>
+    </div>
+  );
+  return <div className="filtro-conjuro">
+    <button type="button" className="btn enlace pequeno" onClick={() => setAbierto(!abierto)}>🎯 {L('Se aplica a', 'Действует на')}: <strong>{resumen}</strong> {abierto ? '▴' : '▾'}</button>
+    {abierto && <>
+      <p className="nota pequena">{L('Sin marcar nada vale para todos. Si marcas varios del mismo apartado, vale cualquiera (fuego o frío); si marcas de apartados distintos, tiene que cumplir todos (fuego y Brujo).', 'Если ничего не отмечено — на все. Внутри раздела — любое из отмеченных; между разделами — все условия.')}</p>
+      {grupo('tipos', L('Tipo de conjuro', 'Тип заклинания'), TIPOS_CONJURO)}
+      {grupo('escuelas', L('Escuela', 'Школа'), ESCUELAS)}
+      {grupo('clases', L('Clase o apartado', 'Класс или раздел'), CLASES_MAGIA)}
+    </>}
+  </div>;
+}

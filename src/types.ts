@@ -57,7 +57,7 @@ export const CATEGORIAS_ITEM: { id: TipoItem; nombre: string; ru: string }[] = [
 ];
 /** Una mejora de un objeto. `donde`: 'CA', 'ataque', 'dano', 'ataqueConjuro', 'cdConjuro', 'iniciativa', 'velocidad', atributo ('FUE'…), 'salv:FUE' / 'salv:todas', 'hab:sigilo'. */
 /** `dado` (p. ej. «1d4»): en vez de un número fijo, se tira y se suma (entonces `valor` no cuenta). */
-export interface BonoItem { donde: string; valor: number; dado?: string; /** Solo daño: tipo de daño (sin él, el del arma). */ tipo?: string }
+export interface BonoItem { donde: string; valor: number; dado?: string; /** Solo daño: tipo de daño (sin él, el del arma o el conjuro). */ tipo?: string; /** Bonus de conjuros: solo para los de ese tipo, escuela o clase. */ filtro?: { tipos?: string[]; escuelas?: string[]; clases?: string[] } }
 
 export type RanuraEquipo = 'yelmo' | 'amuleto' | 'armadura' | 'capa' | 'brazalete' | 'guantes' | 'anillo1' | 'anillo2' | 'cinto' | 'botas' | 'carcaj' | 'manoHabil' | 'manoTorpe';
 export const RANURAS_EQUIPO: { id: RanuraEquipo; nombre: string; icono: string }[] = [

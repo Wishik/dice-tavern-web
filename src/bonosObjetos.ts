@@ -1,4 +1,4 @@
-import type { Item, Personaje, RanuraEquipo } from './types';
+import type { BonoItem, Item, Personaje, RanuraEquipo } from './types';
 import { ATRIBUTOS, NOMBRE_ATRIBUTO } from './types';
 
 /**
@@ -7,7 +7,7 @@ import { ATRIBUTOS, NOMBRE_ATRIBUTO } from './types';
  * El ataque y el daño de un arma solo valen para esa arma (ver `bonoPropioArma`);
  * los de cualquier otro objeto valen para todas las armas.
  */
-export interface BonoEquipo { donde: string; valor: number; origen: string; dado?: string; tipo?: string }
+export interface BonoEquipo { donde: string; valor: number; origen: string; dado?: string; tipo?: string; filtro?: BonoItem['filtro'] }
 
 /** Opciones del desplegable de mejoras, en orden. */
 export function opcionesBono(habilidades: { id: string; nombre: string }[]): { id: string; es: string; ru: string; grupo: string }[] {
@@ -16,6 +16,7 @@ export function opcionesBono(habilidades: { id: string; nombre: string }[]): { i
     { id: 'ataque', es: 'Ataque con armas', ru: 'Атака оружием', grupo: 'Combate' },
     { id: 'dano', es: 'Daño con armas', ru: 'Урон оружием', grupo: 'Combate' },
     { id: 'ataqueConjuro', es: 'Ataque de conjuros', ru: 'Атака заклинаниями', grupo: 'Combate' },
+    { id: 'danoConjuro', es: 'Daño de conjuros', ru: 'Урон заклинаний', grupo: 'Combate' },
     { id: 'cdConjuro', es: 'CD de conjuros', ru: 'СЛ заклинаний', grupo: 'Combate' },
     { id: 'iniciativa', es: 'Iniciativa', ru: 'Инициатива', grupo: 'Combate' },
     { id: 'velocidad', es: 'Velocidad andando (pies; corriendo ×2)', ru: 'Скорость шагом (фт; бегом ×2)', grupo: 'Velocidad' },
@@ -42,8 +43,8 @@ export function bonosEquipo(p: Personaje): BonoEquipo[] {
       if (!b.valor && !b.dado) continue;
       if (it.tipo === 'arma' && (b.donde === 'ataque' || b.donde === 'dano')) continue;
       // Dado y número pueden ir juntos (+1d4 +2); el daño puede llevar su tipo.
-      if (b.dado) out.push({ donde: b.donde, valor: 0, dado: b.dado, origen: it.nombre, tipo: b.tipo });
-      if (b.valor) out.push({ donde: b.donde, valor: b.valor, origen: it.nombre, tipo: b.tipo });
+      if (b.dado) out.push({ donde: b.donde, valor: 0, dado: b.dado, origen: it.nombre, tipo: b.tipo, filtro: b.filtro });
+      if (b.valor) out.push({ donde: b.donde, valor: b.valor, origen: it.nombre, tipo: b.tipo, filtro: b.filtro });
     }
   }
   return out;

@@ -1,7 +1,7 @@
 import { L } from './i18n';
 import type { Atributo, Personaje } from './types';
 import { fijosRaza, rasgoClaseActivo } from './ocultos';
-import { dadosEquipo, sumaEquipo } from './bonosObjetos';
+import { bonosEquipo, dadosEquipo, sumaEquipo } from './bonosObjetos';
 import { conSubclase, nivelEn } from './multiclase';
 
 /**
@@ -194,9 +194,14 @@ export function aplicaFiltro(f: FiltroConjuro | undefined, info?: InfoConjuro): 
 export const manoConj = (p: Personaje, donde: string, info?: InfoConjuro) => (p.bonosExtra ?? []).filter((b) => b.donde === donde && aplicaFiltro(b.filtro, info));
 export const numConj = (p: Personaje, donde: string, info?: InfoConjuro) => manoConj(p, donde, info).reduce((s, b) => s + (b.valor || 0), 0);
 export const dadosConj = (p: Personaje, donde: string, info?: InfoConjuro) => manoConj(p, donde, info).map((b) => b.dado).filter(Boolean) as string[];
-export const dadosAtaqueConjuro = (p: Personaje, info?: InfoConjuro) => [...dadosEquipo(p, 'ataqueConjuro'), ...dadosConj(p, 'conj:atq', info)];
-export const bonoAtaqueConjuro = (p: Personaje, info?: InfoConjuro) => sumar(bonosActivos(p), (b) => b.ataqueConjuro) + sumaEquipo(p, 'ataqueConjuro') + numConj(p, 'conj:atq', info);
-export const bonoCdConjuro = (p: Personaje, info?: InfoConjuro) => sumar(bonosActivos(p), (b) => b.cdConjuro) + sumaEquipo(p, 'cdConjuro') + numConj(p, 'conj:cd', info);
+/** Mejoras de conjuros de lo que llevas equipado ('ataqueConjuro', 'danoConjuro', 'cdConjuro'), con su filtro (solo fuego, solo Brujo…). */
+export const equipoConj = (p: Personaje, donde: string, info?: InfoConjuro) => bonosEquipo(p).filter((b) => b.donde === donde && aplicaFiltro(b.filtro, info));
+const numEquipoConj = (p: Personaje, donde: string, info?: InfoConjuro) => equipoConj(p, donde, info).filter((b) => !b.dado).reduce((s, b) => s + b.valor, 0);
+/** Daño extra de conjuros que dan los objetos: dados y números, con su tipo (sin tipo = el del conjuro). */
+export const partesDanoConjEquipo = (p: Personaje, info?: InfoConjuro) => equipoConj(p, 'danoConjuro', info).map((b) => ({ formula: b.dado ?? (b.valor > 0 ? `+${b.valor}` : String(b.valor)), tipo: b.tipo }));
+export const dadosAtaqueConjuro = (p: Personaje, info?: InfoConjuro) => [...equipoConj(p, 'ataqueConjuro', info).filter((b) => b.dado).map((b) => b.dado!), ...dadosConj(p, 'conj:atq', info)];
+export const bonoAtaqueConjuro = (p: Personaje, info?: InfoConjuro) => sumar(bonosActivos(p), (b) => b.ataqueConjuro) + numEquipoConj(p, 'ataqueConjuro', info) + numConj(p, 'conj:atq', info);
+export const bonoCdConjuro = (p: Personaje, info?: InfoConjuro) => sumar(bonosActivos(p), (b) => b.cdConjuro) + numEquipoConj(p, 'cdConjuro', info) + numConj(p, 'conj:cd', info);
 export const bonoAtaqueArma = (p: Personaje, distancia: boolean) => sumar(bonosActivos(p), (b) => distancia ? b.ataqueDistancia : b.ataqueCaC);
 export function bonosCA(p: Personaje, conArmadura: boolean): { total: number; menosDes: number; partes: string[]; lineas: { texto: string; valor: number }[] } {
   const l = bonosActivos(p).filter((x) => !x.b.conArmadura || conArmadura);

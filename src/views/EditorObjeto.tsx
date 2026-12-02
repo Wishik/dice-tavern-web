@@ -8,7 +8,12 @@ import { CINTURON_ESPACIOS, HABILIDADES } from '../rules';
 import { opcionesBono, soloFijo } from '../bonosObjetos';
 
 const CARAS_BONO = [2, 4, 6, 8, 10, 12];
+/** Mejoras con número y dados a la vez (como los bonus de conjuros). */
+const DADO_Y_NUMERO = ['ataque', 'dano', 'ataqueConjuro', 'danoConjuro'];
+/** Mejoras de conjuros: llevan «Se aplica a» (tipo, escuela, clase). */
+const CONJ = ['ataqueConjuro', 'danoConjuro', 'cdConjuro'];
 import { tr } from '../ru';
+import { EditorFiltroConjuro } from './Desglose';
 
 /**
  * Campos de combate de un objeto propio: daño y propiedades de un arma, CA de una armadura o escudo,
@@ -54,10 +59,10 @@ export function EditorBonos({ it, set }: { it: Item; set: (f: (y: Item) => void)
     <div className="editor-objeto editor-bonos">
       <h4>✨ {L('Mejoras que da', 'Что даёт')}</h4>
       {bonos.length === 0 && <p className="nota pequena">{L('Ninguna. Añade una si da algo: +1 a la CA, al ataque, al daño, a una característica, a una salvación, a una habilidad…', 'Ничего. Добавь, если предмет что-то даёт: +1 к КД, атаке, урону, характеристике, спасброску, навыку…')}</p>}
-      {bonos.map((b, i) => (b.donde === 'ataque' || b.donde === 'dano') ? (
+      {bonos.map((b, i) => <div key={i} className="bono-con-filtro">{DADO_Y_NUMERO.includes(b.donde) ? (
         // Ataque y daño como los bonus de conjuros: número y dados a la vez; el daño, con su tipo (sin tipo = el del arma).
         <div key={i} className="fila-bono fila-bono-dano">
-          <select className="campo donde-bono" value={b.donde} onChange={(e) => { const donde = e.target.value; set((y) => { const l = [...(y.bonos ?? [])]; l[i] = soloFijo(donde) ? { donde, valor: l[i].valor || 1 } : { ...l[i], donde, ...(donde === 'dano' ? {} : { tipo: undefined }) }; y.bonos = l; }); }}>
+          <select className="campo donde-bono" value={b.donde} onChange={(e) => { const donde = e.target.value; set((y) => { const l = [...(y.bonos ?? [])]; l[i] = soloFijo(donde) ? { donde, valor: l[i].valor || 1 } : { ...l[i], donde, ...(donde === 'dano' || donde === 'danoConjuro' ? {} : { tipo: undefined }), ...(CONJ.includes(donde) ? {} : { filtro: undefined }) }; y.bonos = l; }); }}>
             {grupos.map((g) => <optgroup key={g} label={tr(g)}>{opciones.filter((o) => o.grupo === g).map((o) => <option key={o.id} value={o.id}>{L(o.es, o.ru)}</option>)}</optgroup>)}
           </select>
           <span className="selector-dano dado-bono">
@@ -73,8 +78,8 @@ export function EditorBonos({ it, set }: { it: Item; set: (f: (y: Item) => void)
               {Array.from({ length: 21 }, (_, k) => k - 10).map((v) => <option key={v} value={v}>{v > 0 ? `+${v}` : v === 0 ? L('+0', '+0') : v}</option>)}
             </select>
           </span>
-          {b.donde === 'dano' && <select className="campo" value={b.tipo ?? ''} onChange={(e) => set((y) => { const l = [...(y.bonos ?? [])]; const z = { ...l[i] }; if (e.target.value) z.tipo = e.target.value; else delete z.tipo; l[i] = z; y.bonos = l; })}>
-            <option value="">{L('Tipo: el del arma', 'Тип: как у оружия')}</option>
+          {(b.donde === 'dano' || b.donde === 'danoConjuro') && <select className="campo" value={b.tipo ?? ''} onChange={(e) => set((y) => { const l = [...(y.bonos ?? [])]; const z = { ...l[i] }; if (e.target.value) z.tipo = e.target.value; else delete z.tipo; l[i] = z; y.bonos = l; })}>
+            <option value="">{b.donde === 'dano' ? L('Tipo: el del arma', 'Тип: как у оружия') : L('Tipo: el del conjuro', 'Тип: как у заклинания')}</option>
             {TIPOS_DANO.map(([es, ru]) => <option key={es} value={es}>{L(es, ru)}</option>)}
           </select>}
           <button type="button" className="btn pequeno peligro" title={L('Quitar', 'Убрать')} onClick={() => quitar(i)}>✕</button>
@@ -101,7 +106,7 @@ export function EditorBonos({ it, set }: { it: Item; set: (f: (y: Item) => void)
           <select className="campo donde-bono" value={b.donde} onChange={(e) => {
             const donde = e.target.value;
             // La CA, la CD, la velocidad y las características no se tiran: si tenía dado, pasa a +1.
-            set((y) => { const l = [...(y.bonos ?? [])]; l[i] = soloFijo(donde) && l[i].dado ? { donde, valor: 1 } : { ...l[i], donde }; y.bonos = l; });
+            set((y) => { const l = [...(y.bonos ?? [])]; const z = soloFijo(donde) && l[i].dado ? { donde, valor: 1 } : { ...l[i], donde }; if (!CONJ.includes(donde)) delete z.filtro; if (DADO_Y_NUMERO.includes(donde) && !z.dado && !z.valor) z.valor = 1; l[i] = z; y.bonos = l; });
           }}>
             {grupos.map((g) => (
               <optgroup key={g} label={tr(g)}>
@@ -111,7 +116,9 @@ export function EditorBonos({ it, set }: { it: Item; set: (f: (y: Item) => void)
           </select>
           <button type="button" className="btn pequeno peligro" title={L('Quitar', 'Убрать')} onClick={() => quitar(i)}>✕</button>
         </div>
-      ))}
+      )}
+      {CONJ.includes(b.donde) && <EditorFiltroConjuro filtro={b.filtro} set={(fl) => set((y) => { const l = [...(y.bonos ?? [])]; const z = { ...l[i] }; if (fl) z.filtro = fl; else delete z.filtro; l[i] = z; y.bonos = l; })} />}
+      </div>)}
       <button type="button" className="btn pequeno" onClick={() => set((y) => { y.bonos = [...(y.bonos ?? []), { donde: 'CA', valor: 1 }]; })}>+ {L('Añadir mejora', 'Добавить бонус')}</button>
       <p className="nota pequena">{esArma
         ? L('Cuenta mientras lo llevas equipado. El ataque y el daño de un arma solo valen para esa arma.', 'Действует, пока предмет надет. Атака и урон оружия — только для этого оружия.')

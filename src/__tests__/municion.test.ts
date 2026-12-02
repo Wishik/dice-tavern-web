@@ -40,3 +40,20 @@ describe('munición', () => {
     expect(partesDanoObjetos(p, [municionDentro(p.equipo.carcaj)])).toEqual([{ formula: '1d4', tipo: 'Fuego' }]);
   });
 });
+
+import { bonoAtaqueConjuro, bonoCdConjuro, equipoConj } from '../bonos';
+describe('mejoras de conjuros de objetos con filtro', () => {
+  it('solo cuentan para los conjuros que cumplen el filtro', () => {
+    const p = nuevoPersonaje('x');
+    p.equipo.amuleto = { id: 'am', nombre: 'Amuleto', descripcion: '', precio: '', cantidad: 1, tipo: 'amuleto', bonos: [
+      { donde: 'ataqueConjuro', valor: 2, filtro: { tipos: ['Fuego'] } },
+      { donde: 'cdConjuro', valor: 1, filtro: { clases: ['Brujo'] } },
+      { donde: 'danoConjuro', valor: 1, dado: '1d6', tipo: 'Frío' }] };
+    const fuego = { tipos: ['Fuego'], escuela: 'Evocación', clase: 'Mago' };
+    const frio = { tipos: ['Frío'], escuela: 'Evocación', clase: 'Brujo' };
+    expect(bonoAtaqueConjuro(p, fuego)).toBe(2);
+    expect(bonoAtaqueConjuro(p, frio)).toBe(0);
+    expect(bonoCdConjuro(p, frio)).toBe(1);
+    expect(equipoConj(p, 'danoConjuro', fuego).map((b) => b.dado ?? b.valor)).toEqual(['1d6', 1]);
+  });
+});

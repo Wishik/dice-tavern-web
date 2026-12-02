@@ -1,5 +1,5 @@
 import { Fragment, useState } from 'react';
-import { dadosAtaqueConjuro, dadosConj, numConj, manoConj, type InfoConjuro } from '../bonos';
+import { dadosAtaqueConjuro, dadosConj, equipoConj, numConj, manoConj, type InfoConjuro } from '../bonos';
 import { ModalDesglose } from './Desglose';
 import { partesBonosMano, partesPorTipo, sumarDano, tipoDanoConjuro, tiposDanoConjuro } from '../potenciadores';
 import { useFicha } from './Ficha';
@@ -501,11 +501,15 @@ function Lanzar({ texto: completo, nivel, nombre, atr, info, conjuro }: { texto:
   // Bonus generales de daño de conjuros (apartado «Bonus de conjuros»): no se suman a las curaciones.
   const soloCura = cura && !pideAtaque && !pideSalvacion;
   const extraDano = [...dadosConj(p, 'conj:dano', info), ...(numConj(p, 'conj:dano', info) ? [conSigno(numConj(p, 'conj:dano', info))] : [])];
+  // Daño de conjuros de objetos equipados (con su filtro). A una curación solo si el filtro dice «Curación».
+  const deObjetos = equipoConj(p, 'danoConjuro', info).filter((b) => !soloCura || b.filtro?.tipos?.some((t) => /curaci/i.test(t)));
+  const partesObjetos = deObjetos.map((b) => ({ formula: b.dado ?? (b.valor > 0 ? `+${b.valor}` : String(b.valor)), tipo: b.tipo }));
   const dadosBase = dados;
   if (!soloCura && extraDano.length) dados = dados.map((d) => sumarDano(d, extraDano));
+  if (partesObjetos.length) dados = dados.map((d) => sumarDano(d, partesObjetos.map((x) => (/^[+-]/.test(x.formula) ? x.formula : `+${x.formula}`))));
   // Daño por tipo: el del conjuro y aparte los bonus a mano que nombran otro tipo.
   const tipoConj = tipoDanoConjuro(texto);
-  const partesDe = (i: number) => soloCura ? undefined : partesPorTipo(tipoConj, [{ formula: dadosBase[i] }, ...partesBonosMano(manoConj(p, 'conj:dano', info))]);
+  const partesDe = (i: number) => soloCura ? undefined : partesPorTipo(tipoConj, [{ formula: dadosBase[i] }, ...partesBonosMano(manoConj(p, 'conj:dano', info)), ...partesObjetos.map((x) => ({ formula: x.formula.replace(/^\+/, ''), tipo: x.tipo }))]);
   const mejoraTruco = nivel === 0 && /mejora de truco/i.test(texto) && multiplicadorTruco(p.nivel) > 1;
   const cargas = conjuro?.fijo?.cargas;
   const quedan = cargas ? cargas.max - cargas.usadas : 0;
