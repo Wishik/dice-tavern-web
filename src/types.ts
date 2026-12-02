@@ -32,6 +32,8 @@ export interface Item {
   detalles?: Record<string, string>;
   /** Contenedores de munición (aljaba…): unidades que lleva dentro (máx. 20). Antes estaba en las armas a distancia. */
   municion?: number;
+  /** En el suelo: quién lo tiró (solo se apila con lo de la misma persona). */
+  tiradoPor?: string;
   /** Contenedores de munición: nombre de la munición que lleva dentro («Flechas»…). */
   municionDe?: string;
   /** Contenedores de munición: la munición que lleva dentro (sus mejoras cuentan al disparar). */

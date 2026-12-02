@@ -2,12 +2,15 @@ import { nombreBotin, useBotin } from '../botin';
 import { td } from '../datosRu';
 import { useEffect, useState } from 'react';
 import { backend, type Resumen, type Usuario } from '../store';
-import { cargarPartida, crearPartida, elegirPersonaje, enlaceInvitacion, quitarMiembro, unirse, type Miembro, type Partida } from '../partidas';
+import { cambiarObjetosJugador, cargarPartida, crearPartida, elegirPersonaje, enlaceInvitacion, quitarMiembro, unirse, type Miembro, type Partida } from '../partidas';
 import { L, RU_CLASES, RU_RAZAS, T, trClases } from '../i18n';
 import { Modal } from '../ui';
 import { Ficha } from './Ficha';
 import { ChipsEstados } from '../estados';
 import { PanelCombate } from './Combate';
+import { bibliotecaDe, clave, firmaObjeto, guardarEnBiblioteca, marcarRevisado, renombrarEnBiblioteca, revisados, visiblesBiblioteca } from '../bibliotecaObjetos';
+import type { Item } from '../types';
+import { textoBonos } from './TabInventario';
 
 /** true en pantallas anchas (portátil del máster): la hoja se abre al lado de la lista de jugadores. */
 function useAncho(min = 1000) {
@@ -134,6 +137,7 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
         </div>
         {soyMaster && <p className="nota">{L('Como máster puedes abrir y editar la hoja de cualquier jugador.', 'Как мастер ты можешь открыть и править лист любого игрока.')}</p>}
         {soyMaster && <PanelBotin />}
+        {soyMaster && <RevisarObjetos partida={partida} miembros={miembros} />}
         {!soyMaster && <div className="pie-partida">
           <button className="btn peligro" onClick={async () => { if (confirm(L('¿Salir de esta partida?', 'Выйти из этой партии?'))) { try { await quitarMiembro(partida.id, usuario.id); onVolver(); } catch (e) { alert((e as Error).message); } } }}>{L('Salir de la partida', 'Выйти из партии')}</button>
         </div>}
@@ -201,6 +205,97 @@ export function ModalUnirse({ codigoInicial = '', onClose, onUnido }: { codigoIn
     <Modal titulo={L('Unirse a una partida', 'Войти в партию')} onClose={onClose} pie={<button className="btn primario" disabled={ocupado} onClick={entrar}>{ocupado ? '…' : L('Entrar', 'Войти')}</button>}>
       <input className="campo codigo-entrada" autoFocus maxLength={10} autoCapitalize="characters" autoComplete="off" placeholder="ABC123" value={codigo} onChange={(e) => setCodigo(e.target.value.toUpperCase())} onKeyDown={(e) => e.key === 'Enter' && entrar()} />
       {msg && <p className="error">{msg}</p>}
+    </Modal>
+  );
+}
+
+/**
+ * Máster: cuando entra un personaje con objetos creados por su jugador, pregunta si van a la biblioteca de la campaña.
+ * Si ya hay uno con el mismo nombre (y distinto), elige cuál se queda o conserva los dos renombrando uno
+ * (se renombra en todos los personajes que lo llevan).
+ */
+function RevisarObjetos({ partida, miembros }: { partida: Partida; miembros: Miembro[] }) {
+  const [bib, setBib] = useState<Item[] | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  const [renombrar, setRenombrar] = useState<null | 'pj' | 'campana'>(null);
+  const [nuevo, setNuevo] = useState('');
+  useEffect(() => {
+    const cargar = () => { bibliotecaDe(partida.id).then((b) => setBib(b.items)).catch(() => {}); };
+    cargar();
+    window.addEventListener('alijos-cambio', cargar);
+    return () => window.removeEventListener('alijos-cambio', cargar);
+  }, [partida.id]);
+  if (!bib) return null;
+  const vistos = new Set(revisados(bib));
+  const visibles = visiblesBiblioteca(bib);
+  let pend: { m: Miembro; it: Item; f: string; igual: Item | undefined } | null = null;
+  for (const m of miembros) {
+    for (const it of m.pj?.propios ?? []) {
+      const f = firmaObjeto(it);
+      if (vistos.has(f)) continue;
+      const igual = visibles.find((x) => clave(x.nombre) === clave(it.nombre));
+      if (igual && firmaObjeto(igual) === f) continue;
+      pend = { m, it, f, igual }; break;
+    }
+    if (pend) break;
+  }
+  if (!pend) return null;
+  const { m, it, f, igual } = pend;
+  const quien = m.pj?.nombre || m.alias;
+  /** Cambia el objeto (por su firma) en todos los personajes de la campaña que lo llevan. */
+  const enTodos = async (firma: string, g: (x: Item) => Item) => {
+    for (const mm of miembros) if (mm.personaje && (mm.pj?.propios ?? []).some((x) => firmaObjeto(x) === firma)) await cambiarObjetosJugador(mm.personaje, (x) => (firmaObjeto(x) === firma ? g(x) : x));
+  };
+  const hacer = async (g: () => Promise<unknown>) => {
+    setOcupado(true);
+    try { await g(); setRenombrar(null); setNuevo(''); } catch (e) { alert((e as Error).message); } finally { setOcupado(false); }
+  };
+  const existeNombre = (n: string) => visibles.some((x) => clave(x.nombre) === clave(n)) || miembros.some((mm) => (mm.pj?.propios ?? []).some((x) => clave(x.nombre) === clave(n)));
+  const okNuevo = !!nuevo.trim() && !existeNombre(nuevo);
+  const resumen = (x: Item) => [x.detalles?.['Daño'], x.detalles?.['Clase de armadura'] && `CA ${x.detalles['Clase de armadura']}`, x.magico && `+${x.magico}`, x.bonos?.length && `✨ ${textoBonos(x)}`].filter(Boolean).join(' · ');
+  return (
+    <Modal titulo={L('Objeto creado por un jugador', 'Предмет, созданный игроком')} onClose={() => hacer(() => marcarRevisado(partida.id, [f]))}>
+      {!igual ? <>
+        <p>{L(`${quien} tiene un objeto creado: «${it.nombre}». ¿Quieres añadirlo a la biblioteca de la campaña?`, `У ${quien} есть созданный предмет: «${it.nombre}». Добавить его в библиотеку кампании?`)}</p>
+        {resumen(it) && <p className="nota">{resumen(it)}</p>}
+        <div className="lista-opciones">
+          <button className="btn primario" disabled={ocupado} onClick={() => hacer(async () => { await guardarEnBiblioteca(partida.id, [it]); await marcarRevisado(partida.id, [f]); })}>📚 {L('Sí, añadirlo', 'Да, добавить')}</button>
+          <button className="btn" disabled={ocupado} onClick={() => hacer(() => marcarRevisado(partida.id, [f]))}>{L('No', 'Нет')}</button>
+        </div>
+      </> : !renombrar ? <>
+        <p>{L(`${quien} tiene un objeto creado, «${it.nombre}», y en la campaña ya existe uno con ese nombre. ¿Cuál quieres conservar?`, `У ${quien} есть созданный предмет «${it.nombre}», а в кампании уже есть предмет с таким названием. Какой оставить?`)}</p>
+        <p className="nota">📚 {L('Campaña', 'Кампания')}: {resumen(igual) || '—'}<br />👤 {quien}: {resumen(it) || '—'}</p>
+        <div className="lista-opciones">
+          <button className="btn" disabled={ocupado} onClick={() => hacer(async () => { await enTodos(f, (x) => ({ ...structuredClone(igual), id: x.id, cantidad: x.cantidad })); await marcarRevisado(partida.id, [f]); })}>📚 {L('El de la campaña (el del personaje pasa a ser igual)', 'Из кампании (у персонажа станет таким же)')}</button>
+          <button className="btn" disabled={ocupado} onClick={() => hacer(async () => { await guardarEnBiblioteca(partida.id, [it]); await marcarRevisado(partida.id, [f]); })}>👤 {L(`El de ${quien} (reemplaza al de la campaña)`, `Предмет ${quien} (заменит в кампании)`)}</button>
+          <button className="btn" disabled={ocupado} onClick={() => setRenombrar('pj')}>✏️ {L('Los dos (renombrando uno)', 'Оба (переименовав один)')}</button>
+        </div>
+      </> : <>
+        <p>{L('Para conservar los dos, uno tiene que cambiar de nombre. Se renombra en todos los personajes que lo llevan.', 'Чтобы оставить оба, один нужно переименовать. Название сменится у всех персонажей, у которых он есть.')}</p>
+        <div className="segmentado">
+          <button className={renombrar === 'pj' ? 'activo' : ''} onClick={() => setRenombrar('pj')}>👤 {L(`El de ${quien}`, `Предмет ${quien}`)}</button>
+          <button className={renombrar === 'campana' ? 'activo' : ''} onClick={() => setRenombrar('campana')}>📚 {L('El de la campaña', 'Из кампании')}</button>
+        </div>
+        <label className="etiqueta"><span>{L('Nuevo nombre', 'Новое название')}</span><input className="campo" autoFocus value={nuevo} placeholder={`${it.nombre} (2)`} onChange={(e) => setNuevo(e.target.value)} /></label>
+        {nuevo.trim() && !okNuevo && <p className="error">{L('Ya hay un objeto con ese nombre.', 'Предмет с таким названием уже есть.')}</p>}
+        <div className="fila-botones">
+          <button className="btn" onClick={() => setRenombrar(null)}>‹ {L('Atrás', 'Назад')}</button>
+          <button className="btn primario" disabled={!okNuevo || ocupado} onClick={() => hacer(async () => {
+            const n = nuevo.trim();
+            if (renombrar === 'pj') {
+              await enTodos(f, (x) => ({ ...x, nombre: n }));
+              await guardarEnBiblioteca(partida.id, [{ ...it, nombre: n }]);
+              await marcarRevisado(partida.id, [f, firmaObjeto({ ...it, nombre: n })]);
+            } else {
+              const fc = firmaObjeto(igual);
+              await renombrarEnBiblioteca(partida.id, igual.nombre, n);
+              await enTodos(fc, (x) => ({ ...x, nombre: n }));
+              await guardarEnBiblioteca(partida.id, [it]);
+              await marcarRevisado(partida.id, [f, firmaObjeto({ ...igual, nombre: n })]);
+            }
+          })}>{L('Renombrar y conservar los dos', 'Переименовать и оставить оба')}</button>
+        </div>
+      </>}
     </Modal>
   );
 }

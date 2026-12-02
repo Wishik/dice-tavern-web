@@ -4,7 +4,7 @@ import { td } from './datosRu';
 /** Traducciones al ruso de títulos, etiquetas y textos de ayuda que pasan por los componentes de ui.tsx. */
 const RU: Record<string, string> = {
   'A nivel 3 eliges subclase': 'На 3 уровне выбираешь подкласс', 'Adicional': 'Дополнительное', 'Ajuste': 'Поправка', 'Alineamiento': 'Мировоззрение',
-  'Armas que llevas': 'Оружие при себе', 'Armas, armaduras, herramientas…': 'Оружие, доспехи, инструменты…', 'Ataques por turno': 'Атак за ход',
+  'Armas que llevas': 'Оружие при себе', 'Armas equipadas': 'Оружие в руках', 'Armas en el cinturón': 'Оружие на поясе', 'Armas, armaduras, herramientas…': 'Оружие, доспехи, инструменты…', 'Ataques por turno': 'Атак за ход',
   'Añadir dote': 'Добавить черту', 'Añadir montura': 'Добавить скакуна', 'Bolsas de monedas': 'Кошельки', 'Bonus extra': 'Доп. бонус',
   'Busca el conjuro base…': 'Найди базовое заклинание…', 'Busca un rasgo…': 'Найди особенность…', 'Busca una dote…': 'Найди черту…',
   'CA': 'КД', 'Caballo de guerra, poni…': 'Боевой конь, пони…', 'Caballo, grifo, poni…': 'Конь, грифон, пони…', 'Cantidad': 'Количество',

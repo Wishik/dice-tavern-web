@@ -14,7 +14,7 @@ import { nombreBotin, useBotin } from '../botin';
 import { CATS_ARMA, CATS_ARMADURA, EditorBonos, EditorObjeto, ponerSubcategoria, valorCategoria } from './EditorObjeto';
 import { opcionesBono } from '../bonosObjetos';
 import { ModalDejar, SeccionAlijos, useAlijos } from './Alijos';
-import { SeccionBiblioteca } from './BibliotecaObjetos';
+import { SeccionBiblioteca, SeccionObjetosPropios } from './BibliotecaObjetos';
 import { visiblesBiblioteca } from '../bibliotecaObjetos';
 import { CAP_CONTENEDOR, PILA_MUNICION_CINTURON, esContenedor, huecoEnContenedores, meterMunicionCinturon, nombreMunicion, recogerSueltas } from '../municion';
 import { ModalVaciar } from './Rellenar';
@@ -174,6 +174,7 @@ export function TabInventario() {
       <EquipoViaje />
       <Monedas />
       <SeccionAlijos />
+      <SeccionObjetosPropios />
       <SeccionBiblioteca />
 
       {abierto && leer(p, abierto) && <ModalItem lugar={abierto} onClose={() => setAbierto(null)} />}
@@ -266,7 +267,7 @@ function devolver(x: Personaje, it: Item, origen: Lugar): 'origen' | 'mochila' |
 }
 const avisoSuelo = (n: string) => alert(L(`«${n}» no cabía en la mochila: lo has dejado en el suelo.`, `«${n}» не поместился в рюкзак: он остался на земле.`));
 
-function ModalItem({ lugar, onClose }: { lugar: Lugar; onClose: () => void }) {
+export function ModalItem({ lugar, onClose, equiparYa }: { lugar: Lugar; onClose: () => void; /** Abrir directamente en «Equipar» (desde Combate). */ equiparYa?: boolean }) {
   const { p, upd, ajeno, bloqueado } = useFicha();
   const botin = useBotin(false);
   /** El máster se lleva el objeto (o parte del montón) a su botín. */
@@ -284,7 +285,7 @@ function ModalItem({ lugar, onClose }: { lugar: Lugar; onClose: () => void }) {
     onClose();
   };
   const it = leer(p, lugar)!;
-  const [equipar, setEquipar] = useState(false);
+  const [equipar, setEquipar] = useState(!!equiparYa);
   const [editar, setEditar] = useState(false);
   const set = (f: (it: Item) => void) => upd((x) => { const y = leer(x, lugar); if (y) f(y); });
   const [reemplazar, setReemplazar] = useState(false);

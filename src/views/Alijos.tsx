@@ -6,11 +6,15 @@ import { td } from '../datosRu';
 import { uid } from '../rules';
 import { supabase } from '../store';
 import { cargarPartida, type Miembro } from '../partidas';
-import { borrarAlijo, cambiarAlijo, cambiarItems, cargarAlijos, crearAlijo, partidaDe, sueloDe, yo, type Alijo } from '../alijos';
+import { borrarAlijo, cambiarAlijo, cambiarItems, cargarAlijos, crearAlijo, juntarSuelo, partidaDe, sueloDe, yo, type Alijo } from '../alijos';
 import { nombreBotin } from '../botin';
 import { esBiblioteca } from '../bibliotecaObjetos';
 import type { Item, Personaje } from '../types';
-import { cabe, poner } from './TabInventario';
+import { avisoDosManos, cabe, poner } from './TabInventario';
+import { RANURAS_EQUIPO, cabeEnRanura, type RanuraEquipo } from '../types';
+import { capacidadCinturon } from '../rules';
+import { Etiqueta, Numero } from '../ui';
+import { tr } from '../ru';
 
 /** Partida del personaje, sus alijos (los que puedo ver), el suelo y los miembros. Se refresca cada 8 s. */
 export function useAlijos() {
@@ -56,43 +60,53 @@ export function SeccionAlijos() {
     if (!partida || !suelo || !local.length || pasando.current || ajeno) return;
     pasando.current = true;
     const ids = new Set(local.map((it) => it.id));
-    cambiarItems(suelo.id, (l) => [...l, ...local.filter((it) => !l.some((y) => y.id === it.id))])
+    cambiarItems(suelo.id, (l) => juntarSuelo(l, local.filter((it) => !l.some((y) => y.id === it.id)).map((it) => ({ ...it, tiradoPor: it.tiradoPor ?? (p.nombre || undefined) }))))
       .then(() => { upd((x) => { x.suelo = (x.suelo ?? []).filter((it) => !ids.has(it.id)); }); recargar(); })
       .catch(() => {})
       .finally(() => { pasando.current = false; });
   }, [partida, suelo, local, ajeno, upd, recargar]);
 
-  /** Coger un objeto de un alijo (o del suelo) y ponerlo en la mochila. */
-  const coger = async (a: Alijo, it: Item) => {
-    if (!cabe(p, it, { zona: 'mochila' })) return;
-    try {
-      let estaba = false;
-      await cambiarItems(a.id, (l) => { estaba = l.some((x) => x.id === it.id); return l.filter((x) => x.id !== it.id); });
-      if (!estaba) { alert(L('Alguien lo ha cogido antes que tú.', 'Кто-то уже забрал это.')); recargar(); return; }
-      upd((x) => poner(x, { ...it, id: uid() }, { zona: 'mochila' }));
-      recargar();
-    } catch (e) { alert((e as Error).message); }
+  const [cogiendo, setCogiendo] = useState<{ it: Item; alijo: Alijo | null } | null>(null);
+  /** Saca n unidades del alijo (o del suelo). false si ya no estaba (otro lo cogió antes). */
+  const sacarDeAlijo = (a: Alijo, it: Item) => async (n: number) => {
+    let estaba = false;
+    await cambiarItems(a.id, (l) => { const y = l.find((x) => x.id === it.id); estaba = !!y && y.cantidad >= n; if (!estaba) return l; return y!.cantidad > n ? l.map((x) => x.id === it.id ? { ...x, cantidad: x.cantidad - n } : x) : l.filter((x) => x.id !== it.id); });
+    if (!estaba) { alert(L('Alguien lo ha cogido antes que tú.', 'Кто-то уже забрал это.')); recargar(); }
+    else recargar();
+    return estaba;
   };
-  const recogerLocal = (it: Item) => {
-    if (!cabe(p, it, { zona: 'mochila' })) return;
-    upd((x) => { x.suelo = (x.suelo ?? []).filter((y) => y.id !== it.id); poner(x, it, { zona: 'mochila' }); });
+  const sacarLocal = (it: Item) => async (n: number) => { upd((x) => { x.suelo = (x.suelo ?? []).flatMap((y) => y.id !== it.id ? [y] : y.cantidad > n ? [{ ...y, cantidad: y.cantidad - n }] : []); }); return true; };
+  const eliminar = async (it: Item) => {
+    if (!confirm(L(`¿Eliminar «${it.nombre}» del suelo? Se pierde.`, `Удалить «${it.nombre}» с пола? Пропадёт.`))) return;
+    if (partida && suelo) { try { await cambiarItems(suelo.id, (l) => l.filter((x) => x.id !== it.id)); recargar(); } catch (e) { alert((e as Error).message); } }
+    else upd((x) => { x.suelo = (x.suelo ?? []).filter((y) => y.id !== it.id); });
+  };
+  const eliminarTodo = async () => {
+    if (!confirm(L('¿Eliminar todo lo que hay en el suelo? Se pierde.', 'Удалить всё с пола? Пропадёт.'))) return;
+    if (partida && suelo) { try { await cambiarItems(suelo.id, () => []); recargar(); } catch (e) { alert((e as Error).message); } }
+    else upd((x) => { x.suelo = []; });
   };
 
-  const listaItems = (items: Item[], onCoger: (it: Item) => void) => items.length === 0
+  const listaItems = (items: Item[], alijo: Alijo | null, borrable = false) => items.length === 0
     ? <p className="vacio">{L('Vacío.', 'Пусто.')}</p>
     : <ul className="lista-alijo">{items.map((it) => (
-        <li key={it.id}><span>{it.bolsa ? nombreBotin(it) : <>{td(it.nombre)}{it.cantidad > 1 && <span className="cant"> ×{it.cantidad}</span>}</>}</span>
-          <button className="btn pequeno" onClick={() => onCoger(it)}>{L('Coger', 'Взять')}</button></li>))}</ul>;
+        <li key={it.id}><span>{it.bolsa ? nombreBotin(it) : <>{td(it.nombre)}{it.cantidad > 1 && <span className="cant"> ×{it.cantidad}</span>}</>}{it.tiradoPor && <small className="nota pequena"> · {L('de', 'от')} {it.tiradoPor}</small>}</span>
+          <span className="acciones-fila">
+            <button className="btn pequeno" onClick={() => setCogiendo({ it, alijo })}>{L('Coger', 'Взять')}</button>
+            {borrable && <button className="btn pequeno peligro" title={L('Eliminar', 'Удалить')} onClick={() => eliminar(it)}>🗑</button>}
+          </span></li>))}</ul>;
+  const enSuelo = partida ? suelo?.items ?? [] : local;
 
   return (
     <Seccion titulo={L('Suelo y alijos', 'Пол и тайники')} className="seccion-alijos">
       <h4 className="titulo-alijo">🪨 {L('Suelo', 'Пол')}</h4>
       <p className="nota pequena">{partida ? L('Lo que tiráis al suelo en esta partida. Cualquiera puede recogerlo.', 'То, что бросили на пол в этой партии. Подобрать может любой.') : L('Lo que has tirado. Tócalo para recogerlo.', 'То, что ты бросил. Нажми, чтобы подобрать.')}</p>
       {partida === undefined ? <p className="nota">{L('Cargando…', 'Загрузка…')}</p>
-        : !partida ? listaItems(local, recogerLocal)
+        : !partida ? listaItems(local, null, true)
         : error ? <p className="error">{error}</p>
         : !suelo ? <p className="nota">{L('Cargando…', 'Загрузка…')}</p>
-        : listaItems(suelo.items, (it) => coger(suelo, it))}
+        : listaItems(suelo.items, suelo, true)}
+      {enSuelo.length > 1 && <button className="btn pequeno peligro" onClick={eliminarTodo}>🗑 {L('Eliminar todo el suelo', 'Очистить пол')}</button>}
 
       <h4 className="titulo-alijo">📦 {L('Alijos', 'Тайники')}</h4>
       {!partida ? <p className="nota pequena">{L('Los alijos se comparten con la partida: entra con este personaje en una partida para crearlos.', 'Тайники общие для партии: войди этим персонажем в партию, чтобы их создавать.')}</p>
@@ -110,12 +124,13 @@ export function SeccionAlijos() {
                   <small>{a.publico ? `🔓 ${L('Público', 'Общий')}` : `🔒 ${L('Privado', 'Личный')}: ${[creador && nombreMiembro(creador), ...conAcceso.map(nombreMiembro)].filter(Boolean).join(', ')}`}</small>
                   {puedeEditar && <button className="btn enlace pequeno" onClick={() => setEditar(a)}>{L('Editar', 'Изменить')}</button>}
                 </div>
-                {listaItems(a.items, (it) => coger(a, it))}
+                {listaItems(a.items, a)}
               </div>
             );
           })}
           <BotonAnadir onClick={() => setEditar('nuevo')}>{L('Crear alijo', 'Создать тайник')}</BotonAnadir>
         </>}
+      {cogiendo && <ModalCoger it={cogiendo.it} sacar={cogiendo.alijo ? sacarDeAlijo(cogiendo.alijo, cogiendo.it) : sacarLocal(cogiendo.it)} onClose={() => setCogiendo(null)} />}
       {editar && partida && <ModalEditarAlijo alijo={editar === 'nuevo' ? null : editar} partida={partida} miembros={miembros.filter((m) => m.usuario !== mio && m.usuario !== master)}
         suelo={suelo} onClose={() => setEditar(null)} onCambio={recargar} />}
     </Seccion>
@@ -170,15 +185,16 @@ function ModalEditarAlijo({ alijo, partida, miembros, suelo, onClose, onCambio }
 
 /** Desde un objeto: tirarlo al suelo o dejarlo en un alijo. `sacar(n)` lo quita de la hoja y devuelve la parte que se deja. */
 export function ModalDejar({ it, sacar, onClose }: { it: Item; sacar: (x: Personaje, n: number) => Item | null; onClose: () => void }) {
-  const { upd } = useFicha();
+  const { p, upd } = useFicha();
   const { partida, alijos, suelo, error } = useAlijos();
+  const quien = p.nombre || undefined;
   const [txt, setTxt] = useState(String(it.cantidad));
   const n = Math.max(1, Math.min(it.cantidad, parseInt(txt, 10) || 0));
   const dejar = async (a: Alijo | 'local') => {
-    if (a === 'local') { upd((x) => { const parte = sacar(x, n); if (parte) x.suelo = [...(x.suelo ?? []), parte]; }); onClose(); return; }
-    const copia: Item = { ...structuredClone(it), id: uid(), cantidad: n };
+    if (a === 'local') { upd((x) => { const parte = sacar(x, n); if (parte) x.suelo = juntarSuelo(x.suelo ?? [], [{ ...parte, tiradoPor: quien }]); }); onClose(); return; }
+    const copia: Item = { ...structuredClone(it), id: uid(), cantidad: n, ...(a.suelo ? { tiradoPor: quien } : {}) };
     try {
-      await cambiarItems(a.id, (l) => [...l, copia]);
+      await cambiarItems(a.id, (l) => a.suelo ? juntarSuelo(l, [copia]) : [...l, copia]);
       upd((x) => { sacar(x, n); });
       window.dispatchEvent(new Event('alijos-cambio'));
       onClose();
@@ -196,6 +212,38 @@ export function ModalDejar({ it, sacar, onClose }: { it: Item; sacar: (x: Person
           {(alijos ?? []).map((a) => <button key={a.id} className="btn" onClick={() => dejar(a)}>📦 {a.nombre || L('Alijo', 'Тайник')} <small>{a.publico ? '🔓' : '🔒'}</small></button>)}
           {alijos && alijos.length === 0 && <p className="nota pequena">{L('No hay alijos. Créalos abajo del inventario, en «Suelo y alijos».', 'Тайников нет. Создай их внизу инвентаря, в «Пол и тайники».')}</p>}
         </div>}
+    </Modal>
+  );
+}
+
+/** Coger del suelo o de un alijo: cuántos (si es un montón) y dónde lo guardas (mochila, cinturón o equipado). */
+function ModalCoger({ it, sacar, onClose }: { it: Item; sacar: (n: number) => Promise<boolean>; onClose: () => void }) {
+  const { p, upd } = useFicha();
+  const [n, setN] = useState(it.cantidad);
+  const k = Math.max(1, Math.min(n, it.cantidad));
+  const ranuras = RANURAS_EQUIPO.filter((r) => cabeEnRanura(r.id, it.tipo));
+  const ir = async (d: { zona: 'mochila' } | { zona: 'cinturon' } | { zona: 'equipo'; r: RanuraEquipo }) => {
+    // Al cinturón o al equipo va una unidad; a la mochila, las que digas.
+    const cuantas = d.zona === 'mochila' ? k : 1;
+    const pieza: Item = { ...it, id: uid(), cantidad: cuantas, tiradoPor: undefined };
+    if (!cabe(p, pieza, d)) return;
+    try {
+      if (!(await sacar(cuantas))) { onClose(); return; }
+      upd((x) => poner(x, pieza, d));
+      if (d.zona === 'equipo') avisoDosManos(p, pieza, d);
+      onClose();
+    } catch (e) { alert((e as Error).message); }
+  };
+  return (
+    <Modal titulo={L(`Coger: ${td(it.nombre)}`, `Взять: ${td(it.nombre)}`)} onClose={onClose}>
+      {it.tiradoPor && <p className="nota">{L(`Lo tiró ${it.tiradoPor}.`, `Бросил(а): ${it.tiradoPor}.`)}</p>}
+      {it.cantidad > 1 && <Etiqueta texto={L(`Cuántos (hay ${it.cantidad}; al cinturón o al equipo va 1)`, `Сколько (есть ${it.cantidad}; на пояс или в снаряжение — 1)`)}><Numero valor={k} min={1} max={it.cantidad} set={setN} /></Etiqueta>}
+      <p>{L('¿Dónde lo guardas?', 'Куда положить?')}</p>
+      <div className="lista-opciones">
+        <button className="btn" onClick={() => ir({ zona: 'mochila' })}>🎒 {L('A la mochila', 'В рюкзак')}</button>
+        {capacidadCinturon(p) > 0 && <button className="btn" onClick={() => ir({ zona: 'cinturon' })}>🎗️ {L('Al cinturón', 'На пояс')}</button>}
+        {ranuras.map((r) => <button key={r.id} className="btn" onClick={() => ir({ zona: 'equipo', r: r.id })}>{r.icono} {L('Equipar en', 'Надеть:')} {tr(r.nombre)}{p.equipo[r.id] ? L(` (cambia ${p.equipo[r.id]!.nombre})`, ` (заменит «${p.equipo[r.id]!.nombre}»)`) : ''}</button>)}
+      </div>
     </Modal>
   );
 }

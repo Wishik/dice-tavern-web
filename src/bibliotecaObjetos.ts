@@ -11,11 +11,31 @@ import type { Item, Personaje } from './types';
 export const NOMBRE_BIBLIOTECA = '__biblioteca__';
 export const esBiblioteca = (a: Alijo) => !a.suelo && a.nombre === NOMBRE_BIBLIOTECA;
 
-const clave = (n: string) => n.trim().toLocaleLowerCase('es');
+export const clave = (n: string) => n.trim().toLocaleLowerCase('es');
 /** Firma del contenido de un objeto (sin id): para saber si un objeto quitado ha vuelto igual o cambiado. */
 export const firmaObjeto = (it: Item) => { const { id: _i, borrado: _b, ...r } = paraBiblioteca(it); return JSON.stringify(r); };
 /** Lo que se ve de la biblioteca: sin las marcas de objetos quitados. */
-export const visiblesBiblioteca = (items: Item[] | undefined) => (items ?? []).filter((x) => !x.borrado);
+export const visiblesBiblioteca = (items: Item[] | undefined) => (items ?? []).filter((x) => !x.borrado && x.nombre !== NOMBRE_REVISADOS);
+/** Objetos de jugadores que el máster ya decidió (añadir o no): se guarda como una entrada especial de la biblioteca. */
+export const NOMBRE_REVISADOS = '__revisados__';
+export const revisados = (items: Item[] | undefined): string[] => { try { return JSON.parse((items ?? []).find((x) => x.nombre === NOMBRE_REVISADOS)?.descripcion || '[]'); } catch { return []; } };
+export async function marcarRevisado(partida: string, firmas: string[]) {
+  const b = await bibliotecaDe(partida);
+  await cambiarItems(b.id, (l) => {
+    const ya = revisados(l);
+    const d = JSON.stringify([...new Set([...ya, ...firmas])]);
+    const i = l.findIndex((x) => x.nombre === NOMBRE_REVISADOS);
+    const marca: Item = { id: 'revisados', nombre: NOMBRE_REVISADOS, descripcion: d, precio: '', cantidad: 1, tipo: 'otro' };
+    return i >= 0 ? l.map((x, k) => (k === i ? marca : x)) : [...l, marca];
+  });
+  window.dispatchEvent(new Event('alijos-cambio'));
+}
+/** Renombra el objeto de la biblioteca que tiene ese nombre. */
+export async function renombrarEnBiblioteca(partida: string, nombre: string, nuevo: string) {
+  const b = await bibliotecaDe(partida);
+  await cambiarItems(b.id, (l) => l.map((x) => (clave(x.nombre) === clave(nombre) && !x.borrado ? { ...x, nombre: nuevo } : x)));
+  window.dispatchEvent(new Event('alijos-cambio'));
+}
 
 /** Objetos de un personaje que van a la biblioteca: los creados o editados por los jugadores. */
 export function objetosPropios(p: Personaje): Item[] {

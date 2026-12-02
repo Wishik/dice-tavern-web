@@ -106,13 +106,13 @@ export function fuentesRelleno(p: Personaje, cont: Item): FuenteMunicion[] {
   return out;
 }
 /** Pasa munición de la fuente al contenedor (hasta llenarlo). Devuelve cuántas pasó. */
-export function rellenar(p: Personaje, contId: string, fuenteId: string): number {
+export function rellenar(p: Personaje, contId: string, fuenteId: string, max = Infinity): number {
   const cont = porId(p, contId), f = porId(p, fuenteId);
   if (!cont || !f) return 0;
   const fc = f.tipo === 'contenedorMunicion';
   const nombre = fc ? nombreMunicion(f) : f.nombre;
   if (!aceptaMunicion(cont, nombre)) return 0;
-  const n = Math.min(hueco(cont), fc ? (f.municion ?? 0) : f.cantidad);
+  const n = Math.min(hueco(cont), max, fc ? (f.municion ?? 0) : f.cantidad);
   if (n <= 0) return 0;
   if (!(cont.municion ?? 0)) cont.municionItem = fc ? (f.municionItem ?? itemMunicion(nombre, 1)) : plantilla(f);
   cont.municion = (cont.municion ?? 0) + n; cont.municionDe = nombre;
@@ -163,4 +163,15 @@ export function meterMunicionCinturon(x: Personaje, it: Item, excluir?: string) 
   if (pila && resto) { const k = Math.min(resto, Math.max(0, PILA_MUNICION_CINTURON - pila.cantidad)); pila.cantidad += k; resto -= k; }
   // Suelta en el cinturón no se apila: cada espacio, como mucho PILA_MUNICION_CINTURON.
   for (let primera = true; resto > 0; primera = false) { const k = Math.min(resto, PILA_MUNICION_CINTURON); x.cinturon.items.push({ ...it, id: primera ? it.id : uid(), cantidad: k }); resto -= k; }
+}
+
+/** Mete n unidades de esta munición (del suelo o «de la nada») en el contenedor. Devuelve cuántas entraron. */
+export function cargarEn(p: Personaje, contId: string, mun: Item, n: number): number {
+  const c = porId(p, contId);
+  if (!c || !aceptaMunicion(c, mun.nombre)) return 0;
+  const k = Math.min(n, hueco(c));
+  if (k <= 0) return 0;
+  if (!(c.municion ?? 0)) c.municionItem = plantilla({ ...mun, tiradoPor: undefined });
+  c.municion = (c.municion ?? 0) + k; c.municionDe = mun.nombre;
+  return k;
 }

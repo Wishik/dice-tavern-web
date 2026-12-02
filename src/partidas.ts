@@ -1,7 +1,8 @@
 import { textoClasesBreve } from './multiclase';
 import { supabase } from './store';
 import { L } from './i18n';
-import type { Personaje } from './types';
+import type { Item, Personaje } from './types';
+import { objetosPropios } from './bibliotecaObjetos';
 import { normalizar } from './personaje';
 import { calcularCA, iniciativa } from './rules';
 import type { Monstruo } from './views/Combate';
@@ -21,7 +22,7 @@ export interface Miembro {
   alias: string;
   personaje: string | null;
   /** Resumen del personaje elegido (null si aún no ha elegido o no se puede ver). */
-  pj: (Pick<Personaje, 'nombre' | 'raza' | 'clase' | 'nivel' | 'foto' | 'pg' | 'pm' | 'estados' | 'estadosDetalle' | 'agotamiento' | 'iniciativaActual'> & { ca: number; bonoIni: number }) | null;
+  pj: (Pick<Personaje, 'nombre' | 'raza' | 'clase' | 'nivel' | 'foto' | 'pg' | 'pm' | 'estados' | 'estadosDetalle' | 'agotamiento' | 'iniciativaActual'> & { ca: number; bonoIni: number; /** Objetos creados por el jugador (para la biblioteca de la campaña). */ propios: Item[] }) | null;
 }
 
 // Sin 0/O ni 1/I/L para que el código se pueda dictar sin errores.
@@ -85,7 +86,7 @@ export async function cargarPartida(id: string): Promise<{ partida: Partida; mie
   const res = new Map(((pj.data ?? []) as { id: string; datos: Personaje }[]).map((x) => {
     const p = normalizar(x.datos);
     let ca = 10; try { ca = calcularCA(p).total; } catch { /* datos antiguos */ }
-    return [x.id, { nombre: p.nombre, raza: p.raza, clase: textoClasesBreve(p), nivel: p.nivel, foto: p.foto, pg: p.pg, pm: p.pm, ca, estados: p.estados ?? [], estadosDetalle: p.estadosDetalle ?? {}, agotamiento: p.agotamiento ?? 0, iniciativaActual: p.iniciativaActual ?? null, bonoIni: iniciativa(p) }];
+    return [x.id, { nombre: p.nombre, raza: p.raza, clase: textoClasesBreve(p), nivel: p.nivel, foto: p.foto, pg: p.pg, pm: p.pm, ca, estados: p.estados ?? [], estadosDetalle: p.estadosDetalle ?? {}, agotamiento: p.agotamiento ?? 0, iniciativaActual: p.iniciativaActual ?? null, bonoIni: iniciativa(p), propios: objetosPropios(p) }];
   }));
   return {
     partida: p.data as Partida,
@@ -116,4 +117,14 @@ export async function guardarCombate(partida: string, combate: Combate | null) {
 export async function cambiarJugador(pj: string, cambios: Record<string, unknown>) {
   const { error } = await sb().rpc('master_guardar', { pj, cambios: { ...cambios, actualizado: new Date().toISOString() } });
   if (error) throw err(error.message);
+}
+
+/** El máster cambia objetos de un jugador (mochila, cinturón y equipo): p. ej. renombrar o igualar un objeto creado. */
+export async function cambiarObjetosJugador(pj: string, f: (it: Item) => Item) {
+  const r = await sb().from('personajes').select('datos').eq('id', pj).maybeSingle();
+  if (r.error) throw err(r.error.message);
+  if (!r.data) return;
+  const p = normalizar((r.data as { datos: Personaje }).datos);
+  const equipo = Object.fromEntries(Object.entries(p.equipo).map(([k, v]) => [k, v ? f(v) : v]));
+  await cambiarJugador(pj, { mochila: p.mochila.map(f), cinturon: { ...p.cinturon, items: p.cinturon.items.map(f) }, equipo });
 }

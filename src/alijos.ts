@@ -71,3 +71,29 @@ export async function borrarAlijo(id: string) {
   const { error } = await sb().from('alijos').delete().eq('id', id);
   if (error) throw err(error.message);
 }
+
+/** Firma para apilar en el suelo: el mismo objeto y tirado por la misma persona. */
+const firmaSuelo = (it: Item) => it.bolsa ? `bolsa:${it.id}` : it.tipo === 'municion' ? `m:${it.nombre.trim().toLowerCase()}|${it.tiradoPor ?? ''}` : JSON.stringify({ ...it, id: '', cantidad: 0, propio: undefined });
+/** Añade al suelo juntando lo que es igual y de la misma persona (10 flechas de X + 5 de X = 15; las de Y aparte). */
+export function juntarSuelo(lista: Item[], nuevos: Item[]): Item[] {
+  const out = lista.map((x) => ({ ...x }));
+  for (const it of nuevos) {
+    const y = out.find((x) => firmaSuelo(x) === firmaSuelo(it));
+    if (y) y.cantidad += it.cantidad; else out.push({ ...it });
+  }
+  return out;
+}
+let partidaCache: { pj: string; partida: string | null } | null = null;
+/**
+ * Tira objetos al suelo: el de la partida (compartido) si el personaje juega en una; si no, devuelve false
+ * para que se guarden en el suelo propio del personaje (p.suelo).
+ */
+export async function tirarAlSuelo(pj: string, items: Item[]): Promise<boolean> {
+  if (!supabase) return false;
+  if (partidaCache?.pj !== pj) partidaCache = { pj, partida: await partidaDe(pj) };
+  if (!partidaCache.partida) return false;
+  const s = await sueloDe(partidaCache.partida);
+  await cambiarItems(s.id, (l) => juntarSuelo(l, items));
+  window.dispatchEvent(new Event('alijos-cambio'));
+  return true;
+}

@@ -198,7 +198,6 @@ export function Ficha({ id, onVolver, volverTexto, ajeno }: { id: string; onVolv
         {!ajeno && !bloqueado && !enAsistente && <AvisoMejora />}
         {!ajeno && <SincronizarConjuros />}
         {!ajeno && <SincronizarCinturon />}
-        <SincronizarBiblioteca />
         {dados && <Modal titulo={L('Dados', 'Кубики')} onClose={() => setDados(false)}><PanelDados /></Modal>}
       </div>
     </Ctx.Provider>
