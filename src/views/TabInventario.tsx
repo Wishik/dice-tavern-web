@@ -83,7 +83,15 @@ function moverParte(p: Personaje, upd: (f: (x: Personaje) => void) => void, it: 
   const todo = parte >= it.cantidad;
   if (!cabe(p, { ...it, cantidad: parte }, d, todo ? desde : undefined)) return false;
   upd((x) => { const y = sacarDe(desde)(x, parte); if (y) poner(x, y, d); });
+  avisoDosManos(it, d);
   return true;
+}
+/** Recordatorio (nunca bloquea) al poner en una mano un arma a dos manos o versátil. */
+export function avisoDosManos(it: Item, d: Destino) {
+  if (d.zona !== 'equipo' || (d.r !== 'manoHabil' && d.r !== 'manoTorpe')) return;
+  const props = `${it.detalles?.['Propiedades'] ?? ''} ${it.detalles?.['Propiedad'] ?? ''}`;
+  if (!/dos manos|vers[aá]til|двуруч|универсальн/i.test(props)) return;
+  setTimeout(() => alert(L('Recuerda que también debes quitar el objeto de la otra mano.', 'Не забудь убрать предмет из другой руки.')), 0);
 }
 const mochilaLlena = () => L(`La mochila está llena: como máximo ${MOCHILA_MAX} espacios. Saca, vende o tira algo antes.`, `Рюкзак полон: максимум ${MOCHILA_MAX} ячеек. Сначала вынь, продай или выброси что-нибудь.`);
 /** ¿Se puede hacer el movimiento sin pasar de 22 espacios en la mochila? Si no, avisa. */
@@ -270,6 +278,7 @@ function ModalItem({ lugar, onClose }: { lugar: Lugar; onClose: () => void }) {
       let fue: string = '';
       upd((x) => { const y = sacarDe(lugar)(x, n); if (!y) return; const prev = x.equipo[d.r]; x.equipo[d.r] = y; if (prev && devolver(x, prev, lugar) === 'suelo') fue = prev.nombre; });
       if (fue) avisoSuelo(fue);
+      avisoDosManos(it, d);
       onClose(); return;
     }
     if (d.zona === 'cinturon') {
@@ -299,6 +308,7 @@ function ModalItem({ lugar, onClose }: { lugar: Lugar; onClose: () => void }) {
           if (it.cantidad <= 1) { upd((x) => { quitar(x, lugar); }); onClose(); } else set((y) => { y.cantidad -= 1; });
         }}>{L('Usar', 'Использовать')}{it.cantidad > 1 ? L(` (quedan ${it.cantidad - 1})`, ` (останется ${it.cantidad - 1})`) : ''}</button>}
         {lugar.zona !== 'equipo' && <button className="btn" onClick={() => setEquipar(true)}>{L('Equipar', 'Надеть')}</button>}
+        {lugar.zona === 'equipo' && (lugar.r === 'manoHabil' || lugar.r === 'manoTorpe') && <button className="btn" onClick={() => mover({ zona: 'equipo', r: lugar.r === 'manoHabil' ? 'manoTorpe' : 'manoHabil' })}>{lugar.r === 'manoHabil' ? L('✋ A la mano torpe', '✋ В другую руку') : L('✋ A la mano hábil', '✋ В ведущую руку')}{(() => { const o = p.equipo[lugar.r === 'manoHabil' ? 'manoTorpe' : 'manoHabil']; return o ? L(` (cambia ${o.nombre})`, ` (заменит «${o.nombre}»)`) : ''; })()}</button>}
         {lugar.zona !== 'cinturon' && !(lugar.zona === 'equipo' && lugar.r === 'cinto') && <button className="btn" onClick={() => mover({ zona: 'cinturon' })}>{L('Al cinturón', 'На пояс')}</button>}
         {lugar.zona !== 'mochila' && <button className="btn" onClick={() => mover({ zona: 'mochila' })}>{lugar.zona === 'equipo' ? L('Quitar del equipo (a la mochila)', 'Снять (в рюкзак)') : L('A la mochila', 'В рюкзак')}</button>}
         <button className="btn" onClick={() => setDejar(true)}>🪨 {L('Tirar o dejar en alijo', 'Бросить или в тайник')}</button>

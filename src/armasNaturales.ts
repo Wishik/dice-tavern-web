@@ -45,7 +45,7 @@ export function armasNaturales(p: Personaje, clase: Clase | null | undefined): A
   for (const d of DEFS) {
     if (!d.razas.includes(p.raza) || !rasgos.some((r) => igual(r, d.rasgo))) continue;
     for (const a of d.ataques(p)) {
-      const nombre = L(a.es, a.ru) + (a.veces > 1 ? ` ×${a.veces}` : '');
+      const nombre = L(a.es, a.ru);
       out.push({ it: item(`nat:${a.es}`, nombre, a.dano, L(a.tipo_es, a.tipo_ru), AMBAS, L(a.nota_es ?? '', a.nota_ru ?? '')), donde: L('Arma natural', 'Природное оружие'), extra: a.extra });
     }
   }
