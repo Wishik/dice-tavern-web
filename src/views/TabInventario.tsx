@@ -621,7 +621,14 @@ function EquipoViaje() {
     const q = pregunta!; const l = q.existe!;
     upd((x) => {
       marcar(x, q);
-      if (l.zona === 'equipo') x.equipo[l.r] = q.antiguo;
+      const y = leer(x, l);
+      if (y && y.cantidad > 1) {
+        // Montón de varias: se marca solo una; las demás se quedan y el antiguo se guarda en el mismo sitio (o se apila con otro igual).
+        y.cantidad -= 1;
+        const lista = l.zona === 'equipo' ? null : l.zona === 'mochila' ? x.mochila : x.cinturon.items;
+        const igual = lista?.find((z) => z.nombre.trim().toLowerCase() === q.antiguo.nombre.toLowerCase());
+        if (igual) igual.cantidad += 1; else if (lista) lista.push(q.antiguo); else guardarOSuelo(x, q.antiguo);
+      } else if (l.zona === 'equipo') x.equipo[l.r] = q.antiguo;
       else (l.zona === 'mochila' ? x.mochila : x.cinturon.items).splice(l.i, 1, q.antiguo);
     });
     setNota(L(`«${q.nuevo.nombre}» marcado; «${q.antiguo.nombre}» queda ${textoLugar(l)}.`, `Отмечено «${q.nuevo.nombre}»; «${q.antiguo.nombre}» — ${textoLugar(l)}.`));
@@ -630,7 +637,7 @@ function EquipoViaje() {
   const crear = () => {
     const q = pregunta!;
     if (!cabeEnMochila(p, q.antiguo)) { setPregunta({ ...q, dondeAntiguo: true }); return; }
-    upd((x) => { marcar(x, q); x.mochila.push(q.antiguo); });
+    upd((x) => { marcar(x, q); const igual = x.mochila.find((z) => z.nombre.trim().toLowerCase() === q.antiguo.nombre.toLowerCase()); if (igual) igual.cantidad += 1; else x.mochila.push(q.antiguo); });
     setNota(L(`«${q.nuevo.nombre}» marcado; «${q.antiguo.nombre}» va a la mochila.`, `Отмечено «${q.nuevo.nombre}»; «${q.antiguo.nombre}» — в рюкзак.`));
     setPregunta(null);
   };
