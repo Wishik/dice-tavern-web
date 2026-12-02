@@ -6,6 +6,7 @@ import { bonoPropioArma, bonosEquipoEn, sumaEquipo } from './bonosObjetos';
 import { L, T, RU_NOMBRE_ATRIBUTO } from './i18n';
 import { tr } from './ru';
 import { aumentosDotes } from './mejoras';
+import { PILA_MUNICION, PILA_MUNICION_CINTURON, llenarContenedores, migrarMunicionArmas } from './municion';
 
 
 /** Valor de una característica con los efectos temporales del máster (entre 1 y 30). */
@@ -228,9 +229,13 @@ export const TRAMOS_SOBRECARGA = [
 export const maxPila = (it: Item): number => {
   if (it.bolsa) return 1;
   if (it.maxPorEspacio && it.maxPorEspacio > 0) return it.maxPorEspacio;
-  if (it.tipo === 'municion' || (it.tipo === 'arma' && /^dardos?\b/i.test(it.nombre.trim()))) return 20;
+  if (it.tipo === 'municion') return PILA_MUNICION;
+  if (it.tipo === 'arma' && /^dardos?\b/i.test(it.nombre.trim())) return 20;
   return 1;
 };
+/** Máximo de unidades juntas según dónde esté: en la mochila la pila; en el cinturón 1 (munición 20); en el equipo 1. */
+export const maxEn = (it: Item, zona: 'mochila' | 'cinturon' | 'equipo') =>
+  zona === 'mochila' ? maxPila(it) : zona === 'cinturon' && it.tipo === 'municion' ? PILA_MUNICION_CINTURON : 1;
 export const espaciosItem = (it: Item) => Math.max(1, Math.ceil((it.cantidad || 1) / maxPila(it)));
 /** Mismo objeto (para apilar): todo igual salvo id y cantidad. */
 const firmaPila = (it: Item) => JSON.stringify({ ...it, id: '', cantidad: 0, nombre: it.nombre.trim().toLowerCase() });
@@ -247,16 +252,21 @@ export function espaciosNuevosMochila(p: Personaje, it: Item): number {
 export function meterEnMochila(p: Personaje, it: Item) {
   if (it.bolsa) { p.mochila.push(it); return; }
   const max = maxPila(it);
-  let resto = it.cantidad || 1;
+  // La munición llena primero los contenedores (aljabas…) que haya en la mochila.
+  let resto = it.tipo === 'municion' ? llenarContenedores(p.mochila, it) : it.cantidad || 1;
+  if (!resto) return;
   for (const y of pilasCon(p.mochila, it)) { const n = Math.min(resto, Math.max(0, max - y.cantidad)); y.cantidad += n; resto -= n; if (!resto) return; }
   let primera = true;
   while (resto > 0) { const n = Math.min(max, resto); p.mochila.push({ ...structuredClone(it), id: primera ? it.id : uid(), cantidad: n }); primera = false; resto -= n; }
 }
 /** Personajes guardados antes: en la mochila se parten las pilas que pasan del máximo; fuera de ella no se apila (lo que sobra va a la mochila). */
 export function repartirPilas(p: Personaje) {
+  migrarMunicionArmas(p, meterEnMochila);
+  // La munición antes tenía «máx. 20 por espacio» fijo: ahora se apila hasta 100 en la mochila.
+  for (const it of [...p.mochila, ...p.cinturon.items]) if (it.tipo === 'municion' && it.maxPorEspacio === 20) delete it.maxPorEspacio;
   const mochila = p.mochila; p.mochila = [];
   for (const it of mochila) meterEnMochila(p, it);
-  for (const it of p.cinturon.items) if (!it.bolsa && it.cantidad > 1) { meterEnMochila(p, { ...it, id: uid(), cantidad: it.cantidad - 1 }); it.cantidad = 1; }
+  for (const it of p.cinturon.items) { const m = maxEn(it, 'cinturon'); if (!it.bolsa && it.cantidad > m) { meterEnMochila(p, { ...it, id: uid(), cantidad: it.cantidad - m }); it.cantidad = m; } }
   for (const r of Object.keys(p.equipo) as (keyof Personaje['equipo'])[]) { const it = p.equipo[r]; if (it && !it.bolsa && it.cantidad > 1) { meterEnMochila(p, { ...it, id: uid(), cantidad: it.cantidad - 1 }); it.cantidad = 1; } }
 }
 

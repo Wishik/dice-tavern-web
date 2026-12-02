@@ -76,13 +76,15 @@ describe('elecciones', () => {
     expect(p.equipo.manoHabil?.nombre).toBe('Daga');
     expect(p.mochila.map((i) => `${i.cantidad} ${i.nombre} ${i.tipo}`)).toEqual(['1 Daga arma', '1 Laúd otro']);
     const q = nuevoPersonaje();
-    meterEquipoInicial(q, 'Armadura de cuero, arco corto y 20 flechas', [
+    meterEquipoInicial(q, 'Armadura de cuero, arco corto, aljaba y 25 flechas', [
+      { nombre: 'Aljaba', descripcion: '', precio: '', tipo: 'contenedorMunicion', categoria: '' },
       { nombre: 'Armadura de cuero', descripcion: '', precio: '', tipo: 'armadura', categoria: '' },
       { nombre: 'Arco corto', descripcion: '', precio: '', tipo: 'arma', categoria: '', detalles: { 'Propiedades': 'Munición (alcance 80/320), Dos manos' } },
-      { nombre: 'Flechas', descripcion: '', precio: '', tipo: 'consumible', categoria: '', maxPorEspacio: 20 }]);
+      { nombre: 'Flechas', descripcion: '', precio: '', tipo: 'municion', categoria: '' }]);
     expect(q.equipo.armadura?.nombre).toBe('Armadura de cuero');
-    expect(q.equipo.manoHabil?.municion).toBe(20);
-    expect(q.mochila).toEqual([]);
+    // La munición va a la aljaba equipada (20) y lo que sobra a la mochila.
+    expect(q.equipo.carcaj?.municion).toBe(20);
+    expect(q.mochila.map((i) => `${i.cantidad} ${i.nombre}`)).toEqual(['5 Flechas']);
     expect(p.monedas.PO).toBe(19);
   });
 });

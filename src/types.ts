@@ -30,8 +30,10 @@ export interface Item {
   bolsa?: { moneda: Moneda; cantidad: number };
   /** Datos extra mostrados en la ficha del objeto (daño, CA, propiedades...). */
   detalles?: Record<string, string>;
-  /** Armas a distancia: munición que lleva en el mismo espacio (máx. 20). */
+  /** Contenedores de munición (aljaba…): unidades que lleva dentro (máx. 20). Antes estaba en las armas a distancia. */
   municion?: number;
+  /** Contenedores de munición: nombre de la munición que lleva dentro («Flechas»…). */
+  municionDe?: string;
   /** Bonificador mágico (+1, +2, +3): al ataque y daño de un arma, o a la CA de una armadura o escudo. */
   magico?: number;
   /** Daño extra del arma (p. ej. «1d6 fuego» de una espada flamígera). */

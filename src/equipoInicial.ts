@@ -1,6 +1,7 @@
 import { normalizarTexto, type ObjetoBase } from './data';
 import type { Item, Personaje, RanuraEquipo } from './types';
-import { MAX_MUNICION, meterEnMochila, uid, usaMunicion } from './rules';
+import { meterEnMochila, uid, usaMunicion } from './rules';
+import { llenarContenedores } from './municion';
 
 const NUMEROS: Record<string, number> = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10 };
 
@@ -49,20 +50,15 @@ export function meterEquipoInicial(p: Personaje, descripcion: string, base: Obje
       ? { id: uid(), nombre: b.nombre, descripcion: b.descripcion, precio: b.precio, cantidad: o.cantidad, tipo: b.tipo, detalles: b.detalles, maxPorEspacio: b.maxPorEspacio }
       : { id: uid(), nombre, descripcion: '', precio: '', cantidad: o.cantidad, tipo: 'otro' };
   });
-  // Las flechas o virotes van dentro del arco o la ballesta (la munición se cuenta en el arma).
-  for (const arma of items.filter(usaMunicion)) {
-    const mun = items.find((i) => (i.tipo === 'consumible' || i.tipo === 'municion') && /flecha|virote|bala|dardo|proyectil/i.test(i.nombre));
-    if (!mun) break;
-    arma.municion = Math.min(MAX_MUNICION, mun.cantidad);
-    items.splice(items.indexOf(mun), 1);
-  }
-  // Se pone puesto lo que se puede: armadura, escudo y la primera arma cuerpo a cuerpo.
   const ponerSi = (r: RanuraEquipo, f: (i: Item) => boolean) => {
     if (p.equipo[r]) return;
     const it = items.find(f);
     if (it) { p.equipo[r] = it.cantidad > 1 ? { ...it, cantidad: 1 } : it; if (it.cantidad > 1) it.cantidad -= 1; else items.splice(items.indexOf(it), 1); }
   };
   ponerSi('armadura', (i) => i.tipo === 'armadura');
+  // El contenedor de munición se equipa y se llena con la munición que traigas (lo demás va a la mochila).
+  ponerSi('carcaj', (i) => i.tipo === 'contenedorMunicion');
+  for (const m of items.filter((i) => i.tipo === 'municion')) { const resto = llenarContenedores([p.equipo.carcaj], m); if (resto) m.cantidad = resto; else items.splice(items.indexOf(m), 1); }
   ponerSi('manoHabil', (i) => i.tipo === 'arma' && !usaMunicion(i) && !/dos manos/i.test(i.detalles?.['Propiedades'] ?? ''));
   if (!p.equipo.manoHabil) ponerSi('manoHabil', (i) => i.tipo === 'arma');
   if (!/dos manos/i.test(p.equipo.manoHabil?.detalles?.['Propiedades'] ?? '')) ponerSi('manoTorpe', (i) => i.tipo === 'escudo');

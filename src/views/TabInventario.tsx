@@ -4,7 +4,7 @@ import { BotonAnadir, Buscador, Etiqueta, ListaDatos, Modal, Numero, Seccion, Te
 import { cargarObjetos, type ObjetoBase } from '../data';
 import {
   HABILIDADES, capacidadCinturon, MAX_MONEDAS, MAX_MUNICION, MOCHILA_BASE, MOCHILA_MAX, NOMBRE_MONEDA, TRAMOS_SOBRECARGA, UMBRALES_FUERZA, VALOR_PC,
-  bolsaMonedas, cabeEnMochila, espaciosNuevosMochila, maxPila, meterEnMochila, car, convertir, embolsarExceso, espaciosItem, espaciosLibresMochila, espaciosPorFuerza, espaciosUsados, estadoCarga, leerPrecio, uid, usaMunicion,
+  bolsaMonedas, cabeEnMochila, espaciosNuevosMochila, maxEn, maxPila, meterEnMochila, car, convertir, embolsarExceso, espaciosItem, espaciosLibresMochila, espaciosPorFuerza, espaciosUsados, estadoCarga, leerPrecio, uid, usaMunicion,
 } from '../rules';
 import { CATEGORIAS_ITEM, MONEDAS, RANURAS_EQUIPO, TIPO_RANURA, cabeEnRanura, type Item, type Moneda, type Personaje, type RanuraEquipo } from '../types';
 import { L, T, idioma, RU_MONEDAS } from '../i18n';
@@ -16,6 +16,8 @@ import { opcionesBono } from '../bonosObjetos';
 import { ModalDejar, SeccionAlijos, useAlijos } from './Alijos';
 import { SeccionBiblioteca } from './BibliotecaObjetos';
 import { visiblesBiblioteca } from '../bibliotecaObjetos';
+import { CAP_CONTENEDOR, PILA_MUNICION_CINTURON, esContenedor, huecoEnContenedores, llenarContenedores, nombreMunicion } from '../municion';
+import { ModalRellenar } from './Rellenar';
 
 /** Saca n unidades del objeto de la hoja (todo si n ≥ cantidad) y devuelve esa parte. */
 const sacarDe = (lugar: Lugar) => (x: Personaje, n: number): Item | null => {
@@ -73,6 +75,7 @@ function quitar(p: Personaje, l: Lugar): Item | null {
 export function poner(p: Personaje, it: Item, d: Destino) {
   if (d.zona === 'equipo') { const prev = p.equipo[d.r]; if (prev) guardarOSuelo(p, prev); p.equipo[d.r] = it; }
   else if (d.zona === 'mochila') meterEnMochila(p, it);
+  else if (it.tipo === 'municion') meterMunicionCinturon(p, it);
   else p.cinturon.items.push(it);
 }
 /**
@@ -80,16 +83,20 @@ export function poner(p: Personaje, it: Item, d: Destino) {
  * un montón de 20, se lleva el contenedor). A la mochila se mueve todo. Devuelve false si no cabe.
  */
 function moverParte(p: Personaje, upd: (f: (x: Personaje) => void) => void, it: Item, desde: Lugar, d: Destino): boolean {
-  const parte = d.zona !== 'mochila' && it.cantidad > 1 ? 1 : it.cantidad;
+  const parte = d.zona === 'cinturon' && it.tipo === 'municion' ? Math.max(1, Math.min(it.cantidad, municionQueCabeCinturon(p, it))) : d.zona !== 'mochila' && it.cantidad > 1 ? 1 : it.cantidad;
   const todo = parte >= it.cantidad;
-  if (!cabe(p, { ...it, cantidad: parte }, d, todo ? desde : undefined)) return false;
+  if (!(d.zona === 'cinturon' && it.tipo === 'municion' && municionQueCabeCinturon(p, it) > 0) && !cabe(p, { ...it, cantidad: parte }, d, todo ? desde : undefined)) return false;
   upd((x) => { const y = sacarDe(desde)(x, parte); if (y) poner(x, y, d); });
-  avisoDosManos(it, d);
+  avisoDosManos(p, it, d, desde);
   return true;
 }
 /** Recordatorio (nunca bloquea) al poner en una mano un arma a dos manos o versátil. */
-export function avisoDosManos(it: Item, d: Destino) {
+export function avisoDosManos(p: Personaje, it: Item, d: Destino, desde?: Lugar) {
   if (d.zona !== 'equipo' || (d.r !== 'manoHabil' && d.r !== 'manoTorpe')) return;
+  // Solo si la otra mano lleva algo (si viene de la otra mano, en ella queda lo que había en esta).
+  const otra = d.r === 'manoHabil' ? 'manoTorpe' : 'manoHabil';
+  const queda = desde?.zona === 'equipo' && desde.r === otra ? p.equipo[d.r] : p.equipo[otra];
+  if (!queda) return;
   const props = `${it.detalles?.['Propiedades'] ?? ''} ${it.detalles?.['Propiedad'] ?? ''}`;
   if (!/dos manos|vers[aá]til|двуруч|универсальн/i.test(props)) return;
   setTimeout(() => alert(L('Recuerda que también debes quitar el objeto de la otra mano.', 'Не забудь убрать предмет из другой руки.')), 0);
@@ -182,7 +189,7 @@ export function textoBonos(it: Item): string {
 }
 const resumenItem = (it: Item) => <>
   {it.cantidad > 1 && <span className="cant"> ×{it.cantidad}</span>}
-  {usaMunicion(it) && <span className="cant"> · 🏹 {it.municion ?? 0}/{MAX_MUNICION}</span>}
+  {esContenedor(it) && <span className="cant"> · 🏹 {it.municion ?? 0}/{CAP_CONTENEDOR}</span>}
   {it.precio && <span className="precio">{it.precio}</span>}
 </>;
 
@@ -231,6 +238,18 @@ function ListaItems({ items, libres, onAbrir, mostrarTramos, onMover }: { items:
   );
 }
 
+/** Cuánta munición cabe en el cinturón: lo que falta en sus contenedores, en una pila igual y, si hay hueco, en un espacio nuevo. */
+function municionQueCabeCinturon(x: Personaje, it: Item): number {
+  const pila = x.cinturon.items.find((y) => y.tipo === 'municion' && y.nombre.toLowerCase() === it.nombre.toLowerCase());
+  return huecoEnContenedores(x.cinturon.items, it) + (pila ? Math.max(0, PILA_MUNICION_CINTURON - pila.cantidad) : 0) + (cabeCinturon(x, { ...it, cantidad: 1 }) ? PILA_MUNICION_CINTURON : 0);
+}
+/** Munición al cinturón: primero llena sus aljabas o estuches, luego la pila que ya haya y luego un espacio nuevo. */
+function meterMunicionCinturon(x: Personaje, it: Item) {
+  let resto = llenarContenedores(x.cinturon.items, it);
+  const pila = x.cinturon.items.find((y) => y.tipo === 'municion' && y.nombre.toLowerCase() === it.nombre.toLowerCase());
+  if (pila && resto) { const k = Math.min(resto, Math.max(0, PILA_MUNICION_CINTURON - pila.cantidad)); pila.cantidad += k; resto -= k; }
+  if (resto) x.cinturon.items.push({ ...it, cantidad: resto });
+}
 /** Cabe en el cinturón (sin avisar). */
 const cabeCinturon = (x: Personaje, it: Item) => { const cap = capacidadCinturon(x); return cap > 0 && espaciosUsados(x.cinturon.items) + espaciosItem(it) <= cap; };
 /** A la mochila si cabe; si no, al suelo. Devuelve dónde acabó. */
@@ -269,6 +288,7 @@ function ModalItem({ lugar, onClose }: { lugar: Lugar; onClose: () => void }) {
   const [editar, setEditar] = useState(false);
   const set = (f: (it: Item) => void) => upd((x) => { const y = leer(x, lugar); if (y) f(y); });
   const [reemplazar, setReemplazar] = useState(false);
+  const [rellenar, setRellenar] = useState(false);
   // Equipo, cinturón y mochila: todo se puede mover entre sí. Si el sitio está lleno se ofrece reemplazar; el último recurso es el suelo.
   const parte = (d: Destino) => (d.zona !== 'mochila' && it.cantidad > 1 ? 1 : it.cantidad);
   const mover = (d: Destino) => {
@@ -279,12 +299,19 @@ function ModalItem({ lugar, onClose }: { lugar: Lugar; onClose: () => void }) {
       let fue: string = '';
       upd((x) => { const y = sacarDe(lugar)(x, n); if (!y) return; const prev = x.equipo[d.r]; x.equipo[d.r] = y; if (prev && devolver(x, prev, lugar) === 'suelo') fue = prev.nombre; });
       if (fue) avisoSuelo(fue);
-      avisoDosManos(it, d);
+      avisoDosManos(p, it, d, lugar);
       onClose(); return;
     }
     if (d.zona === 'cinturon') {
       if (lugar.zona === 'equipo' && lugar.r === 'cinto') { alert(L('El cinturón no se puede guardar dentro de sí mismo.', 'Пояс нельзя положить в самого себя.')); return; }
       if (!capacidadCinturon(p)) { alert(sinCinturon()); return; }
+      if (it.tipo === 'municion') {
+        const k = Math.min(it.cantidad, municionQueCabeCinturon(p, it));
+        if (!k) { setReemplazar(true); return; }
+        upd((x) => { const y = sacarDe(lugar)(x, k); if (y) meterMunicionCinturon(x, y); });
+        if (k < it.cantidad) alert(L(`En el cinturón solo caben ${k}: el resto se queda donde estaba.`, `На пояс поместилось только ${k}: остальное осталось на месте.`));
+        onClose(); return;
+      }
       if (!cabeCinturon(p, pieza)) { setReemplazar(true); return; }
       upd((x) => { const y = sacarDe(lugar)(x, n); if (y) x.cinturon.items.push(y); });
       onClose(); return;
@@ -321,7 +348,7 @@ function ModalItem({ lugar, onClose }: { lugar: Lugar; onClose: () => void }) {
       {it.descripcion && <TextoLargo texto={it.descripcion} />}
       <div className="rejilla-campos">
         <Etiqueta texto="Nombre"><input className="campo" value={it.nombre} onChange={(e) => set((y) => { y.nombre = e.target.value; })} /></Etiqueta>
-        <Etiqueta texto="Cantidad"><Numero valor={it.cantidad} min={1} max={lugar.zona === 'mochila' ? maxPila(it) : 1} set={(n) => set((y) => { y.cantidad = Math.min(n, lugar.zona === 'mochila' ? maxPila(y) : 1); })} /></Etiqueta>
+        <Etiqueta texto="Cantidad"><Numero valor={it.cantidad} min={1} max={maxEn(it, lugar.zona)} set={(n) => set((y) => { y.cantidad = Math.min(n, maxEn(y, lugar.zona)); })} /></Etiqueta>
         <Etiqueta texto="Precio (si lo sabes)"><input className="campo" value={it.precio} placeholder="p. ej. 25po" onChange={(e) => set((y) => { y.precio = e.target.value; })} /></Etiqueta>
         <Etiqueta texto={L('Cantidad máxima (por pila)', 'Максимум в стопке')}>{bloqueado ? <span className="campo solo-lectura">{maxPila(it)}</span> : <Numero valor={maxPila(it)} min={1} max={999} set={(n) => upd((x) => {
           // Si baja del montón que tienes, lo que sobra va a otras pilas de la mochila.
@@ -339,15 +366,14 @@ function ModalItem({ lugar, onClose }: { lugar: Lugar; onClose: () => void }) {
         {it.bonos?.length ? <p className="mejoras-item">✨ {textoBonos(it)}</p> : null}
         <button className="btn pequeno" onClick={() => setEditar(true)}>✎ {tieneEditor(it.tipo) ? L('Editar daño, propiedades, mejoras (+1 a la CA, al daño…)', 'Изменить урон, свойства, бонусы (+1 к КД, урону…)') : L('Editar mejoras (+1 a la CA, al daño, a una salvación…)', 'Изменить бонусы (+1 к КД, урону, спасброску…)')}</button>
       </>}
-      {usaMunicion(it) && (
+      {esContenedor(it) && (
         <div className="municion">
-          <Etiqueta texto={L(`Munición en el mismo espacio (máx. ${MAX_MUNICION})`, `Боеприпасы в той же ячейке (макс. ${MAX_MUNICION})`)}>
-            <Numero valor={it.municion ?? 0} min={0} max={MAX_MUNICION} set={(n) => set((y) => { y.municion = Math.max(0, Math.min(MAX_MUNICION, n)); })} />
-          </Etiqueta>
-          <button className="btn" onClick={() => set((y) => { y.municion = MAX_MUNICION; })}>{L('Llenar', 'Пополнить')} ({MAX_MUNICION})</button>
+          <span>🏹 {L('Munición dentro', 'Внутри')}: <strong>{it.municion ?? 0}/{CAP_CONTENEDOR}</strong>{it.municion ? ` (${td(nombreMunicion(it))})` : ''}</span>
+          <button className="btn" onClick={() => setRellenar(true)}>{L('Rellenar', 'Пополнить')}</button>
         </div>
       )}
-      <p className="nota">{L(`Ocupa ${espaciosItem(it)} espacio${espaciosItem(it) > 1 ? 's' : ''}${usaMunicion(it) ? ', con su munición incluida' : ''}.`, `Занимает ячеек: ${espaciosItem(it)}${usaMunicion(it) ? ', вместе с боеприпасами' : ''}.`)}</p>
+      {rellenar && <ModalRellenar contId={it.id} onClose={() => setRellenar(false)} />}
+      <p className="nota">{L(`Ocupa ${espaciosItem(it)} espacio${espaciosItem(it) > 1 ? 's' : ''}${esContenedor(it) ? ', con su munición dentro' : ''}.`, `Занимает ячеек: ${espaciosItem(it)}${esContenedor(it) ? ', вместе с боеприпасами' : ''}.`)}</p>
       <Etiqueta texto="Descripción"><Texto multilinea filas={4} valor={it.descripcion} set={(v) => set((y) => { y.descripcion = v; })} /></Etiqueta>
       {vender && <ModalVender lugar={lugar} onClose={() => setVender(false)} onVendido={onClose} />}
       {equipar && (
