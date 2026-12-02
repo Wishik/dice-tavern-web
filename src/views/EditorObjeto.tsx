@@ -283,26 +283,6 @@ function EditorArma({ it, set }: { it: Item; set: (f: (y: Item) => void) => void
           <SelectorDado valor={leerDano(versatil || '1d8')} set={(n, c) => cambiarProps(marcadas, rango, `${n || 1}d${c}`)} />
         </Etiqueta>}
       </div>
-      <h4>✨ {L('Daño extra (mágico, elemental…)', 'Доп. урон (магия, стихия…)')}</h4>
-      <div className="rejilla-campos">
-        <Etiqueta texto={L('Dado', 'Кость')}>
-          <span className="selector-dano">
-            <select className="campo" value={it.danoExtra ? extra.n : -1} onChange={(e) => { const n = +e.target.value; set((y) => { if (n < 0) delete y.danoExtra; else y.danoExtra = escribirDano(n, n === 0 ? 1 : extra.caras || 6, extra.tipo || 'Fuego'); }); }}>
-              <option value={-1}>{L('Ninguno', 'Нет')}</option>
-              <option value={0}>{L('Fijo', 'Число')}</option>
-              {Array.from({ length: 6 }, (_, k) => k + 1).map((k) => <option key={k} value={k}>{k}</option>)}
-            </select>
-            {it.danoExtra && (extra.n === 0
-              ? <input className="campo" inputMode="numeric" value={extra.caras} onChange={(e) => set((y) => { y.danoExtra = escribirDano(0, parseInt(e.target.value.replace(/\D/g, ''), 10) || 0, extra.tipo); })} />
-              : <select className="campo" value={extra.caras} onChange={(e) => set((y) => { y.danoExtra = escribirDano(extra.n, +e.target.value, extra.tipo); })}>{CARAS.map((c) => <option key={c} value={c}>d{c}</option>)}</select>)}
-          </span>
-        </Etiqueta>
-        {it.danoExtra && <Etiqueta texto={L('Tipo', 'Тип')}>
-          <select className="campo" value={tipoRu(extra.tipo)?.[0] ?? extra.tipo} onChange={(e) => set((y) => { y.danoExtra = escribirDano(extra.n, extra.caras, e.target.value); })}>
-            {TIPOS_DANO.map(([es, ru]) => <option key={es} value={es}>{L(es, ru)}</option>)}
-          </select>
-        </Etiqueta>}
-      </div>
       <p className="nota pequena">{L('Equípalo en una mano o ponlo en el cinturón y saldrá en Combate. Allí eliges con qué característica atacas.', 'Возьми в руку или повесь на пояс — оно появится во вкладке «Бой». Там же выбирается характеристика атаки.')}</p>
     </div>
   );

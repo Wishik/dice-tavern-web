@@ -80,6 +80,16 @@ export function normalizar(p: Partial<Personaje>): Personaje {
 function migrarObjetos(out: Personaje) {
   const todos = [...out.mochila ?? [], ...out.cinturon?.items ?? [], ...Object.values(out.equipo ?? {})];
   for (const it of todos) if (it && it.tipo === 'pocion') it.tipo = 'consumible';
+  // El «Daño extra» del arma ahora es una mejora más (Daño con armas, con su tipo).
+  for (const it of todos) {
+    if (!it?.danoExtra) continue;
+    const [f, ...resto] = it.danoExtra.trim().split(/\s+/);
+    const t = resto.join(' ');
+    const tipo = t ? t.charAt(0).toUpperCase() + t.slice(1) : undefined;
+    const b = /d/i.test(f) ? { donde: 'dano', valor: 0, dado: f.replace(/^\+/, ''), tipo } : { donde: 'dano', valor: parseInt(f, 10) || 0, tipo };
+    if (b.dado || b.valor) it.bonos = [...(it.bonos ?? []), b];
+    delete it.danoExtra;
+  }
   // La munición y sus contenedores tienen ya su categoría.
   for (const it of todos) {
     if (!it || it.tipo === 'arma') continue;
