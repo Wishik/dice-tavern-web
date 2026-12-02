@@ -1,3 +1,4 @@
+import { claveRaza, inactivo, rasgoClaseActivo } from './ocultos';
 import { nivelEn, nivelTotal } from './multiclase';
 import type { Conjuro, Razas } from './data';
 import type { ConjuroPersonaje, Personaje } from './types';
@@ -153,13 +154,13 @@ const igual = (a: string, b: string) => a.localeCompare(b, 'es', { sensitivity: 
 export const subclaseEn = (p: Personaje, clase: string) => (p.clase === clase ? p.subclase : p.multiclase?.find((m) => m.clase === clase)?.subclase) ?? '';
 export const TERRENOS = ['árido', 'polar', 'templado', 'tropical'];
 export function fuenteActiva(f: Fuente, p: Personaje, razas: Razas | null): boolean {
-  if (f.subclase) return nivelEn(p, f.clase!) > 0 && igual(subclaseEn(p, f.clase!), f.subclase) && (!f.terreno || p.elecciones?.['Druida:terreno']?.[0] === f.terreno);
+  if (f.subclase) return rasgoClaseActivo(p, f.rasgo) && nivelEn(p, f.clase!) > 0 && igual(subclaseEn(p, f.clase!), f.subclase) && (!f.terreno || p.elecciones?.['Druida:terreno']?.[0] === f.terreno);
   if (f.invocacion) return nivelEn(p, 'Brujo') > 0 && (p.elecciones?.['Brujo:invocaciones'] ?? []).some((n) => igual(n, f.rasgo));
   if (f.dote) return (p.dotes ?? []).some((d) => igual(d.nombre, f.rasgo));
   if (f.razas && !f.razas.includes(p.raza)) return false;
   if ((p.rasgosRaza ?? []).some((r) => igual(r, f.rasgo))) return true;
   const raza = razas?.razas.find((r) => r.nombre === p.raza);
-  return !!raza?.rasgosFijos.some((r) => igual(r.nombre, f.rasgo));
+  return !!raza?.rasgosFijos.some((r) => igual(r.nombre, f.rasgo) && !inactivo(p, claveRaza(r.nombre)));
 }
 
 /** Concesiones que ya le tocan al personaje (fuente activa y nivel alcanzado). */
@@ -194,6 +195,7 @@ export function sincronizarConjuros(x: Personaje, razas: Razas | null, todos: Co
     for (const n of nombres) {
       const d = todos.find((s) => igual(s.nombre, n));
       if (x.conjurosQuitados?.includes(`${c.id}|${d?.nombre ?? n}`)) continue;
+      if (x.ocultos?.conjuros?.some((o) => o.origen === c.id && igual(o.nombre, d?.nombre ?? n))) continue;
       deseados.push({ nombre: d?.nombre ?? n, nivel: d?.nivel ?? SIN_DATOS[n] ?? 1, origen: c.id });
     }
   }

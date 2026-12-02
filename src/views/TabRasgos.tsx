@@ -12,6 +12,8 @@ import { eleccionesDe, elegido } from '../elecciones';
 import { DOTE_MEJORA, mejoraDe, mejoraPendiente, opcionesMejora } from '../mejoras';
 import { esDoteDeEstilo, type Eleccion } from '../elecciones';
 import { ModalElegirMejora, ModalMejoraNivel, mejorasPendientes } from './MejoraNivel';
+import { claveClase, claveRaza, inactivo, numOcultos } from '../ocultos';
+import type { Personaje } from '../types';
 
 export function TabRasgos() {
   const { p, upd, razas, clases, dotes, trasfondos, avisos, bloqueado, ajeno } = useFicha();
@@ -25,7 +27,13 @@ export function TabRasgos() {
     return { clave: `${e.id}:${v}`, nombre: op ? L(op.es, op.ru) : v, de: `${L(e.es, e.ru).replace(/\s*\(\d+\)$/, '')} · ${e.origen}`, texto: [op?.nota_es && L(op.nota_es, op.nota_ru ?? op.nota_es), op?.desc].filter(Boolean).join('\n\n') };
   });
   const [modal, setModal] = useState<null | 'rasgoRaza' | 'dote' | 'rasgo'>(null);
-  const [ver, setVer] = useState<{ titulo: string; texto: string; quitar?: () => void } | null>(null);
+  const [ver, setVer] = useState<{ titulo: string; texto: string; quitar?: () => void; ocultar?: () => void } | null>(null);
+  const [verOcultos, setVerOcultos] = useState(false);
+  // Ocultar = sacarlo de su lista (deja de existir) y guardarlo aparte para poder volver a mostrarlo.
+  const ocultarClave = (k: string) => upd((x) => { x.ocultos = { ...(x.ocultos ?? {}), derivados: [...(x.ocultos?.derivados ?? []), k] }; });
+  const quitarClave = (k: string) => upd((x) => { x.eliminados = [...(x.eliminados ?? []), k]; });
+  const ocultarEntrada = (lista: 'dotes' | 'rasgos', i: number) => upd((x) => { const [e] = x[lista].splice(i, 1); if (e) x.ocultos = { ...(x.ocultos ?? {}), [lista]: [...(x.ocultos?.[lista] ?? []), e] }; });
+  const accionesClave = (claves: string[]) => editable ? { ocultar: () => claves.forEach(ocultarClave), quitar: () => { if (confirm(L('¿Quitarlo del personaje? Si quieres poder recuperarlo, mejor ocúltalo.', 'Убрать у персонажа? Если хочешь потом вернуть — лучше скрой.'))) claves.forEach(quitarClave); } } : {};
   const [mejoraDote, setMejoraDote] = useState<number | null>(null);
   const [mejoraNivel, setMejoraNivel] = useState(false);
   const pendientesMejora = mejorasPendientes(p, clases, trasfondos);
@@ -75,7 +83,8 @@ export function TabRasgos() {
               if (d.nombre === DOTE_MEJORA) {
                 if (mejoras[0].i !== i) return null;
                 const lineas = mejoras.map(({ d: x }, k) => `${x.fuente ?? L(`Mejora ${k + 1}`, `Увеличение ${k + 1}`)}: ${subido(x) || '—'}`);
-                return <li key={i} className="con-mejora"><button onClick={() => setVer({ titulo: td(DOTE_MEJORA), texto: `${lineas.join('\n')}\n\n${d.texto}` })}><strong>{td(d.nombre)}</strong><small className="fuente-dote">{L('Subidas de nivel', 'Повышения уровня')}</small>
+                const ultima = mejoras[mejoras.length - 1].i;
+                return <li key={i} className="con-mejora"><button onClick={() => setVer({ titulo: td(DOTE_MEJORA), texto: `${lineas.join('\n')}\n\n${d.texto}`, ...(editable ? { ocultar: () => ocultarEntrada('dotes', ultima), quitar: () => upd((x) => { x.dotes.splice(ultima, 1); }) } : {}) })}><strong>{td(d.nombre)}</strong><small className="fuente-dote">{L('Subidas de nivel', 'Повышения уровня')}</small>
                   <span className="mejoras-lista">{lineas.map((l) => <span key={l}>📈 {l}</span>)}</span></button>
                   {mejoras.filter(({ d: x }) => mejoraPendiente(x)).map(({ i: k }) => <button key={k} className="btn enlace pequeno mejora-dote falta" onClick={() => setMejoraDote(k)}>⚠ {L('Elige a qué características va', 'Выбери характеристики')}</button>)}
                 </li>;
@@ -98,10 +107,10 @@ export function TabRasgos() {
       {raza && (
         <Seccion titulo={L(`Rasgos de ${raza.nombre}`, `Особенности: ${T(RU_RAZAS, raza.nombre)}`)} aviso={avisos.rasgosRaza}>
           <ul className="lista-rasgos">
-            {raza.rasgosFijos.map((r) => <li key={r.nombre}><button onClick={() => setVer({ titulo: r.nombre, texto: r.texto })}><strong>{td(r.nombre)}</strong><small className="etq-fijo">{L('fijo', 'постоянная')}</small></button></li>)}
+            {raza.rasgosFijos.filter((r) => !inactivo(p, claveRaza(r.nombre))).map((r) => <li key={r.nombre}><button onClick={() => setVer({ titulo: r.nombre, texto: r.texto, ...accionesClave([claveRaza(r.nombre)]) })}><strong>{td(r.nombre)}</strong></button></li>)}
             {p.rasgosRaza.map((n) => {
               const r = opciones.find((o) => o.nombre === n);
-              return <li key={n}><button onClick={() => setVer({ titulo: n, texto: r?.texto ?? '', quitar: editable ? () => upd((x) => { x.rasgosRaza = x.rasgosRaza.filter((y) => y !== n); }) : undefined })}><strong>{n}</strong><small>{L('elegido', 'выбрана')}</small></button></li>;
+              return <li key={n}><button onClick={() => setVer({ titulo: n, texto: r?.texto ?? '', ...(editable ? { quitar: () => upd((x) => { x.rasgosRaza = x.rasgosRaza.filter((y) => y !== n); }), ocultar: () => upd((x) => { x.rasgosRaza = x.rasgosRaza.filter((y) => y !== n); x.ocultos = { ...(x.ocultos ?? {}), rasgosRaza: [...(x.ocultos?.rasgosRaza ?? []), n] }; }) } : {}) })}><strong>{n}</strong></button></li>;
             })}
           </ul>
           {(editable || avisos.rasgosRaza > 0) && <BotonAnadir aviso={avisos.rasgosRaza > 0} onClick={() => setModal('rasgoRaza')}>{L('Elegir rasgo', 'Выбрать особенность')} ({p.rasgosRaza.length}/{raza.rasgosAElegir})</BotonAnadir>}
@@ -111,7 +120,7 @@ export function TabRasgos() {
       {porClase.map(({ c, datos, sub, lista }) => (
         <Seccion key={c.clase} titulo={sub ? `${T(RU_CLASES, datos!.nombre)} ${c.nivel} · ${td(sub.nombre)}` : `${L(`Rasgos de ${datos!.nombre}`, `Умения: ${T(RU_CLASES, datos!.nombre)}`)}${porClase.length > 1 ? ` ${c.nivel}` : ''}`}>
           <ul className="lista-rasgos">
-            {lista.map((r, i) => <li key={i}><button onClick={() => setVer({ titulo: r.nombre, texto: [r.texto, ...r.elegidos.map((x) => `■ ${x.nombre}${x.texto ? `\n${x.texto}` : ''}`)].join('\n\n') })}>
+            {lista.filter((r) => !r.bases.some((b) => inactivo(p, claveClase(b)))).map((r, i) => <li key={i}><button onClick={() => setVer({ titulo: r.nombre, texto: [r.texto, ...r.elegidos.map((x) => `■ ${x.nombre}${x.texto ? `\n${x.texto}` : ''}`)].join('\n\n'), ...accionesClave(r.bases.map(claveClase)) })}>
               <strong>{td(r.nombre)}</strong><small>{L('Nivel', 'Уровень')} {r.niveles.join(' / ')}</small>
               {r.elegidos.length > 0 && <span className="elegido-rasgo">✓ {r.elegidos.map((x) => td(x.nombre)).join(', ')}</span>}
             </button></li>)}
@@ -123,7 +132,7 @@ export function TabRasgos() {
       {elegidos.length > 0 && (
         <Seccion titulo={L('Elegido en «Por elegir»', 'Выбрано в «Нужно выбрать»')}>
           <ul className="lista-rasgos">
-            {elegidos.map((x) => <li key={x.clave}><button onClick={() => setVer({ titulo: x.nombre, texto: x.texto })}><strong>{td(x.nombre)}</strong><small>{x.de}</small></button></li>)}
+            {elegidos.map((x) => <li key={x.clave}><button onClick={() => setVer({ titulo: x.nombre, texto: x.texto, ...(editable ? { quitar: () => upd((y) => { const [id, v] = [x.clave.slice(0, x.clave.lastIndexOf(':')), x.clave.slice(x.clave.lastIndexOf(':') + 1)]; y.elecciones = { ...(y.elecciones ?? {}), [id]: (y.elecciones?.[id] ?? []).filter((z) => z !== v) }; }) } : {}) })}><strong>{td(x.nombre)}</strong><small>{x.de}</small></button></li>)}
           </ul>
           <p className="nota pequena">{L('Se eligen al crear el personaje o al subir de nivel.', 'Выбирается при создании персонажа или при повышении уровня.')}</p>
         </Seccion>
@@ -138,6 +147,13 @@ export function TabRasgos() {
         {!editable && !ajeno && <p className="nota pequena">🔒 {L('Para añadir o quitar dotes y rasgos, desbloquea la hoja con el candado de la lista de personajes (modo editar).', 'Чтобы добавлять или убирать черты и особенности, разблокируй лист замком в списке персонажей.')}</p>}
       </Seccion>
 
+      {(numOcultos(p) > 0 || (editable && (p.eliminados?.length ?? 0) > 0)) && (
+        <Seccion titulo={L('Ocultos', 'Скрытые')} className="ocultos">
+          <p className="nota pequena">{L('Lo oculto no existe a todos los efectos (no suma nada ni da conjuros), pero puedes volver a mostrarlo cuando quieras.', 'Скрытое ни на что не влияет, но его можно вернуть в любой момент.')}</p>
+          <button className="btn" onClick={() => setVerOcultos(!verOcultos)}>👁 {verOcultos ? L('Esconder la lista', 'Свернуть') : L(`Ver ocultos (${numOcultos(p)})`, `Показать скрытые (${numOcultos(p)})`)}</button>
+          {verOcultos && <ListaOcultos p={p} editable={editable} mostrar={(f) => upd(f)} />}
+        </Seccion>
+      )}
       {modal === 'rasgoRaza' && (
         <Modal titulo="Elegir rasgo racial" onClose={() => setModal(null)}>
           <p className="nota pequena">{L('★ = rasgo de tu raza · 👍 = recomendado para', '★ = особенность твоей расы · 👍 = рекомендуется для')} {p.clase ? T(RU_CLASES, p.clase) : L('tu clase', 'твоего класса')}</p>
@@ -168,7 +184,10 @@ export function TabRasgos() {
       {mejoraDote !== null && <ModalElegirMejora i={mejoraDote} onClose={() => setMejoraDote(null)} />}
       {mejoraNivel && <ModalMejoraNivel onClose={() => setMejoraNivel(false)} />}
       {ver && (
-        <Modal titulo={ver.titulo} onClose={() => setVer(null)} pie={ver.quitar && <button className="btn peligro" onClick={() => { ver.quitar!(); setVer(null); }}>{L('Quitar', 'Убрать')}</button>}>
+        <Modal titulo={ver.titulo} onClose={() => setVer(null)} pie={(ver.quitar || ver.ocultar) && <>
+          {ver.ocultar && <button className="btn" onClick={() => { ver.ocultar!(); setVer(null); }}>🙈 {L('Ocultar', 'Скрыть')}</button>}
+          {ver.quitar && <button className="btn peligro" onClick={() => { ver.quitar!(); setVer(null); }}>{L('Quitar', 'Убрать')}</button>}
+        </>}>
           <TextoLargo texto={ver.texto || L('Sin descripción.', 'Нет описания.')} />
         </Modal>
       )}
@@ -180,6 +199,7 @@ export function TabRasgos() {
       {editar && editable && (
         <Modal titulo="Editar" onClose={() => setEditar(null)}
           pie={<>
+            <button className="btn" onClick={() => { ocultarEntrada(editar.lista, editar.i); setEditar(null); }}>🙈 {L('Ocultar', 'Скрыть')}</button>
             <button className="btn peligro" onClick={() => { upd((x) => { x[editar.lista].splice(editar.i, 1); }); setEditar(null); }}>{L('Quitar', 'Убрать')}</button>
             <button className="btn primario" onClick={() => setEditar(null)}>{L('Listo', 'Готово')}</button>
           </>}>
@@ -204,14 +224,15 @@ function fuenteDote(d: EntradaTexto, trasfondo?: string, dotesTrasfondo?: string
 const SUFIJO_MEJORA = /\s+(mejorad[oa]s?|avanzad[oa]|perfeccionad[oa]|maestr[oa]|superior|mayor|definitiv[oa])(\s*\([^)]*\))?$/i;
 const claveRasgo = (n: string) => n.replace(SUFIJO_MEJORA, '$2').replace(/^Castigas\b/, 'Castigar').trim();
 type RasgoBase = RasgoDef & { base: string; nivel: number };
-function agruparMejorados(lista: RasgoBase[]): (RasgoBase & { niveles: number[] })[] {
+function agruparMejorados(lista: RasgoBase[]): (RasgoBase & { niveles: number[]; bases: string[] })[] {
   const grupos = new Map<string, RasgoBase[]>();
   for (const r of lista) { const k = claveRasgo(r.nombre); grupos.set(k, [...(grupos.get(k) ?? []), r]); }
   return [...grupos.values()].map((g) => {
     const orden = [...g].sort((a, b) => a.nivel - b.nivel);
     const primero = orden[0], ultimo = orden[orden.length - 1];
-    return g.length === 1 ? { ...primero, niveles: [primero.nivel] }
-      : { ...primero, nivel: ultimo.nivel, niveles: orden.map((r) => r.nivel), texto: orden.map((r) => `■ ${td(r.nombre)} (${L('nivel', 'уровень')} ${r.nivel})\n${r.texto}`).join('\n\n') };
+    const bases = orden.map((r) => r.base);
+    return g.length === 1 ? { ...primero, niveles: [primero.nivel], bases }
+      : { ...primero, bases, nivel: ultimo.nivel, niveles: orden.map((r) => r.nivel), texto: orden.map((r) => `■ ${td(r.nombre)} (${L('nivel', 'уровень')} ${r.nivel})\n${r.texto}`).join('\n\n') };
   }).sort((a, b) => a.nivel - b.nivel);
 }
 
@@ -219,4 +240,24 @@ function agruparMejorados(lista: RasgoBase[]): (RasgoBase & { niveles: number[] 
 function rasgoDeEleccion(e: Eleccion, lista: RasgoBase[]): RasgoBase | undefined {
   const n = e.es.toLowerCase();
   return lista.filter((r) => n.includes(r.base.toLowerCase())).sort((a, b) => b.base.length - a.base.length)[0];
+}
+
+/** Lista de lo oculto (y lo quitado de raza o clase), con «Mostrar» / «Recuperar» en modo editar. */
+function ListaOcultos({ p, editable, mostrar }: { p: Personaje; editable: boolean; mostrar: (f: (x: Personaje) => void) => void }) {
+  const o = p.ocultos ?? {};
+  const nombreClave = (k: string) => k.startsWith('raza:') ? [k.slice(5), L('Rasgo de raza', 'Особенность расы')] : [k.slice(6), L('Rasgo de clase', 'Умение класса')];
+  const filas: { k: string; nombre: string; de: string; accion: () => void; recuperar?: boolean }[] = [
+    ...(o.dotes ?? []).map((d, i) => ({ k: `d${i}`, nombre: d.nombre, de: L('Dote', 'Черта'), accion: () => mostrar((x) => { const [e] = x.ocultos!.dotes!.splice(i, 1); if (e) x.dotes.push(e); }) })),
+    ...(o.rasgosRaza ?? []).map((n, i) => ({ k: `r${i}`, nombre: n, de: L('Rasgo de raza', 'Особенность расы'), accion: () => mostrar((x) => { x.ocultos!.rasgosRaza!.splice(i, 1); x.rasgosRaza.push(n); }) })),
+    ...(o.rasgos ?? []).map((d, i) => ({ k: `o${i}`, nombre: d.nombre, de: L('Otro rasgo', 'Другая особенность'), accion: () => mostrar((x) => { const [e] = x.ocultos!.rasgos!.splice(i, 1); if (e) x.rasgos.push(e); }) })),
+    ...(o.derivados ?? []).map((k) => { const [n, de] = nombreClave(k); return { k, nombre: n, de, accion: () => mostrar((x) => { x.ocultos!.derivados = x.ocultos!.derivados!.filter((y) => y !== k); }) }; }),
+    ...(editable ? (p.eliminados ?? []).map((k) => { const [n, de] = nombreClave(k); return { k: `x${k}`, nombre: n, de: `${de} · ${L('quitado', 'убрано')}`, recuperar: true, accion: () => mostrar((x) => { x.eliminados = x.eliminados!.filter((y) => y !== k); }) }; }) : []),
+  ];
+  return (
+    <ul className="lista-rasgos lista-ocultos">
+      {filas.map((f) => <li key={f.k}><span className="nombre-oculto"><strong>{td(f.nombre)}</strong> <small>{f.de}</small></span>
+        {editable && <button className="btn pequeno" onClick={f.accion}>{f.recuperar ? L('Recuperar', 'Вернуть') : `👁 ${L('Mostrar', 'Показать')}`}</button>}</li>)}
+      {!editable && <li><small className="nota">{L('Para volver a mostrarlos, pasa a modo editar.', 'Чтобы вернуть, включи режим правки.')}</small></li>}
+    </ul>
+  );
 }

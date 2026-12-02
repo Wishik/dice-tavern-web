@@ -1058,3 +1058,11 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .opciones-radio { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 12px; }
 .opciones-radio label { display: flex; gap: 8px; align-items: center; }
 .fijo-ver .btn.enlace, .filtro-conjuro > .btn.enlace { color: #6b3f12; }
+/* Característica de conjuro en una sola línea */
+.cabecera-grupo.en-linea { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cabecera-grupo.en-linea .etq-car { font-family: var(--fuente-titulo, inherit); text-transform: uppercase; letter-spacing: .04em; font-size: 13px; color: var(--tinta-suave); }
+.cabecera-grupo.en-linea select.campo { width: auto; flex: 1; min-width: 150px; padding-top: 6px; padding-bottom: 6px; }
+.cabecera-grupo.en-linea strong { font-size: 16px; }
+/* Ocultos */
+.lista-ocultos li { justify-content: space-between; padding: 6px 0; }
+.lista-ocultos .nombre-oculto { opacity: .7; }

@@ -1,3 +1,4 @@
+import { rasgoClaseActivo } from './ocultos';
 import { NOMBRES_CATALOGO, recursosCatalogoActivos } from './descansoCorto';
 import { recursosTexto } from './recursosTexto';
 import { clasesDe, conSubclase, datosClase, esMulticlase, nivelEn, nivelTotal, vistaClase } from './multiclase';
@@ -42,7 +43,7 @@ export function recursosRaza(p: Personaje): Recurso[] {
 
 /** Todos los recursos con usos del personaje: los de su clase y los de su raza. */
 export const recursosPersonaje = (p: Personaje, clase: Clase | null | undefined): Recurso[] => {
-  const auto = [...recursosClase(p, clase), ...recursosRaza(p)];
+  const auto = [...recursosClase(p, clase).filter((r) => rasgoClaseActivo(p, r.es.replace(/\s*\(d\d+\)$/, ''))), ...recursosRaza(p)];
   // Rasgos de raza, genéricos y dotes del catálogo (Alas celestiales, Aliento de dragón, Don del destino…): ya van solos.
   for (const r of recursosCatalogoActivos(p)) if (!auto.some((x) => x.id === r.id)) auto.push(r);
   // Los añadidos a mano que ahora salen solos no se repiten.

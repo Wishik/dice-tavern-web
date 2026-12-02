@@ -1,6 +1,6 @@
 import { L } from './i18n';
 import type { Atributo, Personaje } from './types';
-import { RASGOS_FIJOS } from './fijos';
+import { fijosRaza, rasgoClaseActivo } from './ocultos';
 import { dadosEquipo, sumaEquipo } from './bonosObjetos';
 import { conSubclase, nivelEn } from './multiclase';
 
@@ -136,7 +136,7 @@ export const BONOS: Record<string, Bono> = {
 export interface BonoActivo { origen: string; b: Bono }
 /** Bonos de los rasgos fijos de la raza, de los rasgos elegidos y de las dotes del personaje. */
 export function bonosActivos(p: Personaje): BonoActivo[] {
-  const nombres = [...(RASGOS_FIJOS[p.raza] ?? []), ...p.rasgosRaza, ...p.dotes.map((d) => d.nombre)];
+  const nombres = [...(fijosRaza(p)), ...p.rasgosRaza, ...p.dotes.map((d) => d.nombre)];
   const out: BonoActivo[] = [];
   for (const n of new Set(nombres)) {
     const b = BONOS[`${p.raza}:${n}`] ?? BONOS[n];
@@ -147,7 +147,7 @@ export function bonosActivos(p: Personaje): BonoActivo[] {
   const tiene = (c: string) => p.clase === c || !!p.multiclase?.some((m) => m.clase === c && m.nivel > 0);
   if (tiene('Clérigo') && p.elecciones?.['Clérigo:orden']?.[0] === 'Taumaturgo') out.push({ origen: 'Taumaturgo', b: { habilidad: { arcano: sab, religion: sab } } });
   if (tiene('Druida') && p.elecciones?.['Druida:orden']?.[0] === 'Mago') out.push({ origen: L('Mago (Orden primigenia)', 'Маг (Первородный орден)'), b: { habilidad: { arcano: sab, naturaleza: sab } } });
-  out.push(...bonosClase(p));
+  out.push(...bonosClase(p).filter((x) => rasgoClaseActivo(p, x.origen)));
   return out;
 }
 

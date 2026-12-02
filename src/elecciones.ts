@@ -3,7 +3,7 @@ import type { Personaje } from './types';
 import { ATRIBUTOS } from './types';
 import { L, T, RU_ATRIBUTOS, RU_CLASES } from './i18n';
 import { clasesDe } from './multiclase';
-import { RASGOS_FIJOS } from './fijos';
+import { fijosRaza } from './ocultos';
 
 /**
  * Cosas que la raza, la clase o una dote mandan ELEGIR (instrumentos, Orden divina, maestría con armas, equipo
@@ -117,7 +117,7 @@ export function opcionesEquipo(texto: string): Opcion[] {
   return out;
 }
 
-const rasgosDeRaza = (p: Personaje) => new Set([...(RASGOS_FIJOS[p.raza] ?? []), ...(p.rasgosRaza ?? [])]);
+const rasgosDeRaza = (p: Personaje) => new Set([...(fijosRaza(p)), ...(p.rasgosRaza ?? [])]);
 
 /** Todas las elecciones que tocan ahora a este personaje (por raza, clases, nivel y dotes). */
 export function eleccionesDe(p: Personaje, clases: Clase[] | null, raza: Raza | null): Eleccion[] {

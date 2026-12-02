@@ -1,7 +1,7 @@
 import type { Clase, Trasfondo } from './data';
 import type { Personaje } from './types';
 import { HABILIDADES, idHabilidad } from './rules';
-import { RASGOS_FIJOS } from './fijos';
+import { fijosRaza } from './ocultos';
 import { HABILIDADES_MULTICLASE, clasesDe, conSubclase, dotesDeClases } from './multiclase';
 import { bonosActivos } from './bonos';
 
@@ -62,7 +62,7 @@ export function limitesHabilidades(p: Personaje, clase: Clase | null | undefined
     for (const [nivel, n, nombre] of PERICIAS[c.clase] ?? []) if (c.nivel >= nivel) f.push({ es: `${nombre} (niv. ${nivel})`, ru: `${nombre} (ур. ${nivel})`, comp: 0, pericia: n });
   });
 
-  const rasgos = new Set([...(RASGOS_FIJOS[p.raza] ?? []), ...(p.rasgosRaza ?? [])]);
+  const rasgos = new Set([...(fijosRaza(p)), ...(p.rasgosRaza ?? [])]);
   // El humano elige entre una dote extra o dos habilidades: si ya tiene más dotes de las que le tocan, eligió la dote.
   const dotesNormales = (p.trasfondoEstilo ? 1 : 0) + dotesDeClases(p, clase);
   const humanoConDote = p.raza === 'Humano' && (p.dotes ?? []).length > dotesNormales;

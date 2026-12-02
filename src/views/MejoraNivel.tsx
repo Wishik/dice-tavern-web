@@ -21,7 +21,7 @@ export function mejorasPendientes(p: Personaje, clases: Clase[] | null, trasfond
 function dotesTomadas(p: Personaje, trasfondos: Trasfondo[] | null): number {
   const deOrigen = new Set(trasfondos?.find((t) => t.nombre === p.trasfondoEstilo)?.dotes ?? []);
   let origenUsado = false;
-  return p.dotes.filter((d) => {
+  return [...p.dotes, ...(p.ocultos?.dotes ?? [])].filter((d) => {
     if (esDoteDeEstilo(d)) return false;
     // La primera dote de origen (la del trasfondo) no cuenta: es la de nivel 1.
     if (!origenUsado && (d.origen === 'origen' || deOrigen.has(d.nombre))) { origenUsado = true; return false; }

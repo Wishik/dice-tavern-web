@@ -1,6 +1,6 @@
 import type { Clase } from './data';
 import type { Item, Personaje } from './types';
-import { RASGOS_FIJOS } from './fijos';
+import { fijosRaza } from './ocultos';
 import { L } from './i18n';
 import { clasesDe, datosClase, nivelEn, nivelTotal, vistaClase } from './multiclase';
 
@@ -41,7 +41,7 @@ const columna = (clase: Clase | null | undefined, p: Personaje, col: string) => 
 
 export function armasNaturales(p: Personaje, clase: Clase | null | undefined): ArmaNatural[] {
   const out: ArmaNatural[] = [];
-  const rasgos = [...(RASGOS_FIJOS[p.raza] ?? []), ...(p.rasgosRaza ?? [])];
+  const rasgos = [...(fijosRaza(p)), ...(p.rasgosRaza ?? [])];
   for (const d of DEFS) {
     if (!d.razas.includes(p.raza) || !rasgos.some((r) => igual(r, d.rasgo))) continue;
     for (const a of d.ataques(p)) {

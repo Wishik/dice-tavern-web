@@ -83,10 +83,10 @@ export function calcularAvisos(p: Personaje, clases: Clase[] | null, razas: Raza
   // Dotes: 1 de origen por trasfondo + una por cada "Mejora de característica"/"Don épico" alcanzado en cada clase.
   const dotesEsperadas = (p.trasfondoEstilo ? 1 : 0) + dotesDeClases(p, c)
     + (nivelEn(p, 'Brujo') && p.elecciones?.['Brujo:invocaciones']?.includes('Lecciones de los primeros') ? 1 : 0);
-  const dotes = Math.max(0, dotesEsperadas - p.dotes.filter((d) => !esDoteDeEstilo(d)).length) + p.dotes.filter(mejoraPendiente).length;
+  const dotes = Math.max(0, dotesEsperadas - [...p.dotes, ...(p.ocultos?.dotes ?? [])].filter((d) => !esDoteDeEstilo(d)).length) + p.dotes.filter(mejoraPendiente).length;
 
   const raza = buscarRaza(razas, p.raza);
-  const rasgosRaza = raza ? Math.max(0, raza.rasgosAElegir - p.rasgosRaza.length) : 0;
+  const rasgosRaza = raza ? Math.max(0, raza.rasgosAElegir - p.rasgosRaza.length - (p.ocultos?.rasgosRaza?.length ?? 0)) : 0;
 
   const habilidadesEsperadas = c ? limitesHabilidades(p, c, trasfondos ?? null).comp : (trasfondos?.find((x) => x.nombre === p.trasfondoEstilo)?.habilidades.length ?? 0);
   const nComp = Object.values(p.habilidades).filter((h) => h.comp).length;

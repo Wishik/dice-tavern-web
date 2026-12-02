@@ -250,6 +250,10 @@ export interface Personaje {
   conjuros: ConjuroPersonaje[];
   /** Conjuros fijos de raza/dote/subclase quitados a mano en modo editar («origen|nombre»): no se vuelven a poner solos. */
   conjurosQuitados?: string[];
+  /** Lo oculto: no existe a todos los efectos, pero se puede volver a mostrar (los guardados se sacan de su lista). */
+  ocultos?: { dotes?: EntradaTexto[]; rasgos?: EntradaTexto[]; rasgosRaza?: string[]; conjuros?: ConjuroPersonaje[]; derivados?: string[] };
+  /** Rasgos fijos de raza o de clase quitados en modo editar (claves de src/ocultos.ts). */
+  eliminados?: string[];
   // Equipo e inventario
   equipo: Record<RanuraEquipo, Item | null>;
   mochila: Item[];

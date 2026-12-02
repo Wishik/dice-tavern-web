@@ -1,3 +1,4 @@
+import { claveRaza, inactivo, rasgoClaseActivo } from './ocultos';
 import type { Clase, Razas } from './data';
 import type { Atributo, Personaje } from './types';
 import { bonoCompetencia, car, modificador } from './rules';
@@ -49,14 +50,14 @@ const slug = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
 export function rasgosConTexto(p: Personaje, clase?: Clase | null): { nombre: string; texto: string; de: string }[] {
   const out: { nombre: string; texto: string; de: string }[] = [];
   const raza = RAZAS?.razas.find((r) => r.nombre === p.raza);
-  for (const r of raza?.rasgosFijos ?? []) out.push({ ...r, de: p.raza });
+  for (const r of raza?.rasgosFijos ?? []) if (!inactivo(p, claveRaza(r.nombre))) out.push({ ...r, de: p.raza });
   const elegibles = [...(raza?.rasgosUnicos ?? []), ...(RAZAS?.rasgosGenericos.noExcluyentes ?? []), ...(RAZAS?.rasgosGenericos.excluyentes ?? [])];
   for (const n of p.rasgosRaza ?? []) { const r = elegibles.find((x) => x.nombre === n); if (r) out.push({ ...r, de: p.raza }); }
   for (const d of p.dotes ?? []) if (d.texto) out.push({ nombre: d.nombre, texto: d.texto, de: 'Dote' });
   for (const c of clasesDe(p)) {
     const datos = datosClase(c.clase, clase);
     const sub = datos?.subclases?.find((s) => s.nombre === c.subclase);
-    for (const r of [...(datos?.rasgos ?? []), ...(sub?.rasgos ?? [])]) if (r.nivel <= c.nivel) out.push({ nombre: r.nombre, texto: r.texto, de: c.clase });
+    for (const r of [...(datos?.rasgos ?? []), ...(sub?.rasgos ?? [])]) if (r.nivel <= c.nivel && rasgoClaseActivo(p, r.nombre)) out.push({ nombre: r.nombre, texto: r.texto, de: c.clase });
   }
   return out;
 }

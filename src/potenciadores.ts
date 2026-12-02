@@ -3,7 +3,7 @@ import { buscarClase } from './avisos';
 import type { Clase } from './data';
 import type { Item, Personaje } from './types';
 import { bonoCompetencia, compactarFormula } from './rules';
-import { RASGOS_FIJOS } from './fijos';
+import { fijosRaza } from './ocultos';
 import { recursosPersonaje } from './recursos';
 
 /**
@@ -78,7 +78,7 @@ const igual = (a: string, b: string) => a.localeCompare(b, 'es', { sensitivity: 
 
 /** Potenciadores que puede usar el personaje ahora mismo. */
 export function potenciadoresDisponibles(p: Personaje, clase: Clase | null | undefined, clases?: Clase[] | null): Potenciador[] {
-  const rasgos = [...(RASGOS_FIJOS[p.raza] ?? []), ...(p.rasgosRaza ?? [])];
+  const rasgos = [...(fijosRaza(p)), ...(p.rasgosRaza ?? [])];
   const out: Potenciador[] = [];
   for (const [id, d] of Object.entries(DEFS)) {
     if (d.clase) {

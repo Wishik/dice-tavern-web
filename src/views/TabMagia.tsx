@@ -140,17 +140,21 @@ export function TabMagia() {
     : g.tipo === 'invocacion' ? L('Invocaciones de brujo', 'Воззвания колдуна')
     : g.tipo === 'lista' ? L(`Conjuros de ${g.clase}`, `Заклинания: ${T(RU_CLASES, g.clase ?? '')}`)
     : L('Otros', 'Другие');
+  const editable = !bloqueado && !ajeno;
+  // La característica sale sola; solo se cambia en modo editar (hoja desbloqueada). Va en la misma línea que su título.
   const CabeceraGrupo = ({ g }: { g: GrupoConjuros }) => {
     const auto = atributoAuto(p, g, nombresLanzadoras, razas);
     const mano = g.tipo === 'clase' && g.clase === p.clase ? p.conjuroCaracteristica : p.caracteristicaGrupos?.[g.id] ?? '';
+    const actual = (mano || auto) as Atributo | '';
     return (
-      <div className="cabecera-grupo">
-        <Etiqueta texto="Característica de conjuro">
+      <div className="cabecera-grupo en-linea">
+        <span className="etq-car">{L('Característica de conjuro', 'Заклинательная характеристика')}:</span>
+        {editable ? (
           <select className="campo" value={mano} onChange={(e) => upd((x) => fijarAtributoGrupo(x, g, e.target.value as Atributo | ''))}>
             <option value="">{auto ? L(`${NOMBRE_ATRIBUTO[auto]} (automática)`, `${T(RU_NOMBRE_ATRIBUTO, NOMBRE_ATRIBUTO[auto])} (авто)`) : L('— Ninguna —', '— Нет —')}</option>
             {ATRIBUTOS.map((k) => <option key={k} value={k}>{T(RU_NOMBRE_ATRIBUTO, NOMBRE_ATRIBUTO[k])}</option>)}
           </select>
-        </Etiqueta>
+        ) : <strong>{actual ? T(RU_NOMBRE_ATRIBUTO, NOMBRE_ATRIBUTO[actual]) : L('Ninguna', 'Нет')}</strong>}
       </div>
     );
   };
@@ -287,6 +291,15 @@ export function TabMagia() {
       {elegir && todos && <ModalElegir c={elegir} todos={todos} otras={conElecciones} onCambiar={setElegir} onClose={() => setElegir(null)} />}
       {!p.clase && <p className="nota">{L('Elige una clase en «Personaje» para ver cuántos trucos y conjuros te tocan.', 'Выбери класс в «Персонаже», чтобы увидеть, сколько заговоров и заклинаний положено.')}</p>}
 
+      {(p.ocultos?.conjuros?.length ?? 0) > 0 && (
+        <Seccion titulo={L('Conjuros ocultos', 'Скрытые заклинания')} className="ocultos">
+          <p className="nota pequena">{L('No existen a todos los efectos hasta que los vuelvas a mostrar (en modo editar).', 'Ни на что не влияют, пока не вернёшь их (в режиме правки).')}</p>
+          <ul className="lista-rasgos lista-ocultos">
+            {p.ocultos!.conjuros!.map((c, i) => <li key={i}><span className="nombre-oculto"><strong>{td(c.nombre)}</strong> <small>{c.nivel ? `${L('Nivel', 'Уровень')} ${c.nivel}` : L('Truco', 'Заговор')}</small></span>
+              {editable && <button className="btn pequeno" onClick={() => upd((x) => { const [q] = x.ocultos!.conjuros!.splice(i, 1); if (q) x.conjuros.push(q); })}>👁 {L('Mostrar', 'Показать')}</button>}</li>)}
+          </ul>
+        </Seccion>
+      )}
       {p.conjuros.length === 0 && <p className="vacio">{L('Aún no tienes conjuros.', 'Пока нет заклинаний.')}</p>}
 
       {anadir && (
@@ -357,7 +370,7 @@ export function TabMagia() {
       )}
       {ver && (
         <Modal titulo={nombreMejorado(td(ver.c.nombre), ver.plus ?? 0)} onClose={() => setVer(null)}
-          pie={ver.plus ? (copias(p, ver.c.nombre).some((i) => !p.conjuros[i].origen)
+          pie={<>{ver.plus ? (copias(p, ver.c.nombre).some((i) => !p.conjuros[i].origen)
               ? <button className="btn peligro" onClick={() => { upd((x) => { quitarCopia(x, ver.c.nombre); }); setVer(null); }}>{L(`Quitar «${nombreMejorado(td(ver.c.nombre), ver.plus)}» (vuelve a ${nombreMejorado(td(ver.c.nombre), ver.plus - 1)})`, `Убрать «${nombreMejorado(td(ver.c.nombre), ver.plus)}» (вернётся ${nombreMejorado(td(ver.c.nombre), ver.plus - 1)})`)}</button>
               : <span className="nota">✨ {L('Todas las copias te las dan rasgos o dotes', 'Все копии дают умения или черты')}</span>)
             : ver.c.adicional && (bloqueado || ajeno) ? <span className="nota">📌 {ver.c.origen ? `${L('Te lo da', 'Даёт')}: ${origenTexto(ver.c.origen)}. ` : ''}{L('Conjuro fijo: se quita en modo editar (candado de la lista de personajes).', 'Постоянное заклинание: убирается в режиме правки.')}</span>
@@ -370,7 +383,16 @@ export function TabMagia() {
                 if (q.origen) x.conjurosQuitados = [...(x.conjurosQuitados ?? []), `${q.origen}|${q.nombre}`];
               });
               setVer(null);
-            }}>{L('Quitar de la lista', 'Убрать из списка')}</button>}>
+            }}>{L('Quitar de la lista', 'Убрать из списка')}</button>}
+            {!ver.plus && editable && <button className="btn" onClick={() => {
+              upd((x) => {
+                const i = x.conjuros.findIndex((c) => c.nombre === ver.c.nombre && c.nivel === ver.c.nivel && c.origen === ver.c.origen);
+                if (i < 0) return;
+                const [q] = x.conjuros.splice(i, 1);
+                x.ocultos = { ...(x.ocultos ?? {}), conjuros: [...(x.ocultos?.conjuros ?? []), q] };
+              });
+              setVer(null);
+            }}>🙈 {L('Ocultar', 'Скрыть')}</button>}</>}>
           {(() => {
             if (ver.plus) {
               const base = ver.def ? `${td(ver.def.tiempo)} · ${td(ver.def.alcance)} · ${td(ver.def.componentes)} · ${td(ver.def.duracion)}\n\n${td(ver.def.descripcion)}` : '';
@@ -695,12 +717,11 @@ function ModalFijo({ nombre, inicial, clases, onGuardar, onClose }: { nombre: st
         <label className="etiqueta"><span>{L('Cargas', 'Заряды')}</span><Contador valor={f.cargas.max} min={1} max={99} set={(n) => set({ cargas: { ...f.cargas!, max: n, usadas: Math.min(f.cargas!.usadas, n) } })} /></label>
         <label className="etiqueta"><span>{L('Se recargan', 'Восстанавливаются')}</span>
           <select className="campo" value={f.cargas.recarga} onChange={(e) => set({ cargas: { ...f.cargas!, recarga: e.target.value as RecargaCargas } })}>
-            {RECARGAS.map((r) => <option key={r.id} value={r.id}>{r.id === 'manual' ? L('A mano', 'Вручную') : r.id === 'turno' || r.id === 'asalto' ? L(`Usos por ${r.es.replace('cada ', '')}`, `За ${r.ru.replace('каждый ', '')}`) : L(`En ${r.es}`, r.ru)}</option>)}
+            {RECARGAS.filter((r) => (r.id !== 'turno' && r.id !== 'asalto') || r.id === f.cargas!.recarga).map((r) => <option key={r.id} value={r.id}>{r.id === 'manual' ? L('A mano', 'Вручную') : r.id === 'turno' || r.id === 'asalto' ? L(`Usos por ${r.es.replace('cada ', '')}`, `За ${r.ru.replace('каждый ', '')}`) : L(`En ${r.es}`, r.ru)}</option>)}
           </select>
         </label>
       </div>}
       {f.cargas && (f.cargas.recarga === 'corto' || f.cargas.recarga === 'largo') && <p className="nota pequena">{L('Se recargan solas al hacer ese descanso (el largo también recarga las de descanso corto).', 'Восстанавливаются сами на этом отдыхе (долгий восстанавливает и «короткие»).')}</p>}
-      {f.cargas && (f.cargas.recarga === 'turno' || f.cargas.recarga === 'asalto') && <p className="nota pequena">{L('Pulsa «↺ Recargar» en el conjuro al empezar cada turno o asalto.', 'Нажимай «↺ Восстановить» в начале каждого хода или раунда.')}</p>}
     </Modal>
   );
 }

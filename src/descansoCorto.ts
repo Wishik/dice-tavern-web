@@ -1,3 +1,4 @@
+import { claveRaza, inactivo } from './ocultos';
 import { clasesDe, nivelTotal, vistaClase } from './multiclase';
 import type { Conjuro, Razas } from './data';
 import type { Personaje } from './types';
@@ -76,7 +77,7 @@ function tieneRasgo(p: Personaje, razas: Razas | null, nombre: string, lista?: s
   if (lista && !lista.includes(p.raza)) return false;
   const empieza = (r: string) => igual(r, nombre) || r.toLowerCase().startsWith(nombre.toLowerCase());
   if ((p.rasgosRaza ?? []).some(empieza)) return true;
-  return !!razas?.razas.find((r) => r.nombre === p.raza)?.rasgosFijos.some((r) => empieza(r.nombre));
+  return !!razas?.razas.find((r) => r.nombre === p.raza)?.rasgosFijos.some((r) => empieza(r.nombre) && !inactivo(p, claveRaza(r.nombre)));
 }
 
 /** Recordatorios para el descanso corto de este personaje, en el idioma pedido. */
