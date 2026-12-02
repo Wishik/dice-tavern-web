@@ -71,7 +71,7 @@ function quitar(p: Personaje, l: Lugar): Item | null {
   return arr.splice(l.i, 1)[0] ?? null;
 }
 export function poner(p: Personaje, it: Item, d: Destino) {
-  if (d.zona === 'equipo') { const prev = p.equipo[d.r]; if (prev) p.mochila.push(prev); p.equipo[d.r] = it; }
+  if (d.zona === 'equipo') { const prev = p.equipo[d.r]; if (prev) guardarOSuelo(p, prev); p.equipo[d.r] = it; }
   else (d.zona === 'mochila' ? p.mochila : p.cinturon.items).push(it);
 }
 /**
@@ -222,6 +222,22 @@ function ListaItems({ items, libres, onAbrir, mostrarTramos, onMover }: { items:
   );
 }
 
+/** Cabe en el cinturón (sin avisar). */
+const cabeCinturon = (x: Personaje, it: Item) => { const cap = capacidadCinturon(x); return cap > 0 && espaciosUsados(x.cinturon.items) + espaciosItem(it) <= cap; };
+/** A la mochila si cabe; si no, al suelo. Devuelve dónde acabó. */
+function guardarOSuelo(x: Personaje, it: Item): 'mochila' | 'suelo' {
+  if (cabeEnMochila(x, it)) { x.mochila.push(it); return 'mochila'; }
+  x.suelo = [...(x.suelo ?? []), it];
+  return 'suelo';
+}
+/** Lo que se reemplaza vuelve al sitio del que salió el otro (si cabe), si no a la mochila y, como último recurso, al suelo. */
+function devolver(x: Personaje, it: Item, origen: Lugar): 'origen' | 'mochila' | 'suelo' {
+  if (origen.zona === 'cinturon' && cabeCinturon(x, it)) { x.cinturon.items.push(it); return 'origen'; }
+  if (origen.zona === 'equipo' && !x.equipo[origen.r] && cabeEnRanura(origen.r, it.tipo)) { x.equipo[origen.r] = it; return 'origen'; }
+  return guardarOSuelo(x, it);
+}
+const avisoSuelo = (n: string) => alert(L(`«${n}» no cabía en la mochila: lo has dejado en el suelo.`, `«${n}» не поместился в рюкзак: он остался на земле.`));
+
 function ModalItem({ lugar, onClose }: { lugar: Lugar; onClose: () => void }) {
   const { p, upd, ajeno } = useFicha();
   const botin = useBotin(false);
@@ -243,7 +259,35 @@ function ModalItem({ lugar, onClose }: { lugar: Lugar; onClose: () => void }) {
   const [equipar, setEquipar] = useState(false);
   const [editar, setEditar] = useState(false);
   const set = (f: (it: Item) => void) => upd((x) => { const y = leer(x, lugar); if (y) f(y); });
-  const mover = (d: Destino) => { if (moverParte(p, upd, it, lugar, d)) onClose(); };
+  const [reemplazar, setReemplazar] = useState(false);
+  // Equipo, cinturón y mochila: todo se puede mover entre sí. Si el sitio está lleno se ofrece reemplazar; el último recurso es el suelo.
+  const parte = (d: Destino) => (d.zona !== 'mochila' && it.cantidad > 1 ? 1 : it.cantidad);
+  const mover = (d: Destino) => {
+    const n = parte(d);
+    const pieza = { ...it, cantidad: n };
+    if (d.zona === 'equipo') {
+      if (!cabeEnRanura(d.r, it.tipo)) { alert(L(`En «${nombreRanura(d.r)}» solo puedes equipar objetos de esa categoría.`, `В слот «${nombreRanura(d.r)}» можно надеть только предметы этой категории.`)); return; }
+      let fue: string = '';
+      upd((x) => { const y = sacarDe(lugar)(x, n); if (!y) return; const prev = x.equipo[d.r]; x.equipo[d.r] = y; if (prev && devolver(x, prev, lugar) === 'suelo') fue = prev.nombre; });
+      if (fue) avisoSuelo(fue);
+      onClose(); return;
+    }
+    if (d.zona === 'cinturon') {
+      if (lugar.zona === 'equipo' && lugar.r === 'cinto') { alert(L('El cinturón no se puede guardar dentro de sí mismo.', 'Пояс нельзя положить в самого себя.')); return; }
+      if (!capacidadCinturon(p)) { alert(sinCinturon()); return; }
+      if (!cabeCinturon(p, pieza)) { setReemplazar(true); return; }
+      upd((x) => { const y = sacarDe(lugar)(x, n); if (y) x.cinturon.items.push(y); });
+      onClose(); return;
+    }
+    // A la mochila: si no cabe, pregunta si lo dejas en el suelo.
+    if (!cabeEnMochila(p, pieza)) {
+      if (!confirm(L(`${mochilaLlena()}\n\n¿Dejar «${it.nombre}» en el suelo?`, `${mochilaLlena()}\n\nОставить «${it.nombre}» на земле?`))) return;
+      upd((x) => { const y = sacarDe(lugar)(x, n); if (y) x.suelo = [...(x.suelo ?? []), y]; });
+      onClose(); return;
+    }
+    upd((x) => { const y = sacarDe(lugar)(x, n); if (y) x.mochila.push(y); });
+    onClose();
+  };
   const usable = it.tipo === 'pocion' || it.tipo === 'consumible';
   const [vender, setVender] = useState(false);
   const [dejar, setDejar] = useState(false);
@@ -255,9 +299,8 @@ function ModalItem({ lugar, onClose }: { lugar: Lugar; onClose: () => void }) {
           if (it.cantidad <= 1) { upd((x) => { quitar(x, lugar); }); onClose(); } else set((y) => { y.cantidad -= 1; });
         }}>{L('Usar', 'Использовать')}{it.cantidad > 1 ? L(` (quedan ${it.cantidad - 1})`, ` (останется ${it.cantidad - 1})`) : ''}</button>}
         {lugar.zona !== 'equipo' && <button className="btn" onClick={() => setEquipar(true)}>{L('Equipar', 'Надеть')}</button>}
-        {lugar.zona === 'equipo' && <button className="btn" onClick={() => mover({ zona: 'mochila' })}>{L('Quitar del equipo', 'Снять')}</button>}
-        {lugar.zona === 'mochila' && <button className="btn" onClick={() => mover({ zona: 'cinturon' })}>{L('Al cinturón', 'На пояс')}</button>}
-        {lugar.zona === 'cinturon' && <button className="btn" onClick={() => mover({ zona: 'mochila' })}>{L('A la mochila', 'В рюкзак')}</button>}
+        {lugar.zona !== 'cinturon' && !(lugar.zona === 'equipo' && lugar.r === 'cinto') && <button className="btn" onClick={() => mover({ zona: 'cinturon' })}>{L('Al cinturón', 'На пояс')}</button>}
+        {lugar.zona !== 'mochila' && <button className="btn" onClick={() => mover({ zona: 'mochila' })}>{lugar.zona === 'equipo' ? L('Quitar del equipo (a la mochila)', 'Снять (в рюкзак)') : L('A la mochila', 'В рюкзак')}</button>}
         <button className="btn" onClick={() => setDejar(true)}>🪨 {L('Tirar o dejar en alijo', 'Бросить или в тайник')}</button>
         {ajeno && <button className="btn robar" onClick={robar}>🫳 {L('Robar', 'Украсть')}</button>}
         <button className="btn vender" onClick={() => setVender(true)}>{L('Vender', 'Продать')}</button>
@@ -298,6 +341,29 @@ function ModalItem({ lugar, onClose }: { lugar: Lugar; onClose: () => void }) {
           </div>
         </Modal>
       )}
+      {reemplazar && (() => {
+        const n = parte({ zona: 'cinturon' });
+        const pieza = { ...it, cantidad: n };
+        const cap = capacidadCinturon(p), usados = espaciosUsados(p.cinturon.items);
+        const opciones = p.cinturon.items.map((b, j) => ({ b, j })).filter(({ b }) => usados - espaciosItem(b) + espaciosItem(pieza) <= cap);
+        const cambiar = (j: number) => {
+          let fue = '';
+          upd((x) => { const y = sacarDe(lugar)(x, n); if (!y) return; const [b] = x.cinturon.items.splice(j, 1); x.cinturon.items.push(y); if (b && devolver(x, b, lugar) === 'suelo') fue = b.nombre; });
+          if (fue) avisoSuelo(fue);
+          setReemplazar(false); onClose();
+        };
+        return (
+          <Modal titulo={L('El cinturón está lleno', 'Пояс полон')} onClose={() => setReemplazar(false)}>
+            <p className="nota">{L(`No cabe «${it.nombre}» (${usados}/${cap} espacios). ¿Por cuál lo cambias? Lo que saques irá ${lugar.zona === 'equipo' ? 'a donde estaba este objeto si puede, si no' : ''} a la mochila (o al suelo si no cabe).`, `«${it.nombre}» не помещается (${usados}/${cap}). На что заменить? Убранное пойдёт ${lugar.zona === 'equipo' ? 'на место этого предмета, если можно, иначе' : ''} в рюкзак (или на землю).`)}</p>
+            <div className="lista-opciones">
+              {opciones.map(({ b, j }) => <button key={b.id} className="btn" onClick={() => cambiar(j)}>⇄ {td(b.nombre)}{b.cantidad > 1 ? ` ×${b.cantidad}` : ''}</button>)}
+              {!opciones.length && <p className="nota">{L('Ni quitando un objeto cabría.', 'Не поместится, даже если убрать один предмет.')}</p>}
+              {lugar.zona !== 'mochila' && <button className="btn" onClick={() => { setReemplazar(false); mover({ zona: 'mochila' }); }}>🎒 {L('Mejor a la mochila', 'Лучше в рюкзак')}</button>}
+              <button className="btn" onClick={() => { upd((x) => { const y = sacarDe(lugar)(x, n); if (y) x.suelo = [...(x.suelo ?? []), y]; }); setReemplazar(false); onClose(); }}>🪨 {L('Dejarlo en el suelo', 'Оставить на земле')}</button>
+            </div>
+          </Modal>
+        );
+      })()}
       {dejar && <ModalDejar it={it} sacar={sacarDe(lugar)} onClose={() => { setDejar(false); onClose(); }} />}
     </Modal>
   );
