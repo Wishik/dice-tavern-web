@@ -16,7 +16,8 @@ import { opcionesBono } from '../bonosObjetos';
 import { ModalDejar, SeccionAlijos, useAlijos } from './Alijos';
 import { SeccionBiblioteca } from './BibliotecaObjetos';
 import { visiblesBiblioteca } from '../bibliotecaObjetos';
-import { CAP_CONTENEDOR, PILA_MUNICION_CINTURON, esContenedor, huecoEnContenedores, llenarContenedores, nombreMunicion } from '../municion';
+import { CAP_CONTENEDOR, PILA_MUNICION_CINTURON, esContenedor, huecoEnContenedores, meterMunicionCinturon, nombreMunicion, recogerSueltas } from '../municion';
+import { ModalVaciar } from './Rellenar';
 import { ModalRellenar } from './Rellenar';
 
 /** Saca n unidades del objeto de la hoja (todo si n ≥ cantidad) y devuelve esa parte. */
@@ -75,8 +76,7 @@ function quitar(p: Personaje, l: Lugar): Item | null {
 export function poner(p: Personaje, it: Item, d: Destino) {
   if (d.zona === 'equipo') { const prev = p.equipo[d.r]; if (prev) guardarOSuelo(p, prev); p.equipo[d.r] = it; }
   else if (d.zona === 'mochila') meterEnMochila(p, it);
-  else if (it.tipo === 'municion') meterMunicionCinturon(p, it);
-  else p.cinturon.items.push(it);
+  else alCinturon(p, it);
 }
 /**
  * Al equipar o pasar al cinturón solo se mueve una unidad del montón (también la munición: para llevar
@@ -244,11 +244,11 @@ function municionQueCabeCinturon(x: Personaje, it: Item): number {
   return huecoEnContenedores(x.cinturon.items, it) + (pila ? Math.max(0, PILA_MUNICION_CINTURON - pila.cantidad) : 0) + (cabeCinturon(x, { ...it, cantidad: 1 }) ? PILA_MUNICION_CINTURON : 0);
 }
 /** Munición al cinturón: primero llena sus aljabas o estuches, luego la pila que ya haya y luego un espacio nuevo. */
-function meterMunicionCinturon(x: Personaje, it: Item) {
-  let resto = llenarContenedores(x.cinturon.items, it);
-  const pila = x.cinturon.items.find((y) => y.tipo === 'municion' && y.nombre.toLowerCase() === it.nombre.toLowerCase());
-  if (pila && resto) { const k = Math.min(resto, Math.max(0, PILA_MUNICION_CINTURON - pila.cantidad)); pila.cantidad += k; resto -= k; }
-  if (resto) x.cinturon.items.push({ ...it, cantidad: resto });
+/** Al cinturón: la munición llena antes sus contenedores; un contenedor recoge la munición suelta. */
+function alCinturon(x: Personaje, it: Item) {
+  if (it.tipo === 'municion') { meterMunicionCinturon(x, it); return; }
+  x.cinturon.items.push(it);
+  if (esContenedor(it)) recogerSueltas(x.cinturon.items, it);
 }
 /** Cabe en el cinturón (sin avisar). */
 const cabeCinturon = (x: Personaje, it: Item) => { const cap = capacidadCinturon(x); return cap > 0 && espaciosUsados(x.cinturon.items) + espaciosItem(it) <= cap; };
@@ -260,7 +260,7 @@ function guardarOSuelo(x: Personaje, it: Item): 'mochila' | 'suelo' {
 }
 /** Lo que se reemplaza vuelve al sitio del que salió el otro (si cabe), si no a la mochila y, como último recurso, al suelo. */
 function devolver(x: Personaje, it: Item, origen: Lugar): 'origen' | 'mochila' | 'suelo' {
-  if (origen.zona === 'cinturon' && cabeCinturon(x, it)) { x.cinturon.items.push(it); return 'origen'; }
+  if (origen.zona === 'cinturon' && cabeCinturon(x, it)) { alCinturon(x, it); return 'origen'; }
   if (origen.zona === 'equipo' && !x.equipo[origen.r] && cabeEnRanura(origen.r, it.tipo)) { x.equipo[origen.r] = it; return 'origen'; }
   return guardarOSuelo(x, it);
 }
@@ -289,6 +289,7 @@ function ModalItem({ lugar, onClose }: { lugar: Lugar; onClose: () => void }) {
   const set = (f: (it: Item) => void) => upd((x) => { const y = leer(x, lugar); if (y) f(y); });
   const [reemplazar, setReemplazar] = useState(false);
   const [rellenar, setRellenar] = useState(false);
+  const [vaciar, setVaciar] = useState(false);
   // Equipo, cinturón y mochila: todo se puede mover entre sí. Si el sitio está lleno se ofrece reemplazar; el último recurso es el suelo.
   const parte = (d: Destino) => (d.zona !== 'mochila' && it.cantidad > 1 ? 1 : it.cantidad);
   const mover = (d: Destino) => {
@@ -313,7 +314,7 @@ function ModalItem({ lugar, onClose }: { lugar: Lugar; onClose: () => void }) {
         onClose(); return;
       }
       if (!cabeCinturon(p, pieza)) { setReemplazar(true); return; }
-      upd((x) => { const y = sacarDe(lugar)(x, n); if (y) x.cinturon.items.push(y); });
+      upd((x) => { const y = sacarDe(lugar)(x, n); if (y) alCinturon(x, y); });
       onClose(); return;
     }
     // A la mochila: si no cabe, pregunta si lo dejas en el suelo.
@@ -370,9 +371,11 @@ function ModalItem({ lugar, onClose }: { lugar: Lugar; onClose: () => void }) {
         <div className="municion">
           <span>🏹 {L('Munición dentro', 'Внутри')}: <strong>{it.municion ?? 0}/{CAP_CONTENEDOR}</strong>{it.municion ? ` (${td(nombreMunicion(it))})` : ''}</span>
           <button className="btn" onClick={() => setRellenar(true)}>{L('Rellenar', 'Пополнить')}</button>
+          {(it.municion ?? 0) > 0 && <button className="btn" onClick={() => setVaciar(true)}>{L('Vaciar', 'Высыпать')}</button>}
         </div>
       )}
       {rellenar && <ModalRellenar contId={it.id} onClose={() => setRellenar(false)} />}
+      {vaciar && <ModalVaciar contId={it.id} onClose={() => setVaciar(false)} />}
       <p className="nota">{L(`Ocupa ${espaciosItem(it)} espacio${espaciosItem(it) > 1 ? 's' : ''}${esContenedor(it) ? ', con su munición dentro' : ''}.`, `Занимает ячеек: ${espaciosItem(it)}${esContenedor(it) ? ', вместе с боеприпасами' : ''}.`)}</p>
       <Etiqueta texto="Descripción"><Texto multilinea filas={4} valor={it.descripcion} set={(v) => set((y) => { y.descripcion = v; })} /></Etiqueta>
       {vender && <ModalVender lugar={lugar} onClose={() => setVender(false)} onVendido={onClose} />}
@@ -390,7 +393,7 @@ function ModalItem({ lugar, onClose }: { lugar: Lugar; onClose: () => void }) {
         const opciones = p.cinturon.items.map((b, j) => ({ b, j })).filter(({ b }) => usados - espaciosItem(b) + espaciosItem(pieza) <= cap);
         const cambiar = (j: number) => {
           let fue = '';
-          upd((x) => { const y = sacarDe(lugar)(x, n); if (!y) return; const [b] = x.cinturon.items.splice(j, 1); x.cinturon.items.push(y); if (b && devolver(x, b, lugar) === 'suelo') fue = b.nombre; });
+          upd((x) => { const y = sacarDe(lugar)(x, n); if (!y) return; const [b] = x.cinturon.items.splice(j, 1); alCinturon(x, y); if (b && devolver(x, b, lugar) === 'suelo') fue = b.nombre; });
           if (fue) avisoSuelo(fue);
           setReemplazar(false); onClose();
         };
@@ -676,7 +679,7 @@ function EquipoViaje() {
     const q = pregunta!;
     upd((x) => {
       marcar(x, q);
-      if (d === 'cinturon') x.cinturon.items.push(q.antiguo);
+      if (d === 'cinturon') alCinturon(x, q.antiguo);
       else if (d === 'suelo') x.suelo = [...(x.suelo ?? []), q.antiguo];
       else if (d !== 'tirar') x.equipo[d] = q.antiguo;
     });

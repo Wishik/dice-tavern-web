@@ -53,11 +53,11 @@ export function itemMunicion(nombre: string, cantidad: number): Item {
   return { id: uid(), nombre: m?.nombre ?? nombre, descripcion: m?.descripcion ?? '', precio: m?.precio ?? '', cantidad, tipo: 'municion' };
 }
 /** Mete munición en los contenedores de la lista que la acepten. Devuelve cuántas quedan fuera. */
-export function llenarContenedores(lista: (Item | null | undefined)[], mun: Item, n = mun.cantidad): number {
+export function llenarContenedores(lista: (Item | null | undefined)[], mun: Item, n = mun.cantidad, excluir?: string): number {
   let resto = n;
   for (const c of lista) {
     if (!resto) break;
-    if (!esContenedor(c) || !aceptaMunicion(c, mun.nombre)) continue;
+    if (!esContenedor(c) || c.id === excluir || !aceptaMunicion(c, mun.nombre)) continue;
     const k = Math.min(resto, hueco(c));
     if (!k) continue;
     c.municion = (c.municion ?? 0) + k; c.municionDe = mun.nombre; resto -= k;
@@ -117,4 +117,33 @@ export function migrarMunicionArmas(p: Personaje, meter: (p: Personaje, it: Item
     if (resto) meter(p, { ...mun, cantidad: resto });
   }
   for (const r of Object.keys(p.equipo) as RanuraEquipo[]) { const it = p.equipo[r]; if (it && it.tipo === 'arma') delete it.municion; }
+}
+
+/** Al guardar un contenedor en la mochila o el cinturón, recoge la munición suelta de ese sitio que le sirva. */
+export function recogerSueltas(lista: Item[], cont: Item) {
+  for (const m of [...lista]) {
+    if (!hueco(cont)) break;
+    if (!esMunicion(m) || !aceptaMunicion(cont, m.nombre)) continue;
+    const k = Math.min(hueco(cont), m.cantidad);
+    cont.municion = (cont.municion ?? 0) + k; cont.municionDe = m.nombre;
+    if (m.cantidad > k) m.cantidad -= k; else lista.splice(lista.indexOf(m), 1);
+  }
+}
+/** Saca n unidades de un contenedor como objeto de munición. */
+export function vaciar(p: Personaje, contId: string, n: number): Item | null {
+  const c = porId(p, contId);
+  if (!c || !(c.municion ?? 0)) return null;
+  const k = Math.min(n, c.municion!);
+  const nombre = nombreMunicion(c);
+  c.municion = c.municion! - k;
+  return itemMunicion(nombre, k);
+}
+
+/** Munición al cinturón: primero llena sus aljabas o estuches, luego la pila que ya haya y luego un espacio nuevo. */
+export function meterMunicionCinturon(x: Personaje, it: Item, excluir?: string) {
+  let resto = llenarContenedores(x.cinturon.items, it, it.cantidad, excluir);
+  const pila = x.cinturon.items.find((y) => y.tipo === 'municion' && y.nombre.toLowerCase() === it.nombre.toLowerCase());
+  if (pila && resto) { const k = Math.min(resto, Math.max(0, PILA_MUNICION_CINTURON - pila.cantidad)); pila.cantidad += k; resto -= k; }
+  // Suelta en el cinturón no se apila: cada espacio, como mucho PILA_MUNICION_CINTURON.
+  for (let primera = true; resto > 0; primera = false) { const k = Math.min(resto, PILA_MUNICION_CINTURON); x.cinturon.items.push({ ...it, id: primera ? it.id : uid(), cantidad: k }); resto -= k; }
 }

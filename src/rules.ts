@@ -6,7 +6,7 @@ import { bonoPropioArma, bonosEquipoEn, sumaEquipo } from './bonosObjetos';
 import { L, T, RU_NOMBRE_ATRIBUTO } from './i18n';
 import { tr } from './ru';
 import { aumentosDotes } from './mejoras';
-import { PILA_MUNICION, PILA_MUNICION_CINTURON, llenarContenedores, migrarMunicionArmas } from './municion';
+import { PILA_MUNICION, PILA_MUNICION_CINTURON, llenarContenedores, migrarMunicionArmas, recogerSueltas } from './municion';
 
 
 /** Valor de una característica con los efectos temporales del máster (entre 1 y 30). */
@@ -238,7 +238,7 @@ export const maxEn = (it: Item, zona: 'mochila' | 'cinturon' | 'equipo') =>
   zona === 'mochila' ? maxPila(it) : zona === 'cinturon' && it.tipo === 'municion' ? PILA_MUNICION_CINTURON : 1;
 export const espaciosItem = (it: Item) => Math.max(1, Math.ceil((it.cantidad || 1) / maxPila(it)));
 /** Mismo objeto (para apilar): todo igual salvo id y cantidad. */
-const firmaPila = (it: Item) => JSON.stringify({ ...it, id: '', cantidad: 0, nombre: it.nombre.trim().toLowerCase() });
+const firmaPila = (it: Item) => it.tipo === 'municion' ? `municion:${it.nombre.trim().toLowerCase()}` : JSON.stringify({ ...it, id: '', cantidad: 0, nombre: it.nombre.trim().toLowerCase() });
 const pilasCon = (lista: Item[], it: Item) => { const f = firmaPila(it); return lista.filter((y) => !y.bolsa && firmaPila(y) === f); };
 /** Espacios nuevos que ocuparía en la mochila (primero rellena las pilas que ya tienes de ese objeto). */
 export function espaciosNuevosMochila(p: Personaje, it: Item): number {
@@ -249,11 +249,13 @@ export function espaciosNuevosMochila(p: Personaje, it: Item): number {
   return Math.ceil(resto / max);
 }
 /** Mete en la mochila: completa sus pilas y, con lo que sobra, hace pilas nuevas (de como mucho la cantidad máxima). */
-export function meterEnMochila(p: Personaje, it: Item) {
+export function meterEnMochila(p: Personaje, it: Item, excluir?: string) {
   if (it.bolsa) { p.mochila.push(it); return; }
+  // Un contenedor de munición recoge la munición suelta que le sirva.
+  if (it.tipo === 'contenedorMunicion') { p.mochila.push(it); recogerSueltas(p.mochila, it); return; }
   const max = maxPila(it);
   // La munición llena primero los contenedores (aljabas…) que haya en la mochila.
-  let resto = it.tipo === 'municion' ? llenarContenedores(p.mochila, it) : it.cantidad || 1;
+  let resto = it.tipo === 'municion' ? llenarContenedores(p.mochila, it, it.cantidad, excluir) : it.cantidad || 1;
   if (!resto) return;
   for (const y of pilasCon(p.mochila, it)) { const n = Math.min(resto, Math.max(0, max - y.cantidad)); y.cantidad += n; resto -= n; if (!resto) return; }
   let primera = true;
