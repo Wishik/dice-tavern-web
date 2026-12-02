@@ -8,9 +8,9 @@ import { uid } from './rules';
  */
 export type ClaseMunicion = 'flecha' | 'virote' | 'proyectil' | 'bala' | 'dardo';
 export const CAP_CONTENEDOR = 20;
-/** En la mochila la munición se apila hasta 100; en el cinturón, hasta 20 por espacio. */
+/** En la mochila la munición se apila hasta 100; en el cinturón no se apila (1 por espacio): para llevar más, en un contenedor. */
 export const PILA_MUNICION = 100;
-export const PILA_MUNICION_CINTURON = 20;
+export const PILA_MUNICION_CINTURON = 1;
 
 const claseDeTexto = (t: string): ClaseMunicion | null => {
   const s = t.toLowerCase();
