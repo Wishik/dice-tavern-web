@@ -4,13 +4,13 @@ import { useEffect, useState } from 'react';
 import { backend, type Resumen, type Usuario } from '../store';
 import { cambiarObjetosJugador, cargarPartida, crearPartida, elegirPersonaje, enlaceInvitacion, quitarMiembro, unirse, type Miembro, type Partida } from '../partidas';
 import { L, RU_CLASES, RU_RAZAS, T, trClases } from '../i18n';
-import { Modal } from '../ui';
+import { ListaDatos, Modal, TextoLargo } from '../ui';
 import { Ficha } from './Ficha';
 import { ChipsEstados } from '../estados';
 import { PanelCombate } from './Combate';
 import { PanelSuelo } from './SueloMaster';
 import { bibliotecaDe, clave, firmaObjeto, guardarEnBiblioteca, marcarRevisado, renombrarEnBiblioteca, revisados, visiblesBiblioteca } from '../bibliotecaObjetos';
-import type { Item } from '../types';
+import { CATEGORIAS_ITEM, type Item } from '../types';
 import { textoBonos } from './TabInventario';
 
 /** true en pantallas anchas (portátil del máster): la hoja se abre al lado de la lista de jugadores. */
@@ -220,6 +220,24 @@ export function ModalUnirse({ codigoInicial = '', onClose, onUnido }: { codigoIn
   );
 }
 
+
+/** Ficha completa de un objeto (para que el máster lo vea antes de decidir). `otro`: el que se compara, para marcar lo distinto. */
+function FichaObjeto({ it, titulo, otro }: { it: Item; titulo: string; otro?: Item }) {
+  const cat = CATEGORIAS_ITEM.find((c) => c.id === it.tipo);
+  const distinto = (f: (x: Item) => unknown) => !!otro && JSON.stringify(f(it) ?? null) !== JSON.stringify(f(otro) ?? null);
+  const marca = (b: boolean) => (b ? 'dif' : '');
+  return (
+    <div className="ficha-objeto">
+      <span className="etq-pequena">{titulo}</span>
+      <strong className={marca(distinto((x) => x.nombre))}>{td(it.nombre)}</strong>
+      <small className={marca(distinto((x) => [x.tipo, x.precio]))}>{cat ? L(cat.nombre, cat.ru) : it.tipo}{it.precio ? ` · ${it.precio}` : ''}</small>
+      {it.detalles && <div className={marca(distinto((x) => x.detalles))}><ListaDatos datos={it.detalles} /></div>}
+      {(it.magico || it.bonos?.length) ? <p className={`nota ${marca(distinto((x) => [x.magico, x.bonos]))}`}>✨ {[it.magico && `+${it.magico}`, it.bonos?.length && textoBonos(it)].filter(Boolean).join(' · ')}</p> : null}
+      {it.descripcion?.trim() ? <div className={marca(distinto((x) => x.descripcion?.trim()))}><TextoLargo texto={it.descripcion} /></div> : <p className={`nota pequena ${marca(distinto((x) => x.descripcion?.trim()))}`}>{L('Sin descripción.', 'Без описания.')}</p>}
+    </div>
+  );
+}
+
 /**
  * Máster: cuando entra un personaje con objetos creados por su jugador, pregunta si van a la biblioteca de la campaña.
  * Si ya hay uno con el mismo nombre (y distinto), elige cuál se queda o conserva los dos renombrando uno
@@ -263,19 +281,22 @@ function RevisarObjetos({ partida, miembros }: { partida: Partida; miembros: Mie
   };
   const existeNombre = (n: string) => visibles.some((x) => clave(x.nombre) === clave(n)) || miembros.some((mm) => (mm.pj?.propios ?? []).some((x) => clave(x.nombre) === clave(n)));
   const okNuevo = !!nuevo.trim() && !existeNombre(nuevo);
-  const resumen = (x: Item) => [x.detalles?.['Daño'], x.detalles?.['Clase de armadura'] && `CA ${x.detalles['Clase de armadura']}`, x.magico && `+${x.magico}`, x.bonos?.length && `✨ ${textoBonos(x)}`].filter(Boolean).join(' · ');
   return (
     <Modal titulo={L('Objeto creado por un jugador', 'Предмет, созданный игроком')} onClose={() => hacer(() => marcarRevisado(partida.id, [f]))}>
       {!igual ? <>
         <p>{L(`${quien} tiene un objeto creado: «${it.nombre}». ¿Quieres añadirlo a la biblioteca de la campaña?`, `У ${quien} есть созданный предмет: «${it.nombre}». Добавить его в библиотеку кампании?`)}</p>
-        {resumen(it) && <p className="nota">{resumen(it)}</p>}
+        <FichaObjeto it={it} titulo={`👤 ${quien}`} />
         <div className="lista-opciones">
           <button className="btn primario" disabled={ocupado} onClick={() => hacer(async () => { await guardarEnBiblioteca(partida.id, [it]); await marcarRevisado(partida.id, [f]); })}>📚 {L('Sí, añadirlo', 'Да, добавить')}</button>
           <button className="btn" disabled={ocupado} onClick={() => hacer(() => marcarRevisado(partida.id, [f]))}>{L('No', 'Нет')}</button>
         </div>
       </> : !renombrar ? <>
         <p>{L(`${quien} tiene un objeto creado, «${it.nombre}», y en la campaña ya existe uno con ese nombre. ¿Cuál quieres conservar?`, `У ${quien} есть созданный предмет «${it.nombre}», а в кампании уже есть предмет с таким названием. Какой оставить?`)}</p>
-        <p className="nota">📚 {L('Campaña', 'Кампания')}: {resumen(igual) || '—'}<br />👤 {quien}: {resumen(it) || '—'}</p>
+        <div className="comparar-objetos">
+          <FichaObjeto it={igual} otro={it} titulo={`📚 ${L('Campaña', 'Кампания')}`} />
+          <FichaObjeto it={it} otro={igual} titulo={`👤 ${quien}`} />
+        </div>
+        <p className="nota pequena">{L('En amarillo, lo que cambia entre los dos.', 'Жёлтым отмечено, чем они отличаются.')}</p>
         <div className="lista-opciones">
           <button className="btn" disabled={ocupado} onClick={() => hacer(async () => { await enTodos(f, (x) => ({ ...structuredClone(igual), id: x.id, cantidad: x.cantidad })); await marcarRevisado(partida.id, [f]); })}>📚 {L('El de la campaña (el del personaje pasa a ser igual)', 'Из кампании (у персонажа станет таким же)')}</button>
           <button className="btn" disabled={ocupado} onClick={() => hacer(async () => { await guardarEnBiblioteca(partida.id, [it]); await marcarRevisado(partida.id, [f]); })}>👤 {L(`El de ${quien} (reemplaza al de la campaña)`, `Предмет ${quien} (заменит в кампании)`)}</button>

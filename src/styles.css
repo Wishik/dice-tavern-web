@@ -1072,3 +1072,7 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .lista-suelo-master .sm-nombre { display: flex; flex-direction: column; min-width: 0; flex: 1 1 160px; }
 .lista-suelo-master .acciones-fila { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
 .lista-suelo-master .acciones-fila input, .lista-suelo-master .acciones-fila .campo { width: 72px; min-width: 0; padding: 6px; }
+.ficha-objeto { display: flex; flex-direction: column; gap: 4px; padding: 10px; border-radius: 10px; background: rgba(0,0,0,.05); margin: 8px 0; min-width: 0; }
+.ficha-objeto .dif { background: rgba(232, 190, 60, .35); border-radius: 6px; padding: 0 4px; }
+.comparar-objetos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.comparar-objetos .ficha-objeto { margin: 0; }
