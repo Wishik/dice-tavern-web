@@ -238,7 +238,7 @@ export const maxEn = (it: Item, zona: 'mochila' | 'cinturon' | 'equipo') =>
   zona === 'mochila' ? maxPila(it) : zona === 'cinturon' && it.tipo === 'municion' ? PILA_MUNICION_CINTURON : 1;
 export const espaciosItem = (it: Item) => Math.max(1, Math.ceil((it.cantidad || 1) / maxPila(it)));
 /** Mismo objeto (para apilar): todo igual salvo id y cantidad. */
-const firmaPila = (it: Item) => it.tipo === 'municion' ? `municion:${it.nombre.trim().toLowerCase()}` : JSON.stringify({ ...it, id: '', cantidad: 0, nombre: it.nombre.trim().toLowerCase() });
+const firmaPila = (it: Item) => it.tipo === 'municion' ? `municion:${it.nombre.trim().toLowerCase()}` : JSON.stringify({ ...it, id: '', cantidad: 0, propio: undefined, nombre: it.nombre.trim().toLowerCase() });
 const pilasCon = (lista: Item[], it: Item) => { const f = firmaPila(it); return lista.filter((y) => !y.bolsa && firmaPila(y) === f); };
 /** Espacios nuevos que ocuparía en la mochila (primero rellena las pilas que ya tienes de ese objeto). */
 export function espaciosNuevosMochila(p: Personaje, it: Item): number {

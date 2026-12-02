@@ -52,6 +52,10 @@ export function itemMunicion(nombre: string, cantidad: number): Item {
   const m = MUNICION.find((x) => x.nombre.toLowerCase() === nombre.toLowerCase());
   return { id: uid(), nombre: m?.nombre ?? nombre, descripcion: m?.descripcion ?? '', precio: m?.precio ?? '', cantidad, tipo: 'municion' };
 }
+/** Copia de la munición (sin cantidad) que guarda el contenedor: sus mejoras (+1…) cuentan al disparar. */
+export const plantilla = (it: Item): Item => ({ ...structuredClone(it), id: '', cantidad: 1 });
+/** La munición que lleva dentro un contenedor (con sus mejoras). */
+export const municionDentro = (c: Item | null | undefined): Item | null => c && (c.municion ?? 0) > 0 ? c.municionItem ?? itemMunicion(nombreMunicion(c), 1) : null;
 /** Mete munición en los contenedores de la lista que la acepten. Devuelve cuántas quedan fuera. */
 export function llenarContenedores(lista: (Item | null | undefined)[], mun: Item, n = mun.cantidad, excluir?: string): number {
   let resto = n;
@@ -60,6 +64,7 @@ export function llenarContenedores(lista: (Item | null | undefined)[], mun: Item
     if (!esContenedor(c) || c.id === excluir || !aceptaMunicion(c, mun.nombre)) continue;
     const k = Math.min(resto, hueco(c));
     if (!k) continue;
+    if (!(c.municion ?? 0)) c.municionItem = plantilla(mun);
     c.municion = (c.municion ?? 0) + k; c.municionDe = mun.nombre; resto -= k;
   }
   return resto;
@@ -67,6 +72,16 @@ export function llenarContenedores(lista: (Item | null | undefined)[], mun: Item
 export const huecoEnContenedores = (lista: (Item | null | undefined)[], mun: Item) =>
   lista.reduce((s, c) => s + (esContenedor(c) && aceptaMunicion(c, mun.nombre) ? hueco(c) : 0), 0);
 
+/** Contenedores desde los que puede disparar el arma: el del hueco de munición y los del cinturón. */
+export function contenedoresDeArma(p: Personaje, arma: Item): Item[] {
+  const k = claseArma(arma);
+  return [p.equipo.carcaj, ...p.cinturon.items].filter((c): c is Item => esContenedor(c) && (!k || clasesContenedor(c).includes(k)));
+}
+/** El contenedor elegido para el arma (por defecto el equipado). */
+export function contenedorElegido(p: Personaje, arma: Item): Item | null {
+  const l = contenedoresDeArma(p, arma);
+  return l.find((c) => c.id === p.contenedorArma?.[arma.id]) ?? l[0] ?? null;
+}
 /** El contenedor equipado que sirve para el arma (o null). */
 export function contenedorDeArma(p: Personaje, arma: Item): Item | null {
   const c = p.equipo.carcaj; const k = claseArma(arma);
@@ -99,6 +114,7 @@ export function rellenar(p: Personaje, contId: string, fuenteId: string): number
   if (!aceptaMunicion(cont, nombre)) return 0;
   const n = Math.min(hueco(cont), fc ? (f.municion ?? 0) : f.cantidad);
   if (n <= 0) return 0;
+  if (!(cont.municion ?? 0)) cont.municionItem = fc ? (f.municionItem ?? itemMunicion(nombre, 1)) : plantilla(f);
   cont.municion = (cont.municion ?? 0) + n; cont.municionDe = nombre;
   if (fc) f.municion = (f.municion ?? 0) - n;
   else if (f.cantidad > n) f.cantidad -= n;
@@ -125,6 +141,7 @@ export function recogerSueltas(lista: Item[], cont: Item) {
     if (!hueco(cont)) break;
     if (!esMunicion(m) || !aceptaMunicion(cont, m.nombre)) continue;
     const k = Math.min(hueco(cont), m.cantidad);
+    if (!(cont.municion ?? 0)) cont.municionItem = plantilla(m);
     cont.municion = (cont.municion ?? 0) + k; cont.municionDe = m.nombre;
     if (m.cantidad > k) m.cantidad -= k; else lista.splice(lista.indexOf(m), 1);
   }
@@ -134,9 +151,9 @@ export function vaciar(p: Personaje, contId: string, n: number): Item | null {
   const c = porId(p, contId);
   if (!c || !(c.municion ?? 0)) return null;
   const k = Math.min(n, c.municion!);
-  const nombre = nombreMunicion(c);
+  const base = municionDentro(c)!;
   c.municion = c.municion! - k;
-  return itemMunicion(nombre, k);
+  return { ...structuredClone(base), id: uid(), cantidad: k };
 }
 
 /** Munición al cinturón: primero llena sus aljabas o estuches, luego la pila que ya haya y luego un espacio nuevo. */

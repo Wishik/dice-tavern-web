@@ -6,7 +6,7 @@ import { cabeEnMochila, capacidadCinturon, espaciosUsados, meterEnMochila } from
 import type { Item, Personaje } from '../types';
 import { L } from '../i18n';
 import { td } from '../datosRu';
-import { CAP_CONTENEDOR, PILA_MUNICION_CINTURON, aceptaMunicion, esContenedor, fuentesRelleno, hueco, huecoEnContenedores, itemMunicion, meterMunicionCinturon, nombreMunicion, porId, rellenar, vaciar } from '../municion';
+import { CAP_CONTENEDOR, PILA_MUNICION_CINTURON, aceptaMunicion, esContenedor, fuentesRelleno, hueco, huecoEnContenedores, itemMunicion, meterMunicionCinturon, nombreMunicion, plantilla, porId, rellenar, vaciar } from '../municion';
 
 /** Rellenar un contenedor de munición: pregunta de dónde sale la munición (mochila, cinturón u otro contenedor). */
 export function ModalRellenar({ contId, onClose }: { contId: string; onClose: () => void }) {
@@ -56,7 +56,7 @@ export function ModalVaciar({ contId, onClose }: { contId: string; onClose: () =
       <div className="lista-opciones">
         <button className="btn" onClick={() => { if (!cabeEnMochila(p, pieza)) { alert(L('No caben en la mochila.', 'В рюкзак не помещаются.')); return; } hecho((x) => { const y = vaciar(x, contId, k); if (y) meterEnMochila(x, y, contId); }); }}>🎒 {L('A la mochila', 'В рюкзак')}</button>
         <button className="btn" onClick={() => { if (!cabeCint) { alert(L('No caben en el cinturón (la munición suelta ocupa un espacio cada una).', 'На пояс не помещаются (каждый боеприпас без контейнера занимает ячейку).')); return; } hecho((x) => { const y = vaciar(x, contId, k); if (y) meterMunicionCinturon(x, y, contId); }); }}>🎗️ {L('Al cinturón', 'На пояс')}</button>
-        {otros.map((c) => <button key={c.id} className="btn" onClick={() => hecho((x) => { const y = vaciar(x, contId, Math.min(k, hueco(c))); const d = porId(x, c.id); if (y && d) { d.municion = (d.municion ?? 0) + y.cantidad; d.municionDe = y.nombre; } })}>🏹 {L('A otro contenedor', 'В другой контейнер')}: {td(c.nombre)} <small>({c.municion ?? 0}/{CAP_CONTENEDOR}{k > hueco(c) ? L(`, caben ${hueco(c)}`, `, влезет ${hueco(c)}`) : ''})</small></button>)}
+        {otros.map((c) => <button key={c.id} className="btn" onClick={() => hecho((x) => { const y = vaciar(x, contId, Math.min(k, hueco(c))); const d = porId(x, c.id); if (y && d) { if (!(d.municion ?? 0)) d.municionItem = plantilla(y); d.municion = (d.municion ?? 0) + y.cantidad; d.municionDe = y.nombre; } })}>🏹 {L('A otro contenedor', 'В другой контейнер')}: {td(c.nombre)} <small>({c.municion ?? 0}/{CAP_CONTENEDOR}{k > hueco(c) ? L(`, caben ${hueco(c)}`, `, влезет ${hueco(c)}`) : ''})</small></button>)}
         <button className="btn" onClick={() => setDejar(true)}>🪨 {L('Al suelo o a un alijo', 'На пол или в тайник')}</button>
         <button className="btn peligro" onClick={() => { if (confirm(L(`¿Tirar ${k} ${td(nombre).toLowerCase()}? Se pierden.`, `Выбросить ${k}? Они пропадут.`))) hecho((x) => { vaciar(x, contId, k); }); }}>🗑 {L('Tirarlas (se pierden)', 'Выбросить (пропадут)')}</button>
       </div>

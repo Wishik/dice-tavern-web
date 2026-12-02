@@ -185,7 +185,7 @@ export function TabInventario() {
 /** «+1 CA, +2 Sigilo»: resumen de las mejoras de un objeto. */
 export function textoBonos(it: Item): string {
   const op = opcionesBono(HABILIDADES.map((h) => ({ id: h.id, nombre: tr(h.nombre) })));
-  return (it.bonos ?? []).map((b) => { const o = op.find((x) => x.id === b.donde); return `${b.dado ? `+${b.dado}` : `${b.valor > 0 ? '+' : ''}${b.valor}`} ${o ? L(o.es, o.ru) : b.donde}`; }).join(', ');
+  return (it.bonos ?? []).map((b) => { const o = op.find((x) => x.id === b.donde); return `${[b.dado ? `+${b.dado}` : '', b.valor ? `${b.valor > 0 ? '+' : ''}${b.valor}` : ''].filter(Boolean).join(' ') || '+0'} ${o ? L(o.es, o.ru) : b.donde}${b.tipo ? ` (${b.tipo.toLowerCase()})` : ''}`; }).join(', ');
 }
 const resumenItem = (it: Item) => <>
   {it.cantidad > 1 && <span className="cant"> ×{it.cantidad}</span>}

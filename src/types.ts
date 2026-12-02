@@ -34,6 +34,8 @@ export interface Item {
   municion?: number;
   /** Contenedores de munición: nombre de la munición que lleva dentro («Flechas»…). */
   municionDe?: string;
+  /** Contenedores de munición: la munición que lleva dentro (sus mejoras cuentan al disparar). */
+  municionItem?: Item;
   /** Bonificador mágico (+1, +2, +3): al ataque y daño de un arma, o a la CA de una armadura o escudo. */
   magico?: number;
   /** Daño extra del arma (p. ej. «1d6 fuego» de una espada flamígera). */
@@ -55,7 +57,7 @@ export const CATEGORIAS_ITEM: { id: TipoItem; nombre: string; ru: string }[] = [
 ];
 /** Una mejora de un objeto. `donde`: 'CA', 'ataque', 'dano', 'ataqueConjuro', 'cdConjuro', 'iniciativa', 'velocidad', atributo ('FUE'…), 'salv:FUE' / 'salv:todas', 'hab:sigilo'. */
 /** `dado` (p. ej. «1d4»): en vez de un número fijo, se tira y se suma (entonces `valor` no cuenta). */
-export interface BonoItem { donde: string; valor: number; dado?: string }
+export interface BonoItem { donde: string; valor: number; dado?: string; /** Solo daño: tipo de daño (sin él, el del arma). */ tipo?: string }
 
 export type RanuraEquipo = 'yelmo' | 'amuleto' | 'armadura' | 'capa' | 'brazalete' | 'guantes' | 'anillo1' | 'anillo2' | 'cinto' | 'botas' | 'carcaj' | 'manoHabil' | 'manoTorpe';
 export const RANURAS_EQUIPO: { id: RanuraEquipo; nombre: string; icono: string }[] = [
@@ -265,6 +267,8 @@ export interface Personaje {
   suelo?: Item[];
   /** `tamano` es de versiones antiguas: ahora el tamaño lo da el cinturón equipado (equipo.cinto). */
   cinturon: { tamano?: TamanoCinturon; items: Item[] };
+  /** Combate: desde qué contenedor de munición dispara cada arma (id del arma → id del contenedor). */
+  contenedorArma?: Record<string, string>;
   viaje: Viaje;
   monedas: Record<Moneda, number>;
   monturas: Montura[];

@@ -54,7 +54,32 @@ export function EditorBonos({ it, set }: { it: Item; set: (f: (y: Item) => void)
     <div className="editor-objeto editor-bonos">
       <h4>✨ {L('Mejoras que da', 'Что даёт')}</h4>
       {bonos.length === 0 && <p className="nota pequena">{L('Ninguna. Añade una si da algo: +1 a la CA, al ataque, al daño, a una característica, a una salvación, a una habilidad…', 'Ничего. Добавь, если предмет что-то даёт: +1 к КД, атаке, урону, характеристике, спасброску, навыку…')}</p>}
-      {bonos.map((b, i) => (
+      {bonos.map((b, i) => (b.donde === 'ataque' || b.donde === 'dano') ? (
+        // Ataque y daño como los bonus de conjuros: número y dados a la vez; el daño, con su tipo (sin tipo = el del arma).
+        <div key={i} className="fila-bono fila-bono-dano">
+          <select className="campo donde-bono" value={b.donde} onChange={(e) => { const donde = e.target.value; set((y) => { const l = [...(y.bonos ?? [])]; l[i] = soloFijo(donde) ? { donde, valor: l[i].valor || 1 } : { ...l[i], donde, ...(donde === 'dano' ? {} : { tipo: undefined }) }; y.bonos = l; }); }}>
+            {grupos.map((g) => <optgroup key={g} label={tr(g)}>{opciones.filter((o) => o.grupo === g).map((o) => <option key={o.id} value={o.id}>{L(o.es, o.ru)}</option>)}</optgroup>)}
+          </select>
+          <span className="selector-dano dado-bono">
+            {(() => {
+              const [n, c] = (b.dado ?? '0d4').split('d').map((x) => parseInt(x, 10));
+              const fijar = (nn: number, cc: number) => set((y) => { const l = [...(y.bonos ?? [])]; const z = { ...l[i] }; if (nn > 0) z.dado = `${nn}d${cc}`; else delete z.dado; l[i] = z; y.bonos = l; });
+              return <>
+                <select className="campo" value={n} onChange={(e) => fijar(+e.target.value, c)}><option value={0}>{L('Sin dados', 'Без костей')}</option>{Array.from({ length: 10 }, (_, k) => k + 1).map((k) => <option key={k} value={k}>{k}</option>)}</select>
+                {n > 0 && <select className="campo" value={c} onChange={(e) => fijar(n, +e.target.value)}>{CARAS_BONO.map((k) => <option key={k} value={k}>d{k}</option>)}</select>}
+              </>;
+            })()}
+            <select className="campo" value={b.valor} onChange={(e) => set((y) => { const l = [...(y.bonos ?? [])]; l[i] = { ...l[i], valor: +e.target.value }; y.bonos = l; })}>
+              {Array.from({ length: 21 }, (_, k) => k - 10).map((v) => <option key={v} value={v}>{v > 0 ? `+${v}` : v === 0 ? L('+0', '+0') : v}</option>)}
+            </select>
+          </span>
+          {b.donde === 'dano' && <select className="campo" value={b.tipo ?? ''} onChange={(e) => set((y) => { const l = [...(y.bonos ?? [])]; const z = { ...l[i] }; if (e.target.value) z.tipo = e.target.value; else delete z.tipo; l[i] = z; y.bonos = l; })}>
+            <option value="">{L('Tipo: el del arma', 'Тип: как у оружия')}</option>
+            {TIPOS_DANO.map(([es, ru]) => <option key={es} value={es}>{L(es, ru)}</option>)}
+          </select>}
+          <button type="button" className="btn pequeno peligro" title={L('Quitar', 'Убрать')} onClick={() => quitar(i)}>✕</button>
+        </div>
+      ) : (
         <div key={i} className="fila-bono">
           <select className="campo valor-bono" value={b.dado ? 'dados' : b.valor} onChange={(e) => {
             const v = e.target.value;

@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { ModalDesglose } from './Desglose';
-import { dadosEquipo, dadosPropioArma } from '../bonosObjetos';
-import { CAP_CONTENEDOR, contenedorDeArma } from '../municion';
+import { bonoPropioArma, dadosEquipo, dadosPropioArma, partesDanoObjetos } from '../bonosObjetos';
+import { CAP_CONTENEDOR, contenedorElegido, contenedoresDeArma, municionDentro, nombreMunicion, porId } from '../municion';
 import { ModalRellenar } from './Rellenar';
 import { useFicha } from './Ficha';
 import { BotonAnadir, Etiqueta, Numero, Seccion, Texto } from '../ui';
 import { useDados } from '../dice';
-import { CARACTERISTICA_CONJUROS, gastarUnUso, textoBonos, bonosManoEn, claseTemporal, mediaDado, temporalesEn, conDados, textoMod, esArmaMonje, ataqueConjuros, avisosTirada, bonoArma, cdConjuros, conSigno, parseFormula, usaMunicion } from '../rules';
+import { CARACTERISTICA_CONJUROS, gastarUnUso, textoBonos, bonosManoEn, claseTemporal, mediaDado, temporalesEn, conDados, textoMod, esArmaMonje, ataqueConjuros, avisosTirada, bonoArma, bonoMagicoArma, cdConjuros, conSigno, parseFormula, usaMunicion } from '../rules';
 import { ATRIBUTOS, NOMBRE_ATRIBUTO, type Atributo, type Item, type Personaje } from '../types';
 import { L, T, RU_ATRIBUTOS, RU_CLASES, RU_NOMBRE_ATRIBUTO } from '../i18n';
 import { tr } from '../ru';
@@ -80,16 +80,25 @@ export function TabCombate() {
         {objetos.length === 0 && improvisadas(p).length === 0 && <p className="nota">{L('Equipa un arma en la mano hábil o torpe, o ponla en el cinturón (Inventario), y aparecerá aquí con su ataque y daño.', 'Возьми оружие в ведущую или вторую руку или повесь на пояс (Инвентарь) — оно появится здесь с атакой и уроном.')}</p>}
         <ul className="lista-ataques">
           {llevadas.map(({ it, donde, ref, extra, natural }) => {
-            const { ataque: ataqueBase, mod, atr, distancia, auto: atrAuto } = bonoArma(p, it);
+            const { ataque: ataqueArma, mod: modArma, atr, distancia, auto: atrAuto } = bonoArma(p, it);
+            const municion = usaMunicion(it);
+            // La munición está en un contenedor (el del hueco de munición o uno del cinturón, el que elijas); sus mejoras (+1…) cuentan.
+            const conts = municion ? contenedoresDeArma(p, it) : [];
+            const cont = municion ? contenedorElegido(p, it) : null;
+            const sinMunicion = municion && !(cont?.municion ?? 0);
+            const mun = municionDentro(cont);
+            const ataqueBase = ataqueArma + (mun ? bonoMagicoArma(mun) + bonoPropioArma(mun, 'ataque') : 0);
+            const mod = modArma + (mun ? bonoMagicoArma(mun) + bonoPropioArma(mun, 'dano') : 0);
+            const extrasObj = partesDanoObjetos(p, natural ? [mun] : [it, mun]);
             const elegido = p.atrArmas?.[it.id] ?? {};
             const pots = disponibles.filter((pt) => aplicaArma(pt, it, atr, distancia));
             const act = pots.filter((pt) => activos.has(pt.id));
             const kAt = `atq:${it.id}`, kDa = `dano:${it.id}`;
             const ataque = ataqueBase + bonoAt(act) + manoNum(p, kAt);
             // Dados de objetos (+1d4 al ataque, +1d6 al daño…): los del arma, los de lo demás que llevas equipado y los puestos a mano.
-            const dadosAt = [...(natural ? [] : dadosPropioArma(it, 'ataque')), ...dadosEquipo(p, 'ataque'), ...manoDados(p, kAt)];
+            const dadosAt = [...(natural ? [] : dadosPropioArma(it, 'ataque')), ...(mun ? dadosPropioArma(mun, 'ataque') : []), ...dadosEquipo(p, 'ataque'), ...manoDados(p, kAt)];
             const numDano = manoNum(p, kDa);
-            const dadosDano = [...[...(natural ? [] : dadosPropioArma(it, 'dano')), ...dadosEquipo(p, 'dano')].map((d) => `+${d}`), ...manoDados(p, kDa)];
+            const dadosDano = [...extrasObj.map((x) => (/^-/.test(x.formula) ? x.formula : `+${x.formula}`)), ...manoDados(p, kDa)];
             const danoTxt = it.detalles?.['Daño'] ?? '';
             // Monje con arma de monje: usa el dado de artes marciales si es mayor que el del arma.
             const artes = !natural && esArmaMonje(it) ? dadoArtesMarciales(p, clase) : null;
@@ -107,15 +116,11 @@ export function TabCombate() {
               { formula: /d/.test(d) ? `${d}${m ? conSigno(m) : ''}` : `${Math.max(1, parseInt(d, 10) + m)}` },
               ...(extra ? [{ formula: extra }] : []),
               ...(it.danoExtra ? [{ formula: it.danoExtra.split(' ')[0], tipo: tipoDeTexto(it.danoExtra.split(' ').slice(1).join(' ')) }] : []),
-              ...[...(natural ? [] : dadosPropioArma(it, 'dano')), ...dadosEquipo(p, 'dano')].map((x) => ({ formula: x })),
+              ...extrasObj.map((x) => ({ formula: x.formula, tipo: x.tipo ? tipoDeTexto(x.tipo) || x.tipo : undefined })),
               ...partesBonosMano(bonosManoEn(p, kDa)),
               ...act.filter((x) => x.dano).map((x) => ({ formula: x.dano!, tipo: x.tipo })),
             ]);
             const tirarDano = (titulo: string, d: string, m = modUso) => { tirar(`${titulo}: ${td(it.nombre)}${nombres(act)}`, formula(d, m), 'normal', 'combate', partes(d, m)); upd((x) => { apagarDeUnGolpe(x, act); gastarUnUso(x, [kDa]); }); };
-            const municion = usaMunicion(it);
-            // La munición está en el contenedor equipado (aljaba, estuche…), no en el arma.
-            const cont = municion ? contenedorDeArma(p, it) : null;
-            const sinMunicion = municion && !(cont?.municion ?? 0);
             const manoArma = donde === 'Mano hábil' ? 'manoHabil' : donde === 'Mano torpe' ? 'manoTorpe' : null;
             const otraMano = manoArma ? p.equipo[manoArma === 'manoHabil' ? 'manoTorpe' : 'manoHabil'] : null;
             return (
@@ -146,7 +151,7 @@ export function TabCombate() {
                     <button type="button" className={`bonus-mano ${bonosManoEn(p, kAt).length ? 'con' : ''} ${colorMano(kAt, '_')}`} title={L('Bonus temporales al ataque', 'Временные бонусы к атаке')} onClick={() => setBonoArmaAbierto({ donde: kAt, titulo: `${L('Ataque', 'Атака')} · ${natural ? it.nombre : td(it.nombre)}`, base: ataqueBase + bonoAt(act), texto: (x) => String(textoMod(conDados(ataqueBase + bonoAt(act) + manoNum(x, kAt), [...dadosAt.slice(0, dadosAt.length - manoDados(p, kAt).length), ...manoDados(x, kAt)]))) })}>{textoBono(kAt)}</button>
                     <button className={`lt-valor ${colorMano(kAt, 'ataque')}`} onClick={() => {
                       if (sinMunicion && !confirm(L('No tienes munición. ¿Seguro que quieres atacar?', 'Нет боеприпасов. Точно атаковать?'))) return;
-                      if (municion && cont && !sinMunicion) upd((x) => { const y = x.equipo.carcaj; if (y && y.id === cont.id) y.municion = Math.max(0, (y.municion ?? 0) - 1); });
+                      if (municion && cont && !sinMunicion) upd((x) => { const y = porId(x, cont.id); if (y) y.municion = Math.max(0, (y.municion ?? 0) - 1); });
                       tirarD20(`${L('Ataque', 'Атака')}: ${td(it.nombre)}${nombres(act.filter((x) => x.ataque))}`, conDados(ataque, dadosAt), avisosTirada(p, 'ataque', atr), () => upd((x) => gastarUnUso(x, [kAt])), 'combate');
                     }}>{textoMod(conDados(ataque, dadosAt))}</button>
                   </div>
@@ -169,8 +174,13 @@ export function TabCombate() {
                 {pots.length > 0 && chips(pots)}
                 {municion && (
                   <div className="ataque-fila">
-                    {cont ? <span className={sinMunicion ? 'error' : 'nota'}>🏹 {td(cont.nombre)}: {cont.municion ?? 0}/{CAP_CONTENEDOR}{sinMunicion ? L(' · ¡sin munición!', ' · закончились!') : ''}</span>
-                      : <span className="error">🏹 {L('No llevas equipado un contenedor de munición para esta arma (Inventario → Equipo → Contenedor de munición).', 'Не надет контейнер для боеприпасов этого оружия (Инвентарь → Снаряжение).')}</span>}
+                    {cont ? <span className={sinMunicion ? 'error' : 'nota'}>🏹 {conts.length > 1
+                      ? <select className="campo" value={cont.id} onChange={(e) => upd((x) => { x.contenedorArma = { ...(x.contenedorArma ?? {}), [it.id]: e.target.value }; })}>
+                          {conts.map((c) => <option key={c.id} value={c.id}>{td(c.nombre)} ({p.equipo.carcaj?.id === c.id ? L('equipado', 'надет') : L('cinturón', 'пояс')}) · {c.municion ?? 0}/{CAP_CONTENEDOR}{c.municion ? ` ${td(nombreMunicion(c)).toLowerCase()}` : ''}</option>)}
+                        </select>
+                      : <>{td(cont.nombre)}{p.equipo.carcaj?.id === cont.id ? '' : L(' (cinturón)', ' (пояс)')}: {cont.municion ?? 0}/{CAP_CONTENEDOR}{cont.municion ? ` ${td(nombreMunicion(cont)).toLowerCase()}` : ''}</>}
+                      {sinMunicion ? L(' · ¡sin munición!', ' · закончились!') : ''}</span>
+                      : <span className="error">🏹 {L('No llevas un contenedor de munición para esta arma (en el hueco «Contenedor de munición» del equipo o en el cinturón).', 'Нет контейнера для боеприпасов этого оружия (в слоте снаряжения или на поясе).')}</span>}
                     {cont && <button className="btn pequeno" onClick={() => setRellenar(cont.id)}>{L('Rellenar', 'Пополнить')}</button>}
                   </div>
                 )}
