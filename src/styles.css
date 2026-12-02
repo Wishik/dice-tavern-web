@@ -1067,3 +1067,8 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .lista-ocultos li { justify-content: space-between; padding: 6px 0; }
 .lista-ocultos .nombre-oculto { opacity: .7; }
 .campo.solo-lectura { display: flex; align-items: center; opacity: .8; }
+.lista-suelo-master { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-direction: column; gap: 6px; }
+.lista-suelo-master li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 8px; border-radius: 8px; background: rgba(0,0,0,.05); }
+.lista-suelo-master .sm-nombre { display: flex; flex-direction: column; min-width: 0; flex: 1 1 160px; }
+.lista-suelo-master .acciones-fila { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+.lista-suelo-master .acciones-fila input, .lista-suelo-master .acciones-fila .campo { width: 72px; min-width: 0; padding: 6px; }

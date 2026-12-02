@@ -14,7 +14,7 @@ import { nombreBotin, useBotin } from '../botin';
 import { CATS_ARMA, CATS_ARMADURA, EditorBonos, EditorObjeto, ponerSubcategoria, valorCategoria } from './EditorObjeto';
 import { opcionesBono } from '../bonosObjetos';
 import { ModalDejar, SeccionAlijos, useAlijos } from './Alijos';
-import { SeccionBiblioteca, SeccionObjetosPropios } from './BibliotecaObjetos';
+import { SeccionBiblioteca } from './BibliotecaObjetos';
 import { visiblesBiblioteca } from '../bibliotecaObjetos';
 import { CAP_CONTENEDOR, PILA_MUNICION_CINTURON, esContenedor, huecoEnContenedores, meterMunicionCinturon, nombreMunicion, recogerSueltas } from '../municion';
 import { ModalVaciar } from './Rellenar';
@@ -29,7 +29,7 @@ const sacarDe = (lugar: Lugar) => (x: Personaje, n: number): Item | null => {
 };
 
 /** Al cambiar el tipo de un objeto propio, le damos los datos mínimos para que funcione como arma, armadura o escudo. */
-function conTipo(it: Item, tipo: Item['tipo']): Item {
+export function conTipo(it: Item, tipo: Item['tipo']): Item {
   const y: Item = { ...it, tipo, detalles: { ...(it.detalles ?? {}) } };
   if (tipo === 'arma' && !y.detalles!['Daño']) Object.assign(y.detalles!, { 'Daño': '1d6 Cortante', 'Propiedades': y.detalles!['Propiedades'] ?? '' });
   if (tipo === 'armadura' && !/^\d/.test(y.detalles!['Clase de armadura'] ?? '')) Object.assign(y.detalles!, { 'Clase de armadura': '11 + modificador de Destreza', 'Fuerza': '--', 'Sigilo': '--' });
@@ -41,7 +41,7 @@ function conTipo(it: Item, tipo: Item['tipo']): Item {
 
 /** Categoría del objeto. `fija`: va en un hueco del equipo que solo acepta esa categoría (no se puede cambiar). */
 /** Las armas y armaduras salen con su subcategoría (arma sencilla, armadura pesada…). */
-function SelectorTipo({ it, set, fija }: { it: Item; set: (y: Item) => void; fija?: boolean }) {
+export function SelectorTipo({ it, set, fija }: { it: Item; set: (y: Item) => void; fija?: boolean }) {
   return (
     <Etiqueta texto={L('Categoría', 'Категория')}>
       <select className="campo" value={valorCategoria(it)} disabled={fija && it.tipo !== 'arma' && it.tipo !== 'armadura'} onChange={(e) => {
@@ -174,7 +174,6 @@ export function TabInventario() {
       <EquipoViaje />
       <Monedas />
       <SeccionAlijos />
-      <SeccionObjetosPropios />
       <SeccionBiblioteca />
 
       {abierto && leer(p, abierto) && <ModalItem lugar={abierto} onClose={() => setAbierto(null)} />}

@@ -27,7 +27,7 @@ export function SeccionBiblioteca() {
   return (
     <Seccion titulo={L('Biblioteca de objetos', 'Библиотека предметов')}>
       {!partida ? <p className="nota pequena">{L('La biblioteca es de la partida: entra con este personaje en una partida y los objetos que creéis se guardarán aquí.', 'Библиотека общая для партии: войди этим персонажем в партию, и созданные предметы будут сохраняться здесь.')}</p> : <>
-        <p className="nota pequena">{L('Los objetos de la campaña. Cuando entra un personaje con objetos creados, el máster decide si se añaden aquí. Salen primero (con 📚) al añadir un objeto. Con «Exportar» te llevas toda la biblioteca a otra partida.', 'Предметы кампании. Когда входит персонаж с созданными предметами, мастер решает, добавлять ли их сюда. Они идут первыми (с 📚) при добавлении предмета. «Экспорт» переносит всю библиотеку в другую партию.')}</p>
+        <p className="nota pequena">{L('Los objetos creados en esta partida se guardan aquí solos. Si un personaje entra con objetos creados fuera, el máster decide si se añaden. Salen primero (con 📚) al añadir un objeto. Con «Exportar» te llevas toda la biblioteca a otra partida.', 'Предметы, созданные в этой партии, сохраняются сюда сами. Если персонаж входит с предметами, созданными вне партии, мастер решает, добавлять ли их. Они идут первыми (с 📚) при добавлении предмета. «Экспорт» переносит всю библиотеку в другую партию.')}</p>
         {error && <p className="error">{error}</p>}
         {items.length === 0 ? <p className="vacio">{L('Aún no hay objetos creados.', 'Созданных предметов пока нет.')}</p> : (
           <ul className="lista-alijo">

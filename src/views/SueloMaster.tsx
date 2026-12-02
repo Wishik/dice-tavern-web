@@ -1,0 +1,135 @@
+import { useCallback, useEffect, useState } from 'react';
+import { L } from '../i18n';
+import { td } from '../datosRu';
+import { BotonAnadir, Buscador, Etiqueta, Modal, Numero, Texto } from '../ui';
+import { cambiarItems, juntarSuelo, sueloDe, type Alijo } from '../alijos';
+import { bibliotecaDe, visiblesBiblioteca } from '../bibliotecaObjetos';
+import { darAJugador, type Miembro, type Partida } from '../partidas';
+import { cargarObjetos, type ObjetoBase } from '../data';
+import { maxPila, uid } from '../rules';
+import { nombreBotin } from '../botin';
+import type { Item } from '../types';
+import { EditorBonos, EditorObjeto } from './EditorObjeto';
+import { conTipo, SelectorTipo, textoBonos } from './TabInventario';
+
+/**
+ * Panel del máster: el suelo de la campaña entero, sin entrar en cada personaje.
+ * Solo desde aquí se pueden añadir objetos nuevos al suelo; también cambiar cantidades, dárselos a un jugador o eliminarlos.
+ */
+export function PanelSuelo({ partida, miembros }: { partida: Partida; miembros: Miembro[] }) {
+  const [suelo, setSuelo] = useState<Alijo | null>(null);
+  const [error, setError] = useState('');
+  const [anadir, setAnadir] = useState(false);
+  const [dar, setDar] = useState<Item | null>(null);
+  const recargar = useCallback(() => { sueloDe(partida.id).then((s) => { setSuelo(s); setError(''); }).catch((e) => setError(e.message)); }, [partida.id]);
+  useEffect(() => {
+    recargar();
+    const t = setInterval(() => { if (document.visibilityState === 'visible') recargar(); }, 6000);
+    window.addEventListener('alijos-cambio', recargar);
+    return () => { clearInterval(t); window.removeEventListener('alijos-cambio', recargar); };
+  }, [recargar]);
+
+  const cambiar = async (f: (l: Item[]) => Item[]) => {
+    if (!suelo) return false;
+    try { const items = await cambiarItems(suelo.id, f); setSuelo({ ...suelo, items }); return true; }
+    catch (e) { alert((e as Error).message); return false; }
+  };
+  const ponerCantidad = (it: Item, n: number) => cambiar((l) => l.map((x) => x.id === it.id ? { ...x, cantidad: Math.max(1, n) } : x));
+  const eliminar = (it: Item) => { if (confirm(L(`¿Eliminar «${it.nombre}» del suelo? Se pierde.`, `Удалить «${it.nombre}» с пола? Пропадёт.`))) cambiar((l) => l.filter((x) => x.id !== it.id)); };
+  const eliminarTodo = () => { if (confirm(L('¿Eliminar todo lo que hay en el suelo? Se pierde.', 'Удалить всё с пола? Пропадёт.'))) cambiar(() => []); };
+
+  const items = suelo?.items ?? [];
+  const tiradores = [...new Set(items.map((it) => it.tiradoPor).filter(Boolean))];
+  return (
+    <section className="tarjeta suelo-master">
+      <h3>🪨 {L('Suelo de la campaña', 'Пол кампании')}</h3>
+      <p className="nota pequena">{L('Todo lo que han tirado los jugadores. Lo que añadas aquí lo pueden recoger desde su inventario («Suelo y alijos»).', 'Всё, что бросили игроки. То, что добавишь здесь, они смогут подобрать в инвентаре («Пол и тайники»).')}</p>
+      {error ? <p className="error">{error}</p> : !suelo ? <p className="nota">{L('Cargando…', 'Загрузка…')}</p>
+        : items.length === 0 ? <p className="vacio">{L('No hay nada en el suelo.', 'На полу ничего нет.')}</p>
+        : <ul className="lista-suelo-master">{items.map((it) => {
+          const bonos = textoBonos(it);
+          return (
+            <li key={it.id}>
+              <div className="sm-nombre">
+                <strong>{it.bolsa ? nombreBotin(it) : td(it.nombre)}</strong>
+                <small className="nota pequena">{it.tiradoPor ? `${L('Tirado por', 'Бросил')} ${it.tiradoPor}` : L('Puesto por el máster', 'Положил мастер')}{bonos ? ` · ✨ ${bonos}` : ''}</small>
+              </div>
+              <span className="acciones-fila">
+                {!it.bolsa && <Numero valor={it.cantidad} min={1} max={9999} set={(n) => ponerCantidad(it, n)} />}
+                <button className="btn pequeno" onClick={() => setDar(it)}>{L('Dar a…', 'Отдать…')}</button>
+                <button className="btn pequeno peligro" title={L('Eliminar', 'Удалить')} onClick={() => eliminar(it)}>🗑</button>
+              </span>
+            </li>
+          );
+        })}</ul>}
+      {tiradores.length > 1 && <p className="nota pequena">{L(`Hay cosas de varios jugadores: ${tiradores.join(', ')}.`, `Здесь вещи нескольких игроков: ${tiradores.join(', ')}.`)}</p>}
+      <div className="acciones-fila">
+        {suelo && <BotonAnadir onClick={() => setAnadir(true)}>{L('Añadir objeto al suelo', 'Положить предмет на пол')}</BotonAnadir>}
+        {items.length > 1 && <button className="btn pequeno peligro" onClick={eliminarTodo}>🗑 {L('Eliminar todo el suelo', 'Очистить пол')}</button>}
+      </div>
+      {anadir && <ModalAnadirSuelo partida={partida.id} onClose={() => setAnadir(false)} onAnadir={async (it) => { if (await cambiar((l) => juntarSuelo(l, [it]))) setAnadir(false); }} />}
+      {dar && <ModalDar it={dar} miembros={miembros} onClose={() => setDar(null)} onDar={async (m, n) => {
+        let estaba = false;
+        if (!(await cambiar((l) => { const y = l.find((x) => x.id === dar.id); estaba = !!y && y.cantidad >= n; if (!estaba) return l; return y!.cantidad > n ? l.map((x) => x.id === dar.id ? { ...x, cantidad: x.cantidad - n } : x) : l.filter((x) => x.id !== dar.id); }))) return;
+        if (!estaba) { alert(L('Ya no está en el suelo (alguien lo ha cogido).', 'Этого уже нет на полу (кто-то подобрал).')); setDar(null); return; }
+        const { tiradoPor: _t, ...limpio } = dar;
+        try { await darAJugador(m.personaje!, { ...limpio, id: uid(), cantidad: n }); setDar(null); }
+        catch (e) { alert((e as Error).message); await cambiar((l) => juntarSuelo(l, [{ ...dar, cantidad: n }])); }
+      }} />}
+    </section>
+  );
+}
+
+function ModalDar({ it, miembros, onClose, onDar }: { it: Item; miembros: Miembro[]; onClose: () => void; onDar: (m: Miembro, n: number) => void }) {
+  const [n, setN] = useState(it.cantidad);
+  const con = miembros.filter((m) => m.personaje && m.pj);
+  return (
+    <Modal titulo={L(`Dar «${it.nombre}»`, `Отдать «${it.nombre}»`)} onClose={onClose}>
+      {it.cantidad > 1 && <Etiqueta texto={L('Cantidad', 'Количество')}><Numero valor={n} min={1} max={it.cantidad} set={setN} /></Etiqueta>}
+      <p className="nota">{L('Va a la mochila del personaje.', 'Попадёт в рюкзак персонажа.')}</p>
+      {con.length === 0 ? <p className="nota">{L('Ningún jugador tiene personaje todavía.', 'Ни у одного игрока ещё нет персонажа.')}</p>
+        : <div className="lista-opciones">{con.map((m) => <button key={m.usuario} className="btn" onClick={() => onDar(m, n)}>{m.pj!.nombre || L('Sin nombre', 'Без имени')} <small>@{m.alias}</small></button>)}</div>}
+    </Modal>
+  );
+}
+
+/** Elegir un objeto (biblioteca de la campaña, base del manual o uno nuevo) y ajustarlo antes de dejarlo en el suelo. */
+function ModalAnadirSuelo({ partida, onClose, onAnadir }: { partida: string; onClose: () => void; onAnadir: (it: Item) => void }) {
+  const [base, setBase] = useState<ObjetoBase[] | null>(null);
+  const [bib, setBib] = useState<Item[]>([]);
+  const [b, setB] = useState<Item | null>(null);
+  useEffect(() => { cargarObjetos().then(setBase); bibliotecaDe(partida).then((x) => setBib(visiblesBiblioteca(x.items))).catch(() => {}); }, [partida]);
+  const deBiblioteca: ObjetoBase[] = bib.map((it) => ({ nombre: it.nombre, descripcion: it.descripcion, precio: it.precio, tipo: it.tipo, categoria: L('📚 Biblioteca de la partida', '📚 Библиотека партии'), detalles: it.detalles, maxPorEspacio: it.maxPorEspacio, item: it }));
+  const editar = (f: (y: Item) => void) => setB((x) => { if (!x) return x; const y = structuredClone(x); f(y); return y; });
+
+  if (b) return (
+    <Modal titulo={L('Añadir al suelo', 'Положить на пол')} onClose={onClose}
+      pie={<button className="btn primario" disabled={!b.nombre.trim()} onClick={() => onAnadir({ ...b, nombre: b.nombre.trim() })}>{L('Dejar en el suelo', 'Положить на пол')}</button>}>
+      <div className="rejilla-campos">
+        <Etiqueta texto="Nombre"><input className="campo" value={b.nombre} onChange={(e) => setB({ ...b, nombre: e.target.value })} /></Etiqueta>
+        <Etiqueta texto="Cantidad"><Numero valor={b.cantidad} min={1} max={9999} set={(n) => setB({ ...b, cantidad: n })} /></Etiqueta>
+        <Etiqueta texto="Precio (si lo sabes)"><input className="campo" value={b.precio} placeholder="p. ej. 25po" onChange={(e) => setB({ ...b, precio: e.target.value })} /></Etiqueta>
+        <Etiqueta texto={L('Cantidad máxima (por pila)', 'Максимум в стопке')}><Numero valor={maxPila(b)} min={1} max={999} set={(n) => setB({ ...b, maxPorEspacio: n })} /></Etiqueta>
+        <SelectorTipo it={b} set={setB} />
+      </div>
+      <EditorObjeto it={b} set={editar} />
+      <EditorBonos it={b} set={editar} />
+      <Etiqueta texto="Descripción"><Texto multilinea filas={5} valor={b.descripcion} set={(v) => setB((x) => x && { ...x, descripcion: v })} placeholder="Qué hace, cuánto cura, cuánto daño…" /></Etiqueta>
+    </Modal>
+  );
+
+  return (
+    <Modal titulo={L('Añadir al suelo', 'Положить на пол')} onClose={onClose}>
+      {!base ? <p>{L('Cargando base de objetos…', 'Загружаю базу предметов…')}</p> : (
+        <Buscador<ObjetoBase>
+          items={[...deBiblioteca, ...base]} texto={(o) => o.nombre} placeholder="Escribe el nombre del objeto…"
+          render={(o) => <span className="res-conjuro"><strong>{o.item ? '📚 ' : ''}{td(o.nombre)}</strong><small>{td(o.categoria)}{o.precio ? ` · ${o.precio}` : ''}{o.detalles?.['Daño'] ? ` · ${o.detalles['Daño']}` : ''}</small></span>}
+          onElegir={(o) => setB(typeof o === 'string'
+            ? conTipo({ id: uid(), nombre: o, descripcion: '', precio: '', cantidad: 1, tipo: 'otro' }, 'otro')
+            : o.item ? { ...structuredClone(o.item), id: uid(), cantidad: 1, tiradoPor: undefined }
+            : { id: uid(), nombre: o.nombre, descripcion: o.descripcion, precio: o.precio, cantidad: o.cantidad ?? (o.maxPorEspacio ? 20 : 1), tipo: o.tipo, detalles: o.detalles, maxPorEspacio: o.maxPorEspacio })}
+        />
+      )}
+    </Modal>
+  );
+}

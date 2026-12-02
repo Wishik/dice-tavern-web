@@ -8,6 +8,7 @@ import { Modal } from '../ui';
 import { Ficha } from './Ficha';
 import { ChipsEstados } from '../estados';
 import { PanelCombate } from './Combate';
+import { PanelSuelo } from './SueloMaster';
 import { bibliotecaDe, clave, firmaObjeto, guardarEnBiblioteca, marcarRevisado, renombrarEnBiblioteca, revisados, visiblesBiblioteca } from '../bibliotecaObjetos';
 import type { Item } from '../types';
 import { textoBonos } from './TabInventario';
@@ -34,8 +35,8 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
   const [sel, setSel] = useState<string | null>(null);
   // La pestaña elegida (Jugadores / Combate) se recuerda al recargar la página.
   const claveVista = `dicetavern.vista.${id}`;
-  type Vista = 'jugadores' | 'combate';
-  const [vista, setVistaE] = useState<Vista>(() => { try { return localStorage.getItem(claveVista) === 'combate' ? 'combate' : 'jugadores'; } catch { return 'jugadores'; } });
+  type Vista = 'jugadores' | 'combate' | 'suelo';
+  const [vista, setVistaE] = useState<Vista>(() => { try { const v = localStorage.getItem(claveVista); return v === 'combate' || v === 'suelo' ? v : 'jugadores'; } catch { return 'jugadores'; } });
   const setVista = (v: Vista) => { setVistaE(v); try { localStorage.setItem(claveVista, v); } catch { /* sin almacenamiento */ } };
   const recargar = () => cargarPartida(id).then((x) => { setD(x); setError(''); }).catch((e) => setError(e.message));
   useEffect(() => { recargar(); backend.listar().then(setMios).catch(() => {}); }, [id]);
@@ -75,7 +76,10 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
 
   // Máster: a la izquierda los jugadores (como antes), a la derecha los combates con el historial de tiradas debajo.
   const zonaCombate = soyMaster && <PanelCombate partida={partida} miembros={miembros} onRecargar={recargar} onAbrirPj={ancho ? setSel : onAbrirFicha} />;
-  const verCombateMovil = soyMaster && !ancho && vista === 'combate';
+  const zonaSuelo = soyMaster && <PanelSuelo partida={partida} miembros={miembros} />;
+  const verCombateMovil = soyMaster && !ancho && vista !== 'jugadores';
+  // En el ordenador la izquierda siempre son los jugadores: a la derecha se elige Combate o Suelo.
+  const vistaDerecha = vista === 'suelo' ? 'suelo' : 'combate';
 
   return (
     <div className={`pantalla-lista ${ancho ? 'partida-escritorio' : ''}`}>
@@ -90,9 +94,10 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
           <div className="segmentado vista-partida">
             <button className={vista === 'jugadores' ? 'activo' : ''} onClick={() => setVista('jugadores')}>👥 {L('Jugadores', 'Игроки')}</button>
             <button className={vista === 'combate' ? 'activo' : ''} onClick={() => setVista('combate')}>⚔️ {L('Combate', 'Бой')}</button>
+            <button className={vista === 'suelo' ? 'activo' : ''} onClick={() => setVista('suelo')}>🪨 {L('Suelo', 'Пол')}</button>
           </div>
         )}
-        {verCombateMovil ? zonaCombate : <>
+        {verCombateMovil ? (vista === 'suelo' ? zonaSuelo : zonaCombate) : <>
         {tarjetaInvitacion}
 
         {yo && (
@@ -146,7 +151,13 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
       {ancho && (
         <section className="partida-panel">
           {sel ? <Ficha key={sel} id={sel} ajeno={miembros.find((m) => m.personaje === sel)?.usuario !== usuario.id} volverTexto={soyMaster ? L('Volver al combate', 'Назад к бою') : L('Cerrar', 'Закрыть')} onVolver={() => { setSel(null); recargar(); }} />
-            : soyMaster ? <div className="contenido">{zonaCombate}</div>
+            : soyMaster ? <div className="contenido">
+              <div className="segmentado vista-partida">
+                <button className={vistaDerecha === 'combate' ? 'activo' : ''} onClick={() => setVista('combate')}>⚔️ {L('Combate', 'Бой')}</button>
+                <button className={vistaDerecha === 'suelo' ? 'activo' : ''} onClick={() => setVista('suelo')}>🪨 {L('Suelo', 'Пол')}</button>
+              </div>
+              {vistaDerecha === 'suelo' ? zonaSuelo : zonaCombate}
+            </div>
             : <div className="panel-vacio"><span>📜</span><p>{L('Elige tu personaje de la lista para abrir su hoja aquí.', 'Выбери своего персонажа слева, чтобы открыть его лист здесь.')}</p></div>}
         </section>
       )}

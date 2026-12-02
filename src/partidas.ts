@@ -4,7 +4,7 @@ import { L } from './i18n';
 import type { Item, Personaje } from './types';
 import { objetosPropios } from './bibliotecaObjetos';
 import { normalizar } from './personaje';
-import { calcularCA, iniciativa } from './rules';
+import { calcularCA, iniciativa, meterEnMochila } from './rules';
 import type { Monstruo } from './views/Combate';
 
 export interface Partida { id: string; nombre: string; codigo: string; master: string; creada: string; combate?: Combate | null }
@@ -127,4 +127,14 @@ export async function cambiarObjetosJugador(pj: string, f: (it: Item) => Item) {
   const p = normalizar((r.data as { datos: Personaje }).datos);
   const equipo = Object.fromEntries(Object.entries(p.equipo).map(([k, v]) => [k, v ? f(v) : v]));
   await cambiarJugador(pj, { mochila: p.mochila.map(f), cinturon: { ...p.cinturon, items: p.cinturon.items.map(f) }, equipo });
+}
+
+/** El máster da un objeto a un jugador: va a su mochila (apilado con lo que ya tenga igual). */
+export async function darAJugador(pj: string, it: Item) {
+  const r = await sb().from('personajes').select('datos').eq('id', pj).maybeSingle();
+  if (r.error) throw err(r.error.message);
+  if (!r.data) throw new Error(L('No se encuentra ese personaje.', 'Персонаж не найден.'));
+  const p = normalizar((r.data as { datos: Personaje }).datos);
+  meterEnMochila(p, it);
+  await cambiarJugador(pj, { mochila: p.mochila });
 }

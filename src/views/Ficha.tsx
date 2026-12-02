@@ -26,7 +26,7 @@ import { TabMaster } from './TabMaster';
 import { ChipsEstados } from '../estados';
 import { L, T, RU_ATRIBUTOS, RU_CLASES, RU_RAZAS, } from '../i18n';
 import { eleccionesPendientes, sincronizarConjuros } from '../conjurosRasgos';
-import { guardarEnBiblioteca, objetosPropios, paraBiblioteca } from '../bibliotecaObjetos';
+import { firmaObjeto, guardarEnBiblioteca, objetosPropios } from '../bibliotecaObjetos';
 import { partidaDe } from '../alijos';
 
 interface FichaCtx {
@@ -198,6 +198,7 @@ export function Ficha({ id, onVolver, volverTexto, ajeno }: { id: string; onVolv
         {!ajeno && !bloqueado && !enAsistente && <AvisoMejora />}
         {!ajeno && <SincronizarConjuros />}
         {!ajeno && <SincronizarCinturon />}
+        {!ajeno && <SincronizarBiblioteca />}
         {dados && <Modal titulo={L('Dados', 'Кубики')} onClose={() => setDados(false)}><PanelDados /></Modal>}
       </div>
     </Ctx.Provider>
@@ -301,16 +302,23 @@ function SincronizarPG() {
 }
 
 /** Los objetos creados o editados por los jugadores se guardan solos (unos segundos después) en la biblioteca de la partida. */
+/**
+ * Los objetos creados (o cambiados) mientras el personaje está en una partida van solos a la biblioteca de esa partida.
+ * Los que ya traía de fuera no: esos se los pregunta al máster (RevisarObjetos en la pantalla de la partida).
+ */
 function SincronizarBiblioteca() {
   const { p } = useFicha();
   const [partida, setPartida] = useState<string | null>(null);
   useEffect(() => { let vivo = true; partidaDe(p.id).then((x) => vivo && setPartida(x)); return () => { vivo = false; }; }, [p.id]);
-  const propios = objetosPropios(p);
-  const firma = JSON.stringify(propios.map((it) => paraBiblioteca({ ...it, id: '' })).map(({ id: _i, ...r }) => r));
+  // Lo que ya había al abrir la hoja en la partida no se sube solo.
+  const base = useRef<Set<string> | null>(null);
+  if (partida && !base.current) base.current = new Set(objetosPropios(p).map(firmaObjeto));
+  const nuevos = partida && base.current ? objetosPropios(p).filter((it) => !base.current!.has(firmaObjeto(it))) : [];
+  const firma = JSON.stringify(nuevos.map(firmaObjeto));
   const hecho = useRef('');
   useEffect(() => {
-    if (!partida || !propios.length || hecho.current === firma) return;
-    const t = setTimeout(() => { guardarEnBiblioteca(partida, propios).then(() => { hecho.current = firma; }).catch(() => {}); }, 2500);
+    if (!partida || !nuevos.length || hecho.current === firma) return;
+    const t = setTimeout(() => { guardarEnBiblioteca(partida, nuevos).then(() => { hecho.current = firma; }).catch(() => {}); }, 2500);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [partida, firma]);
