@@ -1,6 +1,6 @@
 import { aplicarConjuntoEstandar, aplicarExperiencia, caracteristicasSinTocar, embolsarExceso, leerPrecio, pxParaSubir } from '../rules';
 import { describe, it, expect } from 'vitest';
-import { bonoCompetencia, convertir, espaciosPorFuerza, estadoCarga, modificador, parseFormula, valorHabilidad } from '../rules';
+import { bonoCompetencia, convertir, maxPila, meterEnMochila, repartirPilas, espaciosPorFuerza, estadoCarga, modificador, parseFormula, valorHabilidad } from '../rules';
 import { nuevoPersonaje } from '../personaje';
 
 const item = (n: string, cantidad = 1, maxPorEspacio?: number) => ({ id: n, nombre: n, descripcion: '', precio: '', cantidad, maxPorEspacio, tipo: 'otro' as const });
@@ -30,9 +30,24 @@ describe('reglas', () => {
     p.mochila.push(...Array.from({ length: 5 }, (_, i) => item('c' + i))); // exceso 12
     expect(estadoCarga(p).penalizacion).toBe(-20);
   });
-  it('pilas: 25 flechas con máximo 20 ocupan 2 espacios, 10 velas 1', () => {
-    const p = nuevoPersonaje('x'); p.mochila = [item('flechas', 25, 20), item('velas', 10)];
-    expect(estadoCarga(p).usados).toBe(3);
+  it('pilas: 25 flechas con máximo 20 ocupan 2 espacios; sin máximo, cada unidad 1', () => {
+    const p = nuevoPersonaje('x'); p.mochila = [item('flechas', 25, 20), item('velas', 3)];
+    expect(estadoCarga(p).usados).toBe(5);
+  });
+  it('meterEnMochila completa la pila y crea otra con lo que sobra', () => {
+    const p = nuevoPersonaje('x'); p.mochila = [item('flechas', 18, 20)];
+    meterEnMochila(p, item('flechas', 5, 20));
+    expect(p.mochila.map((i) => i.cantidad)).toEqual([20, 3]);
+    meterEnMochila(p, item('velas', 1));
+    meterEnMochila(p, item('velas', 1));
+    expect(p.mochila.filter((i) => i.nombre === 'velas').map((i) => i.cantidad)).toEqual([1, 1]);
+  });
+  it('repartirPilas: fuera de la mochila una unidad, el resto a la mochila', () => {
+    const p = nuevoPersonaje('x'); p.cinturon.items = [item('pocion', 3)]; p.mochila = [item('daga', 4)];
+    repartirPilas(p);
+    expect(p.cinturon.items[0].cantidad).toBe(1);
+    expect(p.mochila.map((i) => `${i.nombre}${i.cantidad}`)).toEqual(['daga1', 'daga1', 'daga1', 'daga1', 'pocion1', 'pocion1']);
+    expect(maxPila({ ...item('Dardo', 1), tipo: 'arma' })).toBe(20);
   });
   it('conversión de monedas', () => {
     const m = { PM: 0, PL: 0, PO: 7, PE: 0, PP: 0, PC: 96 };

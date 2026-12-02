@@ -221,8 +221,44 @@ export const TRAMOS_SOBRECARGA = [
   { hasta: 15, velocidad: -20, efecto: 'Desventaja en todas las tiradas de Fuerza y Destreza' },
 ];
 
-export const espaciosItem = (it: Item) =>
-  it.maxPorEspacio && it.maxPorEspacio > 0 ? Math.max(1, Math.ceil((it.cantidad || 1) / it.maxPorEspacio)) : 1;
+/**
+ * Cuántas unidades caben en una pila (un espacio). De serie 1; la munición y los dardos 20.
+ * Se cambia con «Cantidad máxima» (Item.maxPorEspacio). Solo se apila en la mochila.
+ */
+export const maxPila = (it: Item): number => {
+  if (it.bolsa) return 1;
+  if (it.maxPorEspacio && it.maxPorEspacio > 0) return it.maxPorEspacio;
+  if (it.tipo === 'municion' || (it.tipo === 'arma' && /^dardos?\b/i.test(it.nombre.trim()))) return 20;
+  return 1;
+};
+export const espaciosItem = (it: Item) => Math.max(1, Math.ceil((it.cantidad || 1) / maxPila(it)));
+/** Mismo objeto (para apilar): todo igual salvo id y cantidad. */
+const firmaPila = (it: Item) => JSON.stringify({ ...it, id: '', cantidad: 0, nombre: it.nombre.trim().toLowerCase() });
+const pilasCon = (lista: Item[], it: Item) => { const f = firmaPila(it); return lista.filter((y) => !y.bolsa && firmaPila(y) === f); };
+/** Espacios nuevos que ocuparía en la mochila (primero rellena las pilas que ya tienes de ese objeto). */
+export function espaciosNuevosMochila(p: Personaje, it: Item): number {
+  if (it.bolsa) return 1;
+  const max = maxPila(it);
+  const hueco = pilasCon(p.mochila, it).reduce((s, y) => s + Math.max(0, max - y.cantidad), 0);
+  const resto = Math.max(0, (it.cantidad || 1) - hueco);
+  return Math.ceil(resto / max);
+}
+/** Mete en la mochila: completa sus pilas y, con lo que sobra, hace pilas nuevas (de como mucho la cantidad máxima). */
+export function meterEnMochila(p: Personaje, it: Item) {
+  if (it.bolsa) { p.mochila.push(it); return; }
+  const max = maxPila(it);
+  let resto = it.cantidad || 1;
+  for (const y of pilasCon(p.mochila, it)) { const n = Math.min(resto, Math.max(0, max - y.cantidad)); y.cantidad += n; resto -= n; if (!resto) return; }
+  let primera = true;
+  while (resto > 0) { const n = Math.min(max, resto); p.mochila.push({ ...structuredClone(it), id: primera ? it.id : uid(), cantidad: n }); primera = false; resto -= n; }
+}
+/** Personajes guardados antes: en la mochila se parten las pilas que pasan del máximo; fuera de ella no se apila (lo que sobra va a la mochila). */
+export function repartirPilas(p: Personaje) {
+  const mochila = p.mochila; p.mochila = [];
+  for (const it of mochila) meterEnMochila(p, it);
+  for (const it of p.cinturon.items) if (!it.bolsa && it.cantidad > 1) { meterEnMochila(p, { ...it, id: uid(), cantidad: it.cantidad - 1 }); it.cantidad = 1; }
+  for (const r of Object.keys(p.equipo) as (keyof Personaje['equipo'])[]) { const it = p.equipo[r]; if (it && !it.bolsa && it.cantidad > 1) { meterEnMochila(p, { ...it, id: uid(), cantidad: it.cantidad - 1 }); it.cantidad = 1; } }
+}
 
 export const espaciosUsados = (items: Item[]) => items.reduce((s, it) => s + espaciosItem(it), 0);
 
@@ -262,7 +298,7 @@ export function ajustarCinturon(p: Personaje): { mochila: string[]; suelo: strin
   const out = { mochila: [] as string[], suelo: [] as string[] };
   while (p.cinturon.items.length && espaciosUsados(p.cinturon.items) > cap) {
     const it = p.cinturon.items.pop()!;
-    if (cabeEnMochila(p, it)) { p.mochila.push(it); out.mochila.push(it.nombre); }
+    if (cabeEnMochila(p, it)) { meterEnMochila(p, it); out.mochila.push(it.nombre); }
     else { p.suelo = [...(p.suelo ?? []), it]; out.suelo.push(it.nombre); }
   }
   return out;
@@ -432,7 +468,7 @@ export function caracteristicasSinTocar(p: Personaje): boolean {
 /** La mochila nunca puede pasar de 22 espacios, haya la Fuerza que haya. */
 export const MOCHILA_MAX = 22;
 export const espaciosLibresMochila = (p: Personaje) => Math.max(0, MOCHILA_MAX - espaciosUsados(p.mochila));
-export const cabeEnMochila = (p: Personaje, it: Item) => espaciosItem(it) <= espaciosLibresMochila(p);
+export const cabeEnMochila = (p: Personaje, it: Item) => espaciosNuevosMochila(p, it) <= espaciosLibresMochila(p);
 
 // ---------------------------------------------------------------- PG y CA automáticos
 const carasDado = (dado: string) => parseInt(dado.replace(/\D/g, ''), 10) || 0;

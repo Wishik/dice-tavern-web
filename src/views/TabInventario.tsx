@@ -4,7 +4,7 @@ import { BotonAnadir, Buscador, Etiqueta, ListaDatos, Modal, Numero, Seccion, Te
 import { cargarObjetos, type ObjetoBase } from '../data';
 import {
   HABILIDADES, capacidadCinturon, MAX_MONEDAS, MAX_MUNICION, MOCHILA_BASE, MOCHILA_MAX, NOMBRE_MONEDA, TRAMOS_SOBRECARGA, UMBRALES_FUERZA, VALOR_PC,
-  bolsaMonedas, cabeEnMochila, car, convertir, embolsarExceso, espaciosItem, espaciosLibresMochila, espaciosPorFuerza, espaciosUsados, estadoCarga, leerPrecio, uid, usaMunicion,
+  bolsaMonedas, cabeEnMochila, espaciosNuevosMochila, maxPila, meterEnMochila, car, convertir, embolsarExceso, espaciosItem, espaciosLibresMochila, espaciosPorFuerza, espaciosUsados, estadoCarga, leerPrecio, uid, usaMunicion,
 } from '../rules';
 import { CATEGORIAS_ITEM, MONEDAS, RANURAS_EQUIPO, TIPO_RANURA, cabeEnRanura, type Item, type Moneda, type Personaje, type RanuraEquipo } from '../types';
 import { L, T, idioma, RU_MONEDAS } from '../i18n';
@@ -72,7 +72,8 @@ function quitar(p: Personaje, l: Lugar): Item | null {
 }
 export function poner(p: Personaje, it: Item, d: Destino) {
   if (d.zona === 'equipo') { const prev = p.equipo[d.r]; if (prev) guardarOSuelo(p, prev); p.equipo[d.r] = it; }
-  else (d.zona === 'mochila' ? p.mochila : p.cinturon.items).push(it);
+  else if (d.zona === 'mochila') meterEnMochila(p, it);
+  else p.cinturon.items.push(it);
 }
 /**
  * Al equipar o pasar al cinturón solo se mueve una unidad del montón (también la munición: para llevar
@@ -111,7 +112,7 @@ export function cabe(p: Personaje, it: Item, d: Destino, desde?: Lugar): boolean
   else if (d.zona === 'equipo' && p.equipo[d.r] && desde?.zona !== 'mochila') necesita = p.equipo[d.r];
   if (!necesita) return true;
   const libres = espaciosLibresMochila(p) + (desde?.zona === 'mochila' ? espaciosItem(it) : 0);
-  if (espaciosItem(necesita) <= libres) return true;
+  if (espaciosNuevosMochila(p, necesita) <= libres) return true;
   alert(mochilaLlena());
   return false;
 }
@@ -234,7 +235,7 @@ function ListaItems({ items, libres, onAbrir, mostrarTramos, onMover }: { items:
 const cabeCinturon = (x: Personaje, it: Item) => { const cap = capacidadCinturon(x); return cap > 0 && espaciosUsados(x.cinturon.items) + espaciosItem(it) <= cap; };
 /** A la mochila si cabe; si no, al suelo. Devuelve dónde acabó. */
 function guardarOSuelo(x: Personaje, it: Item): 'mochila' | 'suelo' {
-  if (cabeEnMochila(x, it)) { x.mochila.push(it); return 'mochila'; }
+  if (cabeEnMochila(x, it)) { meterEnMochila(x, it); return 'mochila'; }
   x.suelo = [...(x.suelo ?? []), it];
   return 'suelo';
 }
@@ -247,7 +248,7 @@ function devolver(x: Personaje, it: Item, origen: Lugar): 'origen' | 'mochila' |
 const avisoSuelo = (n: string) => alert(L(`«${n}» no cabía en la mochila: lo has dejado en el suelo.`, `«${n}» не поместился в рюкзак: он остался на земле.`));
 
 function ModalItem({ lugar, onClose }: { lugar: Lugar; onClose: () => void }) {
-  const { p, upd, ajeno } = useFicha();
+  const { p, upd, ajeno, bloqueado } = useFicha();
   const botin = useBotin(false);
   /** El máster se lleva el objeto (o parte del montón) a su botín. */
   const robar = async () => {
@@ -294,7 +295,7 @@ function ModalItem({ lugar, onClose }: { lugar: Lugar; onClose: () => void }) {
       upd((x) => { const y = sacarDe(lugar)(x, n); if (y) x.suelo = [...(x.suelo ?? []), y]; });
       onClose(); return;
     }
-    upd((x) => { const y = sacarDe(lugar)(x, n); if (y) x.mochila.push(y); });
+    upd((x) => { const y = sacarDe(lugar)(x, n); if (y) meterEnMochila(x, y); });
     onClose();
   };
   const usable = it.tipo === 'pocion' || it.tipo === 'consumible';
@@ -320,9 +321,14 @@ function ModalItem({ lugar, onClose }: { lugar: Lugar; onClose: () => void }) {
       {it.descripcion && <TextoLargo texto={it.descripcion} />}
       <div className="rejilla-campos">
         <Etiqueta texto="Nombre"><input className="campo" value={it.nombre} onChange={(e) => set((y) => { y.nombre = e.target.value; })} /></Etiqueta>
-        <Etiqueta texto="Cantidad"><Numero valor={it.cantidad} min={1} set={(n) => set((y) => { y.cantidad = n; })} /></Etiqueta>
+        <Etiqueta texto="Cantidad"><Numero valor={it.cantidad} min={1} max={lugar.zona === 'mochila' ? maxPila(it) : 1} set={(n) => set((y) => { y.cantidad = Math.min(n, lugar.zona === 'mochila' ? maxPila(y) : 1); })} /></Etiqueta>
         <Etiqueta texto="Precio (si lo sabes)"><input className="campo" value={it.precio} placeholder="p. ej. 25po" onChange={(e) => set((y) => { y.precio = e.target.value; })} /></Etiqueta>
-        <Etiqueta texto="Máx. por espacio"><input className="campo" inputMode="numeric" value={it.maxPorEspacio ?? ''} placeholder="sin límite" onChange={(e) => { const n = parseInt(e.target.value, 10); set((y) => { y.maxPorEspacio = isNaN(n) || n < 1 ? undefined : n; }); }} /></Etiqueta>
+        <Etiqueta texto={L('Cantidad máxima (por pila)', 'Максимум в стопке')}>{bloqueado ? <span className="campo solo-lectura">{maxPila(it)}</span> : <Numero valor={maxPila(it)} min={1} max={999} set={(n) => upd((x) => {
+          // Si baja del montón que tienes, lo que sobra va a otras pilas de la mochila.
+          const y = leer(x, lugar); if (!y) return;
+          y.maxPorEspacio = n;
+          if (y.cantidad > n) { const sobra = y.cantidad - n; y.cantidad = n; if (lugar.zona === 'mochila') meterEnMochila(x, { ...structuredClone(y), id: uid(), cantidad: sobra }); else guardarOSuelo(x, { ...structuredClone(y), id: uid(), cantidad: sobra }); }
+        })} />}</Etiqueta>
         {!it.bolsa && <SelectorTipo it={it} fija={lugar.zona === 'equipo' && !!TIPO_RANURA[lugar.r]} set={(n) => set((y) => { Object.assign(y, n); })} />}
       </div>
       {lugar.zona === 'equipo' && TIPO_RANURA[lugar.r] && <p className="nota pequena">{L('Para cambiarle la categoría, quítatelo primero del equipo.', 'Чтобы сменить категорию, сначала сними предмет.')}</p>}
@@ -508,16 +514,17 @@ function ModalAnadir({ destino, onClose }: { destino: Destino; onClose: () => vo
   if (borrador) return (
     <Modal titulo={L(`Añadir a ${nombreDestino}`, `Добавить: ${nombreDestino}`)} onClose={onClose}
       pie={<button className="btn primario" disabled={!borrador.nombre.trim()} onClick={() => {
-        if (!cabe(p, borrador, destino)) return;
+        const b = { ...borrador, cantidad: Math.min(borrador.cantidad, destino.zona === 'mochila' ? maxPila(borrador) : 1) };
+        if (!cabe(p, b, destino)) return;
         // Los objetos creados (o editados) se marcan «propio» y van solos a la biblioteca de la partida.
-        upd((x) => poner(x, nuevo || borrador.bonos?.length ? { ...borrador, propio: true } : borrador, destino));
+        upd((x) => poner(x, nuevo || b.bonos?.length ? { ...b, propio: true } : b, destino));
         onClose();
       }}>{L('Añadir', 'Добавить')}</button>}>
       <div className="rejilla-campos">
         <Etiqueta texto="Nombre"><input className="campo" value={borrador.nombre} onChange={(e) => setBorrador({ ...borrador, nombre: e.target.value })} /></Etiqueta>
-        <Etiqueta texto="Cantidad"><Numero valor={borrador.cantidad} min={1} set={(n) => setBorrador({ ...borrador, cantidad: n })} /></Etiqueta>
+        <Etiqueta texto="Cantidad"><Numero valor={Math.min(borrador.cantidad, destino.zona === 'mochila' ? maxPila(borrador) : 1)} min={1} max={destino.zona === 'mochila' ? maxPila(borrador) : 1} set={(n) => setBorrador({ ...borrador, cantidad: n })} /></Etiqueta>
         <Etiqueta texto="Precio (si lo sabes)"><input className="campo" value={borrador.precio} placeholder="p. ej. 25po" onChange={(e) => setBorrador({ ...borrador, precio: e.target.value })} /></Etiqueta>
-        <Etiqueta texto="Máx. por espacio"><input className="campo" inputMode="numeric" value={borrador.maxPorEspacio ?? ''} placeholder="sin límite" onChange={(e) => { const n = parseInt(e.target.value, 10); setBorrador({ ...borrador, maxPorEspacio: isNaN(n) || n < 1 ? undefined : n }); }} /></Etiqueta>
+        <Etiqueta texto={L('Cantidad máxima (por pila)', 'Максимум в стопке')}><Numero valor={maxPila(borrador)} min={1} max={999} set={(n) => setBorrador({ ...borrador, maxPorEspacio: n, cantidad: Math.min(borrador.cantidad, n) })} /></Etiqueta>
         <SelectorTipo it={borrador} fija={!!tipoFijo} set={setBorrador} />
       </div>
       <EditorObjeto it={borrador} set={(f) => setBorrador((b) => { if (!b) return b; const y = structuredClone(b); f(y); return y; })} />
@@ -625,9 +632,7 @@ function EquipoViaje() {
       if (y && y.cantidad > 1) {
         // Montón de varias: se marca solo una; las demás se quedan y el antiguo se guarda en el mismo sitio (o se apila con otro igual).
         y.cantidad -= 1;
-        const lista = l.zona === 'equipo' ? null : l.zona === 'mochila' ? x.mochila : x.cinturon.items;
-        const igual = lista?.find((z) => z.nombre.trim().toLowerCase() === q.antiguo.nombre.toLowerCase());
-        if (igual) igual.cantidad += 1; else if (lista) lista.push(q.antiguo); else guardarOSuelo(x, q.antiguo);
+        if (l.zona === 'mochila') meterEnMochila(x, q.antiguo); else guardarOSuelo(x, q.antiguo);
       } else if (l.zona === 'equipo') x.equipo[l.r] = q.antiguo;
       else (l.zona === 'mochila' ? x.mochila : x.cinturon.items).splice(l.i, 1, q.antiguo);
     });
@@ -637,7 +642,7 @@ function EquipoViaje() {
   const crear = () => {
     const q = pregunta!;
     if (!cabeEnMochila(p, q.antiguo)) { setPregunta({ ...q, dondeAntiguo: true }); return; }
-    upd((x) => { marcar(x, q); const igual = x.mochila.find((z) => z.nombre.trim().toLowerCase() === q.antiguo.nombre.toLowerCase()); if (igual) igual.cantidad += 1; else x.mochila.push(q.antiguo); });
+    upd((x) => { marcar(x, q); meterEnMochila(x, q.antiguo); });
     setNota(L(`«${q.nuevo.nombre}» marcado; «${q.antiguo.nombre}» va a la mochila.`, `Отмечено «${q.nuevo.nombre}»; «${q.antiguo.nombre}» — в рюкзак.`));
     setPregunta(null);
   };

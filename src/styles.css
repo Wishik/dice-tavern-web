@@ -1066,3 +1066,4 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 /* Ocultos */
 .lista-ocultos li { justify-content: space-between; padding: 6px 0; }
 .lista-ocultos .nombre-oculto { opacity: .7; }
+.campo.solo-lectura { display: flex; align-items: center; opacity: .8; }

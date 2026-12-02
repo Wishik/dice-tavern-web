@@ -1,5 +1,5 @@
 import { ATRIBUTOS, TIPO_RANURA, type Atributo, type Montura, type Personaje, type RanuraEquipo } from './types';
-import { HABILIDADES, uid } from './rules';
+import { HABILIDADES, repartirPilas, uid } from './rules';
 
 export function nuevoPersonaje(nombre = ''): Personaje {
   const ahora = new Date().toISOString();
@@ -64,6 +64,9 @@ export function normalizar(p: Partial<Personaje>): Personaje {
   }
   if (mano.length) out.bonosExtra = [...(out.bonosExtra ?? []), ...mano];
   migrarObjetos(out);
+  // Cantidad máxima por pila: en la mochila no se pasa del máximo; fuera de ella, una unidad.
+  out.mochila = structuredClone(out.mochila ?? []); out.cinturon = structuredClone(out.cinturon); out.equipo = structuredClone(out.equipo);
+  repartirPilas(out);
   // Los PG actuales nunca pueden pasar de los máximos: si pasa (datos antiguos), el máximo sube.
   if (out.pg.actual > out.pg.max) out.pg.max = out.pg.actual;
   return out;

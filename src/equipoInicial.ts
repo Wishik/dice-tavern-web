@@ -1,6 +1,6 @@
 import { normalizarTexto, type ObjetoBase } from './data';
 import type { Item, Personaje, RanuraEquipo } from './types';
-import { MAX_MUNICION, uid, usaMunicion } from './rules';
+import { MAX_MUNICION, meterEnMochila, uid, usaMunicion } from './rules';
 
 const NUMEROS: Record<string, number> = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10 };
 
@@ -66,6 +66,6 @@ export function meterEquipoInicial(p: Personaje, descripcion: string, base: Obje
   ponerSi('manoHabil', (i) => i.tipo === 'arma' && !usaMunicion(i) && !/dos manos/i.test(i.detalles?.['Propiedades'] ?? ''));
   if (!p.equipo.manoHabil) ponerSi('manoHabil', (i) => i.tipo === 'arma');
   if (!/dos manos/i.test(p.equipo.manoHabil?.detalles?.['Propiedades'] ?? '')) ponerSi('manoTorpe', (i) => i.tipo === 'escudo');
-  p.mochila.push(...items);
+  for (const it of items) meterEnMochila(p, it);
   p.monedas.PO = (p.monedas.PO ?? 0) + po;
 }

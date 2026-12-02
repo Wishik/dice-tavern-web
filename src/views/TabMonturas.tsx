@@ -3,7 +3,7 @@ import { useFicha } from './Ficha';
 import { BotonAnadir, Buscador, Etiqueta, ListaDatos, Modal, Numero, Seccion, Texto, TextoLargo, comprimirFoto } from '../ui';
 import { Contador, useDados } from '../dice';
 import { cargarObjetos, useDatos, type ObjetoBase } from '../data';
-import { MOCHILA_MAX, cabeEnMochila, conSigno, espaciosItem, espaciosUsados, modificador, uid } from '../rules';
+import { MOCHILA_MAX, cabeEnMochila, meterEnMochila, conSigno, espaciosItem, espaciosUsados, modificador, uid } from '../rules';
 import { nuevaMontura } from '../personaje';
 import { ATRIBUTOS, NOMBRE_ATRIBUTO, type Item, type Montura } from '../types';
 import { L, T, RU_NOMBRE_ATRIBUTO } from '../i18n';
@@ -233,7 +233,7 @@ function ModalItemMontura({ m, zona, i, onClose }: { m: Montura; zona: Zona; i: 
     <Modal titulo={td(it.nombre)} onClose={onClose}
       pie={<div className="acciones-item">
         <button className="btn" onClick={() => sacar((x, y) => { x.monturas.find((z) => z.id === m.id)?.[otra].push(y); })}>{otra === 'equipo' ? L('Equipar', 'Надеть') : L('A las bolsas', 'В сумки')}</button>
-        <button className="btn" onClick={() => { if (!cabeEnMochila(p, it)) { alert(L(`Tu mochila está llena (máx. ${MOCHILA_MAX} espacios).`, `Рюкзак полон (макс. ${MOCHILA_MAX} ячеек).`)); return; } sacar((x, y) => { x.mochila.push(y); }); }}>{L('A tu mochila', 'В свой рюкзак')}</button>
+        <button className="btn" onClick={() => { if (!cabeEnMochila(p, it)) { alert(L(`Tu mochila está llena (máx. ${MOCHILA_MAX} espacios).`, `Рюкзак полон (макс. ${MOCHILA_MAX} ячеек).`)); return; } sacar((x, y) => { meterEnMochila(x, y); }); }}>{L('A tu mochila', 'В свой рюкзак')}</button>
         <button className="btn peligro" onClick={() => { if (confirm(L(`¿Tirar ${it.nombre}?`, `Выбросить «${it.nombre}»?`))) sacar(() => {}); }}>{L('Tirar', 'Выбросить')}</button>
       </div>}>
       {it.detalles && <ListaDatos datos={it.detalles} />}
