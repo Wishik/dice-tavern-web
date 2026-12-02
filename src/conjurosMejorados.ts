@@ -13,7 +13,9 @@ export const esMejorable = (_nombre: string) => true;
 export const nombreMejorado = (nombre: string, plus: number) => (plus > 0 ? `${nombre} ${'+'.repeat(plus)}` : nombre);
 
 /** Índices de p.conjuros con el mismo conjuro (mejorable). */
-export const copias = (p: Personaje, nombre: string) => p.conjuros.map((c, i) => (clave(c.nombre) === clave(nombre) ? i : -1)).filter((i) => i >= 0);
+/** Los conjuros con cargas nunca se juntan con otros: van siempre aparte. */
+export const conCargas = (c: { fijo?: { cargas?: unknown } }) => !!c.fijo?.cargas;
+export const copias = (p: Personaje, nombre: string) => p.conjuros.map((c, i) => (clave(c.nombre) === clave(nombre) && !conCargas(c) ? i : -1)).filter((i) => i >= 0);
 
 /**
  * Qué copia se ve de cada conjuro repetido y cuántos «+» lleva.
@@ -24,7 +26,7 @@ export function resolverMejorados(p: Personaje, potencia: (i: number) => [number
   const vistos = new Set<string>();
   p.conjuros.forEach((c) => {
     const k = clave(c.nombre);
-    if (vistos.has(k) || !esMejorable(c.nombre)) return;
+    if (vistos.has(k) || !esMejorable(c.nombre) || conCargas(c)) return;
     vistos.add(k);
     const idx = copias(p, c.nombre);
     if (idx.length < 2) return;
@@ -90,4 +92,9 @@ export function quitarCopiaIdx(x: Personaje, i: number, ocultar: boolean) {
     if (quedan > 0) m[k] = m[k].slice(0, quedan); else delete m[k];
     x.mejorasConjuro = m;
   }
+}
+
+/** Quita (u oculta) varias copias a la vez; las demás forman el conjuro que quede («++» → «+»…). */
+export function quitarCopias(x: Personaje, idx: number[], ocultar: boolean) {
+  for (const i of [...idx].sort((a, b) => b - a)) quitarCopiaIdx(x, i, ocultar);
 }

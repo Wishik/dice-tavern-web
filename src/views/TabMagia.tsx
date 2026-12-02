@@ -15,7 +15,7 @@ import { claseDeConjuro, type MagiaClase } from '../avisos';
 import { tr } from '../ru';
 import { td } from '../datosRu';
 import { atributoAuto, atributoGrupo, ataqueCon, cdCon, fijarAtributoGrupo, grupoDe, gruposOtros, type GrupoConjuros } from '../gruposConjuros';
-import { copias, esMejorable, fijarTextoMejorado, fijarUbicacion, nombreMejorado, quitarCopiaIdx, resolverMejorados, textoMejorado } from '../conjurosMejorados';
+import { copias, esMejorable, fijarTextoMejorado, fijarUbicacion, nombreMejorado, quitarCopias, resolverMejorados, textoMejorado } from '../conjurosMejorados';
 import { TERRENOS, subclaseEn, FUENTES, cantidadEleccion, eleccionesPendientes, opcionesEleccion, concesionesActivas, type Concesion, type Fuente } from '../conjurosRasgos';
 
 const nombreNivel = (i: number) => i === 0 ? L('Trucos', 'Заговоры') : `${L('Nivel', 'Уровень')} ${i}`;
@@ -35,7 +35,7 @@ export function TabMagia() {
   const anadir = anadirQue?.tipo ?? null;
   const setAnadir = (t: null | 'truco' | 'conjuro' | 'adicional', clase = p.clase) => setAnadirQue(t ? { tipo: t, clase } : null);
   const [todasClases, setTodasClases] = useState(false);
-  const [ver, setVer] = useState<{ c: ConjuroPersonaje; def?: Conjuro; plus?: number } | null>(null);
+  const [ver, setVer] = useState<{ c: ConjuroPersonaje; def?: Conjuro; plus?: number; idx?: number } | null>(null);
   const [nuevo, setNuevo] = useState<{ nombre: string; nivel: number; adicional: boolean; base?: Conjuro; descripcion: string; clase?: string; lista?: string } | null>(null);
   const [elegirBase, setElegirBase] = useState(false);
   const multi = esMulticlase(p);
@@ -61,7 +61,7 @@ export function TabMagia() {
               if (b && m && m.limitePreparados !== null && m.nPrep >= m.limitePreparados) { alert(L(`Ya tienes ${m.limitePreparados} conjuros preparados, el máximo a nivel ${m.nivel}. Desmarca otro primero.`, `Уже подготовлено ${m.limitePreparados} заклинаний — максимум на ${m.nivel} уровне. Сначала сними отметку с другого.`)); return; }
               upd((x) => { x.conjuros[idx].preparado = b; });
             }} titulo="Preparado" />}
-            <button className="conjuro-nombre" onClick={() => setVer({ c, def: d, plus: mas })}>
+            <button className="conjuro-nombre" onClick={() => setVer({ c, def: d, plus: mas, idx })}>
               <strong>{nombreMejorado(td(c.nombre), mas)}{c.adicional ? <small className="etq-nivel"> · {c.nivel ? `${L('Nv', 'Ур')} ${c.nivel}` : L('Truco', 'Заговор')}</small> : null}</strong>
               {c.base && <small>{L('Propio, basado en', 'Своё, на основе')} {td(c.base)}</small>}
               {(c.origen || c.adicional) && <small className="origen-conjuro"><span className="etq-fijo">📌 {L('Fijo', 'Постоянное')}</span> {c.origen ? origenTexto(c.origen) : textoFijo(c.fijo)}{k ? <span className="cargas-fila"> · ⚡ {k.max - k.usadas}/{k.max}</span> : null}</small>}
@@ -285,19 +285,10 @@ export function TabMagia() {
         <BotonAnadir onClick={() => abrirOtros('')}>{L('Añadir a otros conjuros', 'Добавить в другие заклинания')}</BotonAnadir>
         {conElecciones.length > pendientes.length && <p className="nota pequena"><button className="btn enlace pequeno" onClick={() => setElegir(conElecciones.find((c) => !pendientes.includes(c))!)}>{L('Cambiar conjuros elegidos de raza o dote', 'Поменять выбранные заклинания расы или черты')}</button></p>}
       </Seccion>
-      {elegirCopia && (
-        <Modal titulo={elegirCopia.ocultar ? L('¿Qué copia ocultas?', 'Какую копию скрыть?') : L('¿Qué copia quitas?', 'Какую копию убрать?')} onClose={() => setElegirCopia(null)}>
-          <p className="nota">{L(`Tienes «${td(elegirCopia.nombre)}» de varios sitios. Elige cuál ${elegirCopia.ocultar ? 'ocultar' : 'quitar'}; se queda el resto.`, `«${td(elegirCopia.nombre)}» получено из нескольких мест. Выбери, какое ${elegirCopia.ocultar ? 'скрыть' : 'убрать'}.`)}</p>
-          <ul className="lista-rasgos">
-            {elegirCopia.idx.map((i) => { const c = p.conjuros[i]; return c && (
-              <li key={i}><button onClick={() => { upd((x) => quitarCopiaIdx(x, i, elegirCopia.ocultar)); setElegirCopia(null); }}>
-                <strong>{destinoFijo(c) ? L(`Conjuros de ${destinoFijo(c)}`, `Заклинания: ${T(RU_CLASES, destinoFijo(c)!)}`) : nombreGrupo(grupoDe(p, c))}</strong>
-                <small>{c.origen ? `✨ ${origenTexto(c.origen)}` : c.adicional ? `📌 ${textoFijo(c.fijo)}` : L('Aprendido con la clase', 'Выучено классом')}</small>
-              </button></li>
-            ); })}
-          </ul>
-        </Modal>
-      )}
+      {elegirCopia && <ModalCopias nombre={elegirCopia.nombre} ocultar={elegirCopia.ocultar} idx={elegirCopia.idx} editable={editable} onClose={() => setElegirCopia(null)}
+        donde={(c) => destinoFijo(c) ? L(`Conjuros de ${destinoFijo(c)}`, `Заклинания: ${T(RU_CLASES, destinoFijo(c)!)}`) : ubicacionDe(c).raza ? L('Conjuros raciales', 'Расовые заклинания') : c.adicional ? L('Otros conjuros', 'Другие заклинания') : L(`Conjuros de ${claseDeConjuro(p, c)}`, `Заклинания: ${T(RU_CLASES, claseDeConjuro(p, c))}`)}
+        origen={(c) => c.origen ? `✨ ${origenTexto(c.origen)}` : c.adicional ? `📌 ${textoFijo(c.fijo)}` : L('Aprendido con la clase', 'Выучено классом')}
+        onAplicar={(sel) => { upd((x) => quitarCopias(x, sel, elegirCopia.ocultar)); setElegirCopia(null); }} />}
       {fijoPend && <ModalFijo nombre={fijoPend.nombre} clases={bloques.map((m) => m.clase)} inicial={fijoInicial(fijoPend)} onClose={() => setFijoPend(null)}
         onGuardar={(fj) => { upd((x) => { x.conjuros.push(conFijo({ ...fijoPend }, fj)); }); setFijoPend(null); }} />}
       {fijoEditar !== null && p.conjuros[fijoEditar] && <ModalFijo nombre={p.conjuros[fijoEditar].nombre} clases={bloques.map((m) => m.clase)} inicial={p.conjuros[fijoEditar].fijo ?? fijoInicial(p.conjuros[fijoEditar])} onClose={() => setFijoEditar(null)}
@@ -385,22 +376,19 @@ export function TabMagia() {
       {ver && (
         <Modal titulo={nombreMejorado(td(ver.c.nombre), ver.plus ?? 0)} onClose={() => setVer(null)}
           pie={<>{ver.plus ? (() => {
-              // Qué copias se pueden quitar: si unas son fijas y otras no, primero las que no; si todas son iguales, se pregunta cuál.
-              const todas = copias(p, ver.c.nombre).filter((i) => editable || !p.conjuros[i].adicional);
-              const libres = todas.filter((i) => !p.conjuros[i].adicional);
-              const cands = libres.length && libres.length < todas.length ? libres : todas;
-              const accion = (ocultar: boolean) => { if (cands.length === 1) { upd((x) => quitarCopiaIdx(x, cands[0], ocultar)); setVer(null); } else { setElegirCopia({ ocultar, idx: cands, nombre: ver.c.nombre }); setVer(null); } };
-              if (!cands.length) return <span className="nota">📌 {L('Las copias son fijas: se quitan en modo editar.', 'Копии постоянные: убираются в режиме правки.')}</span>;
+              // Siempre pregunta qué copias (una, varias o todas); fuera del modo editar las fijas no se pueden quitar.
+              const todas = copias(p, ver.c.nombre);
+              const abrir = (ocultar: boolean) => { setElegirCopia({ ocultar, idx: todas, nombre: ver.c.nombre }); setVer(null); };
               return <>
-                {editable && <button className="btn" onClick={() => accion(true)}>🙈 {L('Ocultar una copia', 'Скрыть копию')}</button>}
-                <button className="btn peligro" onClick={() => accion(false)}>{L(`Quitar una copia (queda ${nombreMejorado(td(ver.c.nombre), ver.plus - 1)})`, `Убрать копию (останется ${nombreMejorado(td(ver.c.nombre), ver.plus - 1)})`)}</button>
+                {editable && <button className="btn" onClick={() => abrir(true)}>🙈 {L('Ocultar…', 'Скрыть…')}</button>}
+                {!ajeno && <button className="btn peligro" onClick={() => abrir(false)}>{L('Quitar…', 'Убрать…')}</button>}
               </>;
             })()
             : ver.c.adicional && (bloqueado || ajeno) ? <span className="nota">📌 {ver.c.origen ? `${L('Te lo da', 'Даёт')}: ${origenTexto(ver.c.origen)}. ` : ''}{L('Conjuro fijo: se quita en modo editar (candado de la lista de personajes).', 'Постоянное заклинание: убирается в режиме правки.')}</span>
             : ajeno ? null : <button className="btn peligro" onClick={() => {
               if (ver.c.origen && !confirm(L(`«${td(ver.c.nombre)}» te lo da ${origenTexto(ver.c.origen)}. ¿Quitarlo igualmente? No se volverá a poner solo.`, `«${td(ver.c.nombre)}» даёт ${origenTexto(ver.c.origen)}. Всё равно убрать? Само больше не добавится.`))) return;
               upd((x) => {
-                const i = x.conjuros.findIndex((c) => c.nombre === ver.c.nombre && c.nivel === ver.c.nivel && c.origen === ver.c.origen);
+                const i = ver.idx !== undefined && x.conjuros[ver.idx]?.nombre === ver.c.nombre ? ver.idx : x.conjuros.findIndex((c) => c.nombre === ver.c.nombre && c.nivel === ver.c.nivel && c.origen === ver.c.origen);
                 if (i < 0) return;
                 const [q] = x.conjuros.splice(i, 1);
                 if (q.origen) x.conjurosQuitados = [...(x.conjurosQuitados ?? []), `${q.origen}|${q.nombre}`];
@@ -409,7 +397,7 @@ export function TabMagia() {
             }}>{L('Quitar de la lista', 'Убрать из списка')}</button>}
             {!ver.plus && editable && <button className="btn" onClick={() => {
               upd((x) => {
-                const i = x.conjuros.findIndex((c) => c.nombre === ver.c.nombre && c.nivel === ver.c.nivel && c.origen === ver.c.origen);
+                const i = ver.idx !== undefined && x.conjuros[ver.idx]?.nombre === ver.c.nombre ? ver.idx : x.conjuros.findIndex((c) => c.nombre === ver.c.nombre && c.nivel === ver.c.nivel && c.origen === ver.c.origen);
                 if (i < 0) return;
                 const [q] = x.conjuros.splice(i, 1);
                 x.ocultos = { ...(x.ocultos ?? {}), conjuros: [...(x.ocultos?.conjuros ?? []), q] };
@@ -438,7 +426,8 @@ export function TabMagia() {
                 </label>
               </>;
             }
-            const mio = p.conjuros.find((c) => c.nombre === ver.c.nombre);
+            const actual = ver.idx !== undefined && p.conjuros[ver.idx]?.nombre === ver.c.nombre ? p.conjuros[ver.idx] : p.conjuros.find((c) => c.nombre === ver.c.nombre);
+            const mio = actual;
             if (mio && mio.descripcion !== undefined) return <>
               <Lanzar texto={mio.descripcion} nivel={mio.nivel} nombre={mio.nombre} atr={atrDe(mio)} info={infoDe(mio)} conjuro={mio} />
               <p className="subtitulo">{L('Conjuro propio', 'Своё заклинание')}{mio.base ? L(` basado en ${mio.base}`, ` на основе «${mio.base}»`) : ''}</p>
@@ -447,7 +436,7 @@ export function TabMagia() {
               </label>
             </>;
             return <>
-              <Lanzar texto={ver.def?.descripcion ?? ''} nivel={ver.c.nivel} nombre={ver.c.nombre} atr={atrDe(p.conjuros.find((c) => c.nombre === ver.c.nombre) ?? ver.c)} info={infoDe(p.conjuros.find((c) => c.nombre === ver.c.nombre) ?? ver.c)} conjuro={p.conjuros.find((c) => c.nombre === ver.c.nombre) ?? ver.c} />
+              <Lanzar texto={ver.def?.descripcion ?? ''} nivel={ver.c.nivel} nombre={ver.c.nombre} atr={atrDe(actual ?? ver.c)} info={infoDe(actual ?? ver.c)} conjuro={actual ?? ver.c} />
               {ver.def ? <FichaConjuro c={ver.def} /> : <p className="nota">{L('Conjuro personalizado (no está en la base).', 'Своё заклинание (нет в базе).')}</p>}
             </>;
           })()}
@@ -745,6 +734,34 @@ function ModalFijo({ nombre, inicial, clases, onGuardar, onClose }: { nombre: st
         </label>
       </div>}
       {f.cargas && (f.cargas.recarga === 'corto' || f.cargas.recarga === 'largo') && <p className="nota pequena">{L('Se recargan solas al hacer ese descanso (el largo también recarga las de descanso corto).', 'Восстанавливаются сами на этом отдыхе (долгий восстанавливает и «короткие»).')}</p>}
+    </Modal>
+  );
+}
+
+/** Al quitar u ocultar un conjuro «+»: se eligen las copias (una, varias o todas); las que quedan forman el conjuro resultante. */
+function ModalCopias({ nombre, ocultar, idx, editable, donde, origen, onAplicar, onClose }: { nombre: string; ocultar: boolean; idx: number[]; editable: boolean; donde: (c: ConjuroPersonaje) => string; origen: (c: ConjuroPersonaje) => string; onAplicar: (sel: number[]) => void; onClose: () => void }) {
+  const { p } = useFicha();
+  const [sel, setSel] = useState<number[]>([]);
+  const puede = (i: number) => editable || !p.conjuros[i]?.adicional;
+  const quedan = idx.length - sel.length;
+  const resultado = quedan <= 0 ? L('no te queda ninguno', 'не останется ни одного') : nombreMejorado(td(nombre), quedan - 1);
+  return (
+    <Modal titulo={ocultar ? L('¿Qué copias ocultas?', 'Какие копии скрыть?') : L('¿Qué copias quitas?', 'Какие копии убрать?')} onClose={onClose}
+      pie={<><button className="btn" onClick={onClose}>{L('Cancelar', 'Отмена')}</button>
+        <button className={`btn ${ocultar ? 'primario' : 'peligro'}`} disabled={!sel.length} onClick={() => onAplicar(sel)}>{ocultar ? L('Ocultar', 'Скрыть') : L('Quitar', 'Убрать')} ({sel.length})</button></>}>
+      <p className="nota">{L(`«${nombreMejorado(td(nombre), idx.length - 1)}» está formado por ${idx.length} conjuros. Marca los que quieres ${ocultar ? 'ocultar' : 'quitar'} (uno, varios o todos).`, `«${nombreMejorado(td(nombre), idx.length - 1)}» состоит из ${idx.length} заклинаний. Отметь, какие ${ocultar ? 'скрыть' : 'убрать'}.`)}</p>
+      <p className="nota pequena">💡 {L('Por norma general, los que se mantienen son los fijos (📌 / ✨).', 'Как правило, оставляют постоянные (📌 / ✨).')}</p>
+      <ul className="lista-elegir-conjuro">
+        {idx.map((i) => { const c = p.conjuros[i]; if (!c) return null; const ok = puede(i); return (
+          <li key={i} className={sel.includes(i) ? 'sel' : ''}>
+            <button type="button" disabled={!ok} onClick={() => setSel((s) => s.includes(i) ? s.filter((x) => x !== i) : [...s, i])}>
+              <span className="marca">{sel.includes(i) ? '✓' : ''}</span>
+              <span><strong>{donde(c)}</strong><small>{origen(c)}{!ok ? L(' · fijo: solo en modo editar', ' · постоянное: только в режиме правки') : ''}</small></span>
+            </button>
+          </li>
+        ); })}
+      </ul>
+      <p className="nota">{L('Resultado', 'Результат')}: <strong>{resultado}</strong></p>
     </Modal>
   );
 }
