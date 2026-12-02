@@ -11,7 +11,7 @@ const CARAS = ['4', '6', '8', '10', '12', '20', '100'];
 /** Opciones de «Se aplica a» de los bonus de conjuros. «Daño» = cualquier conjuro que haga daño. */
 export const TIPOS_CONJURO = ['Daño', 'Curación', ...TIPOS_DANO.filter((t) => t !== 'Verdadero')];
 export const ESCUELAS = ['Abjuración', 'Adivinación', 'Conjuración', 'Encantamiento', 'Evocación', 'Ilusionismo', 'Nigromancia', 'Transmutación'];
-export const CLASES_MAGIA = ['Bardo', 'Brujo', 'Clérigo', 'Druida', 'Explorador', 'Hechicero', 'Mago', 'Paladín', 'Guerrero', 'Pícaro'];
+export const CLASES_MAGIA = ['Bárbaro', 'Bardo', 'Brujo', 'Clérigo', 'Druida', 'Explorador', 'Guerrero', 'Hechicero', 'Mago', 'Monje', 'Paladín', 'Pícaro', 'Raciales', 'Otros conjuros'];
 
 /** Cada número con su origen (los puestos a mano, en cursiva). */
 export function ListaDesglose({ lineas }: { lineas: LineaDesglose[] }) {
@@ -105,7 +105,7 @@ export function ModalDesglose({ donde, titulo, calcular, onClose, nota, conSigno
                   <p className="nota pequena">{L('Sin marcar nada vale para todos. Si marcas varios del mismo apartado, vale cualquiera (fuego o frío); si marcas de apartados distintos, tiene que cumplir todos (fuego y Brujo).', 'Если ничего не отмечено — на все. Внутри раздела — любое из отмеченных; между разделами — все условия.')}</p>
                   {grupo('tipos', L('Tipo de conjuro', 'Тип заклинания'), TIPOS_CONJURO)}
                   {grupo('escuelas', L('Escuela', 'Школа'), ESCUELAS)}
-                  {grupo('clases', L('Clase', 'Класс'), CLASES_MAGIA)}
+                  {grupo('clases', L('Clase o apartado', 'Класс или раздел'), CLASES_MAGIA)}
                 </>}
               </div>;
             })()}

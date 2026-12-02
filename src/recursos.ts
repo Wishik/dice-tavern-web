@@ -212,6 +212,22 @@ export function recursosSubclase(p: Personaje): Recurso[] {
   });
 }
 
+/** Maná de brujo (columna «Maná» de su tabla a su nivel de brujo): se recupera en descanso corto. */
+export function manaPacto(p: Personaje, clase: Clase | null | undefined): number {
+  const n = nivelEn(p, 'Brujo');
+  if (!n) return 0;
+  const f = datosClase('Brujo', clase)?.tabla.find((r) => r.nivel === n) as Record<string, unknown> | undefined;
+  const v = f ? parseInt(String(f['Maná'] ?? ''), 10) : NaN;
+  return Number.isFinite(v) ? v : 0;
+}
+/** Conjuros fijos con cargas: se recargan solas en el descanso que les toca (y el largo también recarga las de descanso corto). */
+export function recargarConjuros(x: Personaje, desc: 'corto' | 'largo') {
+  for (const c of x.conjuros) {
+    const k = c.fijo?.cargas;
+    if (k && (k.recarga === desc || (desc === 'largo' && k.recarga === 'corto'))) k.usadas = 0;
+  }
+}
+
 /** Dados de golpe que se recuperan con un descanso largo: la mitad del máximo, redondeando abajo (mínimo 1). */
 export const dgRecuperados = (nivel: number) => Math.max(1, Math.floor(nivel / 2));
 
@@ -229,6 +245,7 @@ export function descansoLargo(x: Personaje) {
   x.descansosCortos = 0;
   x.agotamiento = Math.max(0, (x.agotamiento ?? 0) - 1);
   x.muerte = { exitos: 0, fallos: 0 };
+  recargarConjuros(x, 'largo');
   if (x.pg.actual > 0) x.estados = (x.estados ?? []).filter((e) => e !== 'inconsciente' && e !== 'moribundo');
 }
 
@@ -248,6 +265,10 @@ export function descansoCorto(x: Personaje, clase: Clase | null | undefined): st
   x.recursosUsados = usados;
   x.descansosCortos = (x.descansosCortos ?? 0) + 1;
   if (nivelEn(x, 'Explorador') >= 10 && x.agotamiento > 0) { x.agotamiento -= 1; hecho.push('agotamiento'); }
+  // Magia del pacto: el brujo recupera su maná tras un descanso corto.
+  const pacto = manaPacto(x, clase);
+  if (pacto > 0 && x.pm.actual < x.pm.max) { x.pm.actual = Math.min(x.pm.max, x.pm.actual + pacto); hecho.push('pacto'); }
+  recargarConjuros(x, 'corto');
   return hecho;
 }
 
@@ -278,5 +299,8 @@ export function alTirarIniciativa(x: Personaje, clase: Clase | null | undefined)
 export function resumenCorto(p: Personaje, clase: Clase | null | undefined, ru: boolean): string[] {
   const out = recursosPersonaje(p, clase).filter((r) => r.corto).map((r) => `${ru ? r.ru : r.es} (${r.corto === 'todos' ? (ru ? 'все' : 'todos') : '+1'})`);
   if (nivelEn(p, 'Explorador') >= 10) out.push(ru ? 'истощение −1' : 'agotamiento −1');
+  const pacto = manaPacto(p, clase);
+  if (pacto > 0) out.push(ru ? `Магия договора: мана колдуна (+${pacto})` : `Magia del pacto: maná de brujo (+${pacto})`);
+  for (const c of p.conjuros) if (c.fijo?.cargas?.recarga === 'corto') out.push(ru ? `Заряды: ${c.nombre}` : `Cargas de ${c.nombre}`);
   return out;
 }

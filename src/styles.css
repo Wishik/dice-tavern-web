@@ -1049,3 +1049,12 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .etq-fijo { font-weight: 600; color: var(--acento, #8a5a00); }
 .bonos-propios li.con-dados > .filtro-conjuro { grid-row: 4; }
 .filtro-conjuro > .btn.enlace { color: #6b3f12; text-align: left; }
+/* Conjuros fijos: bloqueados por objeto y cargas */
+.lista-conjuros li.conjuro-bloqueado { opacity: .5; }
+.lista-conjuros li.conjuro-bloqueado .conjuro-nombre strong { text-decoration: line-through; text-decoration-thickness: 1px; }
+.aviso-bloqueo { color: #9b2d20 !important; }
+.cargas-fila { font-weight: 600; }
+.cargas-conjuro { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 10px; }
+.opciones-radio { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 12px; }
+.opciones-radio label { display: flex; gap: 8px; align-items: center; }
+.fijo-ver .btn.enlace, .filtro-conjuro > .btn.enlace { color: #6b3f12; }

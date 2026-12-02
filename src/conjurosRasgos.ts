@@ -193,6 +193,7 @@ export function sincronizarConjuros(x: Personaje, razas: Razas | null, todos: Co
     const nombres = c.conjuros ?? (x.eleccionesConjuros?.[c.id] ?? []).slice(0, cantidadEleccion(c.elegir!, x));
     for (const n of nombres) {
       const d = todos.find((s) => igual(s.nombre, n));
+      if (x.conjurosQuitados?.includes(`${c.id}|${d?.nombre ?? n}`)) continue;
       deseados.push({ nombre: d?.nombre ?? n, nivel: d?.nivel ?? SIN_DATOS[n] ?? 1, origen: c.id });
     }
   }

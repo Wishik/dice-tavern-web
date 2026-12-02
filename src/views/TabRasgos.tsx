@@ -14,7 +14,9 @@ import { esDoteDeEstilo, type Eleccion } from '../elecciones';
 import { ModalElegirMejora, ModalMejoraNivel, mejorasPendientes } from './MejoraNivel';
 
 export function TabRasgos() {
-  const { p, upd, razas, clases, dotes, trasfondos, avisos } = useFicha();
+  const { p, upd, razas, clases, dotes, trasfondos, avisos, bloqueado, ajeno } = useFicha();
+  // Solo en modo editar (hoja desbloqueada) se añaden o quitan dotes y rasgos; bloqueada, solo lo que falte por elegir.
+  const editable = !bloqueado && !ajeno;
   // Invocaciones, metamagia, orden, linaje… con su texto.
   // Todo lo elegido en «Por elegir» (menos el equipo inicial): va junto a su rasgo de clase o, si no tiene, a «Elegido».
   const todasElecciones = eleccionesDe(p, clases, buscarRaza(razas, p.raza)).filter((e) => !e.equipo && elegido(p, e.id).some(Boolean));
@@ -89,7 +91,7 @@ export function TabRasgos() {
           })()}
         </ul>
         {pendientesMejora > 0 && <button className="btn primario" onClick={() => setMejoraNivel(true)}><PuntoRojo /> 📈 {L(`Mejora de característica o dote (${pendientesMejora})`, `Увеличение характеристик или черта (${pendientesMejora})`)}</button>}
-        <BotonAnadir aviso={avisos.dotes > 0} onClick={() => setModal('dote')}>Añadir dote</BotonAnadir>
+        {(editable || avisos.dotes > 0) && <BotonAnadir aviso={avisos.dotes > 0} onClick={() => setModal('dote')}>Añadir dote</BotonAnadir>}
         {avisos.dotes > 0 && <p className="nota">{L(`Te ${avisos.dotes > 1 ? `faltan ${avisos.dotes} dotes` : 'falta 1 dote'}`, `Не хватает черт: ${avisos.dotes}`)}{tras ? L(` (de origen por ${tras.nombre}: ${tras.dotes.map(td).join(', ')})`, ` (черта происхождения от «${tras.nombre}»: ${tras.dotes.map(td).join(', ')})`) : ''}{clase ? L('; las «Mejora de característica» de tu clase también cuentan', '; «Увеличение характеристик» класса тоже считается') : ''}.</p>}
       </Seccion>
 
@@ -99,10 +101,10 @@ export function TabRasgos() {
             {raza.rasgosFijos.map((r) => <li key={r.nombre}><button onClick={() => setVer({ titulo: r.nombre, texto: r.texto })}><strong>{td(r.nombre)}</strong><small className="etq-fijo">{L('fijo', 'постоянная')}</small></button></li>)}
             {p.rasgosRaza.map((n) => {
               const r = opciones.find((o) => o.nombre === n);
-              return <li key={n}><button onClick={() => setVer({ titulo: n, texto: r?.texto ?? '', quitar: () => upd((x) => { x.rasgosRaza = x.rasgosRaza.filter((y) => y !== n); }) })}><strong>{n}</strong><small>{L('elegido', 'выбрана')}</small></button></li>;
+              return <li key={n}><button onClick={() => setVer({ titulo: n, texto: r?.texto ?? '', quitar: editable ? () => upd((x) => { x.rasgosRaza = x.rasgosRaza.filter((y) => y !== n); }) : undefined })}><strong>{n}</strong><small>{L('elegido', 'выбрана')}</small></button></li>;
             })}
           </ul>
-          <BotonAnadir aviso={avisos.rasgosRaza > 0} onClick={() => setModal('rasgoRaza')}>{L('Elegir rasgo', 'Выбрать особенность')} ({p.rasgosRaza.length}/{raza.rasgosAElegir})</BotonAnadir>
+          {(editable || avisos.rasgosRaza > 0) && <BotonAnadir aviso={avisos.rasgosRaza > 0} onClick={() => setModal('rasgoRaza')}>{L('Elegir rasgo', 'Выбрать особенность')} ({p.rasgosRaza.length}/{raza.rasgosAElegir})</BotonAnadir>}
         </Seccion>
       )}
 
@@ -131,7 +133,9 @@ export function TabRasgos() {
         <ul className="lista-rasgos">
           {p.rasgos.map((d, i) => <li key={i}><button onClick={() => setEditar({ lista: 'rasgos', i, e: d })}><strong>{td(d.nombre)}</strong><span>{td(d.texto).slice(0, 120)}</span></button></li>)}
         </ul>
-        <BotonAnadir onClick={() => { upd((x) => { x.rasgos.push({ nombre: L('Nuevo rasgo', 'Новая особенность'), texto: '' }); }); setEditar({ lista: 'rasgos', i: p.rasgos.length, e: { nombre: L('Nuevo rasgo', 'Новая особенность'), texto: '' } }); }}>Añadir rasgo</BotonAnadir>
+        {p.rasgos.length === 0 && <p className="vacio">{L('Sin rasgos.', 'Нет особенностей.')}</p>}
+        {editable && <BotonAnadir onClick={() => { upd((x) => { x.rasgos.push({ nombre: L('Nuevo rasgo', 'Новая особенность'), texto: '' }); }); setEditar({ lista: 'rasgos', i: p.rasgos.length, e: { nombre: L('Nuevo rasgo', 'Новая особенность'), texto: '' } }); }}>Añadir rasgo</BotonAnadir>}
+        {!editable && !ajeno && <p className="nota pequena">🔒 {L('Para añadir o quitar dotes y rasgos, desbloquea la hoja con el candado de la lista de personajes (modo editar).', 'Чтобы добавлять или убирать черты и особенности, разблокируй лист замком в списке персонажей.')}</p>}
       </Seccion>
 
       {modal === 'rasgoRaza' && (
@@ -168,7 +172,12 @@ export function TabRasgos() {
           <TextoLargo texto={ver.texto || L('Sin descripción.', 'Нет описания.')} />
         </Modal>
       )}
-      {editar && (
+      {editar && !editable && (
+        <Modal titulo={td(editar.e.nombre)} onClose={() => setEditar(null)}>
+          <TextoLargo texto={editar.e.texto || L('Sin descripción.', 'Нет описания.')} />
+        </Modal>
+      )}
+      {editar && editable && (
         <Modal titulo="Editar" onClose={() => setEditar(null)}
           pie={<>
             <button className="btn peligro" onClick={() => { upd((x) => { x[editar.lista].splice(editar.i, 1); }); setEditar(null); }}>{L('Quitar', 'Убрать')}</button>

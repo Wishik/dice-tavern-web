@@ -84,6 +84,18 @@ export interface EntradaTexto { nombre: string; texto: string; origen?: string; 
 
 export interface NivelClase { clase: string; subclase: string; nivel: number }
 
+export type RecargaCargas = 'corto' | 'largo' | 'manual' | 'turno' | 'asalto';
+export interface ConjuroFijo {
+  /** De dónde viene: 'raza', 'clase' (con `clase`), 'objeto' (con `objeto`) u 'otro'. */
+  origen: 'raza' | 'clase' | 'objeto' | 'otro';
+  clase?: string;
+  /** Dónde se ve: 'clase:<Clase>', 'raza' u 'otros'. */
+  ubicacion: string;
+  /** Sin cargas = usos ilimitados (conjuro normal). */
+  cargas?: { max: number; usadas: number; recarga: RecargaCargas };
+  /** Objeto que lo concede: mientras esté equipado o mientras lo tengas. */
+  objeto?: { id: string; nombre: string; modo: 'equipado' | 'poseido' };
+}
 export interface ConjuroPersonaje {
   nombre: string; nivel: number; preparado?: boolean; notas?: string;
   /** Conjuro adicional (de raza, dote, objeto…): no cuenta para el límite de la clase. */
@@ -97,6 +109,8 @@ export interface ConjuroPersonaje {
   clase?: string;
   /** Conjuro adicional puesto a mano: de qué lista viene (nombre de clase o 'raza'), para agruparlo en «Otros conjuros». */
   lista?: string;
+  /** Conjuro fijo añadido en «Otros conjuros»: de dónde viene, dónde se ve, sus usos y el objeto que lo da. */
+  fijo?: ConjuroFijo;
 }
 
 /** Recurso añadido a mano. `recupera`: con qué descanso vuelve entero (corto, largo o ambos). */
@@ -234,6 +248,8 @@ export interface Personaje {
   rasgos: EntradaTexto[]; // rasgos manuales extra
   dotes: EntradaTexto[];
   conjuros: ConjuroPersonaje[];
+  /** Conjuros fijos de raza/dote/subclase quitados a mano en modo editar («origen|nombre»): no se vuelven a poner solos. */
+  conjurosQuitados?: string[];
   // Equipo e inventario
   equipo: Record<RanuraEquipo, Item | null>;
   mochila: Item[];
