@@ -82,7 +82,7 @@ export function TabCombate() {
     setLanzadas((l) => [...l.filter((x) => x.it.id !== it.id), { it: { ...structuredClone(it), cantidad: 1 }, donde: donde === 'Cinturón' ? 'Mano hábil' : donde, ref: () => null }]);
   };
   const tarjeta = ({ it, donde, ref, extra, natural, cint, lanzada }: ArmaLlevada) => {
-        const { ataque: ataqueArma, mod: modArma, atr, distancia, auto: atrAuto } = bonoArma(p, it);
+        const { ataque: ataqueArma, mod: modArma, atr, distancia } = bonoArma(p, it);
         const municion = usaMunicion(it);
         // La munición está en un contenedor (el del hueco de munición o uno del cinturón, el que elijas); sus mejoras (+1…) cuentan.
         const conts = municion ? contenedoresDeArma(p, it) : [];
@@ -92,7 +92,6 @@ export function TabCombate() {
         const ataqueBase = ataqueArma + (mun ? bonoMagicoArma(mun) + bonoPropioArma(mun, 'ataque') : 0);
         const mod = modArma + (mun ? bonoMagicoArma(mun) + bonoPropioArma(mun, 'dano') : 0);
         const extrasObj = partesDanoObjetos(p, natural ? [mun] : [it, mun]);
-        const elegido = p.atrArmas?.[it.id] ?? {};
         const pots = disponibles.filter((pt) => aplicaArma(pt, it, atr, distancia));
         const act = pots.filter((pt) => activos.has(pt.id));
         const kAt = `atq:${it.id}`, kDa = `dano:${it.id}`;
@@ -137,28 +136,13 @@ export function TabCombate() {
             {torpe && !dosArmas && mod > 0 && <p className="nota pequena">✋ {L('Mano torpe: al daño no se suma tu modificador de característica (salvo con el estilo «Combate con dos armas»).', 'Вторая рука: модификатор характеристики к урону не добавляется (кроме стиля «Бой двумя оружиями»).')}</p>}
             {artes && <p className="nota pequena">🥋 {dado !== dadoArma ? L(`Arma de monje: usa tu dado de artes marciales (${artes}) en vez de ${dadoArma}.`, `Оружие монаха: кость боевых искусств (${artes}) вместо ${dadoArma}.`) : L('Arma de monje: puedes usar FUE o DES.', 'Оружие монаха: можно бить от СИЛ или ЛОВ.')}</p>}
             {lanzada && <button type="button" className="quitar-recurso cerrar-lanzada" title={L('Quitar', 'Убрать')} onClick={() => setLanzadas((l) => l.filter((x) => x.it.id !== it.id))}>✕</button>}
-            {arrojadiza && !enCint && !lanzada && <div className="segmentado modo-arrojar">
-              <button type="button" className={!arrojando ? 'activo' : ''} onClick={() => upd((x) => { x.arrojar = (x.arrojar ?? []).filter((id) => id !== it.id); })}>⚔️ {L('Atacar', 'Атаковать')}</button>
-              <button type="button" className={arrojando ? 'activo' : ''} onClick={() => upd((x) => { x.arrojar = [...(x.arrojar ?? []).filter((id) => id !== it.id), it.id]; })}>🎯 {L('Arrojar', 'Метнуть')}</button>
-            </div>}
-            {!lanzada && <div className="atr-arma">
-              {(['ataque', 'dano'] as const).map((k) => (
-                <label key={k}>{k === 'ataque' ? L('Ataque con', 'Атака от') : L('Daño con', 'Урон от')}
-                  <select className="campo" value={elegido[k] ?? ''} onChange={(e) => upd((x) => {
-                    const v = e.target.value as Atributo | '';
-                    const actual = { ...(x.atrArmas?.[it.id] ?? {}) };
-                    if (v) actual[k] = v; else delete actual[k];
-                    x.atrArmas = { ...(x.atrArmas ?? {}), [it.id]: actual };
-                  })}>
-                    <option value="">{L('Auto', 'Авто')} ({T(RU_ATRIBUTOS, atrAuto)})</option>
-                    {ATRIBUTOS.map((a) => <option key={a} value={a}>{T(RU_ATRIBUTOS, a)}</option>)}
-                  </select>
-                </label>
-              ))}
-            </div>}
             <div className="tiradas-arma">
               {!lanzada && <div className="tirada-arma">
-                <span className="tirada-nombre">{arrojando ? `🎯 ${L('Arrojar', 'Метнуть')}` : `🎲 ${L('Ataque', 'Атака')}`}</span>
+                {arrojadiza && !enCint
+                  ? <button type="button" className={`tirada-nombre interruptor-ataque ${arrojando ? 'arrojar' : ''}`} title={L('Toca para cambiar entre atacar y arrojar', 'Нажми, чтобы переключить атаку и бросок')} onClick={() => upd((x) => { const l = (x.arrojar ?? []).filter((id) => id !== it.id); x.arrojar = arrojando ? l : [...l, it.id]; })}>
+                      <span className={!arrojando ? 'on' : ''}>⚔️ {L('Atacar', 'Атака')}</span><span className={arrojando ? 'on' : ''}>🎯 {L('Arrojar', 'Бросок')}</span>
+                    </button>
+                  : <span className="tirada-nombre">{arrojando ? `🎯 ${L('Arrojar', 'Метнуть')}` : `🎲 ${L('Ataque', 'Атака')}`}</span>}
                 <button type="button" className={`bonus-mano ${bonosManoEn(p, kAt).length ? 'con' : ''} ${colorMano(kAt, '_')}`} title={L('Bonus temporales al ataque', 'Временные бонусы к атаке')} onClick={() => setBonoArmaAbierto({ donde: kAt, titulo: `${L('Ataque', 'Атака')} · ${natural ? it.nombre : td(it.nombre)}`, base: ataqueBase + bonoAt(act), texto: (x) => String(textoMod(conDados(ataqueBase + bonoAt(act) + manoNum(x, kAt), [...dadosAt.slice(0, dadosAt.length - manoDados(p, kAt).length), ...manoDados(x, kAt)]))) })}>{textoBono(kAt)}</button>
                 <button className={`lt-valor ${colorMano(kAt, 'ataque')}`} onClick={() => {
                   if (arrojando) {
@@ -232,7 +216,7 @@ export function TabCombate() {
             </li>
           ))}
         </ul>}
-        {llevadas.length > 0 && <p className="nota pequena">{L('Ataque = competencia + FUE (DES si es a distancia; la mejor si es sutil), o la característica que elijas en «Ataque con». Daño = dado del arma + el modificador de «Daño con». Cada disparo saca 1 de munición del contenedor elegido; si es recuperable (flechas, virotes, dardos) tiene entre un 10 y un 50 % (al azar) de caer al suelo para recogerla; si no, se destruye. Las arrojadizas tienen «Atacar / Arrojar»: al arrojarlas van al suelo.', 'Атака = бонус мастерства + СИЛ (ЛОВ для дальнобойного; лучшая для фехтовального) или характеристика, выбранная в «Атака от». Урон = кость оружия + модификатор из «Урон от». Каждый выстрел берёт 1 боеприпас из выбранного контейнера; подбираемые (стрелы, болты, дротики) с шансом 10–50 % падают на пол, остальные уничтожаются. У метательного оружия есть «Атаковать / Метнуть»: брошенное падает на пол.')}</p>}
+        {llevadas.length > 0 && <p className="nota pequena">{L('Ataque = competencia + FUE (DES si es a distancia; la mejor si es sutil), o la característica que elijas en el arma (Inventario → el arma → «Ataque con»). Daño = dado del arma + el modificador de «Daño con». Cada disparo saca 1 de munición del contenedor elegido; si es recuperable (flechas, virotes, dardos) tiene entre un 10 y un 50 % (al azar) de caer al suelo para recogerla; si no, se destruye. En las arrojadizas, toca «Atacar / Arrojar» para cambiar: al arrojarlas van al suelo.', 'Атака = бонус мастерства + СИЛ (ЛОВ для дальнобойного; лучшая для фехтовального) или характеристика, выбранная в «Атака от». Урон = кость оружия + модификатор из «Урон от». Каждый выстрел берёт 1 боеприпас из выбранного контейнера; подбираемые (стрелы, болты, дротики) с шансом 10–50 % падают на пол, остальные уничтожаются. У метательного оружия есть «Атаковать / Метнуть»: брошенное падает на пол.')}</p>}
       </Seccion>
       {armasCinturon.length > 0 && <Seccion titulo="Armas en el cinturón">
         <ul className="lista-ataques">

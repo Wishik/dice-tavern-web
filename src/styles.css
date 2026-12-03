@@ -1079,3 +1079,6 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .lista-ataques > li { position: relative; }
 .modo-arrojar { margin: 6px 0; max-width: 320px; }
 .cerrar-lanzada { position: absolute; top: 6px; right: 6px; }
+.interruptor-ataque { display: inline-flex; gap: 0; padding: 2px; border: 1px solid #a3865a; border-radius: 10px; background: rgba(0,0,0,.06); font: inherit; color: inherit; cursor: pointer; }
+.interruptor-ataque span { padding: 4px 8px; border-radius: 8px; opacity: .55; white-space: nowrap; }
+.interruptor-ataque span.on { background: var(--oro); color: #2a1a0b; opacity: 1; }

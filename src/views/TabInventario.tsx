@@ -5,9 +5,10 @@ import { cargarObjetos, type ObjetoBase } from '../data';
 import {
   HABILIDADES, capacidadCinturon, MAX_MONEDAS, MAX_MUNICION, MOCHILA_BASE, MOCHILA_MAX, NOMBRE_MONEDA, TRAMOS_SOBRECARGA, UMBRALES_FUERZA, VALOR_PC,
   bolsaMonedas, cabeEnMochila, espaciosNuevosMochila, maxEn, maxPila, meterEnMochila, car, convertir, embolsarExceso, espaciosItem, espaciosLibresMochila, espaciosPorFuerza, espaciosUsados, estadoCarga, leerPrecio, uid, usaMunicion,
+  bonoArma,
 } from '../rules';
-import { CATEGORIAS_ITEM, MONEDAS, RANURAS_EQUIPO, TIPO_RANURA, cabeEnRanura, type Item, type Moneda, type Personaje, type RanuraEquipo } from '../types';
-import { L, T, idioma, RU_MONEDAS } from '../i18n';
+import { CATEGORIAS_ITEM, MONEDAS, RANURAS_EQUIPO, TIPO_RANURA, cabeEnRanura, ATRIBUTOS, type Atributo, type Item, type Moneda, type Personaje, type RanuraEquipo } from '../types';
+import { L, T, idioma, RU_MONEDAS, RU_ATRIBUTOS } from '../i18n';
 import { tr } from '../ru';
 import { td } from '../datosRu';
 import { nombreBotin, useBotin } from '../botin';
@@ -360,6 +361,7 @@ export function ModalItem({ lugar, onClose, equiparYa }: { lugar: Lugar; onClose
         })} />}</Etiqueta>
         {!it.bolsa && <SelectorTipo it={it} fija={lugar.zona === 'equipo' && !!TIPO_RANURA[lugar.r]} set={(n) => set((y) => { Object.assign(y, n); })} />}
       </div>
+      {it.tipo === 'arma' && <AtributosArma it={it} />}
       {it.tipo === 'municion' && <SelectorRecuperable it={it} set={(f) => set((y) => { f(y); y.propio = true; })} />}
       {lugar.zona === 'equipo' && TIPO_RANURA[lugar.r] && <p className="nota pequena">{L('Para cambiarle la categoría, quítatelo primero del equipo.', 'Чтобы сменить категорию, сначала сними предмет.')}</p>}
       {editar ? <>
@@ -415,6 +417,30 @@ export function ModalItem({ lugar, onClose, equiparYa }: { lugar: Lugar; onClose
       })()}
       {dejar && <ModalDejar it={it} sacar={sacarDe(lugar)} onClose={() => { setDejar(false); onClose(); }} />}
     </Modal>
+  );
+}
+
+/** Con qué característica ataca y hace daño el arma (Auto = la que toca por reglas). No se cambia a menudo: va aquí y no en Combate. */
+function AtributosArma({ it }: { it: Item }) {
+  const { p, upd } = useFicha();
+  const { auto } = bonoArma(p, it);
+  const elegido = p.atrArmas?.[it.id] ?? {};
+  return (
+    <div className="atr-arma">
+      {(['ataque', 'dano'] as const).map((k) => (
+        <label key={k}>{k === 'ataque' ? L('Ataque con', 'Атака от') : L('Daño con', 'Урон от')}
+          <select className="campo" value={elegido[k] ?? ''} onChange={(e) => upd((x) => {
+            const v = e.target.value as Atributo | '';
+            const actual = { ...(x.atrArmas?.[it.id] ?? {}) };
+            if (v) actual[k] = v; else delete actual[k];
+            x.atrArmas = { ...(x.atrArmas ?? {}), [it.id]: actual };
+          })}>
+            <option value="">{L('Auto', 'Авто')} ({T(RU_ATRIBUTOS, auto)})</option>
+            {ATRIBUTOS.map((a) => <option key={a} value={a}>{T(RU_ATRIBUTOS, a)}</option>)}
+          </select>
+        </label>
+      ))}
+    </div>
   );
 }
 
