@@ -10,7 +10,7 @@ import { borrarAlijo, cambiarAlijo, cambiarItems, cargarAlijos, crearAlijo, junt
 import { nombreBotin } from '../botin';
 import { esBiblioteca } from '../bibliotecaObjetos';
 import type { Item, Personaje } from '../types';
-import { avisoDosManos, cabe, poner } from './TabInventario';
+import { cabe, poner } from './TabInventario';
 import { RANURAS_EQUIPO, cabeEnRanura, type RanuraEquipo } from '../types';
 import { capacidadCinturon } from '../rules';
 import { Etiqueta, Numero } from '../ui';
@@ -230,7 +230,6 @@ function ModalCoger({ it, sacar, onClose }: { it: Item; sacar: (n: number) => Pr
     try {
       if (!(await sacar(cuantas))) { onClose(); return; }
       upd((x) => poner(x, pieza, d));
-      if (d.zona === 'equipo') avisoDosManos(p, pieza, d);
       onClose();
     } catch (e) { alert((e as Error).message); }
   };

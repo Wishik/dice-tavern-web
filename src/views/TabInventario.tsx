@@ -88,30 +88,23 @@ function moverParte(p: Personaje, upd: (f: (x: Personaje) => void) => void, it: 
   const todo = parte >= it.cantidad;
   if (!(d.zona === 'cinturon' && it.tipo === 'municion' && municionQueCabeCinturon(p, it) > 0) && !cabe(p, { ...it, cantidad: parte }, d, todo ? desde : undefined)) return false;
   upd((x) => { const y = sacarDe(desde)(x, parte); if (y) poner(x, y, d); });
-  avisoDosManos(p, it, d, desde);
   return true;
 }
-/** Recordatorio (nunca bloquea) al poner en una mano un arma a dos manos o versátil. */
-export function avisoDosManos(p: Personaje, it: Item, d: Destino, desde?: Lugar) {
-  if (d.zona !== 'equipo' || (d.r !== 'manoHabil' && d.r !== 'manoTorpe')) return;
-  // Solo si la otra mano lleva algo (si viene de la otra mano, en ella queda lo que había en esta).
-  const otra = d.r === 'manoHabil' ? 'manoTorpe' : 'manoHabil';
-  const queda = desde?.zona === 'equipo' && desde.r === otra ? p.equipo[d.r] : p.equipo[otra];
-  if (!queda) return;
-  const props = `${it.detalles?.['Propiedades'] ?? ''} ${it.detalles?.['Propiedad'] ?? ''}`;
-  if (!/dos manos|vers[aá]til|двуруч|универсальн/i.test(props)) return;
-  setTimeout(() => alert(L('Recuerda que también debes quitar el objeto de la otra mano.', 'Не забудь убрать предмет из другой руки.')), 0);
-}
-/** Al poner algo en una mano: si en la otra mano hay un objeto a dos manos, pregunta antes (si está en la misma, se sustituye sin preguntar). false = cancelado. */
-export function confirmarDosManos(p: Personaje, d: Destino, desde?: Lugar): boolean {
+const deDosManos = (x: Item | null | undefined) => !!x && /dos manos|двуруч/i.test(`${x.detalles?.['Propiedades'] ?? ''} ${x.detalles?.['Propiedad'] ?? ''}`);
+const versatil = (x: Item | null | undefined) => !!x && /vers[aá]til|универсальн/i.test(`${x.detalles?.['Propiedades'] ?? ''} ${x.detalles?.['Propiedad'] ?? ''}`);
+/**
+ * Al poner algo en una mano, pregunta antes (Sí / No; con No no se equipa):
+ * - si en la otra mano hay un arma a dos manos (si está en la misma, se sustituye sin preguntar);
+ * - si lo que equipas es a dos manos o versátil y ya llevas algo en la otra mano.
+ */
+export function confirmarDosManos(p: Personaje, d: Destino, desde?: Lugar, it?: Item): boolean {
   if (d.zona !== 'equipo' || (d.r !== 'manoHabil' && d.r !== 'manoTorpe')) return true;
-  const deDosManos = (x: Item | null | undefined) => !!x && /dos manos|двуруч/i.test(`${x.detalles?.['Propiedades'] ?? ''} ${x.detalles?.['Propiedad'] ?? ''}`);
-  // Si lo que mueves es el propio objeto a dos manos (de una mano a la otra), no cuenta.
-  // Si el arma a dos manos está en la mano donde equipas, la sustituyes: no hace falta preguntar. Solo cuenta la otra mano.
   const otra = d.r === 'manoHabil' ? 'manoTorpe' : 'manoHabil';
-  const enManos = desde?.zona === 'equipo' && desde.r === otra ? [] : [p.equipo[otra]].filter(deDosManos);
-  if (!enManos.length) return true;
-  return confirm(L(`Llevas «${enManos[0]!.nombre}», que es a dos manos. ¿Seguro que quieres equipar este objeto?`, `У тебя «${enManos[0]!.nombre}» — двуручное. Точно надеть этот предмет?`));
+  // Si viene de la otra mano, en ella queda lo que había en esta.
+  const queda = desde?.zona === 'equipo' && desde.r === otra ? p.equipo[d.r] : p.equipo[otra];
+  if (queda && deDosManos(queda)) return confirm(L(`Llevas «${queda.nombre}», que es a dos manos, en la otra mano. ¿Seguro que quieres equipar este objeto?`, `В другой руке «${queda.nombre}» — двуручное. Точно надеть этот предмет?`));
+  if (queda && it && (deDosManos(it) || versatil(it))) return confirm(L(`«${it.nombre}» es ${deDosManos(it) ? 'a dos manos' : 'versátil'} y ya tienes «${queda.nombre}» equipado en la otra mano. ¿Seguro que quieres equiparlo?`, `«${it.nombre}» — ${deDosManos(it) ? 'двуручное' : 'универсальное'}, а в другой руке уже «${queda.nombre}». Точно надеть?`));
+  return true;
 }
 const mochilaLlena = () => L(`La mochila está llena: como máximo ${MOCHILA_MAX} espacios. Saca, vende o tira algo antes.`, `Рюкзак полон: максимум ${MOCHILA_MAX} ячеек. Сначала вынь, продай или выброси что-нибудь.`);
 /** ¿Se puede hacer el movimiento sin pasar de 22 espacios en la mochila? Si no, avisa. */
@@ -120,7 +113,7 @@ export function cabe(p: Personaje, it: Item, d: Destino, desde?: Lugar): boolean
     alert(L(`En «${nombreRanura(d.r)}» solo puedes equipar objetos de esa categoría.`, `В слот «${nombreRanura(d.r)}» можно надеть только предметы этой категории.`));
     return false;
   }
-  if (!confirmarDosManos(p, d, desde)) return false;
+  if (!confirmarDosManos(p, d, desde, it)) return false;
   if (d.zona === 'cinturon' && desde?.zona !== 'cinturon') {
     const cap = capacidadCinturon(p);
     if (!cap) { alert(sinCinturon()); return false; }
@@ -317,11 +310,10 @@ export function ModalItem({ lugar, onClose, equiparYa, soloEquipar }: { lugar: L
     const pieza = { ...it, cantidad: n };
     if (d.zona === 'equipo') {
       if (!cabeEnRanura(d.r, it.tipo)) { alert(L(`En «${nombreRanura(d.r)}» solo puedes equipar objetos de esa categoría.`, `В слот «${nombreRanura(d.r)}» можно надеть только предметы этой категории.`)); return; }
-      if (!confirmarDosManos(p, d, lugar)) return;
+      if (!confirmarDosManos(p, d, lugar, it)) return;
       let fue: string = '';
       upd((x) => { const y = sacarDe(lugar)(x, n); if (!y) return; const prev = x.equipo[d.r]; x.equipo[d.r] = y; if (prev && devolver(x, prev, lugar) === 'suelo') fue = prev.nombre; });
       if (fue) avisoSuelo(fue);
-      avisoDosManos(p, it, d, lugar);
       onClose(); return;
     }
     if (d.zona === 'cinturon') {
