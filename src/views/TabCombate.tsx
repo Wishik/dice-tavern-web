@@ -244,7 +244,6 @@ export function TabCombate() {
           ))}
         </ul>
       </Seccion>}
-      <SeccionAlijos soloSuelo />
       {equiparCint !== null && <ModalItem lugar={{ zona: 'cinturon', i: equiparCint }} soloEquipar onClose={() => setEquiparCint(null)} />}
 
       {rellenar && <ModalRellenar contId={rellenar} onClose={() => setRellenar(null)} />}
@@ -286,6 +285,7 @@ export function TabCombate() {
         <p className="nota">{L('Para ataques que no son de un arma que llevas (mordisco, arma improvisada…): pon tu bonificador y el dado de daño.', 'Для атак не тем оружием, что при тебе (укус, импровизированное оружие…): укажи бонус и кость урона.')}</p>
       </Seccion>
 
+      <SeccionAlijos soloSuelo />
     </div>
   );
 }

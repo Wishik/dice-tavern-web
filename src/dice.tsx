@@ -93,9 +93,9 @@ export function DiceProvider({ children }: { children: ReactNode }) {
             {pendiente.avisos.map((a, i) => <p key={i} className="aviso-tirada">⚠️ {a}</p>)}
             <div className="fila-botones">
               {(['desventaja', 'normal', 'ventaja'] as Modo[]).map((m) => (
-                <button key={m} className={`${m === 'normal' ? 'btn primario' : 'btn'}${m !== 'normal' && pendiente.avisos.some((a) => (m === 'ventaja' ? /^(ventaja|преимущество)/i : /^(desventaja|помеха)/i).test(a)) ? ' sugerido' : ''}`}
+                <button key={m} className={`btn modo-${m}${m === 'normal' ? ' primario' : ''}${m !== 'normal' && pendiente.avisos.some((a) => (m === 'ventaja' ? /^(ventaja|преимущество)/i : /^(desventaja|помеха)/i).test(a)) ? ' sugerido' : ''}`}
                   onClick={() => { const t = tirar(pendiente.etiqueta, `1d20${typeof pendiente.mod === 'number' ? conSigno(pendiente.mod) : pendiente.mod}`, m, pendiente.tipo); if (t) pendiente.alTirar?.(t.total); setPendiente(null); }}>
-                  {m === 'normal' ? L('Tirar', 'Бросить') : m === 'ventaja' ? L('Ventaja', 'Преимущество') : L('Desventaja', 'Помеха')}
+                  {m === 'normal' ? L('Normal', 'Обычно') : m === 'ventaja' ? L('Ventaja', 'Преимущество') : L('Desventaja', 'Помеха')}
                 </button>
               ))}
             </div>
@@ -164,7 +164,7 @@ export function PanelDados() {
         </div>
         <div className="segmentado">
           {(['desventaja', 'normal', 'ventaja'] as Modo[]).map((m) => (
-            <button key={m} className={modo === m ? 'activo' : ''} onClick={() => setModo(m)}>{m === 'normal' ? L('Normal', 'Обычно') : m === 'ventaja' ? L('Ventaja', 'Преимущество') : L('Desventaja', 'Помеха')}</button>
+            <button key={m} className={`modo-${m}${modo === m ? ' activo' : ''}`} onClick={() => setModo(m)}>{m === 'normal' ? L('Normal', 'Обычно') : m === 'ventaja' ? L('Ventaja', 'Преимущество') : L('Desventaja', 'Помеха')}</button>
           ))}
         </div>
         <p className="nota pequena">{L('Ventaja y desventaja se aplican a 1d20.', 'Преимущество и помеха действуют на 1d20.')}</p>

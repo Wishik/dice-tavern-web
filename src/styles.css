@@ -1107,3 +1107,12 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .campo-bono .campo.caras-bono { width: 64px; flex: none; text-align: center; padding-left: 6px; padding-right: 20px; }
 .campo-bono .letra-d { font-weight: 700; font-size: 17px; color: var(--tinta-suave); }
 .editor-bonos .fila-bono .campo-bono .campo { flex: none; }
+/* Desventaja (rojo óxido) · Normal (oro) · Ventaja (verde) */
+.btn.modo-desventaja { background: linear-gradient(#a8452c, #7a2a17); border-color: #4e190c; color: #fde6d8; font-weight: 700; }
+.btn.modo-ventaja { background: linear-gradient(#5a9a4c, #3a6e30); border-color: #23461d; color: #eaf7e2; font-weight: 700; }
+.segmentado button.modo-desventaja { color: #8a3220; }
+.segmentado button.modo-ventaja { color: #2f6a27; }
+.segmentado button.modo-desventaja.activo { background: #8f3a22; color: #fde6d8; }
+.segmentado button.modo-ventaja.activo { background: #3f7d3a; color: #eaf7e2; }
+.elegir-modo .fila-botones { flex-wrap: nowrap; gap: 6px; }
+.elegir-modo .fila-botones .btn { flex: 1 1 0; min-width: 0; padding-left: 4px; padding-right: 4px; font-size: 13px; }
