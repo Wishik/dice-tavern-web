@@ -5,7 +5,9 @@ import { cargarRu } from './datosRu';
 import { DiceProvider, PanelDados, DadoIcono } from './dice';
 import { Ficha } from './views/Ficha';
 import { Modal } from './ui';
-import { borrarPartida, misPartidas, type Partida } from './partidas';
+import { borrarPartida, misPartidas, partidasDeMisPersonajes, type Partida } from './partidas';
+import { fijarPartidaActiva } from './alijos';
+import { Conocimientos } from './views/Conocimientos';
 import { ModalCrearPartida, ModalUnirse, PantallaPartida } from './views/Partida';
 import { guardarCriaturaDeUrl, hayCriaturaRecibida } from './views/CriaturasPropias';
 import { L, RU_CLASES, RU_RAZAS, T, cambiarIdioma, useIdioma, trClases } from './i18n';
@@ -54,6 +56,8 @@ export default function App() {
     backend.listar().then((l) => setAjeno(!l.some((r) => r.id === abierto))).catch(() => setAjeno(false));
   }, [abierto, usuario?.id]);
 
+  // Un personaje puede jugar en varias partidas: su suelo y alijos son los de la partida desde la que se abre.
+  fijarPartidaActiva(partida);
   if (usuario === undefined) return <div className="cargando">{L('Cargando la taberna…', 'Открываем таверну…')}</div>;
   return (
     <DiceProvider key={idioma + (ruListo ? '1' : '0')}>
@@ -202,9 +206,16 @@ function Lista({ usuario, onUsuario, onAbrir, onPartida, onSalir }: { usuario: U
   const [crearP, setCrearP] = useState(false);
   // Enlace de invitación: ?unirse=CÓDIGO abre directamente la ventana para entrar.
   const [unirseCod, setUnirseCod] = useState<string | null>(codigoInvitacion);
+  const [enPartidas, setEnPartidas] = useState<Record<string, string[]>>({});
   useEffect(() => {
-    if (backend.modo === 'nube') misPartidas().then(setPartidas).catch((e) => setErrPartidas(e.message));
+    if (backend.modo === 'nube') {
+      misPartidas().then(setPartidas).catch((e) => setErrPartidas(e.message));
+      partidasDeMisPersonajes().then(setEnPartidas).catch(() => {});
+    }
   }, []);
+  // Menú superior: Personajes · Campañas · Conocimientos (se recuerda en este dispositivo).
+  const [pestana, setPestanaE] = useState<'personajes' | 'campanas' | 'conocimientos'>(() => { try { const v = localStorage.getItem('dicetavern.inicio'); return v === 'campanas' || v === 'conocimientos' ? v : 'personajes'; } catch { return 'personajes'; } });
+  const setPestana = (v: typeof pestana) => { setPestanaE(v); try { localStorage.setItem('dicetavern.inicio', v); } catch { /* sin almacenamiento */ } };
   const cerrarUnirse = () => { codigoInvitacion = null; setUnirseCod(null); };
   const [lista, setLista] = useState<Resumen[] | null>(null);
   const [error, setError] = useState('');
@@ -247,9 +258,15 @@ function Lista({ usuario, onUsuario, onAbrir, onPartida, onSalir }: { usuario: U
           {backend.modo === 'nube' && <button className="btn enlace" onClick={onSalir}>{L('Salir', 'Выйти')}</button>}
         </div>
       </header>
+      <nav className="menu-inicio" aria-label={L('Secciones', 'Разделы')}>
+        <button className={pestana === 'personajes' ? 'activo' : ''} onClick={() => setPestana('personajes')}>🧙 {L('Personajes', 'Персонажи')}</button>
+        <button className={pestana === 'campanas' ? 'activo' : ''} onClick={() => setPestana('campanas')}>👑 {L('Campañas', 'Кампании')}</button>
+        <button className={pestana === 'conocimientos' ? 'activo' : ''} onClick={() => setPestana('conocimientos')}>📚 {L('Conocimientos', 'Знания')}</button>
+      </nav>
       <main className="contenido">
         {hayCriaturaRecibida() && <p className="aviso-local">📥 {L('Has recibido una criatura. Abre una partida en la que seas máster: te saldrá arriba del combate para añadirla.', 'Тебе передали существо. Открой партию, где ты мастер: предложение добавить его появится над боем.')}</p>}
-        {backend.modo === 'local' && <p className="aviso-local">{L('Modo local: los personajes se guardan solo en este navegador.', 'Локальный режим: персонажи хранятся только в этом браузере.')}</p>}
+        {backend.modo === 'local' && pestana === 'personajes' && <p className="aviso-local">{L('Modo local: los personajes se guardan solo en este navegador.', 'Локальный режим: персонажи хранятся только в этом браузере.')}</p>}
+        {pestana === 'personajes' && <>
         <h2 className="titulo-seccion">{L('Tus personajes', 'Твои персонажи')}</h2>
         {error && <p className="error">{error}</p>}
         {!lista && !error && <p className="vacio">{L('Cargando…', 'Загрузка…')}</p>}
@@ -258,7 +275,10 @@ function Lista({ usuario, onUsuario, onAbrir, onPartida, onSalir }: { usuario: U
             <div key={r.id} className="tarjeta-personaje miembro">
               <button className="miembro-cuerpo" onClick={() => onAbrir(r.id)}>
                 <div className="retrato">{r.foto ? <img src={r.foto} alt="" /> : <span>{(r.nombre || '?')[0]}</span>}</div>
-                <div className="tp-texto"><strong>{r.nombre || L('Sin nombre', 'Без имени')}</strong><span>{[T(RU_RAZAS, r.raza), trClases(r.clase)].filter(Boolean).join(' · ') || L('Sin raza ni clase', 'Без расы и класса')}</span><span className="nivel">{L('Nivel', 'Уровень')} {r.nivel}</span></div>
+                <div className="tp-texto"><strong>{r.nombre || L('Sin nombre', 'Без имени')}</strong><span>{[T(RU_RAZAS, r.raza), trClases(r.clase)].filter(Boolean).join(' · ') || L('Sin raza ni clase', 'Без расы и класса')}</span><span className="nivel">{L('Nivel', 'Уровень')} {r.nivel}</span>
+                  {backend.modo === 'nube' && <span className="en-campanas">{(enPartidas[r.id] ?? []).length
+                    ? <>🎲 {L('Activo en', 'Играет в')}: {(enPartidas[r.id] ?? []).map((g) => partidas?.find((x) => x.id === g)?.nombre ?? '…').join(', ')}</>
+                    : <span className="nota">{L('En ninguna campaña', 'Ни в одной кампании')}</span>}</span>}</div>
               </button>
               <div className="acciones-tarjeta">
                 <button className="btn-icono candado" aria-label={r.bloqueado ? L('Bloqueado', 'Заблокирован') : L('Editable', 'Можно править')} title={r.bloqueado ? L('Desbloquear para editar raza, clase, características…', 'Разблокировать правку расы, класса, характеристик…') : L('Terminar la creación y bloquear raza, clase, características…', 'Закончить создание и заблокировать расу, класс, характеристики…')} onClick={() => alternarBloqueo(r)}><IconoCandado cerrado={!!r.bloqueado} /></button>
@@ -268,8 +288,11 @@ function Lista({ usuario, onUsuario, onAbrir, onPartida, onSalir }: { usuario: U
           ))}
           <button type="button" className="tarjeta-personaje nuevo" onClick={crear} disabled={creando}><span className="mas-grande">+</span><span>{creando ? L('Creando…', 'Создаём…') : L('Nuevo personaje', 'Новый персонаж')}</span></button>
         </div>
+        </>}
 
-        <h2 className="titulo-seccion espacio-arriba">{L('Partidas', 'Партии')}</h2>
+        {pestana === 'campanas' && <>
+        <h2 className="titulo-seccion">{L('Campañas', 'Кампании')}</h2>
+        <p className="nota pequena">{L('Las campañas en las que participas, como máster o como jugador.', 'Кампании, в которых ты участвуешь — мастером или игроком.')}</p>
         {backend.modo === 'local' ? <p className="nota">{L('Para jugar en partida con amigos necesitas una cuenta.', 'Чтобы играть с друзьями в партии, нужен аккаунт.')}</p> : <>
           {errPartidas && <p className="error">{errPartidas}</p>}
           <div className="rejilla-personajes">
@@ -291,9 +314,15 @@ function Lista({ usuario, onUsuario, onAbrir, onPartida, onSalir }: { usuario: U
             ))}
           </div>
           <div className="fila-botones espacio-arriba">
-            <button className="btn primario" onClick={() => setCrearP(true)}>👑 {L('Crear partida', 'Создать партию')}</button>
-            <button className="btn" onClick={() => setUnirseCod('')}>🔑 {L('Unirse a una partida', 'Войти в партию')}</button>
+            <button className="btn primario" onClick={() => setCrearP(true)}>👑 {L('Crear campaña', 'Создать кампанию')}</button>
+            <button className="btn" onClick={() => setUnirseCod('')}>🔑 {L('Unirse a una campaña', 'Войти в кампанию')}</button>
           </div>
+        </>}
+        </>}
+
+        {pestana === 'conocimientos' && <>
+          <h2 className="titulo-seccion">{L('Conocimientos', 'Знания')}</h2>
+          <Conocimientos />
         </>}
       </main>
       <button className="fab" onClick={() => setDados(true)} aria-label={L('Dados', 'Кубики')}><DadoIcono caras={20} size={40} /></button>

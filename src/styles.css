@@ -1116,3 +1116,25 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .segmentado button.modo-ventaja.activo { background: #3f7d3a; color: #eaf7e2; }
 .elegir-modo .fila-botones { flex-wrap: nowrap; gap: 6px; }
 .elegir-modo .fila-botones .btn { flex: 1 1 0; min-width: 0; padding-left: 4px; padding-right: 4px; font-size: 13px; }
+/* Inicio: menú superior Personajes · Campañas · Conocimientos */
+.menu-inicio { display: flex; gap: 4px; padding: 6px 10px; background: var(--madera); border-bottom: 1px solid var(--madera-borde); }
+.menu-inicio button { flex: 1; border: none; background: none; color: var(--pergamino); opacity: .75; padding: 10px 4px; border-radius: 10px; font-family: var(--fuente-titulo); font-size: 13px; white-space: nowrap; }
+.menu-inicio button.activo { background: var(--oro); color: #2a1a0b; opacity: 1; font-weight: 700; }
+.tp-texto .en-campanas { font-size: 13px; color: var(--verde); font-weight: 600; }
+.tp-texto .en-campanas .nota { color: var(--tinta-suave); font-weight: 400; }
+/* Conocimientos */
+.conocimientos .etiqueta { margin-bottom: 10px; }
+.con-portada { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+.con-portada .btn { justify-content: flex-start; gap: 8px; }
+.con-buscar { width: 100%; margin-bottom: 6px; }
+.con-lista { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-direction: column; gap: 6px; }
+.con-lista li { background: var(--pergamino); border: 1px solid #c9ad7a; border-radius: 10px; color: var(--tinta); }
+.con-titulo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; width: 100%; text-align: left; background: none; border: none; padding: 10px 12px; color: inherit; font: inherit; }
+.con-titulo strong { font-size: 16px; }
+.con-titulo small { color: var(--tinta-suave); flex-basis: 100%; padding-left: 20px; }
+.con-cuerpo { padding: 0 12px 12px; border-top: 1px dashed #c9ad7a; }
+.con-cuerpo .imagen-raza { display: block; max-width: 100%; max-height: 300px; margin: 10px auto 0; border-radius: 10px; }
+.con-rasgo h4, .con-sub { margin: 12px 0 4px; font-family: var(--fuente-titulo); font-size: 14px; }
+.con-tabla { list-style: none; padding: 0; margin: 0; font-size: 14px; }
+.con-tabla li { padding: 3px 0; border-bottom: 1px dotted #d6c09a; }
+.con-tabla b { display: inline-block; min-width: 24px; }

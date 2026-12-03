@@ -17,11 +17,15 @@ function err(m: string): Error {
 export async function yo() { const { data } = await sb().auth.getSession(); return data.session?.user.id ?? ''; }
 
 /** Partida en la que juega este personaje (la más reciente), o null. */
+/** Partida desde la que se ha abierto la ficha (un personaje puede jugar en varias): su suelo y alijos son los que se usan. */
+let partidaActiva: string | null = null;
+export function fijarPartidaActiva(id: string | null) { if (partidaActiva !== id) { partidaActiva = id; partidaCache = null; } }
 export async function partidaDe(pj: string): Promise<string | null> {
   if (!supabase) return null;
-  const { data, error } = await supabase.from('miembros').select('partida, unido').eq('personaje', pj).order('unido', { ascending: false }).limit(1);
+  const { data, error } = await supabase.from('miembros').select('partida, unido').eq('personaje', pj).order('unido', { ascending: false });
   if (error) return null;
-  return (data?.[0] as { partida: string } | undefined)?.partida ?? null;
+  const l = ((data ?? []) as { partida: string }[]).map((x) => x.partida);
+  return partidaActiva && l.includes(partidaActiva) ? partidaActiva : l[0] ?? null;
 }
 
 export async function cargarAlijos(partida: string): Promise<Alijo[]> {

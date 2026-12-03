@@ -50,6 +50,15 @@ export async function misPartidas(): Promise<Partida[]> {
   return data as Partida[];
 }
 
+/** En qué partidas juega cada uno de mis personajes: { idPersonaje: [idPartida…] }. Un personaje puede estar en varias. */
+export async function partidasDeMisPersonajes(): Promise<Record<string, string[]>> {
+  const { data, error } = await sb().from('miembros').select('partida, personaje').eq('usuario', await yo()).not('personaje', 'is', null);
+  if (error) throw err(error.message);
+  const out: Record<string, string[]> = {};
+  for (const f of (data ?? []) as { partida: string; personaje: string }[]) (out[f.personaje] ??= []).push(f.partida);
+  return out;
+}
+
 export async function crearPartida(nombre: string): Promise<Partida> {
   const c = sb(); const uid = await yo();
   for (let intento = 0; intento < 5; intento++) {
