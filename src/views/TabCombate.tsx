@@ -7,7 +7,7 @@ import { CAP_CONTENEDOR, contenedorElegido, contenedoresDeArma, municionDentro, 
 import { ModalRellenar } from './Rellenar';
 import { SeccionAlijos } from './Alijos';
 import { useFicha } from './Ficha';
-import { BotonAnadir, Etiqueta, Numero, Seccion, Texto } from '../ui';
+import { BotonAnadir, Etiqueta, Modal, Numero, Seccion, Texto } from '../ui';
 import { useDados } from '../dice';
 import { CARACTERISTICA_CONJUROS, gastarUnUso, textoBonos, bonosManoEn, claseTemporal, mediaDado, temporalesEn, conDados, textoMod, esArmaMonje, ataqueConjuros, avisosTirada, bonoArma, bonoMagicoArma, cdConjuros, uid, conSigno, parseFormula, usaMunicion } from '../rules';
 import { ATRIBUTOS, NOMBRE_ATRIBUTO, type Atributo, type Item, type Personaje } from '../types';
@@ -62,6 +62,8 @@ export function TabCombate() {
   const [rellenar, setRellenar] = useState<string | null>(null);
   const [equiparCint, setEquiparCint] = useState<number | null>(null);
   const [lanzadas, setLanzadas] = useState<ArmaLlevada[]>([]);
+  // Arrojar: antes de nada, «¿Realizar tirada de ataque?». No → el arma va al suelo; Sí → se tira y luego va al suelo.
+  const [preguntaArrojar, setPreguntaArrojar] = useState<{ nombre: string; si: () => void; no: () => void } | null>(null);
   // Cada arma equipada se despliega para ver su ataque y daño (se recuerda en este dispositivo).
   const [abiertas, setAbiertasE] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem('dicetavern.armasAbiertas') || '[]'); } catch { return []; } });
   const alternarAbierta = (id: string) => setAbiertasE((l) => { const n = l.includes(id) ? l.filter((x) => x !== id) : [...l, id]; try { localStorage.setItem('dicetavern.armasAbiertas', JSON.stringify(n)); } catch { /* sin almacenamiento */ } return n; });
@@ -74,7 +76,7 @@ export function TabCombate() {
   const modTorpe = (m: number) => (dosArmas ? m : Math.min(0, m));
   const textoBono = (donde: string) => (bonosManoEn(p, donde).length ? textoBonos(manoNum(p, donde), manoDados(p, donde)) : '＋');
   /** Arrojar: el arma sale de la mano (o del cinturón) y cae al suelo; queda a la vista para tirar el daño. */
-  const lanzar = (it: Item, donde: string) => {
+  const lanzar = (it: Item, donde: string, verDano = true) => {
     let fuera: Item | null = null;
     upd((x) => {
       for (const r of ['manoHabil', 'manoTorpe'] as const) { const y = x.equipo[r]; if (!fuera && y?.id === it.id) { fuera = { ...structuredClone(y), cantidad: 1 }; if (y.cantidad > 1) y.cantidad -= 1; else x.equipo[r] = null; } }
@@ -82,7 +84,7 @@ export function TabCombate() {
     });
     const caida: Item = { ...structuredClone(it), id: uid(), cantidad: 1, tiradoPor: p.nombre || undefined };
     tirarAlSuelo(p.id, [caida]).then((ok) => { if (!ok) upd((x) => { x.suelo = juntarSuelo(x.suelo ?? [], [caida]); }); }).catch(() => upd((x) => { x.suelo = juntarSuelo(x.suelo ?? [], [caida]); }));
-    setLanzadas((l) => [...l.filter((x) => x.it.id !== it.id), { it: { ...structuredClone(it), cantidad: 1 }, donde: donde === 'Cinturón' ? 'Mano hábil' : donde, ref: () => null }]);
+    if (verDano) setLanzadas((l) => [...l.filter((x) => x.it.id !== it.id), { it: { ...structuredClone(it), cantidad: 1 }, donde: donde === 'Cinturón' ? 'Mano hábil' : donde, ref: () => null }]);
   };
   const tarjeta = ({ it, donde, ref, extra, natural, cint, lanzada }: ArmaLlevada) => {
         // Arrojadizas: en la mano se elige Atacar o Arrojar; desde el cinturón solo se arrojan. Al arrojarla, el arma va al suelo.
@@ -156,8 +158,12 @@ export function TabCombate() {
                 <button type="button" className={`bonus-mano ${bonosManoEn(p, kAt).length ? 'con' : ''} ${colorMano(kAt, '_')}`} title={L('Bonus temporales al ataque', 'Временные бонусы к атаке')} onClick={() => setBonoArmaAbierto({ donde: kAt, titulo: `${L('Ataque', 'Атака')} · ${natural ? it.nombre : td(it.nombre)}`, base: ataqueBase + bonoAt(act), texto: (x) => String(textoMod(conDados(ataqueBase + bonoAt(act) + manoNum(x, kAt), [...dadosAt.slice(0, dadosAt.length - manoDados(p, kAt).length), ...manoDados(x, kAt)]))) })}>{textoBono(kAt)}</button>
                 <button className={`lt-valor ${colorMano(kAt, 'ataque')}`} onClick={() => {
                   if (arrojando) {
-                    tirarD20(`${L('Arrojar', 'Метнуть')}: ${td(it.nombre)}${nombres(act.filter((x) => x.ataque))}`, conDados(ataque, dadosAt), avisosTirada(p, 'ataque', atr), () => upd((x) => gastarUnUso(x, [kAt])), 'combate');
-                    lanzar(it, donde);
+                    // Los bonus del arma solo cuentan mientras está equipada: primero se tira el ataque y después cae al suelo.
+                    setPreguntaArrojar({
+                      nombre: td(it.nombre),
+                      si: () => tirarD20(`${L('Arrojar', 'Метнуть')}: ${td(it.nombre)}${nombres(act.filter((x) => x.ataque))}`, conDados(ataque, dadosAt), avisosTirada(p, 'ataque', atr), () => { upd((x) => gastarUnUso(x, [kAt])); lanzar(it, donde); }, 'combate'),
+                      no: () => lanzar(it, donde, false),
+                    });
                     return;
                   }
                   if (sinMunicion && !confirm(L('No tienes munición. ¿Seguro que quieres atacar?', 'Нет боеприпасов. Точно атаковать?'))) return;
@@ -286,6 +292,11 @@ export function TabCombate() {
       </Seccion>
 
       <SeccionAlijos soloSuelo />
+      {preguntaArrojar && <Modal titulo={`🎯 ${L('Arrojar', 'Метнуть')}: ${preguntaArrojar.nombre}`} onClose={() => setPreguntaArrojar(null)}
+        pie={<><button className="btn" onClick={() => { preguntaArrojar.no(); setPreguntaArrojar(null); }}>{L('No', 'Нет')}</button><button className="btn primario" onClick={() => { const f = preguntaArrojar.si; setPreguntaArrojar(null); f(); }}>{L('Sí', 'Да')}</button></>}>
+        <p>{L('¿Realizar tirada de ataque?', 'Сделать бросок атаки?')}</p>
+        <p className="nota pequena">{L('Con «No» el arma va directamente al suelo. Con «Sí» eliges desventaja, normal o ventaja, se tira y luego el arma cae al suelo.', '«Нет» — оружие сразу падает на пол. «Да» — выбираешь помеху/обычно/преимущество, бросаешь, и потом оружие падает.')}</p>
+      </Modal>}
     </div>
   );
 }
