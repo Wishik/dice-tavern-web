@@ -1076,3 +1076,6 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .ficha-objeto .dif { background: rgba(232, 190, 60, .35); border-radius: 6px; padding: 0 4px; }
 .comparar-objetos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
 .comparar-objetos .ficha-objeto { margin: 0; }
+.lista-ataques > li { position: relative; }
+.modo-arrojar { margin: 6px 0; max-width: 320px; }
+.cerrar-lanzada { position: absolute; top: 6px; right: 6px; }

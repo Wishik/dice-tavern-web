@@ -273,6 +273,8 @@ export interface Personaje {
   cinturon: { tamano?: TamanoCinturon; items: Item[] };
   /** Combate: desde qué contenedor de munición dispara cada arma (id del arma → id del contenedor). */
   contenedorArma?: Record<string, string>;
+  /** Armas arrojadizas en modo «Arrojar» (en vez de atacar cuerpo a cuerpo). */
+  arrojar?: string[];
   viaje: Viaje;
   monedas: Record<Moneda, number>;
   monturas: Montura[];
