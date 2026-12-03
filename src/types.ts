@@ -22,6 +22,8 @@ export interface Item {
   tipo: TipoItem;
   /** Mejoras que da mientras está equipado: CA, ataque, daño, características, salvaciones, habilidades… */
   bonos?: BonoItem[];
+  /** Mejoras ya pasadas al formato nuevo (ataque/daño «del arma» frente a «con armas»). */
+  bonosV2?: boolean;
   /** Solo cinturones: tamaño (cuántos espacios de acceso rápido da). */
   cinturon?: TamanoCinturon;
   /** Creado (o editado) por un jugador: se guarda solo en la biblioteca de objetos de la partida. */
@@ -61,7 +63,7 @@ export const CATEGORIAS_ITEM: { id: TipoItem; nombre: string; ru: string }[] = [
 ];
 /** Una mejora de un objeto. `donde`: 'CA', 'ataque', 'dano', 'ataqueConjuro', 'cdConjuro', 'iniciativa', 'velocidad', atributo ('FUE'…), 'salv:FUE' / 'salv:todas', 'hab:sigilo'. */
 /** `dado` (p. ej. «1d4»): en vez de un número fijo, se tira y se suma (entonces `valor` no cuenta). */
-export interface BonoItem { donde: string; valor: number; dado?: string; /** Solo daño: tipo de daño (sin él, el del arma o el conjuro). */ tipo?: string; /** Bonus de conjuros: solo para los de ese tipo, escuela o clase. */ filtro?: { tipos?: string[]; escuelas?: string[]; clases?: string[] } }
+export interface BonoItem { donde: string; valor: number; dado?: string; /** PG/maná máximos: `valor` es un % del máximo base. */ pct?: boolean; /** «Nota»: texto libre (resistencia al fuego…). */ texto?: string; /** Solo daño: tipo de daño (sin él, el del arma o el conjuro). */ tipo?: string; /** Bonus de conjuros: solo para los de ese tipo, escuela o clase. */ filtro?: { tipos?: string[]; escuelas?: string[]; clases?: string[] } }
 
 export type RanuraEquipo = 'yelmo' | 'amuleto' | 'armadura' | 'capa' | 'brazalete' | 'guantes' | 'anillo1' | 'anillo2' | 'cinto' | 'botas' | 'carcaj' | 'manoHabil' | 'manoTorpe';
 export const RANURAS_EQUIPO: { id: RanuraEquipo; nombre: string; icono: string }[] = [

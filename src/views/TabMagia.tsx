@@ -502,7 +502,10 @@ function Lanzar({ texto: completo, nivel, nombre, atr, info, conjuro }: { texto:
   const soloCura = cura && !pideAtaque && !pideSalvacion;
   const extraDano = [...dadosConj(p, 'conj:dano', info), ...(numConj(p, 'conj:dano', info) ? [conSigno(numConj(p, 'conj:dano', info))] : [])];
   // Daño de conjuros de objetos equipados (con su filtro). A una curación solo si el filtro dice «Curación».
-  const deObjetos = equipoConj(p, 'danoConjuro', info).filter((b) => !soloCura || b.filtro?.tipos?.some((t) => /curaci/i.test(t)));
+  // A una curación: «Sanación con conjuros» (y el bonificador general); los de daño solo si su filtro dice «Curación».
+  const deObjetos = soloCura
+    ? [...equipoConj(p, 'curaConjuro', info), ...equipoConj(p, 'danoConjuro', info).filter((b) => b.donde === 'danoConjuro' && b.filtro?.tipos?.some((t) => /curaci/i.test(t)))]
+    : equipoConj(p, 'danoConjuro', info);
   const partesObjetos = deObjetos.map((b) => ({ formula: b.dado ?? (b.valor > 0 ? `+${b.valor}` : String(b.valor)), tipo: b.tipo }));
   const dadosBase = dados;
   if (!soloCura && extraDano.length) dados = dados.map((d) => sumarDano(d, extraDano));

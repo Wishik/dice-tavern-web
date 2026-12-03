@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ModalDesglose } from './Desglose';
-import { bonoPropioArma, dadosEquipo, dadosPropioArma, partesDanoObjetos } from '../bonosObjetos';
+import { bonoPropioArma, clavesArma, dadosArmas, dadosPropioArma, notasEquipo, partesDanoObjetos } from '../bonosObjetos';
 import { juntarSuelo, tirarAlSuelo } from '../alijos';
 import { ModalItem, textoBonos as textoBonosItem } from './TabInventario';
 import { CAP_CONTENEDOR, contenedorElegido, contenedoresDeArma, municionDentro, nombreMunicion, porId, caeAlSuelo } from '../municion';
@@ -84,7 +84,11 @@ export function TabCombate() {
     setLanzadas((l) => [...l.filter((x) => x.it.id !== it.id), { it: { ...structuredClone(it), cantidad: 1 }, donde: donde === 'Cinturón' ? 'Mano hábil' : donde, ref: () => null }]);
   };
   const tarjeta = ({ it, donde, ref, extra, natural, cint, lanzada }: ArmaLlevada) => {
-        const { ataque: ataqueArma, mod: modArma, atr, distancia } = bonoArma(p, it);
+        // Arrojadizas: en la mano se elige Atacar o Arrojar; desde el cinturón solo se arrojan. Al arrojarla, el arma va al suelo.
+        const arrojadiza = !natural && /arrojadiza/i.test(it.detalles?.['Propiedades'] ?? '');
+        const enCint = cint !== undefined;
+        const arrojando = !lanzada && (enCint || (arrojadiza && (p.arrojar ?? []).includes(it.id)));
+        const { ataque: ataqueArma, mod: modArma, atr, distancia } = bonoArma(p, it, arrojando || (!!lanzada && /arrojadiza/i.test(it.detalles?.['Propiedades'] ?? '')));
         const municion = usaMunicion(it);
         // La munición está en un contenedor (el del hueco de munición o uno del cinturón, el que elijas); sus mejoras (+1…) cuentan.
         const conts = municion ? contenedoresDeArma(p, it) : [];
@@ -93,13 +97,13 @@ export function TabCombate() {
         const mun = municionDentro(cont);
         const ataqueBase = ataqueArma + (mun ? bonoMagicoArma(mun) + bonoPropioArma(mun, 'ataque') : 0);
         const mod = modArma + (mun ? bonoMagicoArma(mun) + bonoPropioArma(mun, 'dano') : 0);
-        const extrasObj = partesDanoObjetos(p, natural ? [mun] : [it, mun]);
+        const extrasObj = partesDanoObjetos(p, natural ? [mun] : [it, mun], clavesArma('dano', distancia, arrojando || !!lanzada));
         const pots = disponibles.filter((pt) => aplicaArma(pt, it, atr, distancia));
         const act = pots.filter((pt) => activos.has(pt.id));
         const kAt = `atq:${it.id}`, kDa = `dano:${it.id}`;
         const ataque = ataqueBase + bonoAt(act) + manoNum(p, kAt);
         // Dados de objetos (+1d4 al ataque, +1d6 al daño…): los del arma, los de lo demás que llevas equipado y los puestos a mano.
-        const dadosAt = [...(natural ? [] : dadosPropioArma(it, 'ataque')), ...(mun ? dadosPropioArma(mun, 'ataque') : []), ...dadosEquipo(p, 'ataque'), ...manoDados(p, kAt)];
+        const dadosAt = [...(natural ? [] : dadosPropioArma(it, 'ataque')), ...(mun ? dadosPropioArma(mun, 'ataque') : []), ...dadosArmas(p, clavesArma('ataque', distancia, arrojando)), ...manoDados(p, kAt)];
         const numDano = manoNum(p, kDa);
         const dadosDano = [...extrasObj.map((x) => (/^-/.test(x.formula) ? x.formula : `+${x.formula}`)), ...manoDados(p, kDa)];
         const danoTxt = it.detalles?.['Daño'] ?? '';
@@ -124,10 +128,6 @@ export function TabCombate() {
           ...act.filter((x) => x.dano).map((x) => ({ formula: x.dano!, tipo: x.tipo })),
         ]);
         const tirarDano = (titulo: string, d: string, m = modUso) => { tirar(`${titulo}: ${td(it.nombre)}${nombres(act)}`, formula(d, m), 'normal', 'combate', partes(d, m)); upd((x) => { apagarDeUnGolpe(x, act); gastarUnUso(x, [kDa]); }); };
-        // Arrojadizas: en la mano se elige Atacar o Arrojar; desde el cinturón solo se arrojan. Al arrojarla, el arma va al suelo.
-        const arrojadiza = !natural && /arrojadiza/i.test(it.detalles?.['Propiedades'] ?? '');
-        const enCint = cint !== undefined;
-        const arrojando = !lanzada && (enCint || (arrojadiza && (p.arrojar ?? []).includes(it.id)));
         const manoArma = donde === 'Mano hábil' ? 'manoHabil' : donde === 'Mano torpe' ? 'manoTorpe' : null;
         const otraMano = manoArma ? p.equipo[manoArma === 'manoHabil' ? 'manoTorpe' : 'manoHabil'] : null;
         const abierta = !!lanzada || abiertas.includes(it.id);
@@ -213,6 +213,10 @@ export function TabCombate() {
         </div>
         {ataquesRasgos > 1 && <p className="nota pequena">{L(`Tus rasgos te dan ${ataquesRasgos} ataques con la acción de atacar (Ataque adicional).`, `Умения дают ${ataquesRasgos} атаки за действие «Атака» (Дополнительная атака).`)}</p>}
       </Seccion>
+
+      {notasEquipo(p).length > 0 && <Seccion titulo="Efectos de lo equipado">
+        <ul className="lista-notas-equipo">{notasEquipo(p).map((n, i) => <li key={i}>📝 {n.texto} <small className="nota pequena">· {td(n.origen)}</small></li>)}</ul>
+      </Seccion>}
 
       <Seccion titulo="Armas equipadas">
         {objetos.length === 0 && improvisadas(p).length === 0 && <p className="nota">{L('Equipa un arma en la mano hábil o torpe (Inventario, o desde el cinturón aquí abajo) y aparecerá aquí con su ataque y daño.', 'Возьми оружие в ведущую или вторую руку (Инвентарь или с пояса ниже) — оно появится здесь с атакой и уроном.')}</p>}

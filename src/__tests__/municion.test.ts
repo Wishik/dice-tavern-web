@@ -32,7 +32,7 @@ describe('munición', () => {
     expect(q.mochila.map((i) => i.cantidad)).toEqual([11]);
   });
   it('las flechas +1 dentro de la aljaba guardan sus mejoras', () => {
-    const p = nuevoPersonaje('x'); p.mochila = [{ ...itemMunicion('Flechas +1', 5), bonos: [{ donde: 'dano', valor: 0, dado: '1d4', tipo: 'Fuego' }] }];
+    const p = nuevoPersonaje('x'); p.mochila = [{ ...itemMunicion('Flechas +1', 5), bonos: [{ donde: 'arma:dano', valor: 0, dado: '1d4', tipo: 'Fuego' }] }];
     p.equipo.carcaj = aljaba('a');
     rellenar(p, 'a', p.mochila[0].id);
     expect(p.equipo.carcaj!.municion).toBe(5);

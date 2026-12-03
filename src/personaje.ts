@@ -94,10 +94,16 @@ function migrarObjetos(out: Personaje) {
   for (const it of [...todos, ...todos.map((t) => t?.municionItem)]) {
     if (!it?.magico) continue;
     const n = it.magico;
-    if (it.tipo === 'arma' || it.tipo === 'municion') it.bonos = [...(it.bonos ?? []), { donde: 'ataque', valor: n }, { donde: 'dano', valor: n }];
+    if (it.tipo === 'arma' || it.tipo === 'municion') it.bonos = [...(it.bonos ?? []), { donde: 'arma:bono', valor: n }];
     else if (it.tipo === 'armadura' || it.tipo === 'escudo') it.bonos = [...(it.bonos ?? []), { donde: 'CA', valor: n }];
     else continue;
     it.magico = 0; // 0 (no borrar): así un «+1» en el nombre no se vuelve a sumar.
+  }
+  // Antes, «ataque»/«daño» en un arma o munición valían solo para ella: ahora eso es «Ataque/Daño del arma».
+  for (const it of [...todos, ...todos.map((t) => t?.municionItem)]) {
+    if (!it || (it.tipo !== 'arma' && it.tipo !== 'municion') || !it.bonos?.length || it.bonosV2) continue;
+    it.bonos = it.bonos.map((b) => (b.donde === 'ataque' || b.donde === 'dano' ? { ...b, donde: `arma:${b.donde}` } : b));
+    it.bonosV2 = true;
   }
   // La munición y sus contenedores tienen ya su categoría.
   for (const it of todos) {

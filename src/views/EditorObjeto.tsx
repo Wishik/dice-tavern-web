@@ -4,15 +4,21 @@ import { esRecuperable, recuperablePorDefecto } from '../municion';
 import { td } from '../datosRu';
 import { baseCargada, cargarObjetos, normalizarTexto, type ObjetoBase } from '../data';
 import { L } from '../i18n';
-import type { Item, TamanoCinturon } from '../types';
+import type { BonoItem, Item, TamanoCinturon } from '../types';
 import { CINTURON_ESPACIOS, HABILIDADES } from '../rules';
 import { opcionesBono, soloFijo } from '../bonosObjetos';
 
-const CARAS_BONO = [2, 4, 6, 8, 10, 12];
-/** Mejoras con número y dados a la vez (como los bonus de conjuros). */
-const DADO_Y_NUMERO = ['ataque', 'dano', 'ataqueConjuro', 'danoConjuro'];
+const CARAS_BONO = [2, 3, 4, 6, 8, 10, 12];
+/** Mejoras de ataque y daño de armas y conjuros: número y dados a la vez. */
+const esAtaqueODano = (d: string) => /^(ataque|dano)(:|$)|^arma:(ataque|dano)$|^(ataque|dano|cura)Conjuro$/.test(d);
+/** Mejoras de daño: llevan tipo de daño (sin tipo = el del arma o el del conjuro). */
+const esDano = (d: string) => /^dano(:|$)|^arma:dano$|^danoConjuro$/.test(d);
 /** Mejoras de conjuros: llevan «Se aplica a» (tipo, escuela, clase). */
-const CONJ = ['ataqueConjuro', 'danoConjuro', 'cdConjuro'];
+const CONJ = ['ataqueConjuro', 'danoConjuro', 'curaConjuro', 'cdConjuro', 'conjBono'];
+const MAXIMOS = ['pgMax', 'pmMax'];
+/** «-1d4» ↔ signo, cantidad y caras. */
+const leerDado = (d?: string) => { const m = (d ?? '').match(/^(-?)(\d+)d(\d+)$/); return m ? { neg: !!m[1], n: +m[2], c: +m[3] } : { neg: false, n: 0, c: 4 }; };
+const escribirDado = (neg: boolean, n: number, c: number) => (n > 0 ? `${neg ? '-' : ''}${n}d${c}` : undefined);
 import { tr } from '../ru';
 import { EditorFiltroConjuro } from './Desglose';
 
@@ -67,80 +73,77 @@ function EditorCinturon({ it, set }: { it: Item; set: (f: (y: Item) => void) => 
  * Mejoras que da el objeto mientras lo llevas equipado: +1 a la CA, +1 al daño, +2 a Constitución,
  * +1 a las salvaciones de Constitución, +2 a Sigilo… Se pueden poner varias.
  */
-export function EditorBonos({ it, set }: { it: Item; set: (f: (y: Item) => void) => void }) {
+export function EditorBonos({ it, set: setOrig }: { it: Item; set: (f: (y: Item) => void) => void }) {
+  // Cualquier cambio deja el objeto en el formato nuevo de mejoras (ver migrarObjetos).
+  const set = (f: (y: Item) => void) => setOrig((y) => { f(y); y.bonosV2 = true; });
   const opciones = opcionesBono(HABILIDADES.map((h) => ({ id: h.id, nombre: tr(h.nombre) })));
   const grupos = [...new Set(opciones.map((o) => o.grupo))];
   const bonos = it.bonos ?? [];
+  const cambiar = (i: number, f: (b: BonoItem) => BonoItem) => set((y) => { const l = [...(y.bonos ?? [])]; l[i] = f({ ...l[i] }); y.bonos = l; });
   const quitar = (i: number) => set((y) => { const l = (y.bonos ?? []).filter((_, k) => k !== i); if (l.length) y.bonos = l; else delete y.bonos; });
-  const esArma = it.tipo === 'arma';
+  const esArma = it.tipo === 'arma' || it.tipo === 'municion';
+  /** Al cambiar de mejora se limpian los campos que la nueva no usa. */
+  const nuevoDonde = (b: BonoItem, donde: string): BonoItem => {
+    if (donde === 'nota') return { donde, valor: 0, texto: b.texto ?? '' };
+    if (MAXIMOS.includes(donde)) return { donde, valor: b.valor || 1, ...(b.pct && MAXIMOS.includes(b.donde) ? { pct: true } : {}) };
+    const z: BonoItem = { donde, valor: b.donde === 'nota' ? 1 : b.valor, ...(b.dado && !soloFijo(donde) ? { dado: b.dado } : {}) };
+    if (esDano(donde) && b.tipo) z.tipo = b.tipo;
+    if (CONJ.includes(donde) && b.filtro) z.filtro = b.filtro;
+    if (!z.dado && !z.valor) z.valor = 1;
+    return z;
+  };
+  const selectorDonde = (b: BonoItem, i: number) => (
+    <select className="campo donde-bono" value={b.donde} onChange={(e) => cambiar(i, (x) => nuevoDonde(x, e.target.value))}>
+      {grupos.map((g) => <optgroup key={g} label={tr(g)}>{opciones.filter((o) => o.grupo === g).map((o) => <option key={o.id} value={o.id}>{L(o.es, o.ru)}</option>)}</optgroup>)}
+    </select>
+  );
+  const selectorDados = (b: BonoItem, i: number) => {
+    const { neg, n, c } = leerDado(b.dado);
+    const fijar = (ng: boolean, nn: number, cc: number) => cambiar(i, (x) => { const d = escribirDado(ng, nn, cc); if (d) x.dado = d; else delete x.dado; if (!x.dado && !x.valor) x.valor = 1; return x; });
+    return (
+      <span className="selector-dano dado-bono">
+        {n > 0 && <select className="campo signo-dado" value={neg ? '-' : '+'} onChange={(e) => fijar(e.target.value === '-', n, c)}><option value="+">+</option><option value="-">−</option></select>}
+        <select className="campo" value={n} onChange={(e) => fijar(neg, +e.target.value, c)}><option value={0}>{L('Sin dados', 'Без костей')}</option>{Array.from({ length: 10 }, (_, k) => k + 1).map((k) => <option key={k} value={k}>{k}</option>)}</select>
+        {n > 0 && <select className="campo" value={c} onChange={(e) => fijar(neg, n, +e.target.value)}>{CARAS_BONO.map((k) => <option key={k} value={k}>d{k}</option>)}</select>}
+      </span>
+    );
+  };
+  const selectorNumero = (b: BonoItem, i: number, conCero: boolean) => (
+    <select className="campo valor-bono" value={b.valor} onChange={(e) => cambiar(i, (x) => ({ ...x, valor: +e.target.value }))}>
+      {Array.from({ length: 21 }, (_, k) => k - 10).filter((v) => conCero || v !== 0).map((v) => <option key={v} value={v}>{v > 0 ? `+${v}` : v === 0 ? '+0' : v}</option>)}
+    </select>
+  );
   return (
     <div className="editor-objeto editor-bonos">
       <h4>✨ {L('Mejoras que da', 'Что даёт')}</h4>
-      {bonos.length === 0 && <p className="nota pequena">{L('Ninguna. Añade una si da algo: +1 a la CA, al ataque, al daño, a una característica, a una salvación, a una habilidad…', 'Ничего. Добавь, если предмет что-то даёт: +1 к КД, атаке, урону, характеристике, спасброску, навыку…')}</p>}
-      {bonos.map((b, i) => <div key={i} className="bono-con-filtro">{DADO_Y_NUMERO.includes(b.donde) ? (
-        // Ataque y daño como los bonus de conjuros: número y dados a la vez; el daño, con su tipo (sin tipo = el del arma).
-        <div key={i} className="fila-bono fila-bono-dano">
-          <select className="campo donde-bono" value={b.donde} onChange={(e) => { const donde = e.target.value; set((y) => { const l = [...(y.bonos ?? [])]; l[i] = soloFijo(donde) ? { donde, valor: l[i].valor || 1 } : { ...l[i], donde, ...(donde === 'dano' || donde === 'danoConjuro' ? {} : { tipo: undefined }), ...(CONJ.includes(donde) ? {} : { filtro: undefined }) }; y.bonos = l; }); }}>
-            {grupos.map((g) => <optgroup key={g} label={tr(g)}>{opciones.filter((o) => o.grupo === g).map((o) => <option key={o.id} value={o.id}>{L(o.es, o.ru)}</option>)}</optgroup>)}
-          </select>
-          <span className="selector-dano dado-bono">
-            {(() => {
-              const [n, c] = (b.dado ?? '0d4').split('d').map((x) => parseInt(x, 10));
-              const fijar = (nn: number, cc: number) => set((y) => { const l = [...(y.bonos ?? [])]; const z = { ...l[i] }; if (nn > 0) z.dado = `${nn}d${cc}`; else delete z.dado; l[i] = z; y.bonos = l; });
-              return <>
-                <select className="campo" value={n} onChange={(e) => fijar(+e.target.value, c)}><option value={0}>{L('Sin dados', 'Без костей')}</option>{Array.from({ length: 10 }, (_, k) => k + 1).map((k) => <option key={k} value={k}>{k}</option>)}</select>
-                {n > 0 && <select className="campo" value={c} onChange={(e) => fijar(n, +e.target.value)}>{CARAS_BONO.map((k) => <option key={k} value={k}>d{k}</option>)}</select>}
-              </>;
-            })()}
-            <select className="campo" value={b.valor} onChange={(e) => set((y) => { const l = [...(y.bonos ?? [])]; l[i] = { ...l[i], valor: +e.target.value }; y.bonos = l; })}>
-              {Array.from({ length: 21 }, (_, k) => k - 10).map((v) => <option key={v} value={v}>{v > 0 ? `+${v}` : v === 0 ? L('+0', '+0') : v}</option>)}
-            </select>
-          </span>
-          {(b.donde === 'dano' || b.donde === 'danoConjuro') && <select className="campo" value={b.tipo ?? ''} onChange={(e) => set((y) => { const l = [...(y.bonos ?? [])]; const z = { ...l[i] }; if (e.target.value) z.tipo = e.target.value; else delete z.tipo; l[i] = z; y.bonos = l; })}>
-            <option value="">{b.donde === 'dano' ? L('Tipo: el del arma', 'Тип: как у оружия') : L('Tipo: el del conjuro', 'Тип: как у заклинания')}</option>
-            {TIPOS_DANO.map(([es, ru]) => <option key={es} value={es}>{L(es, ru)}</option>)}
-          </select>}
-          <button type="button" className="btn pequeno peligro" title={L('Quitar', 'Убрать')} onClick={() => quitar(i)}>✕</button>
+      {bonos.length === 0 && <p className="nota pequena">{L('Ninguna. Añade una si da algo: PG, CA, ataque, daño, conjuros, velocidad, características, salvaciones, habilidades o una nota.', 'Ничего. Добавь, если предмет что-то даёт: хиты, КД, атаку, урон, заклинания, скорость, характеристики, спасброски, навыки или заметку.')}</p>}
+      {bonos.map((b, i) => (
+        <div key={i} className="bono-con-filtro">
+          <div className={`fila-bono ${esAtaqueODano(b.donde) ? 'fila-bono-dano' : ''}`}>
+            {selectorDonde(b, i)}
+            {b.donde === 'nota' ? <input className="campo nota-bono" value={b.texto ?? ''} placeholder={L('Ej.: Resistencia al daño de fuego', 'Напр.: сопротивление огню')} onChange={(e) => cambiar(i, (x) => ({ ...x, texto: e.target.value }))} />
+              : MAXIMOS.includes(b.donde) ? <span className="selector-dano">
+                  <input className="campo valor-bono" type="number" inputMode="numeric" value={b.valor} onChange={(e) => cambiar(i, (x) => ({ ...x, valor: Math.round(Number(e.target.value) || 0) }))} />
+                  <select className="campo" value={b.pct ? '%' : 'n'} onChange={(e) => cambiar(i, (x) => { const y = { ...x }; if (e.target.value === '%') y.pct = true; else delete y.pct; return y; })}>
+                    <option value="n">{b.donde === 'pgMax' ? L('PG', 'хитов') : L('maná', 'маны')}</option>
+                    <option value="%">%</option>
+                  </select>
+                </span>
+              : esAtaqueODano(b.donde) ? <>{selectorDados(b, i)}{selectorNumero(b, i, true)}</>
+              : soloFijo(b.donde) ? selectorNumero(b, i, false)
+              : <>{selectorDados(b, i)}{selectorNumero(b, i, true)}</>}
+            {esDano(b.donde) && <select className="campo" value={b.tipo ?? ''} onChange={(e) => cambiar(i, (x) => { const z = { ...x }; if (e.target.value) z.tipo = e.target.value; else delete z.tipo; return z; })}>
+              <option value="">{b.donde === 'danoConjuro' ? L('Tipo: el del conjuro', 'Тип: как у заклинания') : L('Tipo: el del arma', 'Тип: как у оружия')}</option>
+              {TIPOS_DANO.map(([es, ru]) => <option key={es} value={es}>{L(es, ru)}</option>)}
+            </select>}
+            <button type="button" className="btn pequeno peligro" title={L('Quitar', 'Убрать')} onClick={() => quitar(i)}>✕</button>
+          </div>
+          {CONJ.includes(b.donde) && <EditorFiltroConjuro filtro={b.filtro} set={(fl) => cambiar(i, (x) => { const z = { ...x }; if (fl) z.filtro = fl; else delete z.filtro; return z; })} />}
+          {MAXIMOS.includes(b.donde) && b.pct && <p className="nota pequena">{L('El % se calcula sobre el máximo base (sin otros bonus) y se redondea a la baja.', '% считается от базового максимума и округляется вниз.')}</p>}
         </div>
-      ) : (
-        <div key={i} className="fila-bono">
-          <select className="campo valor-bono" value={b.dado ? 'dados' : b.valor} onChange={(e) => {
-            const v = e.target.value;
-            set((y) => { const l = [...(y.bonos ?? [])]; l[i] = v === 'dados' ? { donde: l[i].donde, valor: 0, dado: '1d4' } : { donde: l[i].donde, valor: +v }; y.bonos = l; });
-          }}>
-            {Array.from({ length: 21 }, (_, k) => k - 10).filter((v) => v !== 0).map((v) => <option key={v} value={v}>{v > 0 ? `+${v}` : v}</option>)}
-            {!soloFijo(b.donde) && <option value="dados">🎲 {L('Dados', 'Кости')}</option>}
-          </select>
-          {b.dado && (() => {
-            const [n, c] = b.dado.split('d').map((x) => parseInt(x, 10));
-            const fijar = (nn: number, cc: number) => set((y) => { const l = [...(y.bonos ?? [])]; l[i] = { ...l[i], dado: `${nn}d${cc}` }; y.bonos = l; });
-            return (
-              <span className="selector-dano dado-bono">
-                <select className="campo" value={n} onChange={(e) => fijar(+e.target.value, c)}>{Array.from({ length: 10 }, (_, k) => k + 1).map((k) => <option key={k} value={k}>{k}</option>)}</select>
-                <select className="campo" value={c} onChange={(e) => fijar(n, +e.target.value)}>{CARAS_BONO.map((k) => <option key={k} value={k}>d{k}</option>)}</select>
-              </span>
-            );
-          })()}
-          <select className="campo donde-bono" value={b.donde} onChange={(e) => {
-            const donde = e.target.value;
-            // La CA, la CD, la velocidad y las características no se tiran: si tenía dado, pasa a +1.
-            set((y) => { const l = [...(y.bonos ?? [])]; const z = soloFijo(donde) && l[i].dado ? { donde, valor: 1 } : { ...l[i], donde }; if (!CONJ.includes(donde)) delete z.filtro; if (DADO_Y_NUMERO.includes(donde) && !z.dado && !z.valor) z.valor = 1; l[i] = z; y.bonos = l; });
-          }}>
-            {grupos.map((g) => (
-              <optgroup key={g} label={tr(g)}>
-                {opciones.filter((o) => o.grupo === g).map((o) => <option key={o.id} value={o.id}>{L(o.es, o.ru)}</option>)}
-              </optgroup>
-            ))}
-          </select>
-          <button type="button" className="btn pequeno peligro" title={L('Quitar', 'Убрать')} onClick={() => quitar(i)}>✕</button>
-        </div>
-      )}
-      {CONJ.includes(b.donde) && <EditorFiltroConjuro filtro={b.filtro} set={(fl) => set((y) => { const l = [...(y.bonos ?? [])]; const z = { ...l[i] }; if (fl) z.filtro = fl; else delete z.filtro; l[i] = z; y.bonos = l; })} />}
-      </div>)}
-      <button type="button" className="btn pequeno" onClick={() => set((y) => { y.bonos = [...(y.bonos ?? []), { donde: 'CA', valor: 1 }]; })}>+ {L('Añadir mejora', 'Добавить бонус')}</button>
-      <p className="nota pequena">{esArma
-        ? L('Cuenta mientras lo llevas equipado. El ataque y el daño de un arma solo valen para esa arma.', 'Действует, пока предмет надет. Атака и урон оружия — только для этого оружия.')
-        : L('Cuenta mientras lo llevas equipado (en su hueco del equipo o en una mano).', 'Действует, пока предмет надет (в своём слоте или в руке).')}{' '}{L('Los dados (+1d4…) se tiran y se suman solos al ataque, al daño, a la salvación o a la habilidad; la CA, la CD, la velocidad y las características solo admiten números.', 'Кости (+1d4…) бросаются и прибавляются сами к атаке, урону, спасброску или навыку; КД, СЛ, скорость и характеристики — только числа.')}</p>
+      ))}
+      <button type="button" className="btn pequeno" onClick={() => set((y) => { y.bonos = [...(y.bonos ?? []), { donde: esArma ? 'arma:bono' : 'CA', valor: 1 }]; })}>+ {L('Añadir mejora', 'Добавить бонус')}</button>
+      <p className="nota pequena">{L('Solo cuenta mientras el objeto está equipado en su casilla (armas y escudos en las manos). Los números y los dados pueden ser positivos o negativos; los dados se tiran y se suman solos. «Del arma» vale solo para esta arma; «con armas» para todas las que uses.', 'Действует, только пока предмет надет в своём слоте (оружие и щиты — в руках). Числа и кости могут быть отрицательными; кости бросаются сами. «Оружия» — только это оружие; «оружием» — любое.')}</p>
     </div>
   );
 }

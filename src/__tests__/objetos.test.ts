@@ -24,7 +24,7 @@ describe('mejoras de objetos equipados', () => {
   });
   it('ataque/daño: el de un arma solo para ella; el de un anillo para todas', () => {
     const p = nuevoPersonaje();
-    const espada = item({ tipo: 'arma', nombre: 'Espada', detalles: { 'Daño': '1d8 Cortante', 'Propiedades': '' }, bonos: [{ donde: 'dano', valor: 2 }] });
+    const espada = item({ tipo: 'arma', nombre: 'Espada', detalles: { 'Daño': '1d8 Cortante', 'Propiedades': '' }, bonos: [{ donde: 'arma:dano', valor: 2 }] });
     const daga = item({ tipo: 'arma', nombre: 'Daga', detalles: { 'Daño': '1d4 Perforante', 'Propiedades': 'Sutil' } });
     p.equipo.manoHabil = espada; p.equipo.manoTorpe = daga;
     expect(bonoArma(p, espada).mod).toBe(2);

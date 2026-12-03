@@ -27,6 +27,7 @@ import { ChipsEstados } from '../estados';
 import { L, T, RU_ATRIBUTOS, RU_CLASES, RU_RAZAS, } from '../i18n';
 import { eleccionesPendientes, sincronizarConjuros } from '../conjurosRasgos';
 import { firmaObjeto, guardarEnBiblioteca, objetosPropios } from '../bibliotecaObjetos';
+import { extraMaximo } from '../bonosObjetos';
 import { partidaDe } from '../alijos';
 
 interface FichaCtx {
@@ -258,7 +259,9 @@ function SubidaNivel() {
 /** El maná máximo sale de la clase y el nivel: si cambia, se ajusta solo (y lo ganado se suma al actual). */
 function SincronizarMana() {
   const { p, upd, clases } = useFicha();
-  const max = clases ? manaMaximo(p, clases) : p.pm.max;
+  // El maná máximo de la clase + lo que den los objetos equipados (número o % de ese máximo base).
+  const base = clases ? manaMaximo(p, clases) : p.pm.max;
+  const max = clases ? Math.max(0, base + extraMaximo(p, 'pmMax', base).reduce((s, x) => s + x.valor, 0)) : p.pm.max;
   useEffect(() => {
     if (!clases || max === p.pm.max) return;
     upd((x) => { const d = max - x.pm.max; x.pm.max = max; x.pm.actual = Math.max(0, Math.min(max, x.pm.actual + Math.max(0, d))); });

@@ -1,7 +1,7 @@
 import { L } from './i18n';
 import type { Atributo, Personaje } from './types';
 import { fijosRaza, rasgoClaseActivo } from './ocultos';
-import { bonosEquipo, dadosEquipo, sumaEquipo } from './bonosObjetos';
+import { bonosEquipo, cubre, dadosEquipo, sumaEquipo } from './bonosObjetos';
 import { conSubclase, nivelEn } from './multiclase';
 
 /**
@@ -195,7 +195,7 @@ export const manoConj = (p: Personaje, donde: string, info?: InfoConjuro) => (p.
 export const numConj = (p: Personaje, donde: string, info?: InfoConjuro) => manoConj(p, donde, info).reduce((s, b) => s + (b.valor || 0), 0);
 export const dadosConj = (p: Personaje, donde: string, info?: InfoConjuro) => manoConj(p, donde, info).map((b) => b.dado).filter(Boolean) as string[];
 /** Mejoras de conjuros de lo que llevas equipado ('ataqueConjuro', 'danoConjuro', 'cdConjuro'), con su filtro (solo fuego, solo Brujo…). */
-export const equipoConj = (p: Personaje, donde: string, info?: InfoConjuro) => bonosEquipo(p).filter((b) => b.donde === donde && aplicaFiltro(b.filtro, info));
+export const equipoConj = (p: Personaje, donde: string, info?: InfoConjuro) => bonosEquipo(p).filter((b) => cubre(b.donde, donde) && aplicaFiltro(b.filtro, info));
 const numEquipoConj = (p: Personaje, donde: string, info?: InfoConjuro) => equipoConj(p, donde, info).filter((b) => !b.dado).reduce((s, b) => s + b.valor, 0);
 /** Daño extra de conjuros que dan los objetos: dados y números, con su tipo (sin tipo = el del conjuro). */
 export const partesDanoConjEquipo = (p: Personaje, info?: InfoConjuro) => equipoConj(p, 'danoConjuro', info).map((b) => ({ formula: b.dado ?? (b.valor > 0 ? `+${b.valor}` : String(b.valor)), tipo: b.tipo }));

@@ -198,7 +198,13 @@ export function TabInventario() {
 /** «+1 CA, +2 Sigilo»: resumen de las mejoras de un objeto. */
 export function textoBonos(it: Item): string {
   const op = opcionesBono(HABILIDADES.map((h) => ({ id: h.id, nombre: tr(h.nombre) })));
-  return (it.bonos ?? []).map((b) => { const o = op.find((x) => x.id === b.donde); return `${[b.dado ? `+${b.dado}` : '', b.valor ? `${b.valor > 0 ? '+' : ''}${b.valor}` : ''].filter(Boolean).join(' ') || '+0'} ${o ? L(o.es, o.ru) : b.donde}${b.tipo ? ` (${b.tipo.toLowerCase()})` : ''}`; }).join(', ');
+  return (it.bonos ?? []).map((b) => {
+    if (b.donde === 'nota') return b.texto?.trim() ?? '';
+    const o = op.find((x) => x.id === b.donde);
+    const nombre = (o ? L(o.es, o.ru) : b.donde).replace(/\s*\((solo esta arma|todas)\)/, '');
+    const num = [b.dado ? (b.dado.startsWith('-') ? b.dado : `+${b.dado}`) : '', b.valor ? `${b.valor > 0 ? '+' : ''}${b.valor}${b.pct ? '%' : ''}` : ''].filter(Boolean).join(' ') || '+0';
+    return `${num} ${nombre}${b.tipo ? ` (${b.tipo.toLowerCase()})` : ''}`;
+  }).filter(Boolean).join(', ');
 }
 const resumenItem = (it: Item) => <>
   {it.cantidad > 1 && <span className="cant"> ×{it.cantidad}</span>}

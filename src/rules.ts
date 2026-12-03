@@ -2,7 +2,7 @@ import { ajustarMulticlase, asignarNivel, clasesDe, conSubclase, nivelEn, nivelT
 import type { Atributo, Item, Moneda, Personaje } from './types';
 import { ventajaIniciativa, ventajasRasgos, bonoAtaqueArma, bonoAtaqueConjuro, bonoCdConjuro, bonoFuerzaCarga, bonoHabilidad, bonoPrueba, bonoSalvacion, bonosCA, bonosActivos, lineasBonos, aplicaFiltro, type InfoConjuro } from './bonos';
 import { NOMBRE_ATRIBUTO } from './types';
-import { bonoPropioArma, bonosEquipoEn, sumaEquipo } from './bonosObjetos';
+import { bonoPropioArma, bonosEquipoEn, clavesArma, extraMaximo, sumaArmas, sumaEquipo } from './bonosObjetos';
 import { L, T, RU_NOMBRE_ATRIBUTO } from './i18n';
 import { tr } from './ru';
 import { aumentosDotes } from './mejoras';
@@ -191,6 +191,9 @@ export function pgExtra(p: Personaje): { texto: string; valor: number }[] {
   if (tieneDote(p, 'Don de la fortaleza')) out.push({ texto: 'Don de la fortaleza', valor: 40 });
   const hech = clasesDe(p).find((c) => c.clase === 'Hechicero');
   if (hech && hech.nivel >= 3 && /drac[oó]nica/i.test(hech.subclase)) out.push({ texto: 'Resistencia dracónica', valor: hech.nivel });
+  // Objetos equipados: número o % del máximo base (sin lo que ya suman dotes y objetos).
+  const base = Math.max(0, (p.pg?.max ?? 0) - (p.pgExtra ?? 0));
+  out.push(...extraMaximo(p, 'pgMax', base).map((x) => ({ texto: `🎒 ${x.texto}`, valor: x.valor })));
   return out;
 }
 export const percepcionPasiva = (p: Personaje) => 10 + valorHabilidad(p, 'percepcion') + (p.bonusPercepcionPasiva || 0);
@@ -646,7 +649,7 @@ export function esDistancia(it: Item): boolean {
   return usaMunicion(it) || (/alcance\s*\(/i.test(props) && !/arrojadiz/i.test(props));
 }
 
-export function bonoArma(p: Personaje, it: Item): { ataque: number; mod: number; atr: Atributo; distancia: boolean; auto: Atributo } {
+export function bonoArma(p: Personaje, it: Item, arrojando = false): { ataque: number; mod: number; atr: Atributo; distancia: boolean; auto: Atributo } {
   const props = it.detalles?.['Propiedades'] ?? '';
   const fue = modificador(car(p, 'FUE')), des = modificador(car(p, 'DES'));
   const distancia = esDistancia(it);
@@ -658,8 +661,8 @@ export function bonoArma(p: Personaje, it: Item): { ataque: number; mod: number;
   const elegido = p.atrArmas?.[it.id];
   const atr: Atributo = elegido?.ataque ?? auto;
   // Mejoras de objetos: las del arma solo para ella; las de otros objetos equipados (amuleto +1 al daño…), para todas.
-  const mod = modificador(car(p, elegido?.dano ?? auto)) + magico + bonoPropioArma(it, 'dano') + sumaEquipo(p, 'dano');
-  return { ataque: modificador(car(p, atr)) + magico + bonoCompetencia(nivelTotal(p)) + bonoAtaqueArma(p, distancia) + bonoPropioArma(it, 'ataque') + sumaEquipo(p, 'ataque'), mod, atr, distancia, auto };
+  const mod = modificador(car(p, elegido?.dano ?? auto)) + magico + bonoPropioArma(it, 'dano') + sumaArmas(p, clavesArma('dano', distancia, arrojando));
+  return { ataque: modificador(car(p, atr)) + magico + bonoCompetencia(nivelTotal(p)) + bonoAtaqueArma(p, distancia) + bonoPropioArma(it, 'ataque') + sumaArmas(p, clavesArma('ataque', distancia, arrojando)), mod, atr, distancia, auto };
 }
 
 // ---------------------------------------------------------------- Rasgos raciales recomendados e idiomas
