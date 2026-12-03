@@ -1082,3 +1082,12 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .interruptor-ataque { display: inline-flex; gap: 0; padding: 2px; border: 1px solid #a3865a; border-radius: 10px; background: rgba(0,0,0,.06); font: inherit; color: inherit; cursor: pointer; }
 .interruptor-ataque span { padding: 4px 8px; border-radius: 8px; opacity: .55; white-space: nowrap; }
 .interruptor-ataque span.on { background: var(--oro); color: #2a1a0b; opacity: 1; }
+.ataque-titulo.plegable { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; width: 100%; background: none; border: none; padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.ataque-titulo.plegable small { flex-basis: 100%; padding-left: 18px; }
+.flecha-plegar { width: 12px; display: inline-block; opacity: .7; }
+.ataque.cerrada { padding-bottom: 8px; }
+.lista-cinturon-combate { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.lista-cinturon-combate li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 8px; background: rgba(0,0,0,.05); }
+.ataque.auto .ataque-titulo.plegable { flex-direction: row; flex-wrap: wrap; align-items: baseline; margin-bottom: 0; }
+.ataque.abierta .ataque-titulo.plegable { margin-bottom: 6px; }
+.ataque.auto .ataque-titulo.plegable small { padding-left: 20px; }

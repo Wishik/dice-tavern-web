@@ -102,6 +102,15 @@ export function avisoDosManos(p: Personaje, it: Item, d: Destino, desde?: Lugar)
   if (!/dos manos|vers[aá]til|двуруч|универсальн/i.test(props)) return;
   setTimeout(() => alert(L('Recuerda que también debes quitar el objeto de la otra mano.', 'Не забудь убрать предмет из другой руки.')), 0);
 }
+/** Al poner algo en una mano: si en esa mano o en la otra hay un objeto a dos manos, pregunta antes. false = cancelado. */
+export function confirmarDosManos(p: Personaje, d: Destino, desde?: Lugar): boolean {
+  if (d.zona !== 'equipo' || (d.r !== 'manoHabil' && d.r !== 'manoTorpe')) return true;
+  const deDosManos = (x: Item | null | undefined) => !!x && /dos manos|двуруч/i.test(`${x.detalles?.['Propiedades'] ?? ''} ${x.detalles?.['Propiedad'] ?? ''}`);
+  // Si lo que mueves es el propio objeto a dos manos (de una mano a la otra), no cuenta.
+  const enManos = (['manoHabil', 'manoTorpe'] as const).filter((r) => !(desde?.zona === 'equipo' && desde.r === r)).map((r) => p.equipo[r]).filter(deDosManos);
+  if (!enManos.length) return true;
+  return confirm(L(`Llevas «${enManos[0]!.nombre}», que es a dos manos. ¿Seguro que quieres equipar este objeto?`, `У тебя «${enManos[0]!.nombre}» — двуручное. Точно надеть этот предмет?`));
+}
 const mochilaLlena = () => L(`La mochila está llena: como máximo ${MOCHILA_MAX} espacios. Saca, vende o tira algo antes.`, `Рюкзак полон: максимум ${MOCHILA_MAX} ячеек. Сначала вынь, продай или выброси что-нибудь.`);
 /** ¿Se puede hacer el movimiento sin pasar de 22 espacios en la mochila? Si no, avisa. */
 export function cabe(p: Personaje, it: Item, d: Destino, desde?: Lugar): boolean {
@@ -109,6 +118,7 @@ export function cabe(p: Personaje, it: Item, d: Destino, desde?: Lugar): boolean
     alert(L(`En «${nombreRanura(d.r)}» solo puedes equipar objetos de esa categoría.`, `В слот «${nombreRanura(d.r)}» можно надеть только предметы этой категории.`));
     return false;
   }
+  if (!confirmarDosManos(p, d, desde)) return false;
   if (d.zona === 'cinturon' && desde?.zona !== 'cinturon') {
     const cap = capacidadCinturon(p);
     if (!cap) { alert(sinCinturon()); return false; }
@@ -267,7 +277,7 @@ function devolver(x: Personaje, it: Item, origen: Lugar): 'origen' | 'mochila' |
 }
 const avisoSuelo = (n: string) => alert(L(`«${n}» no cabía en la mochila: lo has dejado en el suelo.`, `«${n}» не поместился в рюкзак: он остался на земле.`));
 
-export function ModalItem({ lugar, onClose, equiparYa }: { lugar: Lugar; onClose: () => void; /** Abrir directamente en «Equipar» (desde Combate). */ equiparYa?: boolean }) {
+export function ModalItem({ lugar, onClose, equiparYa, soloEquipar }: { lugar: Lugar; onClose: () => void; /** Abrir directamente en «Equipar» (desde Combate). */ equiparYa?: boolean; /** Solo preguntar dónde se equipa (sin abrir el objeto). */ soloEquipar?: boolean }) {
   const { p, upd, ajeno, bloqueado } = useFicha();
   const botin = useBotin(false);
   /** El máster se lleva el objeto (o parte del montón) a su botín. */
@@ -299,6 +309,7 @@ export function ModalItem({ lugar, onClose, equiparYa }: { lugar: Lugar; onClose
     const pieza = { ...it, cantidad: n };
     if (d.zona === 'equipo') {
       if (!cabeEnRanura(d.r, it.tipo)) { alert(L(`En «${nombreRanura(d.r)}» solo puedes equipar objetos de esa categoría.`, `В слот «${nombreRanura(d.r)}» можно надеть только предметы этой категории.`)); return; }
+      if (!confirmarDosManos(p, d, lugar)) return;
       let fue: string = '';
       upd((x) => { const y = sacarDe(lugar)(x, n); if (!y) return; const prev = x.equipo[d.r]; x.equipo[d.r] = y; if (prev && devolver(x, prev, lugar) === 'suelo') fue = prev.nombre; });
       if (fue) avisoSuelo(fue);
@@ -332,6 +343,13 @@ export function ModalItem({ lugar, onClose, equiparYa }: { lugar: Lugar; onClose
   const [vender, setVender] = useState(false);
   const [dejar, setDejar] = useState(false);
   if (it.bolsa) return <ModalBolsa lugar={lugar} onClose={onClose} />;
+  if (soloEquipar) return (
+    <Modal titulo={L(`¿Dónde equipas «${td(it.nombre)}»?`, `Куда надеть «${td(it.nombre)}»?`)} onClose={onClose}>
+      <div className="lista-opciones">
+        {RANURAS_EQUIPO.filter((r) => cabeEnRanura(r.id, it.tipo)).map((r) => <button key={r.id} className="btn" onClick={() => mover({ zona: 'equipo', r: r.id })}>{r.icono} {tr(r.nombre)}{p.equipo[r.id] ? L(` (cambia ${p.equipo[r.id]!.nombre})`, ` (заменит «${p.equipo[r.id]!.nombre}»)`) : ''}</button>)}
+      </div>
+    </Modal>
+  );
   return (
     <Modal titulo={td(it.nombre)} onClose={onClose}
       pie={<div className="acciones-item">

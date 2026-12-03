@@ -275,6 +275,8 @@ export interface Personaje {
   contenedorArma?: Record<string, string>;
   /** Armas arrojadizas en modo «Arrojar» (en vez de atacar cuerpo a cuerpo). */
   arrojar?: string[];
+  /** Armas versátiles que se usan a dos manos (interruptor ✋/🙌 en Combate). */
+  versatilDos?: string[];
   viaje: Viaje;
   monedas: Record<Moneda, number>;
   monturas: Montura[];

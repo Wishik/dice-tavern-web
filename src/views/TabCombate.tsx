@@ -61,7 +61,9 @@ export function TabCombate() {
   const [rellenar, setRellenar] = useState<string | null>(null);
   const [equiparCint, setEquiparCint] = useState<number | null>(null);
   const [lanzadas, setLanzadas] = useState<ArmaLlevada[]>([]);
-  const armasCinturon = p.cinturon.items.map((it, i) => ({ it, i })).filter(({ it }) => it.tipo === 'arma');
+  // Cada arma equipada se despliega para ver su ataque y daño (se recuerda en este dispositivo).
+  const [abiertas, setAbiertasE] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem('dicetavern.armasAbiertas') || '[]'); } catch { return []; } });
+  const alternarAbierta = (id: string) => setAbiertasE((l) => { const n = l.includes(id) ? l.filter((x) => x !== id) : [...l, id]; try { localStorage.setItem('dicetavern.armasAbiertas', JSON.stringify(n)); } catch { /* sin almacenamiento */ } return n; });
   const [bonoArmaAbierto, setBonoArmaAbierto] = useState<{ donde: string; titulo: string; base?: number; texto: (x: Personaje) => string } | null>(null);
   const manoNum = (x: Personaje, donde: string) => bonosManoEn(x, donde).reduce((s2, b) => s2 + (b.valor || 0), 0);
   const manoDados = (x: Personaje, donde: string) => bonosManoEn(x, donde).map((b) => b.dado).filter(Boolean) as string[];
@@ -128,9 +130,16 @@ export function TabCombate() {
         const arrojando = !lanzada && (enCint || (arrojadiza && (p.arrojar ?? []).includes(it.id)));
         const manoArma = donde === 'Mano hábil' ? 'manoHabil' : donde === 'Mano torpe' ? 'manoTorpe' : null;
         const otraMano = manoArma ? p.equipo[manoArma === 'manoHabil' ? 'manoTorpe' : 'manoHabil'] : null;
+        const abierta = !!lanzada || abiertas.includes(it.id);
+        // Versátil: interruptor ✋ una mano / 🙌 dos manos en la propia línea de daño.
+        const conVersatil = !!versatil && !natural && !enCint && !lanzada && !arrojando;
+        const aDos = conVersatil && (p.versatilDos ?? []).includes(it.id);
+        const dadoUso = aDos ? versatil! : dado;
+        const modDano = aDos ? mod : modUso;
         return (
-          <li key={it.id} className="ataque auto">
-            <div className="ataque-titulo"><strong>{natural ? it.nombre : td(it.nombre)}</strong><small>{lanzada ? L('🎯 Lanzada · está en el suelo', '🎯 Брошено · лежит на полу') : natural ? donde : tr(donde)}{tipo ? ` · ${tipo}` : ''}{it.danoExtra ? ` + ${it.danoExtra}` : ''}{it.magico ? ` · +${it.magico}` : ''}</small></div>
+          <li key={it.id} className={`ataque auto ${abierta ? 'abierta' : 'cerrada'}`}>
+            <button type="button" className="ataque-titulo plegable" onClick={() => !lanzada && alternarAbierta(it.id)} aria-expanded={abierta}><span className="flecha-plegar">{abierta ? '▾' : '▸'}</span><strong>{natural ? it.nombre : td(it.nombre)}</strong><small>{lanzada ? L('🎯 Lanzada · está en el suelo', '🎯 Брошено · лежит на полу') : natural ? donde : tr(donde)}{tipo ? ` · ${tipo}` : ''}{it.danoExtra ? ` + ${it.danoExtra}` : ''}{it.magico ? ` · +${it.magico}` : ''}</small></button>
+            {abierta && <>
             {natural && it.descripcion && <p className="nota pequena">{it.descripcion}</p>}
             {!natural && maestrias.some((n) => normalizarTexto(`${it.nombre} ${it.detalles?.['Tipo de arma'] ?? ''}`).includes(normalizarTexto(n))) && <p className="nota pequena maestria-arma">⭐ {L('Maestría', 'Мастерство')}{it.detalles?.['Maestría'] ? `: ${textoMaestria(it.detalles['Maestría'])}` : ''}</p>}
             {torpe && !dosArmas && mod > 0 && <p className="nota pequena">✋ {L('Mano torpe: al daño no se suma tu modificador de característica (salvo con el estilo «Combate con dos armas»).', 'Вторая рука: модификатор характеристики к урону не добавляется (кроме стиля «Бой двумя оружиями»).')}</p>}
@@ -161,23 +170,24 @@ export function TabCombate() {
                 }}>{textoMod(conDados(ataque, dadosAt))}</button>
               </div>}
               {dado && <div className="tirada-arma">
-                <span className="tirada-nombre">🎲 {natural ? L('Daño (mano hábil)', 'Урон (ведущая рука)') : torpe ? L('Daño (mano torpe)', 'Урон (вторая рука)') : L('Daño', 'Урон')}</span>
-                <button type="button" className={`bonus-mano ${bonosManoEn(p, kDa).length ? 'con' : ''} ${colorMano(kDa, '_')}`} title={L('Bonus temporales al daño', 'Временные бонусы к урону')} onClick={() => setBonoArmaAbierto({ donde: kDa, titulo: `${L('Daño', 'Урон')} · ${natural ? it.nombre : td(it.nombre)}`, texto: (x) => { const m2 = modUso + manoNum(x, kDa); return textoMod(sumarDano(`${dado}${m2 ? conSigno(m2) : ''}`, manoDados(x, kDa))) as string; } })}>{textoBono(kDa)}</button>
-                <button className={`lt-valor ${colorMano(kDa, 'dano')}`} onClick={() => tirarDano(natural ? L('Daño (mano hábil)', 'Урон (ведущая рука)') : L('Daño', 'Урон'), dado)}>{textoMod(formula(dado))}</button>
+                {conVersatil
+                  ? <button type="button" className="tirada-nombre interruptor-ataque" title={L('Toca para cambiar entre una y dos manos', 'Нажми: одна или две руки')} onClick={() => upd((x) => { const l = (x.versatilDos ?? []).filter((id) => id !== it.id); x.versatilDos = aDos ? l : [...l, it.id]; })}>
+                      <span className={!aDos ? 'on' : ''}>✋</span><span className={aDos ? 'on' : ''}>🙌</span>&nbsp;{L('Daño', 'Урон')}
+                    </button>
+                  : <span className="tirada-nombre">🎲 {natural ? L('Daño (mano hábil)', 'Урон (ведущая рука)') : torpe ? L('Daño (mano torpe)', 'Урон (вторая рука)') : L('Daño', 'Урон')}</span>}
+                <button type="button" className={`bonus-mano ${bonosManoEn(p, kDa).length ? 'con' : ''} ${colorMano(kDa, '_')}`} title={L('Bonus temporales al daño', 'Временные бонусы к урону')} onClick={() => setBonoArmaAbierto({ donde: kDa, titulo: `${L('Daño', 'Урон')} · ${natural ? it.nombre : td(it.nombre)}`, texto: (x) => { const m2 = modDano + manoNum(x, kDa); return textoMod(sumarDano(`${dadoUso}${m2 ? conSigno(m2) : ''}`, manoDados(x, kDa))) as string; } })}>{textoBono(kDa)}</button>
+                <button className={`lt-valor ${colorMano(kDa, 'dano')}`} onClick={() => {
+                  if (aDos) { if (otraMano && !confirm(L(`Llevas «${td(otraMano.nombre)}» en la otra mano. ¿Seguro que puedes atacar a dos manos?`, `В другой руке «${td(otraMano.nombre)}». Точно можешь бить двумя руками?`))) return; tirarDano(L('Daño a dos manos', 'Урон двумя руками'), versatil!, mod); return; }
+                  tirarDano(natural ? L('Daño (mano hábil)', 'Урон (ведущая рука)') : L('Daño', 'Урон'), dado);
+                }}>{textoMod(formula(dadoUso, modDano))}</button>
               </div>}
               {dado && natural && <div className="tirada-arma">
                 <span className="tirada-nombre">🎲 {L('Daño (mano torpe)', 'Урон (вторая рука)')}</span>
                 <span />
                 <button className={`lt-valor ${colorMano(kDa, 'dano')}`} onClick={() => tirarDano(L('Daño (mano torpe)', 'Урон (вторая рука)'), dado, modTorpe(mod))}>{textoMod(formula(dado, modTorpe(mod)))}</button>
               </div>}
-              {versatil && !enCint && !lanzada && !arrojando && <div className="tirada-arma">
-                <span className="tirada-nombre">🎲 {L('A dos manos', 'Двумя руками')}</span>
-                <span />
-                <button className={`lt-valor ${colorMano(kDa, 'dano')}`} onClick={() => { if (otraMano && !confirm(L(`Llevas «${td(otraMano.nombre)}» en la otra mano. ¿Seguro que puedes atacar a dos manos?`, `В другой руке «${td(otraMano.nombre)}». Точно можешь бить двумя руками?`))) return; tirarDano(L('Daño a dos manos', 'Урон двумя руками'), versatil, mod); }}>{textoMod(formula(versatil, mod))}</button>
-              </div>}
             </div>
             {pots.length > 0 && chips(pots)}
-            {enCint && <button className="btn pequeno" onClick={() => setEquiparCint(cint!)}>{L('Equipar', 'Надеть')}</button>}
             {municion && !arrojando && !lanzada && (
               <div className="ataque-fila">
                 {cont ? <span className={sinMunicion ? 'error' : 'nota'}>🏹 {conts.length > 1
@@ -190,6 +200,7 @@ export function TabCombate() {
                 {cont && <button className="btn pequeno" onClick={() => setRellenar(cont.id)}>{L('Rellenar', 'Пополнить')}</button>}
               </div>
             )}
+            </>}
           </li>
         );
   };
@@ -218,19 +229,17 @@ export function TabCombate() {
         </ul>}
         {llevadas.length > 0 && <p className="nota pequena">{L('Ataque = competencia + FUE (DES si es a distancia; la mejor si es sutil), o la característica que elijas en el arma (Inventario → el arma → «Ataque con»). Daño = dado del arma + el modificador de «Daño con». Cada disparo saca 1 de munición del contenedor elegido; si es recuperable (flechas, virotes, dardos) tiene entre un 10 y un 50 % (al azar) de caer al suelo para recogerla; si no, se destruye. En las arrojadizas, toca «Atacar / Arrojar» para cambiar: al arrojarlas van al suelo.', 'Атака = бонус мастерства + СИЛ (ЛОВ для дальнобойного; лучшая для фехтовального) или характеристика, выбранная в «Атака от». Урон = кость оружия + модификатор из «Урон от». Каждый выстрел берёт 1 боеприпас из выбранного контейнера; подбираемые (стрелы, болты, дротики) с шансом 10–50 % падают на пол, остальные уничтожаются. У метательного оружия есть «Атаковать / Метнуть»: брошенное падает на пол.')}</p>}
       </Seccion>
-      {armasCinturon.length > 0 && <Seccion titulo="Armas en el cinturón">
-        <ul className="lista-ataques">
-          {armasCinturon.map(({ it, i }) => /arrojadiza/i.test(it.detalles?.['Propiedades'] ?? '') ? tarjeta({ it, donde: 'Cinturón', ref: (x) => x.cinturon.items[i], cint: i }) : (
-            <li key={it.id} className="ataque auto arma-cinturon">
-              <div className="ataque-titulo"><strong>{td(it.nombre)}</strong><small>{L('Cinturón', 'Пояс')}{it.detalles?.['Daño'] ? ` · ${it.detalles['Daño']}` : ''}</small></div>
-              {(it.magico || it.bonos?.length) ? <p className="mejoras-item">✨ {[it.magico ? `+${it.magico}` : '', it.bonos?.length ? textoBonosItem(it) : ''].filter(Boolean).join(', ')}</p> : null}
-              <button className="btn pequeno" onClick={() => setEquiparCint(i)}>{L('Equipar', 'Надеть')}</button>
+      {p.cinturon.items.length > 0 && <Seccion titulo="Objetos del cinturón">
+        <ul className="lista-cinturon-combate">
+          {p.cinturon.items.map((it, i) => (
+            <li key={it.id}>
+              <span>{it.bolsa ? it.nombre : td(it.nombre)}{it.cantidad > 1 ? <span className="cant"> ×{it.cantidad}</span> : null}</span>
+              {!it.bolsa && <button className="btn pequeno" onClick={() => setEquiparCint(i)}>{L('Equipar', 'Надеть')}</button>}
             </li>
           ))}
         </ul>
-        <p className="nota pequena">{L('Para atacar con una de estas, equípatela en una mano. Las arrojadizas se pueden lanzar directamente desde el cinturón (van al suelo).', 'Чтобы атаковать, возьми оружие в руку. Метательное можно бросить прямо с пояса (оно упадёт на пол).')}</p>
       </Seccion>}
-      {equiparCint !== null && <ModalItem lugar={{ zona: 'cinturon', i: equiparCint }} equiparYa onClose={() => setEquiparCint(null)} />}
+      {equiparCint !== null && <ModalItem lugar={{ zona: 'cinturon', i: equiparCint }} soloEquipar onClose={() => setEquiparCint(null)} />}
 
       {rellenar && <ModalRellenar contId={rellenar} onClose={() => setRellenar(null)} />}
       {bonoArmaAbierto && <ModalDesglose dados unUso tiposDano={bonoArmaAbierto.donde.startsWith('dano:') ? L('Del arma', 'Как у оружия') : undefined} donde={bonoArmaAbierto.donde} titulo={bonoArmaAbierto.titulo} onClose={() => setBonoArmaAbierto(null)}
