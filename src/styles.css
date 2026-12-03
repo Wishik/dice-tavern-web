@@ -1094,3 +1094,6 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .lista-notas-equipo { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
 .fila-bono .nota-bono { flex: 1 1 200px; min-width: 0; }
 .fila-bono .signo-dado { width: 52px; }
+/* Combate: «Mano hábil · cortante» al lado del nombre; si no cabe, debajo. */
+.ataque.auto .ataque-titulo { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
+.ataque.auto .ataque-titulo.plegable small, .ataque-titulo.plegable small { flex-basis: auto; padding-left: 0; }
