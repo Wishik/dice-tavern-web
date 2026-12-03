@@ -11,12 +11,12 @@ import { L, T, idioma, RU_MONEDAS } from '../i18n';
 import { tr } from '../ru';
 import { td } from '../datosRu';
 import { nombreBotin, useBotin } from '../botin';
-import { CATS_ARMA, CATS_ARMADURA, EditorBonos, EditorObjeto, ponerSubcategoria, valorCategoria } from './EditorObjeto';
+import { CATS_ARMA, CATS_ARMADURA, EditorBonos, EditorObjeto, SelectorRecuperable, ponerSubcategoria, valorCategoria } from './EditorObjeto';
 import { opcionesBono } from '../bonosObjetos';
 import { ModalDejar, SeccionAlijos, useAlijos } from './Alijos';
 import { SeccionBiblioteca } from './BibliotecaObjetos';
 import { visiblesBiblioteca } from '../bibliotecaObjetos';
-import { CAP_CONTENEDOR, PILA_MUNICION_CINTURON, esContenedor, huecoEnContenedores, meterMunicionCinturon, nombreMunicion, recogerSueltas } from '../municion';
+import { CAP_CONTENEDOR, PILA_MUNICION_CINTURON, esContenedor, huecoEnContenedores, meterMunicionCinturon, municionDentro, nombreMunicion, recogerSueltas } from '../municion';
 import { ModalVaciar } from './Rellenar';
 import { ModalRellenar } from './Rellenar';
 
@@ -57,7 +57,7 @@ export function SelectorTipo({ it, set, fija }: { it: Item; set: (y: Item) => vo
     </Etiqueta>
   );
 }
-const tieneEditor = (t: Item['tipo']) => t === 'arma' || t === 'armadura' || t === 'escudo' || t === 'cinturon' || t === 'municion';
+const tieneEditor = (t: Item['tipo']) => t === 'arma' || t === 'armadura' || t === 'escudo' || t === 'cinturon';
 const sinCinturon = () => L('No llevas cinturón: equipa uno en «Equipo» → «Cinturón» para tener espacios de acceso rápido.', 'Пояса нет: надень его в «Снаряжение» → «Пояс», чтобы появились ячейки быстрого доступа.');
 const nombreRanura = (r: RanuraEquipo) => tr(RANURAS_EQUIPO.find((x) => x.id === r)!.nombre);
 
@@ -290,6 +290,7 @@ export function ModalItem({ lugar, onClose, equiparYa }: { lugar: Lugar; onClose
   const [reemplazar, setReemplazar] = useState(false);
   const [rellenar, setRellenar] = useState(false);
   const [vaciar, setVaciar] = useState(false);
+  const [verMunicion, setVerMunicion] = useState(false);
   // Equipo, cinturón y mochila: todo se puede mover entre sí. Si el sitio está lleno se ofrece reemplazar; el último recurso es el suelo.
   const parte = (d: Destino) => (d.zona !== 'mochila' && it.cantidad > 1 ? 1 : it.cantidad);
   const mover = (d: Destino) => {
@@ -359,6 +360,7 @@ export function ModalItem({ lugar, onClose, equiparYa }: { lugar: Lugar; onClose
         })} />}</Etiqueta>
         {!it.bolsa && <SelectorTipo it={it} fija={lugar.zona === 'equipo' && !!TIPO_RANURA[lugar.r]} set={(n) => set((y) => { Object.assign(y, n); })} />}
       </div>
+      {it.tipo === 'municion' && <SelectorRecuperable it={it} set={(f) => set((y) => { f(y); y.propio = true; })} />}
       {lugar.zona === 'equipo' && TIPO_RANURA[lugar.r] && <p className="nota pequena">{L('Para cambiarle la categoría, quítatelo primero del equipo.', 'Чтобы сменить категорию, сначала сними предмет.')}</p>}
       {editar ? <>
         {tieneEditor(it.tipo) && <EditorObjeto it={it} set={(f) => set((y) => { f(y); y.propio = true; })} />}
@@ -372,8 +374,10 @@ export function ModalItem({ lugar, onClose, equiparYa }: { lugar: Lugar; onClose
           <span>🏹 {L('Munición dentro', 'Внутри')}: <strong>{it.municion ?? 0}/{CAP_CONTENEDOR}</strong>{it.municion ? ` (${td(nombreMunicion(it))})` : ''}</span>
           <button className="btn" onClick={() => setRellenar(true)}>{L('Rellenar', 'Пополнить')}</button>
           {(it.municion ?? 0) > 0 && <button className="btn" onClick={() => setVaciar(true)}>{L('Vaciar', 'Высыпать')}</button>}
+          {(it.municion ?? 0) > 0 && <button className="btn" onClick={() => setVerMunicion(true)}>ℹ️ {L('Ver / editar munición', 'Боеприпасы: смотреть / изменить')}</button>}
         </div>
       )}
+      {verMunicion && <ModalMunicionDentro lugar={lugar} onClose={() => setVerMunicion(false)} />}
       {rellenar && <ModalRellenar contId={it.id} onClose={() => setRellenar(false)} />}
       {vaciar && <ModalVaciar contId={it.id} onClose={() => setVaciar(false)} />}
       <p className="nota">{L(`Ocupa ${espaciosItem(it)} espacio${espaciosItem(it) > 1 ? 's' : ''}${esContenedor(it) ? ', con su munición dentro' : ''}.`, `Занимает ячеек: ${espaciosItem(it)}${esContenedor(it) ? ', вместе с боеприпасами' : ''}.`)}</p>
@@ -410,6 +414,33 @@ export function ModalItem({ lugar, onClose, equiparYa }: { lugar: Lugar; onClose
         );
       })()}
       {dejar && <ModalDejar it={it} sacar={sacarDe(lugar)} onClose={() => { setDejar(false); onClose(); }} />}
+    </Modal>
+  );
+}
+
+/** La munición que hay dentro de un contenedor: ver sus datos y cambiarla (nombre, recuperable, mejoras, descripción). */
+function ModalMunicionDentro({ lugar, onClose }: { lugar: Lugar; onClose: () => void }) {
+  const { p, upd } = useFicha();
+  const cont = leer(p, lugar);
+  const mun = municionDentro(cont);
+  const [editar, setEditar] = useState(false);
+  if (!cont || !mun) return null;
+  const set = (f: (m: Item) => void) => upd((x) => {
+    const c = leer(x, lugar); if (!c) return;
+    const m = structuredClone(municionDentro(c)!); f(m); m.propio = true;
+    c.municionItem = { ...m, id: '', cantidad: 1 }; c.municionDe = m.nombre;
+  });
+  return (
+    <Modal titulo={`${td(mun.nombre)} · ${cont.municion ?? 0}/${CAP_CONTENEDOR}`} onClose={onClose}>
+      <p className="nota pequena">{L(`Dentro de «${cont.nombre}». Los cambios valen para toda la munición de este contenedor.`, `Внутри «${cont.nombre}». Изменения касаются всех боеприпасов в этом контейнере.`)}</p>
+      {mun.detalles && <ListaDatos datos={mun.detalles} />}
+      <Etiqueta texto="Nombre"><input className="campo" value={mun.nombre} onChange={(e) => set((m) => { m.nombre = e.target.value; })} /></Etiqueta>
+      <SelectorRecuperable it={mun} set={set} />
+      {editar ? <EditorBonos it={mun} set={set} /> : <>
+        {mun.bonos?.length ? <p className="mejoras-item">✨ {textoBonos(mun)}</p> : null}
+        <button className="btn pequeno" onClick={() => setEditar(true)}>✎ {L('Editar mejoras (+1 al ataque, al daño…)', 'Изменить бонусы (+1 к атаке, урону…)')}</button>
+      </>}
+      <Etiqueta texto="Descripción"><Texto multilinea filas={4} valor={mun.descripcion} set={(v) => set((m) => { m.descripcion = v; })} /></Etiqueta>
     </Modal>
   );
 }
@@ -556,6 +587,7 @@ function ModalAnadir({ destino, onClose }: { destino: Destino; onClose: () => vo
         <Etiqueta texto={L('Cantidad máxima (por pila)', 'Максимум в стопке')}><Numero valor={maxPila(borrador)} min={1} max={999} set={(n) => setBorrador({ ...borrador, maxPorEspacio: n, cantidad: Math.min(borrador.cantidad, n) })} /></Etiqueta>
         <SelectorTipo it={borrador} fija={!!tipoFijo} set={setBorrador} />
       </div>
+      {borrador.tipo === 'municion' && <SelectorRecuperable it={borrador} set={(f) => setBorrador((b) => { if (!b) return b; const y = structuredClone(b); f(y); return y; })} />}
       <EditorObjeto it={borrador} set={(f) => setBorrador((b) => { if (!b) return b; const y = structuredClone(b); f(y); return y; })} />
       <EditorBonos it={borrador} set={(f) => setBorrador((b) => { if (!b) return b; const y = structuredClone(b); f(y); return y; })} />
       <Etiqueta texto="Descripción"><Texto multilinea filas={5} valor={borrador.descripcion} set={(v) => setBorrador((b) => b && { ...b, descripcion: v })} placeholder="Qué hace, cuánto cura, cuánto daño…" /></Etiqueta>

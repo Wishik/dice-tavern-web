@@ -179,7 +179,7 @@ export function cargarEn(p: Personaje, contId: string, mun: Item, n: number): nu
 /** Munición que se puede recuperar si nadie dice lo contrario: flechas, virotes y dardos de cerbatana. */
 export const recuperablePorDefecto = (nombre: string) => /flecha|virote|dardo/i.test(nombre);
 export const esRecuperable = (it: Item) => it.recuperable ?? recuperablePorDefecto(it.nombre);
-export const PROB_RECUPERAR = 50;
-export const probRecuperar = (it: Item) => Math.max(10, Math.min(50, it.probRecuperar ?? PROB_RECUPERAR));
+/** Al disparar munición recuperable, cada disparo tiene al azar entre un 10 y un 50 % de dejarla en el suelo. */
+export const probAlAzar = (azar = Math.random()) => 10 + azar * 40;
 /** Al disparar: ¿esta pieza cae al suelo (se puede recoger) o se pierde? */
-export const caeAlSuelo = (it: Item, azar = Math.random()) => esRecuperable(it) && azar * 100 < probRecuperar(it);
+export const caeAlSuelo = (it: Item, azar = Math.random(), prob = probAlAzar()) => esRecuperable(it) && azar * 100 < prob;

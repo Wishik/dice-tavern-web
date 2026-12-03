@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Etiqueta, Numero } from '../ui';
-import { esRecuperable, probRecuperar, recuperablePorDefecto } from '../municion';
+import { Etiqueta } from '../ui';
+import { esRecuperable, recuperablePorDefecto } from '../municion';
 import { td } from '../datosRu';
 import { baseCargada, cargarObjetos, normalizarTexto, type ObjetoBase } from '../data';
 import { L } from '../i18n';
@@ -26,25 +26,22 @@ export function EditorObjeto({ it, set }: { it: Item; set: (f: (y: Item) => void
   if (it.tipo === 'armadura') return <EditorArmadura it={it} set={set} />;
   if (it.tipo === 'escudo') return <EditorEscudo it={it} set={set} />;
   if (it.tipo === 'cinturon') return <EditorCinturon it={it} set={set} />;
-  if (it.tipo === 'municion') return <EditorMunicion it={it} set={set} />;
   return null;
 }
 
-/** Munición: recuperable o no (una flecha explosiva no se recupera) y probabilidad de que caiga al suelo al disparar. */
-function EditorMunicion({ it, set }: { it: Item; set: (f: (y: Item) => void) => void }) {
+/** Munición: recuperable (cada disparo tiene al azar un 10–50 % de caer al suelo) o se destruye (una flecha explosiva). */
+export function SelectorRecuperable({ it, set }: { it: Item; set: (f: (y: Item) => void) => void }) {
   const rec = esRecuperable(it);
   const poner = (v: boolean) => set((y) => { if (v === recuperablePorDefecto(y.nombre)) delete y.recuperable; else y.recuperable = v; });
   return (
-    <div className="editor-objeto">
-      <h4>🏹 {L('Munición', 'Боеприпасы')}</h4>
+    <div className="selector-recuperable">
       <Etiqueta texto={L('Después de disparar', 'После выстрела')}>
         <div className="segmentado">
           <button type="button" className={rec ? 'activo' : ''} onClick={() => poner(true)}>♻️ {L('Recuperable', 'Можно подобрать')}</button>
           <button type="button" className={!rec ? 'activo' : ''} onClick={() => poner(false)}>💥 {L('Se destruye', 'Уничтожается')}</button>
         </div>
       </Etiqueta>
-      {rec && <Etiqueta texto={L('Probabilidad de que caiga al suelo (10–50 %)', 'Шанс упасть на пол (10–50 %)')}><Numero valor={probRecuperar(it)} min={10} max={50} set={(n) => set((y) => { y.probRecuperar = Math.max(10, Math.min(50, n)); })} /></Etiqueta>}
-      <p className="nota pequena">{rec ? L('Cada disparo tiene esa probabilidad de dejar la pieza en el suelo para recogerla; si no, se rompe o se pierde.', 'С таким шансом каждый выстрел оставит снаряд на полу; иначе он ломается или теряется.') : L('Cada disparo la gasta para siempre.', 'Каждый выстрел тратит её навсегда.')}</p>
+      <p className="nota pequena">{rec ? L('En cada disparo hay entre un 10 y un 50 % (al azar) de que quede en el suelo para recogerla; si no, se pierde.', 'При каждом выстреле шанс 10–50 % (случайно), что снаряд останется на полу; иначе он теряется.') : L('Cada disparo la gasta para siempre.', 'Каждый выстрел тратит её навсегда.')}</p>
     </div>
   );
 }

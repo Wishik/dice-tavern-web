@@ -9,7 +9,7 @@ import { cargarObjetos, type ObjetoBase } from '../data';
 import { maxPila, uid } from '../rules';
 import { nombreBotin } from '../botin';
 import type { Item } from '../types';
-import { EditorBonos, EditorObjeto } from './EditorObjeto';
+import { EditorBonos, EditorObjeto, SelectorRecuperable } from './EditorObjeto';
 import { conTipo, SelectorTipo, textoBonos } from './TabInventario';
 
 /**
@@ -112,6 +112,7 @@ function ModalAnadirSuelo({ partida, onClose, onAnadir }: { partida: string; onC
         <Etiqueta texto={L('Cantidad máxima (por pila)', 'Максимум в стопке')}><Numero valor={maxPila(b)} min={1} max={999} set={(n) => setB({ ...b, maxPorEspacio: n })} /></Etiqueta>
         <SelectorTipo it={b} set={setB} />
       </div>
+      {b.tipo === 'municion' && <SelectorRecuperable it={b} set={editar} />}
       <EditorObjeto it={b} set={editar} />
       <EditorBonos it={b} set={editar} />
       <Etiqueta texto="Descripción"><Texto multilinea filas={5} valor={b.descripcion} set={(v) => setB((x) => x && { ...x, descripcion: v })} placeholder="Qué hace, cuánto cura, cuánto daño…" /></Etiqueta>

@@ -203,7 +203,7 @@ export function TabCombate() {
             </li>
           ))}
         </ul>}
-        {llevadas.length > 0 && <p className="nota pequena">{L('Ataque = competencia + FUE (DES si es a distancia; la mejor si es sutil), o la característica que elijas en «Ataque con». Daño = dado del arma + el modificador de «Daño con». Cada disparo saca 1 de munición del contenedor elegido ; si es recuperable (flechas, virotes, dardos) puede caer al suelo para recogerla (10–50 %, se cambia en el objeto), si no se destruye.', 'Атака = бонус мастерства + СИЛ (ЛОВ для дальнобойного; лучшая для фехтовального) или характеристика, выбранная в «Атака от». Урон = кость оружия + модификатор из «Урон от». Каждый выстрел берёт 1 боеприпас из выбранного контейнера ; подбираемые (стрелы, болты, дротики) с шансом 10–50 % падают на пол, остальные уничтожаются.')}</p>}
+        {llevadas.length > 0 && <p className="nota pequena">{L('Ataque = competencia + FUE (DES si es a distancia; la mejor si es sutil), o la característica que elijas en «Ataque con». Daño = dado del arma + el modificador de «Daño con». Cada disparo saca 1 de munición del contenedor elegido ; si es recuperable (flechas, virotes, dardos) tiene entre un 10 y un 50 % (al azar) de caer al suelo para recogerla; si no, se destruye.', 'Атака = бонус мастерства + СИЛ (ЛОВ для дальнобойного; лучшая для фехтовального) или характеристика, выбранная в «Атака от». Урон = кость оружия + модификатор из «Урон от». Каждый выстрел берёт 1 боеприпас из выбранного контейнера ; подбираемые (стрелы, болты, дротики) с шансом 10–50 % падают на пол, остальные уничтожаются.')}</p>}
       </Seccion>
       {armasCinturon.length > 0 && <Seccion titulo="Armas en el cinturón">
         <ul className="lista-ataques">

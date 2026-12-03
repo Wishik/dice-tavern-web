@@ -34,8 +34,6 @@ export interface Item {
   municion?: number;
   /** Munición: si se puede recuperar tras disparar (por defecto flechas, virotes y dardos de cerbatana). */
   recuperable?: boolean;
-  /** Munición recuperable: % de que caiga al suelo al disparar (10–50). */
-  probRecuperar?: number;
   /** En el suelo: quién lo tiró (solo se apila con lo de la misma persona). */
   tiradoPor?: string;
   /** Contenedores de munición: nombre de la munición que lleva dentro («Flechas»…). */

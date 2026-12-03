@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { caeAlSuelo, esRecuperable, probRecuperar } from '../municion';
+import { caeAlSuelo, esRecuperable, probAlAzar } from '../municion';
 import type { Item } from '../types';
 
 const m = (nombre: string, extra: Partial<Item> = {}): Item => ({ id: 'x', nombre, descripcion: '', precio: '', cantidad: 1, tipo: 'municion', ...extra });
@@ -14,13 +14,12 @@ describe('munición recuperable', () => {
   });
   it('se puede cambiar (flecha explosiva)', () => {
     expect(esRecuperable(m('Flecha explosiva', { recuperable: false }))).toBe(false);
-    expect(caeAlSuelo(m('Flecha explosiva', { recuperable: false }), 0)).toBe(false);
+    expect(caeAlSuelo(m('Flecha explosiva', { recuperable: false }), 0, 50)).toBe(false);
   });
-  it('probabilidad entre 10 y 50 %', () => {
-    expect(probRecuperar(m('Flechas', { probRecuperar: 90 }))).toBe(50);
-    expect(probRecuperar(m('Flechas', { probRecuperar: 1 }))).toBe(10);
-    const f = m('Flechas', { probRecuperar: 30 });
-    expect(caeAlSuelo(f, 0.29)).toBe(true);
-    expect(caeAlSuelo(f, 0.31)).toBe(false);
+  it('cada disparo: probabilidad al azar entre 10 y 50 %', () => {
+    expect(probAlAzar(0)).toBe(10);
+    expect(probAlAzar(0.999999)).toBeCloseTo(50, 3);
+    expect(caeAlSuelo(m('Flechas'), 0.29, 30)).toBe(true);
+    expect(caeAlSuelo(m('Flechas'), 0.31, 30)).toBe(false);
   });
 });
