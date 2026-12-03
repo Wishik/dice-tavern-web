@@ -90,6 +90,15 @@ function migrarObjetos(out: Personaje) {
     if (b.dado || b.valor) it.bonos = [...(it.bonos ?? []), b];
     delete it.danoExtra;
   }
+  // El «Bonificador mágico» (+1/+2/+3) ahora es una mejora más: ataque y daño en armas y munición, CA en armaduras y escudos.
+  for (const it of [...todos, ...todos.map((t) => t?.municionItem)]) {
+    if (!it?.magico) continue;
+    const n = it.magico;
+    if (it.tipo === 'arma' || it.tipo === 'municion') it.bonos = [...(it.bonos ?? []), { donde: 'ataque', valor: n }, { donde: 'dano', valor: n }];
+    else if (it.tipo === 'armadura' || it.tipo === 'escudo') it.bonos = [...(it.bonos ?? []), { donde: 'CA', valor: n }];
+    else continue;
+    it.magico = 0; // 0 (no borrar): así un «+1» en el nombre no se vuelve a sumar.
+  }
   // La munición y sus contenedores tienen ya su categoría.
   for (const it of todos) {
     if (!it || it.tipo === 'arma') continue;

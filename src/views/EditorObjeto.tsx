@@ -239,16 +239,6 @@ function SelectorDado({ valor, set, fijo }: { valor: { n: number; caras: number 
   );
 }
 
-function SelectorMagico({ it, set, que }: { it: Item; set: (f: (y: Item) => void) => void; que: string }) {
-  return (
-    <Etiqueta texto={L(`Bonificador mágico (${que})`, `Магический бонус (${que})`)}>
-      <select className="campo" value={it.magico ?? 0} onChange={(e) => set((y) => { const v = +e.target.value; if (v) y.magico = v; else delete y.magico; })}>
-        {[0, 1, 2, 3].map((v) => <option key={v} value={v}>{v ? `+${v}` : L('Ninguno', 'Нет')}</option>)}
-      </select>
-    </Etiqueta>
-  );
-}
-
 const tipoRu = (t: string) => TIPOS_DANO.find(([es]) => es.toLowerCase() === t.toLowerCase());
 /** «Cortante o perforante» → ['Cortante', 'Perforante'] (con el nombre bien escrito de la lista). */
 const tiposDe = (t: string) => t.split(/\s+o\s+|\s*[,/]\s*/i).map((x) => tipoRu(x.trim())?.[0] ?? '').filter(Boolean);
@@ -275,7 +265,6 @@ function EditorArma({ it, set }: { it: Item; set: (f: (y: Item) => void) => void
         <ElegirBase titulo={L('Tipo de arma', 'Вид оружия')} cat={CATS_ARMA.find((x) => x[0] === categoriaArma(it))?.[2] ?? ''} actual={det['Tipo de arma']}
           onElegir={(o) => set((y) => { y.detalles = { ...(y.detalles ?? {}), ...o.detalles, 'Categoría': categoriaArma(it), 'Tipo de arma': o.nombre }; if (!y.precio) y.precio = o.precio; })} />
         <Etiqueta texto={L('Daño', 'Урон')}><SelectorDado fijo valor={dano} set={(n, c) => setDet('Daño', escribirDano(n, c, dano.tipo))} /></Etiqueta>
-        <SelectorMagico it={it} set={set} que={L('ataque y daño', 'атака и урон')} />
       </div>
       <Etiqueta texto={L('Tipo de daño (puedes marcar varios: «cortante o perforante»)', 'Тип урона (можно несколько: «рубящий или колющий»)')}>
         <div className="chips-estados">
@@ -320,7 +309,6 @@ function EditorArmadura({ it, set }: { it: Item; set: (f: (y: Item) => void) => 
         <ElegirBase titulo={L('Tipo de armadura', 'Вид доспеха')} cat={CATS_ARMADURA.find((x) => x[0] === tipo)![3]} actual={det['Tipo de armadura']}
           onElegir={(o) => set((y) => { y.detalles = { ...(y.detalles ?? {}), ...o.detalles, 'Tipo de armadura': o.nombre }; if (!y.precio) y.precio = o.precio; })} />
         <Etiqueta texto={L('CA base', 'Базовый КД')}><input className="campo" inputMode="numeric" value={base} onChange={(e) => setDet('Clase de armadura', escribir(parseInt(e.target.value.replace(/\D/g, ''), 10) || 10, tipo))} /></Etiqueta>
-        <SelectorMagico it={it} set={set} que={L('CA', 'КД')} />
         <Etiqueta texto={L('Fuerza mínima', 'Мин. Сила')}><input className="campo" inputMode="numeric" value={/^\d+$/.test(det['Fuerza'] ?? '') ? det['Fuerza'] : ''} placeholder="—" onChange={(e) => setDet('Fuerza', e.target.value.replace(/\D/g, '') || '--')} /></Etiqueta>
       </div>
       <label className="check-linea"><input type="checkbox" checked={/desventaja/i.test(det['Sigilo'] ?? '')} onChange={(e) => setDet('Sigilo', e.target.checked ? 'Desventaja' : '--')} /> {L('Desventaja en Sigilo', 'Помеха на Скрытность')}</label>
@@ -338,7 +326,6 @@ function EditorEscudo({ it, set }: { it: Item; set: (f: (y: Item) => void) => vo
         <ElegirBase titulo={L('Tipo de escudo', 'Вид щита')} cat="escudos" actual={it.detalles?.['Tipo de escudo']}
           onElegir={(o) => set((y) => { y.detalles = { ...(y.detalles ?? {}), ...o.detalles, 'Tipo de escudo': o.nombre }; if (!y.precio) y.precio = o.precio; })} />
         <Etiqueta texto={L('CA que da', 'Бонус КД')}><input className="campo" inputMode="numeric" value={b} onChange={(e) => set((y) => { y.detalles = { ...(y.detalles ?? {}), 'Clase de armadura': `+${parseInt(e.target.value.replace(/\D/g, ''), 10) || 2}` }; })} /></Etiqueta>
-        <SelectorMagico it={it} set={set} que={L('CA', 'КД')} />
       </div>
     </div>
   );

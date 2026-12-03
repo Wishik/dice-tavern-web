@@ -613,6 +613,7 @@ function ModalAnadir({ destino, onClose }: { destino: Destino; onClose: () => vo
         <Etiqueta texto={L('Cantidad máxima (por pila)', 'Максимум в стопке')}><Numero valor={maxPila(borrador)} min={1} max={999} set={(n) => setBorrador({ ...borrador, maxPorEspacio: n, cantidad: Math.min(borrador.cantidad, n) })} /></Etiqueta>
         <SelectorTipo it={borrador} fija={!!tipoFijo} set={setBorrador} />
       </div>
+      {borrador.tipo === 'arma' && <AtributosArma it={borrador} />}
       {borrador.tipo === 'municion' && <SelectorRecuperable it={borrador} set={(f) => setBorrador((b) => { if (!b) return b; const y = structuredClone(b); f(y); return y; })} />}
       <EditorObjeto it={borrador} set={(f) => setBorrador((b) => { if (!b) return b; const y = structuredClone(b); f(y); return y; })} />
       <EditorBonos it={borrador} set={(f) => setBorrador((b) => { if (!b) return b; const y = structuredClone(b); f(y); return y; })} />
