@@ -1097,3 +1097,13 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 /* Combate: «Mano hábil · cortante» al lado del nombre; si no cabe, debajo. */
 .ataque.auto .ataque-titulo { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
 .ataque.auto .ataque-titulo.plegable small, .ataque-titulo.plegable small { flex-basis: auto; padding-left: 0; }
+/* Bonus [±][X] d [Y]  [±][Z] */
+.campo-bono { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.campo-bono .grupo-bono { display: inline-flex; align-items: center; gap: 4px; }
+.campo-bono .btn.signo-bono { width: 38px; min-width: 38px; height: 38px; padding: 0; font-size: 22px; font-weight: 700; line-height: 1; border-radius: 10px; }
+.campo-bono .btn.signo-bono.mas { color: #2e7d32; }
+.campo-bono .btn.signo-bono.menos { color: var(--rojo); }
+.campo-bono .campo.cifra-bono { width: 56px; flex: none; text-align: center; padding-left: 4px; padding-right: 4px; }
+.campo-bono .campo.caras-bono { width: 64px; flex: none; text-align: center; padding-left: 6px; padding-right: 20px; }
+.campo-bono .letra-d { font-weight: 700; font-size: 17px; color: var(--tinta-suave); }
+.editor-bonos .fila-bono .campo-bono .campo { flex: none; }

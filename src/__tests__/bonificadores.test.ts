@@ -51,6 +51,12 @@ describe('bonificadores de la lista de la mesa', () => {
     p.equipo.amuleto = item({ tipo: 'amuleto', nombre: 'Amuleto', bonos: [{ donde: 'pgMax', valor: 10, pct: true }, { donde: 'pgMax', valor: 3 }] });
     expect(pgExtra(p).filter((x) => x.texto.includes('Amuleto')).map((x) => x.valor)).toEqual([1, 3]);
   });
+  it('PG máximos con % y número a la vez, también negativos', () => {
+    const p = nuevoPersonaje();
+    p.pg.max = 30; p.pgExtra = 0;
+    p.equipo.amuleto = item({ tipo: 'amuleto', nombre: 'Amuleto', bonos: [{ donde: 'pgMax', porc: 10, valor: 2 }, { donde: 'pgMax', porc: -50, valor: -1 }] });
+    expect(pgExtra(p).filter((x) => x.texto.includes('Amuleto')).map((x) => x.valor)).toEqual([5, -16]);
+  });
   it('notas y migración de ataque/daño en armas', () => {
     const p = nuevoPersonaje();
     p.equipo.capa = item({ tipo: 'capa', nombre: 'Capa', bonos: [{ donde: 'nota', valor: 0, texto: 'Resistencia al fuego' }] });

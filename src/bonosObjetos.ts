@@ -147,10 +147,18 @@ export function extraMaximo(p: Personaje, que: 'pgMax' | 'pmMax', base: number):
     const it = p.equipo?.[r];
     if (!it?.bonos?.length) continue;
     if ((r === 'manoHabil' || r === 'manoTorpe') && it.tipo !== 'arma' && it.tipo !== 'escudo') continue;
-    for (const b of it.bonos) if (b.donde === que && b.valor) out.push({ texto: it.nombre, valor: b.pct ? Math.floor((base * b.valor) / 100) : b.valor });
+    for (const b of it.bonos) {
+      if (b.donde !== que) continue;
+      const v = (porcBono(b) ? Math.floor((base * porcBono(b)) / 100) : 0) + fijoBono(b);
+      if (v) out.push({ texto: it.nombre, valor: v });
+    }
   }
   return out;
 }
+/** % de un bonus (PG/maná máximos); los antiguos guardaban el % en `valor` con `pct`. */
+export const porcBono = (b: BonoItem) => b.porc ?? (b.pct ? b.valor : 0);
+/** Parte fija de un bonus (sin el %). */
+export const fijoBono = (b: BonoItem) => (b.pct && b.porc === undefined ? 0 : b.valor);
 /** Notas de lo equipado (resistencias, «no necesitas dormir»…). */
 export function notasEquipo(p: Personaje): { texto: string; origen: string }[] {
   const out: { texto: string; origen: string }[] = [];

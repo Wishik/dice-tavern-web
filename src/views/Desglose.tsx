@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { useFicha } from './Ficha';
 import { BotonAnadir, Modal, Numero } from '../ui';
+import { CampoBono } from './CampoBono';
 import { conSigno, uid, type LineaDesglose } from '../rules';
 import { TIPOS_DANO } from '../potenciadores';
 import type { Personaje } from '../types';
 import { filtroVacio, type FiltroConjuro } from '../bonos';
 import { L } from '../i18n';
 
-const CARAS = ['4', '6', '8', '10', '12', '20', '100'];
 /** Opciones de «Se aplica a» de los bonus de conjuros. «Daño» = cualquier conjuro que haga daño. */
 export const TIPOS_CONJURO = ['Daño', 'Curación', ...TIPOS_DANO.filter((t) => t !== 'Verdadero')];
 export const ESCUELAS = ['Abjuración', 'Adivinación', 'Conjuración', 'Encantamiento', 'Evocación', 'Ilusionismo', 'Nigromancia', 'Transmutación'];
@@ -61,30 +61,19 @@ export function ModalDesglose({ donde, titulo, calcular, onClose, nota, conSigno
       {(() => { const auto = lineas.filter((x) => !x.id && !(base && x.base)); return auto.length > 0 && <><h4>{L('De dónde sale', 'Из чего складывается')}</h4><ListaDesglose lineas={auto} /></>; })()}
       {nota && lineas.some((x) => !x.id && !(base && x.base)) && <p className="nota pequena">{nota}</p>}
       <h4>{L('Bonus a mano', 'Свои бонусы')}</h4>
-      {borr.length === 0 && <p className="nota pequena">{dados ? L('Ninguno. Añade, por ejemplo, +1d4 de una bendición, −1d4 de una maldición o +2. Elige cuántos dados y cuáles, y el número (± para negativo).', 'Пока нет. Например, +2 или +1d4 от благословения, −1d4 от проклятия.') : L('Ninguno. Añade, por ejemplo, un objeto mágico o una bendición.', 'Пока нет. Например, магический предмет или благословение.')}</p>}
+      {borr.length === 0 && <p className="nota pequena">{dados ? L('Ninguno. Añade, por ejemplo, +1d4 de una bendición, −1d4 de una maldición o +2. Pulsa ± para cambiar entre más y menos, escribe cuántos dados, elige el dado y escribe el número.', 'Пока нет. Например, +2 или +1d4 от благословения, −1d4 от проклятия.') : L('Ninguno. Añade, por ejemplo, un objeto mágico o una bendición.', 'Пока нет. Например, магический предмет или благословение.')}</p>}
       <ul className="bonos-propios">
         {borr.map((b) => (
-          <li key={b.id} className={dados ? 'con-dados' : ''}>
+          <li key={b.id} className="con-dados">
             <input className="campo" value={b.origen} placeholder={L('¿De dónde sale?', 'Откуда?')} onChange={(e) => cambiar(b.id, { origen: e.target.value })} />
-            {dados ? (() => {
-              const m = (b.dado ?? '').match(/^([+-]?)(\d+)d(\d+)$/);
-              const n = m ? (m[1] === '-' ? -1 : 1) * parseInt(m[2], 10) : 1;
-              const caras = m ? m[3] : '';
-              const dadoDe = (k: number, c: string) => (k && c ? `${k < 0 ? '-' : '+'}${Math.abs(k)}d${c}` : undefined);
-              return <div className="bono-dados">
-                <Numero valor={n} min={-20} max={20} ancho={52} set={(k) => cambiar(b.id, { dado: dadoDe(k, caras) ?? (caras ? undefined : b.dado) })} />
-                <select className="campo tipo-bono" value={caras} onChange={(e) => cambiar(b.id, { dado: dadoDe(n || 1, e.target.value) })}>
-                  <option value="">{L('sin dado', 'без кости')}</option>
-                  {CARAS.map((c) => <option key={c} value={c}>d{c}</option>)}
-                </select>
-                <span className="mas-bono">+</span>
-                <Numero valor={b.valor} min={-30} max={30} ancho={52} set={(k) => cambiar(b.id, { valor: k })} />
-                {tiposDano && <select className="campo tipo-dano-bono" value={b.tipoDano ?? ''} onChange={(e) => cambiar(b.id, { tipoDano: e.target.value || undefined })}>
-                  <option value="">{tiposDano}</option>
-                  {TIPOS_DANO.map((t) => <option key={t} value={t}>{t}</option>)}
-                </select>}
-              </div>;
-            })() : <Numero valor={b.valor} min={-30} max={30} ancho={64} set={(n) => cambiar(b.id, { valor: n })} />}
+            <div className="bono-dados">
+              <CampoBono modo={dados ? 'dado' : 'fijo'} v={{ dado: b.dado, valor: b.valor }}
+                set={(n) => cambiar(b.id, { valor: n.valor, dado: n.dado ? (n.dado.startsWith('-') ? n.dado : `+${n.dado}`) : undefined })} />
+              {dados && tiposDano && <select className="campo tipo-dano-bono" value={b.tipoDano ?? ''} onChange={(e) => cambiar(b.id, { tipoDano: e.target.value || undefined })}>
+                <option value="">{tiposDano}</option>
+                {TIPOS_DANO.map((t) => <option key={t} value={t}>{t}</option>)}
+              </select>}
+            </div>
             <button className="btn icono" title={L('Quitar', 'Убрать')} onClick={() => setBorr((l) => l.filter((y) => y.id !== b.id))}>✕</button>
             {filtroConjuro && (() => {
               const f = b.filtro ?? {};

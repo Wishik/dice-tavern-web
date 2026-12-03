@@ -13,7 +13,7 @@ import { tr } from '../ru';
 import { td } from '../datosRu';
 import { nombreBotin, useBotin } from '../botin';
 import { CATS_ARMA, CATS_ARMADURA, EditorBonos, EditorObjeto, SelectorRecuperable, ponerSubcategoria, valorCategoria } from './EditorObjeto';
-import { opcionesBono } from '../bonosObjetos';
+import { fijoBono, opcionesBono, porcBono } from '../bonosObjetos';
 import { ModalDejar, SeccionAlijos, useAlijos } from './Alijos';
 import { SeccionBiblioteca } from './BibliotecaObjetos';
 import { visiblesBiblioteca } from '../bibliotecaObjetos';
@@ -195,7 +195,8 @@ export function textoBonos(it: Item): string {
     if (b.donde === 'nota') return b.texto?.trim() ?? '';
     const o = op.find((x) => x.id === b.donde);
     const nombre = (o ? L(o.es, o.ru) : b.donde).replace(/\s*\((solo esta arma|todas)\)/, '');
-    const num = [b.dado ? (b.dado.startsWith('-') ? b.dado : `+${b.dado}`) : '', b.valor ? `${b.valor > 0 ? '+' : ''}${b.valor}${b.pct ? '%' : ''}` : ''].filter(Boolean).join(' ') || '+0';
+    const pc = porcBono(b), fj = fijoBono(b);
+    const num = [b.dado ? (b.dado.startsWith('-') ? b.dado : `+${b.dado}`) : '', pc ? `${pc > 0 ? '+' : ''}${pc}%` : '', fj ? `${fj > 0 ? '+' : ''}${fj}` : ''].filter(Boolean).join(' ') || '+0';
     return `${num} ${nombre}${b.tipo ? ` (${b.tipo.toLowerCase()})` : ''}`;
   }).filter(Boolean).join(', ');
 }
