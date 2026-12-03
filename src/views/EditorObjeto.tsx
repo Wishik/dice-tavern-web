@@ -83,11 +83,10 @@ export function EditorBonos({ it, set: setOrig }: { it: Item; set: (f: (y: Item)
   /** Al cambiar de mejora se limpian los campos que la nueva no usa. */
   const nuevoDonde = (b: BonoItem, donde: string): BonoItem => {
     if (donde === 'nota') return { donde, valor: 0, texto: b.texto ?? '' };
-    if (MAXIMOS.includes(donde)) { const pc = MAXIMOS.includes(b.donde) ? porcBono(b) : 0; return { donde, valor: MAXIMOS.includes(b.donde) ? fijoBono(b) : b.valor || (pc ? 0 : 1), ...(pc ? { porc: pc } : {}) }; }
-    const z: BonoItem = { donde, valor: b.donde === 'nota' ? 1 : fijoBono(b), ...(b.dado && !soloFijo(donde) ? { dado: b.dado } : {}) };
+    if (MAXIMOS.includes(donde)) { const pc = MAXIMOS.includes(b.donde) ? porcBono(b) : 0; return { donde, valor: MAXIMOS.includes(b.donde) ? fijoBono(b) : b.valor, ...(pc ? { porc: pc } : {}) }; }
+    const z: BonoItem = { donde, valor: b.donde === 'nota' ? 0 : fijoBono(b), ...(b.dado && !soloFijo(donde) ? { dado: b.dado } : {}) };
     if (esDano(donde) && b.tipo) z.tipo = b.tipo;
     if (CONJ.includes(donde) && b.filtro) z.filtro = b.filtro;
-    if (!z.dado && !z.valor) z.valor = 1;
     return z;
   };
   const selectorDonde = (b: BonoItem, i: number) => (
@@ -127,7 +126,7 @@ export function EditorBonos({ it, set: setOrig }: { it: Item; set: (f: (y: Item)
           {MAXIMOS.includes(b.donde) && <p className="nota pequena">{L(`El % se calcula sobre ${b.donde === 'pgMax' ? 'los PG máximos' : 'el maná máximo'} base (sin otros bonus) y se redondea a la baja; luego se suma el número.`, '% считается от базового максимума (без других бонусов), округляется вниз; потом прибавляется число.')}</p>}
         </div>
       ))}
-      <button type="button" className="btn pequeno" onClick={() => set((y) => { y.bonos = [...(y.bonos ?? []), { donde: esArma ? 'arma:bono' : 'CA', valor: 1 }]; })}>+ {L('Añadir mejora', 'Добавить бонус')}</button>
+      <button type="button" className="btn pequeno" onClick={() => set((y) => { y.bonos = [...(y.bonos ?? []), { donde: esArma ? 'arma:bono' : 'CA', valor: 0 }]; })}>+ {L('Añadir mejora', 'Добавить бонус')}</button>
       <p className="nota pequena">{L('Solo cuenta mientras el objeto está equipado en su casilla (armas y escudos en las manos). Pulsa ± para cambiar entre más y menos; escribe cuántos dados y el número. Los dados se tiran y se suman solos. «Del arma» vale solo para esta arma; «con armas» para todas las que uses.', 'Действует, только пока предмет надет в своём слоте (оружие и щиты — в руках). ± меняет плюс и минус; впиши число костей и число. Кости бросаются сами. «Оружия» — только это оружие; «оружием» — любое.')}</p>
     </div>
   );

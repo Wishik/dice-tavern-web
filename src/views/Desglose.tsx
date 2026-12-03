@@ -102,7 +102,7 @@ export function ModalDesglose({ donde, titulo, calcular, onClose, nota, conSigno
           </li>
         ))}
       </ul>
-      <BotonAnadir onClick={() => setBorr((l) => [...l, { id: uid(), donde, valor: dados ? 0 : 1, origen: '', ...(unUso && unUsoPorDefecto ? { unUso: true } : {}) }])}>{L('Añadir bonus', 'Добавить бонус')}</BotonAnadir>
+      <BotonAnadir onClick={() => setBorr((l) => [...l, { id: uid(), donde, valor: 0, origen: '', ...(unUso && unUsoPorDefecto ? { unUso: true } : {}) }])}>{L('Añadir bonus', 'Добавить бонус')}</BotonAnadir>
       <p className="nota pequena">{L('Los cambios se guardan al pulsar «Guardar».', 'Изменения сохраняются кнопкой «Сохранить».')}</p>
     </Modal>
   );

@@ -48,8 +48,8 @@ export function useAlijos() {
 
 const nombreMiembro = (m: Miembro) => `${m.alias}${m.pj ? ` (${m.pj.nombre})` : ''}`;
 
-/** Sección del inventario: el suelo (objetos tirados) y los alijos de la partida. */
-export function SeccionAlijos() {
+/** Sección del inventario: el suelo (objetos tirados) y los alijos de la partida. Con `soloSuelo` (Combate), solo el suelo. */
+export function SeccionAlijos({ soloSuelo }: { soloSuelo?: boolean } = {}) {
   const { p, upd, ajeno } = useFicha();
   const { partida, alijos, suelo, miembros, master, mio, error, recargar } = useAlijos();
   const [editar, setEditar] = useState<Alijo | 'nuevo' | null>(null);
@@ -98,8 +98,8 @@ export function SeccionAlijos() {
   const enSuelo = partida ? suelo?.items ?? [] : local;
 
   return (
-    <Seccion titulo={L('Suelo y alijos', 'Пол и тайники')} className="seccion-alijos">
-      <h4 className="titulo-alijo">🪨 {L('Suelo', 'Пол')}</h4>
+    <Seccion titulo={soloSuelo ? `🪨 ${L('Suelo', 'Пол')}` : L('Suelo y alijos', 'Пол и тайники')} className="seccion-alijos">
+      {!soloSuelo && <h4 className="titulo-alijo">🪨 {L('Suelo', 'Пол')}</h4>}
       <p className="nota pequena">{partida ? L('Lo que tiráis al suelo en esta partida. Cualquiera puede recogerlo.', 'То, что бросили на пол в этой партии. Подобрать может любой.') : L('Lo que has tirado. Tócalo para recogerlo.', 'То, что ты бросил. Нажми, чтобы подобрать.')}</p>
       {partida === undefined ? <p className="nota">{L('Cargando…', 'Загрузка…')}</p>
         : !partida ? listaItems(local, null, true)
@@ -108,8 +108,8 @@ export function SeccionAlijos() {
         : listaItems(suelo.items, suelo, true)}
       {enSuelo.length > 1 && <button className="btn pequeno peligro" onClick={eliminarTodo}>🗑 {L('Eliminar todo el suelo', 'Очистить пол')}</button>}
 
-      <h4 className="titulo-alijo">📦 {L('Alijos', 'Тайники')}</h4>
-      {!partida ? <p className="nota pequena">{L('Los alijos se comparten con la partida: entra con este personaje en una partida para crearlos.', 'Тайники общие для партии: войди этим персонажем в партию, чтобы их создавать.')}</p>
+      {!soloSuelo && <h4 className="titulo-alijo">📦 {L('Alijos', 'Тайники')}</h4>}
+      {soloSuelo ? null : !partida ? <p className="nota pequena">{L('Los alijos se comparten con la partida: entra con este personaje en una partida para crearlos.', 'Тайники общие для партии: войди этим персонажем в партию, чтобы их создавать.')}</p>
         : !alijos ? null
         : <>
           {alijos.length === 0 && <p className="nota pequena">{L('Aún no hay alijos. Crea uno y guarda cosas desde cada objeto («Dejar en un alijo»).', 'Тайников пока нет. Создай и складывай вещи из окна предмета («Оставить в тайнике»).')}</p>}

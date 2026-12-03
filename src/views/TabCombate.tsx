@@ -5,6 +5,7 @@ import { juntarSuelo, tirarAlSuelo } from '../alijos';
 import { ModalItem, textoBonos as textoBonosItem } from './TabInventario';
 import { CAP_CONTENEDOR, contenedorElegido, contenedoresDeArma, municionDentro, nombreMunicion, porId, caeAlSuelo } from '../municion';
 import { ModalRellenar } from './Rellenar';
+import { SeccionAlijos } from './Alijos';
 import { useFicha } from './Ficha';
 import { BotonAnadir, Etiqueta, Numero, Seccion, Texto } from '../ui';
 import { useDados } from '../dice';
@@ -243,6 +244,7 @@ export function TabCombate() {
           ))}
         </ul>
       </Seccion>}
+      <SeccionAlijos soloSuelo />
       {equiparCint !== null && <ModalItem lugar={{ zona: 'cinturon', i: equiparCint }} soloEquipar onClose={() => setEquiparCint(null)} />}
 
       {rellenar && <ModalRellenar contId={rellenar} onClose={() => setRellenar(null)} />}
