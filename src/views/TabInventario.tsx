@@ -102,12 +102,14 @@ export function avisoDosManos(p: Personaje, it: Item, d: Destino, desde?: Lugar)
   if (!/dos manos|vers[aá]til|двуруч|универсальн/i.test(props)) return;
   setTimeout(() => alert(L('Recuerda que también debes quitar el objeto de la otra mano.', 'Не забудь убрать предмет из другой руки.')), 0);
 }
-/** Al poner algo en una mano: si en esa mano o en la otra hay un objeto a dos manos, pregunta antes. false = cancelado. */
+/** Al poner algo en una mano: si en la otra mano hay un objeto a dos manos, pregunta antes (si está en la misma, se sustituye sin preguntar). false = cancelado. */
 export function confirmarDosManos(p: Personaje, d: Destino, desde?: Lugar): boolean {
   if (d.zona !== 'equipo' || (d.r !== 'manoHabil' && d.r !== 'manoTorpe')) return true;
   const deDosManos = (x: Item | null | undefined) => !!x && /dos manos|двуруч/i.test(`${x.detalles?.['Propiedades'] ?? ''} ${x.detalles?.['Propiedad'] ?? ''}`);
   // Si lo que mueves es el propio objeto a dos manos (de una mano a la otra), no cuenta.
-  const enManos = (['manoHabil', 'manoTorpe'] as const).filter((r) => !(desde?.zona === 'equipo' && desde.r === r)).map((r) => p.equipo[r]).filter(deDosManos);
+  // Si el arma a dos manos está en la mano donde equipas, la sustituyes: no hace falta preguntar. Solo cuenta la otra mano.
+  const otra = d.r === 'manoHabil' ? 'manoTorpe' : 'manoHabil';
+  const enManos = desde?.zona === 'equipo' && desde.r === otra ? [] : [p.equipo[otra]].filter(deDosManos);
   if (!enManos.length) return true;
   return confirm(L(`Llevas «${enManos[0]!.nombre}», que es a dos manos. ¿Seguro que quieres equipar este objeto?`, `У тебя «${enManos[0]!.nombre}» — двуручное. Точно надеть этот предмет?`));
 }
