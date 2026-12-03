@@ -34,6 +34,8 @@ interface Ctx {
   tirarD20: (etiqueta: string, mod: number | string, avisos?: string[], alTirar?: (total: number) => void, tipo?: TipoTirada) => void;
   historial: Tirada[];
   limpiar: () => void;
+  /** Hace `f` cuando se cierre el resultado de la tirada que se está viendo. */
+  trasCerrar: (f: () => void) => void;
 }
 export const DiceCtx = createContext<Ctx | null>(null);
 export const useDados = () => useContext(DiceCtx)!;
@@ -44,6 +46,8 @@ let contador = 0;
 export function DiceProvider({ children }: { children: ReactNode }) {
   const [historial, setHistorial] = useState<Tirada[]>([]);
   const [actual, setActual] = useState<Tirada | null>(null);
+  const alCerrar = useRef<(() => void) | null>(null);
+  const trasCerrar = useCallback((f: () => void) => { alCerrar.current = f; }, []);
   const [pendiente, setPendiente] = useState<{ etiqueta: string; mod: number | string; avisos: string[]; alTirar?: (total: number) => void; tipo?: TipoTirada } | null>(null);
 
   const tirar = useCallback((etiqueta: string, formula: string, modo: Modo = 'normal', tipo?: TipoTirada, partes?: ParteDano[]) => {
@@ -83,7 +87,7 @@ export function DiceProvider({ children }: { children: ReactNode }) {
   const tirarD20 = useCallback((etiqueta: string, mod: number | string, avisos: string[] = [], alTirar?: (total: number) => void, tipo?: TipoTirada) => setPendiente({ etiqueta, mod, avisos, alTirar, tipo }), []);
 
   return (
-    <DiceCtx.Provider value={{ tirar, tirarD20, historial, limpiar: () => setHistorial([]) }}>
+    <DiceCtx.Provider value={{ tirar, tirarD20, historial, limpiar: () => setHistorial([]), trasCerrar }}>
       {children}
       {pendiente && (
         <div className="modal-fondo" onClick={() => setPendiente(null)}>
@@ -102,7 +106,7 @@ export function DiceProvider({ children }: { children: ReactNode }) {
           </div>
         </div>
       )}
-      {actual && <ResultadoTirada t={actual} onClose={() => setActual(null)} />}
+      {actual && <ResultadoTirada t={actual} onClose={() => { setActual(null); const f = alCerrar.current; alCerrar.current = null; f?.(); }} />}
     </DiceCtx.Provider>
   );
 }

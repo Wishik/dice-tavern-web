@@ -51,7 +51,7 @@ export function TabCombate() {
       alert(L(`No te quedan usos de ${r?.es ?? falta}.`, `Не осталось: ${r?.ru ?? falta}.`));
     }
   }} />;
-  const { tirar, tirarD20 } = useDados();
+  const { tirar, tirarD20, trasCerrar } = useDados();
   const cd = cdConjuros(p), at = ataqueConjuros(p);
   const objetos = armasLlevadas(p);
   const maestrias = armasConMaestria(p);
@@ -61,9 +61,8 @@ export function TabCombate() {
   // Bonus temporales a mano de cada arma (número o dado), como en Habilidades.
   const [rellenar, setRellenar] = useState<string | null>(null);
   const [equiparCint, setEquiparCint] = useState<number | null>(null);
-  const [lanzadas, setLanzadas] = useState<ArmaLlevada[]>([]);
-  // Arrojar: antes de nada, «¿Realizar tirada de ataque?». No → el arma va al suelo; Sí → se tira y luego va al suelo.
-  const [preguntaArrojar, setPreguntaArrojar] = useState<{ nombre: string; si: () => void; no: () => void } | null>(null);
+  // Arrojar: tras el ataque, «¿Realizar tirada de daño?». No → el arma va al suelo; Sí → se tira el daño (aún equipada) y luego va al suelo.
+  const [preguntaDano, setPreguntaDano] = useState<{ nombre: string; si: () => void; no: () => void } | null>(null);
   // Cada arma equipada se despliega para ver su ataque y daño (se recuerda en este dispositivo).
   const [abiertas, setAbiertasE] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem('dicetavern.armasAbiertas') || '[]'); } catch { return []; } });
   const alternarAbierta = (id: string) => setAbiertasE((l) => { const n = l.includes(id) ? l.filter((x) => x !== id) : [...l, id]; try { localStorage.setItem('dicetavern.armasAbiertas', JSON.stringify(n)); } catch { /* sin almacenamiento */ } return n; });
@@ -75,8 +74,8 @@ export function TabCombate() {
   const dosArmas = [...(p.dotes ?? []).map((d) => d.nombre), ...(p.rasgos ?? []).map((r) => r.nombre ?? '')].some((n) => /combate con dos armas|бой двумя оружиями/i.test(n));
   const modTorpe = (m: number) => (dosArmas ? m : Math.min(0, m));
   const textoBono = (donde: string) => (bonosManoEn(p, donde).length ? textoBonos(manoNum(p, donde), manoDados(p, donde)) : '＋');
-  /** Arrojar: el arma sale de la mano (o del cinturón) y cae al suelo; queda a la vista para tirar el daño. */
-  const lanzar = (it: Item, donde: string, verDano = true) => {
+  /** Arrojar: el arma sale de la mano (o del cinturón) y cae al suelo. */
+  const lanzar = (it: Item) => {
     let fuera: Item | null = null;
     upd((x) => {
       for (const r of ['manoHabil', 'manoTorpe'] as const) { const y = x.equipo[r]; if (!fuera && y?.id === it.id) { fuera = { ...structuredClone(y), cantidad: 1 }; if (y.cantidad > 1) y.cantidad -= 1; else x.equipo[r] = null; } }
@@ -84,7 +83,6 @@ export function TabCombate() {
     });
     const caida: Item = { ...structuredClone(it), id: uid(), cantidad: 1, tiradoPor: p.nombre || undefined };
     tirarAlSuelo(p.id, [caida]).then((ok) => { if (!ok) upd((x) => { x.suelo = juntarSuelo(x.suelo ?? [], [caida]); }); }).catch(() => upd((x) => { x.suelo = juntarSuelo(x.suelo ?? [], [caida]); }));
-    if (verDano) setLanzadas((l) => [...l.filter((x) => x.it.id !== it.id), { it: { ...structuredClone(it), cantidad: 1 }, donde: donde === 'Cinturón' ? 'Mano hábil' : donde, ref: () => null }]);
   };
   const tarjeta = ({ it, donde, ref, extra, natural, cint, lanzada }: ArmaLlevada) => {
         // Arrojadizas: en la mano se elige Atacar o Arrojar; desde el cinturón solo se arrojan. Al arrojarla, el arma va al suelo.
@@ -147,7 +145,6 @@ export function TabCombate() {
             {!natural && maestrias.some((n) => normalizarTexto(`${it.nombre} ${it.detalles?.['Tipo de arma'] ?? ''}`).includes(normalizarTexto(n))) && <p className="nota pequena maestria-arma">⭐ {L('Maestría', 'Мастерство')}{it.detalles?.['Maestría'] ? `: ${textoMaestria(it.detalles['Maestría'])}` : ''}</p>}
             {torpe && !dosArmas && mod > 0 && <p className="nota pequena">✋ {L('Mano torpe: al daño no se suma tu modificador de característica (salvo con el estilo «Combate con dos armas»).', 'Вторая рука: модификатор характеристики к урону не добавляется (кроме стиля «Бой двумя оружиями»).')}</p>}
             {artes && <p className="nota pequena">🥋 {dado !== dadoArma ? L(`Arma de monje: usa tu dado de artes marciales (${artes}) en vez de ${dadoArma}.`, `Оружие монаха: кость боевых искусств (${artes}) вместо ${dadoArma}.`) : L('Arma de monje: puedes usar FUE o DES.', 'Оружие монаха: можно бить от СИЛ или ЛОВ.')}</p>}
-            {lanzada && <button type="button" className="quitar-recurso cerrar-lanzada" title={L('Quitar', 'Убрать')} onClick={() => setLanzadas((l) => l.filter((x) => x.it.id !== it.id))}>✕</button>}
             <div className="tiradas-arma">
               {!lanzada && <div className="tirada-arma">
                 {arrojadiza && !enCint
@@ -158,12 +155,15 @@ export function TabCombate() {
                 <button type="button" className={`bonus-mano ${bonosManoEn(p, kAt).length ? 'con' : ''} ${colorMano(kAt, '_')}`} title={L('Bonus temporales al ataque', 'Временные бонусы к атаке')} onClick={() => setBonoArmaAbierto({ donde: kAt, titulo: `${L('Ataque', 'Атака')} · ${natural ? it.nombre : td(it.nombre)}`, base: ataqueBase + bonoAt(act), texto: (x) => String(textoMod(conDados(ataqueBase + bonoAt(act) + manoNum(x, kAt), [...dadosAt.slice(0, dadosAt.length - manoDados(p, kAt).length), ...manoDados(x, kAt)]))) })}>{textoBono(kAt)}</button>
                 <button className={`lt-valor ${colorMano(kAt, 'ataque')}`} onClick={() => {
                   if (arrojando) {
-                    // Los bonus del arma solo cuentan mientras está equipada: primero se tira el ataque y después cae al suelo.
-                    setPreguntaArrojar({
-                      nombre: td(it.nombre),
-                      si: () => tirarD20(`${L('Arrojar', 'Метнуть')}: ${td(it.nombre)}${nombres(act.filter((x) => x.ataque))}`, conDados(ataque, dadosAt), avisosTirada(p, 'ataque', atr), () => { upd((x) => gastarUnUso(x, [kAt])); lanzar(it, donde); }, 'combate'),
-                      no: () => lanzar(it, donde, false),
-                    });
+                    // Los bonus del arma solo cuentan mientras está equipada: ataque → (al cerrar el resultado) «¿Tirada de daño?» → después cae al suelo.
+                    tirarD20(`${L('Arrojar', 'Метнуть')}: ${td(it.nombre)}${nombres(act.filter((x) => x.ataque))}`, conDados(ataque, dadosAt), avisosTirada(p, 'ataque', atr), () => {
+                      upd((x) => gastarUnUso(x, [kAt]));
+                      trasCerrar(() => setPreguntaDano({
+                        nombre: td(it.nombre),
+                        si: () => { if (dado) { tirarDano(L('Daño', 'Урон'), dado); trasCerrar(() => lanzar(it)); } else lanzar(it); },
+                        no: () => lanzar(it),
+                      }));
+                    }, 'combate');
                     return;
                   }
                   if (sinMunicion && !confirm(L('No tienes munición. ¿Seguro que quieres atacar?', 'Нет боеприпасов. Точно атаковать?'))) return;
@@ -230,7 +230,6 @@ export function TabCombate() {
         <ul className="lista-ataques">
           {llevadas.map(tarjeta)}
         </ul>
-        {lanzadas.length > 0 && <ul className="lista-ataques">{lanzadas.map((l) => tarjeta({ ...l, lanzada: true }))}</ul>}
         {improvisadas(p).length > 0 && <ul className="lista-ataques">
           {improvisadas(p).map(([donde, it]) => (
             <li key={it.id} className="ataque auto improvisada">
@@ -292,10 +291,10 @@ export function TabCombate() {
       </Seccion>
 
       <SeccionAlijos soloSuelo />
-      {preguntaArrojar && <Modal titulo={`🎯 ${L('Arrojar', 'Метнуть')}: ${preguntaArrojar.nombre}`} onClose={() => setPreguntaArrojar(null)}
-        pie={<><button className="btn" onClick={() => { preguntaArrojar.no(); setPreguntaArrojar(null); }}>{L('No', 'Нет')}</button><button className="btn primario" onClick={() => { const f = preguntaArrojar.si; setPreguntaArrojar(null); f(); }}>{L('Sí', 'Да')}</button></>}>
-        <p>{L('¿Realizar tirada de ataque?', 'Сделать бросок атаки?')}</p>
-        <p className="nota pequena">{L('Con «No» el arma va directamente al suelo. Con «Sí» eliges desventaja, normal o ventaja, se tira y luego el arma cae al suelo.', '«Нет» — оружие сразу падает на пол. «Да» — выбираешь помеху/обычно/преимущество, бросаешь, и потом оружие падает.')}</p>
+      {preguntaDano && <Modal titulo={`🎯 ${preguntaDano.nombre}`} onClose={() => { preguntaDano.no(); setPreguntaDano(null); }}
+        pie={<><button className="btn" onClick={() => { preguntaDano.no(); setPreguntaDano(null); }}>{L('No', 'Нет')}</button><button className="btn primario" onClick={() => { const f = preguntaDano.si; setPreguntaDano(null); f(); }}>{L('Sí', 'Да')}</button></>}>
+        <p>{L('¿Realizar tirada de daño?', 'Сделать бросок урона?')}</p>
+        <p className="nota pequena">{L('El arma sigue equipada hasta que acabe: con «No» cae ya al suelo; con «Sí» se tira el daño con sus mejoras y, al cerrar el resultado, cae al suelo.', 'Оружие считается надетым до конца: «Нет» — сразу падает на пол; «Да» — бросок урона с его бонусами, и после закрытия результата оно падает.')}</p>
       </Modal>}
     </div>
   );
