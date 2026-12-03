@@ -3,7 +3,7 @@ import { ModalDesglose } from './Desglose';
 import { bonoPropioArma, dadosEquipo, dadosPropioArma, partesDanoObjetos } from '../bonosObjetos';
 import { juntarSuelo, tirarAlSuelo } from '../alijos';
 import { ModalItem, textoBonos as textoBonosItem } from './TabInventario';
-import { CAP_CONTENEDOR, contenedorElegido, contenedoresDeArma, municionDentro, nombreMunicion, porId } from '../municion';
+import { CAP_CONTENEDOR, contenedorElegido, contenedoresDeArma, municionDentro, nombreMunicion, porId, caeAlSuelo } from '../municion';
 import { ModalRellenar } from './Rellenar';
 import { useFicha } from './Ficha';
 import { BotonAnadir, Etiqueta, Numero, Seccion, Texto } from '../ui';
@@ -156,9 +156,9 @@ export function TabCombate() {
                       if (sinMunicion && !confirm(L('No tienes munición. ¿Seguro que quieres atacar?', 'Нет боеприпасов. Точно атаковать?'))) return;
                       if (municion && cont && !sinMunicion && mun) {
                         upd((x) => { const y = porId(x, cont.id); if (y) y.municion = Math.max(0, (y.municion ?? 0) - 1); });
-                        // La flecha disparada no desaparece: cae al suelo (de la partida, o al tuyo si no juegas en una).
+                        // Munición recuperable (flechas, virotes, dardos): con cierta probabilidad cae al suelo (de la partida, o al tuyo). La otra se destruye.
                         const caida: Item = { ...structuredClone(mun), id: uid(), cantidad: 1, tiradoPor: p.nombre || undefined };
-                        tirarAlSuelo(p.id, [caida]).then((ok) => { if (!ok) upd((x) => { x.suelo = juntarSuelo(x.suelo ?? [], [caida]); }); }).catch(() => upd((x) => { x.suelo = juntarSuelo(x.suelo ?? [], [caida]); }));
+                        if (caeAlSuelo(mun)) tirarAlSuelo(p.id, [caida]).then((ok) => { if (!ok) upd((x) => { x.suelo = juntarSuelo(x.suelo ?? [], [caida]); }); }).catch(() => upd((x) => { x.suelo = juntarSuelo(x.suelo ?? [], [caida]); }));
                       }
                       tirarD20(`${L('Ataque', 'Атака')}: ${td(it.nombre)}${nombres(act.filter((x) => x.ataque))}`, conDados(ataque, dadosAt), avisosTirada(p, 'ataque', atr), () => upd((x) => gastarUnUso(x, [kAt])), 'combate');
                     }}>{textoMod(conDados(ataque, dadosAt))}</button>
@@ -203,7 +203,7 @@ export function TabCombate() {
             </li>
           ))}
         </ul>}
-        {llevadas.length > 0 && <p className="nota pequena">{L('Ataque = competencia + FUE (DES si es a distancia; la mejor si es sutil), o la característica que elijas en «Ataque con». Daño = dado del arma + el modificador de «Daño con». Cada disparo saca 1 de munición del contenedor elegido y la deja en el suelo.', 'Атака = бонус мастерства + СИЛ (ЛОВ для дальнобойного; лучшая для фехтовального) или характеристика, выбранная в «Атака от». Урон = кость оружия + модификатор из «Урон от». Каждый выстрел берёт 1 боеприпас из выбранного контейнера и оставляет его на полу.')}</p>}
+        {llevadas.length > 0 && <p className="nota pequena">{L('Ataque = competencia + FUE (DES si es a distancia; la mejor si es sutil), o la característica que elijas en «Ataque con». Daño = dado del arma + el modificador de «Daño con». Cada disparo saca 1 de munición del contenedor elegido ; si es recuperable (flechas, virotes, dardos) puede caer al suelo para recogerla (10–50 %, se cambia en el objeto), si no se destruye.', 'Атака = бонус мастерства + СИЛ (ЛОВ для дальнобойного; лучшая для фехтовального) или характеристика, выбранная в «Атака от». Урон = кость оружия + модификатор из «Урон от». Каждый выстрел берёт 1 боеприпас из выбранного контейнера ; подбираемые (стрелы, болты, дротики) с шансом 10–50 % падают на пол, остальные уничтожаются.')}</p>}
       </Seccion>
       {armasCinturon.length > 0 && <Seccion titulo="Armas en el cinturón">
         <ul className="lista-ataques">
