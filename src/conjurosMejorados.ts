@@ -51,6 +51,8 @@ export function resolverMejorados(p: Personaje, potencia: (i: number) => [number
   return { ocultos, plus, fusionados, grupos, preguntar };
 }
 
+/** Olvida la lista elegida (al aprender otra copia se vuelve a preguntar). */
+export function olvidarUbicacion(x: Personaje, nombre: string) { if (x.ubicacionMejorados?.[clave(nombre)]) { const m = { ...x.ubicacionMejorados }; delete m[clave(nombre)]; x.ubicacionMejorados = m; } }
 export function fijarUbicacion(x: Personaje, nombre: string, grupo: string) { x.ubicacionMejorados = { ...(x.ubicacionMejorados ?? {}), [clave(nombre)]: grupo }; }
 
 /** Texto de la versión mejorada (nivel de «+»): el guardado o, si no hay, el del conjuro base. */
