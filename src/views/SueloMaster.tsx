@@ -5,7 +5,7 @@ import { BotonAnadir, Buscador, Etiqueta, Modal, Numero, Texto } from '../ui';
 import { cambiarItems, juntarSuelo, sueloDe, type Alijo } from '../alijos';
 import { bibliotecaDe, visiblesBiblioteca } from '../bibliotecaObjetos';
 import { darAJugador, type Miembro, type Partida } from '../partidas';
-import { cargarObjetos, type ObjetoBase } from '../data';
+import { cargarObjetos, detallesDeBase, type ObjetoBase } from '../data';
 import { maxPila, uid } from '../rules';
 import { nombreBotin } from '../botin';
 import type { Item } from '../types';
@@ -128,7 +128,7 @@ function ModalAnadirSuelo({ partida, onClose, onAnadir }: { partida: string; onC
           onElegir={(o) => setB(typeof o === 'string'
             ? conTipo({ id: uid(), nombre: o, descripcion: '', precio: '', cantidad: 1, tipo: 'otro' }, 'otro')
             : o.item ? { ...structuredClone(o.item), id: uid(), cantidad: 1, tiradoPor: undefined }
-            : { id: uid(), nombre: o.nombre, descripcion: o.descripcion, precio: o.precio, cantidad: o.cantidad ?? (o.maxPorEspacio ? 20 : 1), tipo: o.tipo, detalles: o.detalles, maxPorEspacio: o.maxPorEspacio })}
+            : { id: uid(), nombre: o.nombre, descripcion: o.descripcion, precio: o.precio, cantidad: o.cantidad ?? (o.maxPorEspacio ? 20 : 1), tipo: o.tipo, detalles: detallesDeBase(o), maxPorEspacio: o.maxPorEspacio })}
         />
       )}
     </Modal>

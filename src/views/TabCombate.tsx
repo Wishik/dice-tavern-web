@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ModalDesglose } from './Desglose';
 import { bonosEquipoEn, sumaEquipo, bonoPropioArma, clavesArma, dadosArmas, dadosPropioArma, notasEquipo, partesDanoObjetos } from '../bonosObjetos';
 import { juntarSuelo, tirarAlSuelo } from '../alijos';
@@ -19,7 +19,7 @@ import { armasNaturales, dadoArtesMarciales, dadoMayor } from '../armasNaturales
 import { recursosPersonaje } from '../recursos';
 import { partesBonosMano, partesPorTipo, tipoDeTexto, alternarPotenciador, apagarDeUnGolpe, aplicaArma, potenciadoresDisponibles, sumarDano, type Potenciador } from '../potenciadores';
 import { armasConMaestria, textoMaestria } from '../elecciones';
-import { normalizarTexto } from '../data';
+import { baseCargada, cargarObjetos, normalizarTexto } from '../data';
 import { ataquesPorRasgos } from '../multiclase';
 
 type ArmaLlevada = { it: Item; donde: string; ref: (x: Personaje) => Item | null | undefined; extra?: string; natural?: boolean; /** En el cinturón (índice): solo se puede arrojar. */ cint?: number; /** Ya lanzada: solo queda tirar el daño. */ lanzada?: boolean };
@@ -36,6 +36,9 @@ const improvisadas = (p: Personaje) => ([['Mano hábil', p.equipo.manoHabil], ['
 
 export function TabCombate() {
   const { p, upd, clases } = useFicha();
+  // La base de armas del manual dice la categoría (sencilla, marcial…) para saber si eres competente.
+  const [, setBaseLista] = useState(baseCargada());
+  useEffect(() => { if (!baseCargada()) cargarObjetos().then(setBaseLista); }, []);
   const clase = buscarClase(clases, p.clase);
   const disponibles = potenciadoresDisponibles(p, clase, clases);
   const activos = new Set(p.potenciadores ?? []);
@@ -92,7 +95,7 @@ export function TabCombate() {
         const arrojadiza = !natural && /arrojadiza/i.test(it.detalles?.['Propiedades'] ?? '');
         const enCint = cint !== undefined;
         const arrojando = !lanzada && (enCint || (arrojadiza && (p.arrojar ?? []).includes(it.id)));
-        const { ataque: ataqueArma, mod: modArma, atr, distancia } = bonoArma(p, it, arrojando || (!!lanzada && /arrojadiza/i.test(it.detalles?.['Propiedades'] ?? '')));
+        const { ataque: ataqueArma, mod: modArma, atr, distancia, competente } = bonoArma(p, it, arrojando || (!!lanzada && /arrojadiza/i.test(it.detalles?.['Propiedades'] ?? '')));
         const municion = usaMunicion(it);
         // La munición está en un contenedor (el del hueco de munición o uno del cinturón, el que elijas); sus mejoras (+1…) cuentan.
         const conts = municion ? contenedoresDeArma(p, it) : [];
@@ -142,7 +145,7 @@ export function TabCombate() {
         const modDano = aDos ? mod : modUso;
         return (
           <li key={it.id} className={`ataque auto ${abierta ? 'abierta' : 'cerrada'}`}>
-            <button type="button" className="ataque-titulo plegable" onClick={() => !lanzada && alternarAbierta(it.id)} aria-expanded={abierta}><span className="flecha-plegar">{abierta ? '▾' : '▸'}</span><strong>{natural ? it.nombre : td(it.nombre)}</strong><small>{lanzada ? L('🎯 Lanzada · está en el suelo', '🎯 Брошено · лежит на полу') : natural ? donde : tr(donde)}{tipo ? ` · ${tipo}` : ''}{it.danoExtra ? ` + ${it.danoExtra}` : ''}{it.magico ? ` · +${it.magico}` : ''}</small></button>
+            <button type="button" className="ataque-titulo plegable" onClick={() => !lanzada && alternarAbierta(it.id)} aria-expanded={abierta}><span className="flecha-plegar">{abierta ? '▾' : '▸'}</span><strong>{natural ? it.nombre : td(it.nombre)}</strong><small>{lanzada ? L('🎯 Lanzada · está en el suelo', '🎯 Брошено · лежит на полу') : natural ? donde : tr(donde)}{tipo ? ` · ${tipo}` : ''}{it.danoExtra ? ` + ${it.danoExtra}` : ''}{it.magico ? ` · +${it.magico}` : ''}{!competente ? L(' · ⚠️ sin competencia', ' · ⚠️ без владения') : ''}</small></button>
             {abierta && <>
             {natural && it.descripcion && <p className="nota pequena">{it.descripcion}</p>}
             {!natural && maestrias.some((n) => normalizarTexto(`${it.nombre} ${it.detalles?.['Tipo de arma'] ?? ''}`).includes(normalizarTexto(n))) && <p className="nota pequena maestria-arma">⭐ {L('Maestría', 'Мастерство')}{it.detalles?.['Maestría'] ? `: ${textoMaestria(it.detalles['Maestría'])}` : ''}</p>}

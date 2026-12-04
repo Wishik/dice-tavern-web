@@ -77,3 +77,6 @@ export function cargarObjetos(): Promise<ObjetoBase[]> {
 }
 
 export const normalizarTexto = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+/** Detalles de un objeto del manual al añadirlo: las armas recuerdan su arma base (para la competencia aunque cambies el nombre). */
+export const detallesDeBase = (o: ObjetoBase) => (o.tipo === 'arma' && o.detalles ? { ...o.detalles, 'Tipo de arma': o.detalles['Tipo de arma'] ?? o.nombre } : o.detalles);

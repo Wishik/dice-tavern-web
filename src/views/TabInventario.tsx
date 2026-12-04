@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useFicha } from './Ficha';
 import { BotonAnadir, Buscador, Etiqueta, ListaDatos, Modal, Numero, Seccion, Texto, TextoLargo } from '../ui';
-import { cargarObjetos, type ObjetoBase } from '../data';
+import { cargarObjetos, detallesDeBase, type ObjetoBase } from '../data';
 import {
   HABILIDADES, capacidadCinturon, MAX_MONEDAS, MAX_MUNICION, MOCHILA_BASE, MOCHILA_MAX, NOMBRE_MONEDA, TRAMOS_SOBRECARGA, UMBRALES_FUERZA, VALOR_PC,
   bolsaMonedas, cabeEnMochila, espaciosNuevosMochila, maxEn, maxPila, meterEnMochila, car, convertir, embolsarExceso, espaciosItem, espaciosLibresMochila, espaciosPorFuerza, espaciosUsados, estadoCarga, leerPrecio, uid, usaMunicion,
@@ -671,7 +671,7 @@ function ModalAnadir({ destino, onClose }: { destino: Destino; onClose: () => vo
           onElegir={(o) => { setNuevo(typeof o === 'string'); setBorrador(typeof o === 'string'
             ? conTipo({ id: uid(), nombre: o, descripcion: '', precio: '', cantidad: 1, tipo: 'otro' }, tipoFijo ?? 'otro')
             : o.item ? { ...structuredClone(o.item), id: uid(), cantidad: 1 }
-            : { id: uid(), nombre: o.nombre, descripcion: o.descripcion, precio: o.precio, cantidad: o.cantidad ?? (o.maxPorEspacio ? 20 : 1), tipo: o.tipo, detalles: o.detalles, maxPorEspacio: o.maxPorEspacio }); }}
+            : { id: uid(), nombre: o.nombre, descripcion: o.descripcion, precio: o.precio, cantidad: o.cantidad ?? (o.maxPorEspacio ? 20 : 1), tipo: o.tipo, detalles: detallesDeBase(o), maxPorEspacio: o.maxPorEspacio }); }}
         />
       )}
     </Modal>

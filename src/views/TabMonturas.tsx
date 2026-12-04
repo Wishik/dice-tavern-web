@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useFicha } from './Ficha';
 import { BotonAnadir, Buscador, Etiqueta, ListaDatos, Modal, Numero, Seccion, Texto, TextoLargo, comprimirFoto } from '../ui';
 import { Contador, useDados } from '../dice';
-import { cargarObjetos, useDatos, type ObjetoBase } from '../data';
+import { cargarObjetos, detallesDeBase, useDatos, type ObjetoBase } from '../data';
 import { MOCHILA_MAX, cabeEnMochila, meterEnMochila, conSigno, espaciosItem, espaciosUsados, modificador, uid } from '../rules';
 import { nuevaMontura } from '../personaje';
 import { ATRIBUTOS, NOMBRE_ATRIBUTO, type Item, type Montura } from '../types';
@@ -211,7 +211,7 @@ function ModalAnadirMontura({ m, zona, onClose }: { m: Montura; zona: Zona; onCl
           onElegir={(o) => {
             poner(typeof o === 'string'
               ? { id: uid(), nombre: o, descripcion: '', precio: '', cantidad: 1, tipo: 'otro' }
-              : { id: uid(), nombre: o.nombre, descripcion: o.descripcion, precio: o.precio, cantidad: 1, tipo: o.tipo, detalles: o.detalles, maxPorEspacio: o.maxPorEspacio });
+              : { id: uid(), nombre: o.nombre, descripcion: o.descripcion, precio: o.precio, cantidad: 1, tipo: o.tipo, detalles: detallesDeBase(o), maxPorEspacio: o.maxPorEspacio });
             onClose();
           }}
         />

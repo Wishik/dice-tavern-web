@@ -35,7 +35,7 @@ const DEFS: Def[] = [
 ];
 
 const item = (id: string, nombre: string, dano: string, tipo: string, props: string, desc = ''): Item =>
-  ({ id, nombre, descripcion: desc, precio: '', cantidad: 1, tipo: 'arma', detalles: { 'Daño': `${dano} ${tipo}`, 'Propiedades': props } });
+  ({ id, nombre, descripcion: desc, precio: '', cantidad: 1, tipo: 'arma', detalles: { 'Daño': `${dano} ${tipo}`, 'Propiedades': props, 'Categoría': 'Natural' } });
 
 const columna = (clase: Clase | null | undefined, p: Personaje, col: string) => String((clase?.tabla.find((f) => f.nivel === p.nivel) ?? clase?.tabla[clase.tabla.length - 1])?.[col] ?? '');
 

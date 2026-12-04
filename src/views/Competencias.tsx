@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { CATS_COMP, sueltasComp } from './EditorObjeto';
+import { baseCargada, cargarObjetos, normalizarTexto, type ObjetoBase } from '../data';
 import { useFicha } from './Ficha';
 import { Etiqueta, Modal, Seccion, Texto } from '../ui';
 import { L } from '../i18n';
@@ -97,11 +99,38 @@ function EditarCompetencia({ e, onClose, guardar, quitar }: { e: Editando; onClo
         {!nueva && <button className="btn peligro-suave" onClick={quitar}>{L('Quitar', 'Убрать')}</button>}
         <button className="btn primario" disabled={!x.nombre.trim()} onClick={() => guardar(x)}>{L('Guardar', 'Сохранить')}</button>
       </>}>
-      <Etiqueta texto="Nombre"><input className="campo" autoFocus={nueva} value={x.nombre} placeholder={L('p. ej. Herramientas de herrero', 'напр. Инструменты кузнеца')} onChange={(ev) => setX({ ...x, nombre: ev.target.value })} /></Etiqueta>
       <div className="opciones-chips">
-        {TIPOS_COMP.map((t) => <button key={t.id} type="button" className={`opcion-eleccion ${x.tipo === t.id ? 'activo' : ''}`} onClick={() => setX({ ...x, tipo: t.id })}><strong>{t.icono} {L(t.es, t.ru)}</strong></button>)}
+        {TIPOS_COMP.map((t) => <button key={t.id} type="button" className={`opcion-eleccion ${x.tipo === t.id ? 'activo' : ''}`} onClick={() => setX({ ...x, tipo: t.id, nombre: t.id === x.tipo ? x.nombre : '' })}><strong>{t.icono} {L(t.es, t.ru)}</strong></button>)}
       </div>
+      {x.tipo === 'otras'
+        ? <Etiqueta texto="Nombre"><input className="campo" autoFocus={nueva} value={x.nombre} placeholder={L('p. ej. Vehículos terrestres', 'напр. Наземный транспорт')} onChange={(ev) => setX({ ...x, nombre: ev.target.value })} /></Etiqueta>
+        : <ListaCompetencias tipo={x.tipo} actual={x.nombre} elegir={(nombre) => setX({ ...x, nombre })} />}
       {e.origen && <p className="nota pequena">{L(`Viene de: ${e.origen}. Si la cambias, se guarda como tuya; si la quitas, puedes recuperarla luego.`, `Источник: ${e.origen}. Если изменишь — сохранится как своя; если уберёшь — можно вернуть.`)}</p>}
     </Modal>
+  );
+}
+
+/** Lista para elegir (sin escribir): grupos y cada arma, armadura, escudo, herramienta o instrumento. */
+function ListaCompetencias({ tipo, actual, elegir }: { tipo: TipoComp; actual: string; elegir: (n: string) => void }) {
+  const donde = `comp:${tipo}`;
+  const [base, setBase] = useState<ObjetoBase[] | null>(baseCargada());
+  useEffect(() => { if (!base) cargarObjetos().then(setBase); }, [base]);
+  const [q, setQ] = useState('');
+  const norm = (t: string) => normalizarTexto(td(t));
+  const grupos = [{ grupo: L('Grupos', 'Группы'), l: CATS_COMP[donde] ?? [] }, ...sueltasComp(donde, base)];
+  return (
+    <div className="lista-competencias">
+      <input className="campo buscar-mejora" placeholder={L('Buscar…', 'Поиск…')} value={q} onChange={(e) => setQ(e.target.value)} />
+      {grupos.map((g) => {
+        const l = g.l.filter((n) => !q.trim() || norm(n).includes(normalizarTexto(q.trim())));
+        if (!l.length) return null;
+        return (
+          <div key={g.grupo} className="apartado-mejora">
+            <h5>{g.grupo}</h5>
+            <div className="chips-mejora">{l.map((n) => <button key={n} type="button" className={`chip-mejora ${n === actual ? 'activa' : ''}`} onClick={() => elegir(n)}>{n === actual ? '✓ ' : ''}{td(n)}</button>)}</div>
+          </div>
+        );
+      })}
+    </div>
   );
 }

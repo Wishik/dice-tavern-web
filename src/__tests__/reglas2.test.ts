@@ -3,7 +3,7 @@ import { MOCHILA_MAX, valorHabilidad, avisosTirada, bonoArma, calcularCA, caract
 import { nuevoPersonaje, normalizar } from '../personaje';
 import type { Item } from '../types';
 
-const arma = (nombre: string, dano: string, props: string): Item => ({ id: nombre, nombre, descripcion: '', precio: '', cantidad: 1, tipo: 'arma', detalles: { 'Daño': dano, 'Propiedades': props } });
+const arma = (nombre: string, dano: string, props: string): Item => ({ id: nombre, nombre, descripcion: '', precio: '', cantidad: 1, tipo: 'arma', detalles: { 'Daño': dano, 'Propiedades': props, 'Categoría': 'Arma marcial cuerpo a cuerpo' } });
 const armadura = (nombre: string, ca: string, sigilo = '--'): Item => ({ id: nombre, nombre, descripcion: '', precio: '', cantidad: 1, tipo: 'armadura', detalles: { 'Clase de armadura': ca, 'Fuerza': '--', 'Sigilo': sigilo } });
 
 describe('mochila de 22 como máximo', () => {
@@ -60,7 +60,7 @@ describe('PG, conjuros y armas', () => {
     expect(dadosConjuro(bola, 3, 5, 5)).toEqual(['10d6']);
   });
   it('arma sutil usa la mejor de FUE/DES; arco usa DES', () => {
-    const p = nuevoPersonaje(); p.caracteristicas.FUE = 10; p.caracteristicas.DES = 16;
+    const p = nuevoPersonaje(); p.clase = 'Pícaro'; p.caracteristicas.FUE = 10; p.caracteristicas.DES = 16;
     expect(bonoArma(p, arma('Espada corta', '1d6 Perforante', 'Ligera, Sutil'))).toMatchObject({ ataque: 5, mod: 3, atr: 'DES' });
     expect(bonoArma(p, arma('Arco corto', '1d6 Perforante', 'A dos manos, Munición(flecha), Alcance(80/320)')).atr).toBe('DES');
     expect(bonoArma(p, arma('Maza', '1d6 Contundente', '--')).atr).toBe('FUE');

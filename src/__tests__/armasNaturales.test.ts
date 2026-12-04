@@ -31,9 +31,9 @@ describe('armas naturales y golpe sin armas', () => {
 import { bonoArma } from '../rules';
 describe('característica elegida por arma', () => {
   it('ataque con CAR y daño con FUE', () => {
-    const p = nuevoPersonaje(); p.nivel = 1;
+    const p = nuevoPersonaje(); p.nivel = 1; p.clase = 'Guerrero';
     p.caracteristicas = { FUE: 14, DES: 10, CON: 10, INT: 10, SAB: 10, CAR: 18 };
-    const it = { id: 'x', nombre: 'Espada', descripcion: '', precio: '', cantidad: 1, tipo: 'arma' as const, detalles: { 'Daño': '1d8 cortante', 'Propiedades': '' } };
+    const it = { id: 'x', nombre: 'Espada', descripcion: '', precio: '', cantidad: 1, tipo: 'arma' as const, detalles: { 'Daño': '1d8 cortante', 'Propiedades': '', 'Categoría': 'Arma marcial cuerpo a cuerpo' } };
     expect(bonoArma(p, it)).toMatchObject({ ataque: 4, mod: 2, atr: 'FUE' });
     p.atrArmas = { x: { ataque: 'CAR' } };
     expect(bonoArma(p, it)).toMatchObject({ ataque: 6, mod: 2, atr: 'CAR' });
@@ -45,7 +45,7 @@ describe('característica elegida por arma', () => {
 import { esArmaMonje } from '../rules';
 import { dadoMayor } from '../armasNaturales';
 describe('armas de monje', () => {
-  const arma = (nombre: string, props: string) => ({ id: nombre, nombre, descripcion: '', precio: '', cantidad: 1, tipo: 'arma' as const, detalles: { 'Daño': '1d4 perforante', 'Propiedades': props } });
+  const arma = (nombre: string, props: string) => ({ id: nombre, nombre, descripcion: '', precio: '', cantidad: 1, tipo: 'arma' as const, detalles: { 'Daño': '1d4 perforante', 'Propiedades': props, 'Categoría': 'Arma sencilla cuerpo a cuerpo' } });
   it('sencillas c/c y marciales ligeras sí; arcos y pesadas no', () => {
     expect(esArmaMonje(arma('Daga', 'Arrojadiza (20/60), Ligera, Sutil'))).toBe(true);
     expect(esArmaMonje(arma('Bastón +1', 'Versátil (1d8)'))).toBe(true);

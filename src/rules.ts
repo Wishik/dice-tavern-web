@@ -1,3 +1,4 @@
+import { competenteConArma } from './competencias';
 import { ajustarMulticlase, asignarNivel, clasesDe, conSubclase, nivelEn, nivelTotal } from './multiclase';
 import type { Atributo, Item, Moneda, Personaje } from './types';
 import { ventajaIniciativa, ventajasRasgos, bonoAtaqueArma, bonoAtaqueConjuro, bonoCdConjuro, bonoFuerzaCarga, bonoHabilidad, bonoPrueba, bonoSalvacion, bonosCA, bonosActivos, lineasBonos, aplicaFiltro, type InfoConjuro } from './bonos';
@@ -654,7 +655,7 @@ export function esDistancia(it: Item): boolean {
   return usaMunicion(it) || (/alcance\s*\(/i.test(props) && !/arrojadiz/i.test(props));
 }
 
-export function bonoArma(p: Personaje, it: Item, arrojando = false): { ataque: number; mod: number; atr: Atributo; distancia: boolean; auto: Atributo } {
+export function bonoArma(p: Personaje, it: Item, arrojando = false): { ataque: number; mod: number; atr: Atributo; distancia: boolean; auto: Atributo; competente: boolean } {
   const props = it.detalles?.['Propiedades'] ?? '';
   const fue = modificador(car(p, 'FUE')), des = modificador(car(p, 'DES'));
   const distancia = esDistancia(it);
@@ -667,7 +668,9 @@ export function bonoArma(p: Personaje, it: Item, arrojando = false): { ataque: n
   const atr: Atributo = elegido?.ataque ?? auto;
   // Mejoras de objetos: las del arma solo para ella; las de otros objetos equipados (amuleto +1 al daño…), para todas.
   const mod = modificador(car(p, elegido?.dano ?? auto)) + magico + bonoPropioArma(it, 'dano') + sumaArmas(p, clavesArma('dano', distancia, arrojando));
-  return { ataque: modificador(car(p, atr)) + magico + bonoCompetencia(nivelTotal(p)) + bonoAtaqueArma(p, distancia) + bonoPropioArma(it, 'ataque') + sumaArmas(p, clavesArma('ataque', distancia, arrojando)), mod, atr, distancia, auto };
+  // Solo se suma el bonificador por competencia si eres competente con esta arma.
+  const comp = competenteConArma(p, it) ? bonoCompetencia(nivelTotal(p)) : 0;
+  return { ataque: modificador(car(p, atr)) + magico + comp + bonoAtaqueArma(p, distancia) + bonoPropioArma(it, 'ataque') + sumaArmas(p, clavesArma('ataque', distancia, arrojando)), mod, atr, distancia, auto, competente: comp > 0 };
 }
 
 // ---------------------------------------------------------------- Rasgos raciales recomendados e idiomas

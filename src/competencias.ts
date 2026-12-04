@@ -1,8 +1,8 @@
-import type { Personaje } from './types';
+import type { Item, Personaje } from './types';
 import { L, T, RU_CLASES } from './i18n';
 import { clasesDe } from './multiclase';
 import { ARMAS_NINJA, ARTESANO, INSTRUMENTOS, ORDENES_CABALLERO, elegido } from './elecciones';
-import { normalizarTexto } from './data';
+import { baseCargada, normalizarTexto } from './data';
 import { mejorasEquipadas } from './bonosObjetos';
 
 /** Competencias con armas, armaduras y herramientas: las automáticas salen de clase, multiclase, elecciones y dotes. */
@@ -122,3 +122,49 @@ export function competenciasAuto(p: Personaje): CompAuto[] {
 /** Texto que ponía el antiguo botón «Rellenar desde la clase» (si sigue igual, ya no hace falta mostrarlo). */
 export const textoAntiguoClase = (a: { armas: string; armaduras: string; herramientas: string }) =>
   [`Armas: ${a.armas}`, `Armaduras: ${a.armaduras}`, a.herramientas && `Herramientas: ${a.herramientas}`].filter(Boolean).join('\n');
+
+/** Categoría de un arma en minúsculas sin tildes («arma marcial cuerpo a cuerpo»): la guardada o la de la base del manual. */
+function categoriaDe(it: Item): string {
+  const c = it.detalles?.['Categoría'];
+  if (c) return normalizarTexto(c);
+  const nombre = it.detalles?.['Tipo de arma'] ?? it.nombre;
+  const b = baseCargada()?.find((o) => o.tipo === 'arma' && normalizarTexto(o.nombre) === normalizarTexto(nombre));
+  return normalizarTexto(b?.categoria ?? '');
+}
+
+/** ¿Esta competencia de armas (texto: «Armas marciales», «Armas sencillas a distancia», «Espadón»…) cubre el arma? */
+export function compCubreArma(comp: string, it: Item): boolean {
+  const n = normalizarTexto(comp);
+  const props = normalizarTexto(it.detalles?.['Propiedades'] ?? '');
+  const esArma = it.tipo === 'arma';
+  if (/improvisad/.test(n)) return !esArma;
+  if (!esArma) return false;
+  const cat = categoriaDe(it);
+  const distancia = /distancia/.test(cat) || /municion/.test(props);
+  if (/todas las armas a distancia/.test(n)) return distancia;
+  const grupo = /sencill/.test(n) ? 'sencill' : /marcial/.test(n) ? 'marcial' : /exotic/.test(n) ? 'exotic' : null;
+  if (grupo && /^armas?\b/.test(n)) {
+    if (!cat.includes(grupo)) return false;
+    if (/cuerpo a cuerpo/.test(n) && distancia) return false;
+    if (/a distancia/.test(n) && !distancia) return false;
+    // «con la propiedad ligera», «ligeras o sutiles»…
+    const pide = [/liger/.test(n) && 'liger', /sutil/.test(n) && 'sutil'].filter(Boolean) as string[];
+    return !pide.length || pide.some((x) => props.includes(x));
+  }
+  // Un arma suelta: por su nombre o el del arma base.
+  const nombres = [it.nombre, it.detalles?.['Tipo de arma'] ?? ''].filter(Boolean).map(normalizarTexto);
+  const sing = (s: string) => s.replace(/(es|s)$/, '');
+  return nombres.some((x) => x === n || sing(x) === sing(n));
+}
+
+/** ¿Eres competente con esta arma? (clase, multiclase, dotes, subclase, objetos equipados y las que añadiste a mano). */
+export function competenteConArma(p: Personaje, it: Item): boolean {
+  // Armas naturales (garras, mordisco, golpe sin armas…): siempre competente.
+  if (it.detalles?.['Categoría'] === 'Natural') return true;
+  const ocultas = p.compOcultas ?? [];
+  const textos = [
+    ...competenciasAuto(p).filter((c) => c.tipo === 'armas' && !ocultas.includes(c.clave)).map((c) => c.es),
+    ...(p.compPropias ?? []).filter((c) => c.tipo === 'armas' || c.tipo === 'otras').map((c) => c.nombre),
+  ];
+  return textos.some((t) => compCubreArma(t, it));
+}

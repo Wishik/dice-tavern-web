@@ -1185,3 +1185,13 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 /* Pie de las ventanas (acciones): franja de madera aparte del contenido. */
 .modal-pie { background: linear-gradient(180deg, var(--madera), var(--fondo-2)); border-top: 2px solid #b8913f; box-shadow: 0 -6px 14px rgba(40,25,12,.25); }
 @media (min-width: 720px) { .modal-pie { border-radius: 0 0 18px 18px; } }
+/* Ventanas con más contenido arriba/abajo: sombra y flecha para que se note que se puede desplazar. */
+.modal-cuerpo-marco { position: relative; display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+.modal-cuerpo-marco::before, .modal-cuerpo-marco::after { content: ''; position: absolute; left: 0; right: 0; height: 26px; pointer-events: none; opacity: 0; transition: opacity .2s; z-index: 1; }
+.modal-cuerpo-marco::before { top: 0; background: linear-gradient(rgba(74,50,33,.28), transparent); }
+.modal-cuerpo-marco::after { bottom: 0; background: linear-gradient(transparent, rgba(74,50,33,.32)); }
+.modal-cuerpo-marco.mas-arriba::before, .modal-cuerpo-marco.mas-abajo::after { opacity: 1; }
+.flecha-scroll { position: absolute; left: 50%; transform: translateX(-50%); z-index: 2; border: 1.5px solid #b8913f; background: var(--madera); color: #f3d98b; border-radius: 999px; font: inherit; font-size: 13px; padding: 4px 14px; box-shadow: 0 2px 8px rgba(0,0,0,.35); animation: rebote-scroll 1.6s ease-in-out infinite; }
+.flecha-scroll.abajo { bottom: 8px; }
+.flecha-scroll.arriba { top: 6px; padding: 2px 12px; animation: none; opacity: .85; }
+@keyframes rebote-scroll { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 3px); } }

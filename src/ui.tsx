@@ -16,6 +16,29 @@ function useZonaVisible() {
   return z;
 }
 
+/** Cuerpo de una ventana: si hay más contenido arriba o abajo, se ve una sombra y una flecha (que lleva hasta allí). */
+function CuerpoDesplazable({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [mas, setMas] = useState({ arriba: false, abajo: false });
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    const medir = () => { const arriba = el.scrollTop > 4, abajo = el.scrollTop + el.clientHeight < el.scrollHeight - 4; setMas((m) => (m.arriba === arriba && m.abajo === abajo ? m : { arriba, abajo })); };
+    medir();
+    el.addEventListener('scroll', medir, { passive: true });
+    const ro = new ResizeObserver(medir); ro.observe(el); if (el.firstElementChild) ro.observe(el.firstElementChild);
+    const mo = new MutationObserver(medir); mo.observe(el, { childList: true, subtree: true });
+    return () => { el.removeEventListener('scroll', medir); ro.disconnect(); mo.disconnect(); };
+  }, []);
+  const mover = (d: number) => ref.current?.scrollBy({ top: d * ref.current.clientHeight * 0.7, behavior: 'smooth' });
+  return (
+    <div className={`modal-cuerpo-marco ${mas.arriba ? 'mas-arriba' : ''} ${mas.abajo ? 'mas-abajo' : ''}`}>
+      <div className="modal-cuerpo" ref={ref}><div>{children}</div></div>
+      {mas.arriba && <button type="button" className="flecha-scroll arriba" aria-label={tr('Subir')} onClick={() => mover(-1)}>▲</button>}
+      {mas.abajo && <button type="button" className="flecha-scroll abajo" aria-label={tr('Ver más abajo')} onClick={() => mover(1)}>▼ {tr('Más')}</button>}
+    </div>
+  );
+}
+
 export function Modal({ titulo, onClose, children, pie }: { titulo: ReactNode; onClose: () => void; children: ReactNode; pie?: ReactNode }) {
   useEffect(() => {
     const f = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -27,7 +50,7 @@ export function Modal({ titulo, onClose, children, pie }: { titulo: ReactNode; o
     <div className="modal-fondo" onClick={onClose} style={vv ? { top: vv.top, height: vv.alto, bottom: 'auto' } : undefined}>
       <div className="modal hoja" onClick={(e) => e.stopPropagation()} role="dialog">
         <div className="modal-cabecera"><h3>{trN(titulo)}</h3><button className="cerrar" onClick={onClose} aria-label={tr('Cerrar')}>✕</button></div>
-        <div className="modal-cuerpo">{children}</div>
+        <CuerpoDesplazable>{children}</CuerpoDesplazable>
         {pie && <div className="modal-pie">{pie}</div>}
       </div>
     </div>

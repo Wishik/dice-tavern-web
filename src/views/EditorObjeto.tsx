@@ -20,14 +20,14 @@ const esDano = (d: string) => /^dano(:|$)|^arma:dano$|^danoConjuro$/.test(d);
 const CONJ = ['ataqueConjuro', 'danoConjuro', 'curaConjuro', 'cdConjuro', 'conjBono'];
 const MAXIMOS = ['pgMax', 'pmMax'];
 /** Competencias con nombre (armas, armaduras y escudos, herramientas): desplegable con los grupos y cada objeto del manual. */
-const CATS_COMP: Record<string, string[]> = {
+export const CATS_COMP: Record<string, string[]> = {
   'comp:armas': ['Armas sencillas', 'Armas marciales', 'Armas exóticas', 'Armas sencillas cuerpo a cuerpo', 'Armas sencillas a distancia', 'Armas marciales cuerpo a cuerpo', 'Armas marciales a distancia', 'Armas exóticas cuerpo a cuerpo', 'Armas exóticas a distancia', 'Armas improvisadas'],
   'comp:armaduras': ['Armaduras ligeras', 'Armaduras medias', 'Armaduras pesadas', 'Escudos'],
   'comp:herramientas': ['Instrumentos musicales', 'Herramientas de artesano', 'Juegos', 'Vehículos terrestres', 'Vehículos acuáticos'],
 };
 const COMP_TEXTO: Record<string, true> = { 'comp:armas': true, 'comp:armaduras': true, 'comp:herramientas': true };
 /** Opciones sueltas de cada competencia, sacadas de la base de objetos del manual. */
-function sueltasComp(donde: string, base: ObjetoBase[] | null): { grupo: string; l: string[] }[] {
+export function sueltasComp(donde: string, base: ObjetoBase[] | null): { grupo: string; l: string[] }[] {
   const nombres = (f: (o: ObjetoBase) => boolean) => [...new Set((base ?? []).filter(f).map((o) => o.nombre))].sort((x, y) => x.localeCompare(y, 'es'));
   if (donde === 'comp:armas') return [{ grupo: L('Armas', 'Оружие'), l: nombres((o) => o.tipo === 'arma') }];
   if (donde === 'comp:armaduras') return [{ grupo: L('Armaduras', 'Доспехи'), l: nombres((o) => o.tipo === 'armadura') }, { grupo: L('Escudos', 'Щиты'), l: nombres((o) => o.tipo === 'escudo') }];
@@ -299,6 +299,7 @@ function EditorArma({ it, set }: { it: Item; set: (f: (y: Item) => void) => void
           onElegir={(o) => set((y) => { y.detalles = { ...(y.detalles ?? {}), ...o.detalles, 'Categoría': categoriaArma(it), 'Tipo de arma': o.nombre }; if (!y.precio) y.precio = o.precio; })} />
         <Etiqueta texto={L('Daño', 'Урон')}><SelectorDado fijo valor={dano} set={(n, c) => setDet('Daño', escribirDano(n, c, dano.tipo))} /></Etiqueta>
       </div>
+      {!det['Tipo de arma'] && <p className="nota pequena aviso-bloqueo">⚠️ {L('Elige el tipo de arma (el arma base: daga, espadón…). Sirve para saber si eres competente con ella.', 'Выбери вид оружия (базовое: кинжал, двуручный меч…). По нему определяется владение.')}</p>}
       <Etiqueta texto={L('Tipo de daño (puedes marcar varios: «cortante o perforante»)', 'Тип урона (можно несколько: «рубящий или колющий»)')}>
         <div className="chips-estados">
           {TIPOS_DANO.map(([es, ru]) => {
