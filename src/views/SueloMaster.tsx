@@ -88,7 +88,7 @@ function ModalDar({ it, miembros, onClose, onDar }: { it: Item; miembros: Miembr
       {it.cantidad > 1 && <Etiqueta texto={L('Cantidad', 'Количество')}><Numero valor={n} min={1} max={it.cantidad} set={setN} /></Etiqueta>}
       <p className="nota">{L('Va a la mochila del personaje.', 'Попадёт в рюкзак персонажа.')}</p>
       {con.length === 0 ? <p className="nota">{L('Ningún jugador tiene personaje todavía.', 'Ни у одного игрока ещё нет персонажа.')}</p>
-        : <div className="lista-opciones">{con.map((m) => <button key={m.usuario} className="btn" onClick={() => onDar(m, n)}>{m.pj!.nombre || L('Sin nombre', 'Без имени')} <small>@{m.alias}</small></button>)}</div>}
+        : <div className="lista-opciones">{con.map((m) => <button key={`${m.usuario}:${m.personaje}`} className="btn" onClick={() => onDar(m, n)}>{m.pj!.nombre || L('Sin nombre', 'Без имени')} <small>@{m.alias}</small></button>)}</div>}
     </Modal>
   );
 }

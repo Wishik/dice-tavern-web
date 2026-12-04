@@ -1240,3 +1240,4 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .chip-filtro { border: 1.5px solid #b8913f; background: #fbf3e1; color: var(--tinta); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 13px; }
 .chip-filtro.activo { background: var(--madera); color: #f3d98b; border-color: var(--madera); font-weight: 600; }
 .etq-filtro { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--tinta-suave); align-self: center; min-width: 58px; }
+.pjs-master { margin-top: 10px; } .pjs-master .etiqueta-texto { display: block; font-size: 13px; color: var(--tinta-suave); margin-bottom: 6px; }

@@ -16,7 +16,7 @@ export interface TiradaMaster { id: string; combate?: string; quien: string; eti
 /** Un combate. Los jugadores van al primero salvo que estén en `pjs` de otro. */
 export interface CombateUno { id: string; nombre?: string; ronda: number; turno: string | null; enemigos: Enemigo[]; pjs?: string[]; /** El historial de tiradas empieza aquí (se pone al terminar el combate). */ desde?: string; /** Color de bando de cada jugador (por id de personaje). */ colores?: Record<string, string> }
 /** Lo guardado en la partida: el primer combate en la raíz (como antes) y los demás en `otros`. */
-export interface Combate { ronda: number; turno: string | null; enemigos: Enemigo[]; nombre?: string; desde?: string; pjs?: string[]; colores?: Record<string, string>; tiradas?: TiradaMaster[]; otros?: CombateUno[]; /** Criaturas creadas por el máster para esta partida. */ criaturas?: Monstruo[] }
+export interface Combate { ronda: number; turno: string | null; enemigos: Enemigo[]; nombre?: string; desde?: string; pjs?: string[]; colores?: Record<string, string>; tiradas?: TiradaMaster[]; otros?: CombateUno[]; /** Criaturas creadas por el máster para esta partida. */ criaturas?: Monstruo[]; /** Más personajes del máster (además del de su fila de miembros). */ pjsMaster?: string[] }
 export interface Miembro {
   usuario: string;
   alias: string;
@@ -56,6 +56,10 @@ export async function partidasDeMisPersonajes(): Promise<Record<string, string[]
   if (error) throw err(error.message);
   const out: Record<string, string[]> = {};
   for (const f of (data ?? []) as { partida: string; personaje: string }[]) (out[f.personaje] ??= []).push(f.partida);
+  // Y los personajes extra que el máster lleva en sus partidas.
+  const mias = await sb().from('partidas').select('id, combate').eq('master', await yo());
+  for (const g of (mias.data ?? []) as { id: string; combate: Combate | null }[])
+    for (const pj of g.combate?.pjsMaster ?? []) if (!(out[pj] ??= []).includes(g.id)) out[pj].push(g.id);
   return out;
 }
 
@@ -84,8 +88,12 @@ export async function cargarPartida(id: string): Promise<{ partida: Partida; mie
   if (!p.data) throw new Error(L('Esta partida no existe o ya no estás en ella.', 'Этой партии нет, или ты в ней больше не состоишь.'));
   const m = await c.from('miembros').select('usuario, personaje, unido').eq('partida', id).order('unido');
   if (m.error) throw err(m.error.message);
-  const filas = m.data as { usuario: string; personaje: string | null }[];
-  const ids = filas.map((f) => f.usuario);
+  const filas = [...m.data as { usuario: string; personaje: string | null }[]];
+  // Personajes extra del máster (rivales, PNJ con hoja…): se guardan en la partida y salen como filas suyas.
+  const extra = ((p.data as Partida).combate?.pjsMaster ?? []).filter((x) => !filas.some((f) => f.personaje === x));
+  pjsMasterCache.set(id, (p.data as Partida).combate?.pjsMaster ?? []);
+  extra.forEach((x) => filas.push({ usuario: (p.data as Partida).master, personaje: x }));
+  const ids = [...new Set(filas.map((f) => f.usuario))];
   const pjs = filas.map((f) => f.personaje).filter(Boolean) as string[];
   const [al, pj] = await Promise.all([
     ids.length ? c.from('perfiles').select('id, alias').in('id', ids) : Promise.resolve({ data: [], error: null }),
@@ -103,6 +111,16 @@ export async function cargarPartida(id: string): Promise<{ partida: Partida; mie
   };
 }
 
+/** El máster lleva varios personajes en su partida: guarda la lista de los extra. */
+export async function fijarPjsMaster(partida: string, ids: string[]) {
+  const c = sb();
+  const r = await c.from('partidas').select('combate').eq('id', partida).maybeSingle();
+  if (r.error) throw err(r.error.message);
+  const actual = ((r.data as { combate: Combate | null } | null)?.combate) ?? { ronda: 1, turno: null, enemigos: [] };
+  pjsMasterCache.set(partida, ids);
+  const { error } = await c.from('partidas').update({ combate: { ...actual, pjsMaster: ids } }).eq('id', partida);
+  if (error) throw err(error.message);
+}
 export async function elegirPersonaje(partida: string, personaje: string | null) {
   const { error } = await sb().from('miembros').update({ personaje }).eq('partida', partida).eq('usuario', await yo());
   if (error) throw err(error.message);
@@ -118,8 +136,12 @@ export async function borrarPartida(id: string) {
 export const enlaceInvitacion = (codigo: string) => `${location.origin}/?unirse=${codigo}`;
 
 /** Guarda el estado del combate (solo el máster puede cambiar su partida). */
+const pjsMasterCache = new Map<string, string[]>();
 export async function guardarCombate(partida: string, combate: Combate | null) {
-  const { error } = await sb().from('partidas').update({ combate }).eq('id', partida);
+  // El panel de combate no conoce los personajes extra del máster: se conservan siempre.
+  const extra = pjsMasterCache.get(partida);
+  const datos = extra?.length ? { ...(combate ?? { ronda: 1, turno: null, enemigos: [] }), pjsMaster: extra } : combate;
+  const { error } = await sb().from('partidas').update({ combate: datos }).eq('id', partida);
   if (error) throw err(error.message);
 }
 /** El máster cambia campos permitidos de un jugador (vida, estados, iniciativa…) sin cargar toda la hoja. */

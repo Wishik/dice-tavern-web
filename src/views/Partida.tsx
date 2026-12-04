@@ -2,7 +2,7 @@ import { nombreBotin, useBotin } from '../botin';
 import { td } from '../datosRu';
 import { useEffect, useState } from 'react';
 import { backend, type Resumen, type Usuario } from '../store';
-import { cambiarObjetosJugador, cargarPartida, crearPartida, elegirPersonaje, enlaceInvitacion, quitarMiembro, unirse, type Miembro, type Partida } from '../partidas';
+import { cambiarObjetosJugador, cargarPartida, crearPartida, elegirPersonaje, fijarPjsMaster, enlaceInvitacion, quitarMiembro, unirse, type Miembro, type Partida } from '../partidas';
 import { L, RU_CLASES, RU_RAZAS, T, trClases } from '../i18n';
 import { ListaDatos, Modal, TextoLargo } from '../ui';
 import { Ficha } from './Ficha';
@@ -117,6 +117,22 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
                 {mios.map((r) => <option key={r.id} value={r.id}>{r.nombre || L('Sin nombre', 'Без имени')} ({trClases(r.clase)} {r.nivel})</option>)}
               </select>
             </label>
+            {soyMaster && (() => {
+              // El máster puede llevar todos los personajes suyos que quiera (un grupo rival, PNJ con hoja…).
+              const extra = partida.combate?.pjsMaster ?? [];
+              const otros = mios.filter((r) => r.id !== yo.personaje);
+              if (!otros.length) return null;
+              const cambiar = (id: string, on: boolean) => accion(async () => {
+                await fijarPjsMaster(partida.id, on ? [...extra, id] : extra.filter((x) => x !== id));
+                if (on) { const x = await backend.cargar(id); if (x && !x.bloqueado) await backend.guardar({ ...x, bloqueado: true, actualizado: new Date().toISOString() }); }
+              });
+              return <div className="pjs-master">
+                <span className="etiqueta-texto">{L('Más personajes tuyos en esta partida (grupo rival, PNJ…)', 'Ещё твои персонажи в этой партии')}</span>
+                <div className="chips-mejora">{otros.map((r) => { const on = extra.includes(r.id); return (
+                  <button key={r.id} type="button" className={`chip-mejora ${on ? 'activa' : ''}`} onClick={() => cambiar(r.id, !on)}>{on ? '✓ ' : '+ '}{r.nombre || L('Sin nombre', 'Без имени')} <small>({trClases(r.clase)} {r.nivel})</small></button>
+                ); })}</div>
+              </div>;
+            })()}
           </section>
         )}
 
@@ -126,7 +142,7 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
             const esMaster = m.usuario === partida.master;
             const puedeAbrir = !!m.pj && !!m.personaje && (soyMaster || m.usuario === usuario.id);
             return (
-              <div key={m.usuario} className={`tarjeta-personaje miembro ${ancho && sel && sel === m.personaje ? 'elegido' : ''}`}>
+              <div key={`${m.usuario}:${m.personaje ?? ''}`} className={`tarjeta-personaje miembro ${ancho && sel && sel === m.personaje ? 'elegido' : ''}`}>
                 <button className="miembro-cuerpo" disabled={!puedeAbrir} onClick={() => m.personaje && (ancho ? setSel(m.personaje) : onAbrirFicha(m.personaje))}>
                   {m.pj?.iniciativaActual != null && <span className="insignia-ini" title={L('Iniciativa', 'Инициатива')}>{m.pj.iniciativaActual}</span>}
                   <div className="retrato">{m.pj?.foto ? <img src={m.pj.foto} alt="" /> : <span>{esMaster && !m.pj ? '👑' : (m.pj?.nombre || m.alias || '?')[0]}</span>}</div>
@@ -139,7 +155,7 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
                     {m.pj && m.pj.pg?.max > 0 && <div className="barra-vida mini"><div style={{ width: `${Math.max(0, Math.min(100, (100 * m.pj.pg.actual) / m.pj.pg.max))}%` }} /></div>}
                   </div>
                 </button>
-                {soyMaster && !esMaster && <button className="btn peligro pequeno expulsar-lista" onClick={() => expulsar(m)}>{L('Expulsar', 'Исключить')}</button>}
+                {soyMaster && !esMaster && m.usuario !== partida.master && <button className="btn peligro pequeno expulsar-lista" onClick={() => expulsar(m)}>{L('Expulsar', 'Исключить')}</button>}
               </div>
             );
           })}
