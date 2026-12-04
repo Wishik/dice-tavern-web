@@ -1236,3 +1236,7 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .texto-largo.estructurado .punto::before { content: '•'; position: absolute; left: 3px; color: #b8913f; }
 .texto-largo.estructurado .punto.sub { margin-left: 16px; }
 .texto-largo.estructurado .punto.sub::before { content: '◦'; }
+.con-filtros { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.chip-filtro { border: 1.5px solid #b8913f; background: #fbf3e1; color: var(--tinta); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 13px; }
+.chip-filtro.activo { background: var(--madera); color: #f3d98b; border-color: var(--madera); font-weight: 600; }
+.etq-filtro { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--tinta-suave); align-self: center; min-width: 58px; }

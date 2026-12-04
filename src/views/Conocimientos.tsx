@@ -11,7 +11,7 @@ import { FichaConjuro } from './TabMagia';
 import { BloqueMonstruo, type Monstruo } from './Combate';
 
 /** Una entrada de la enciclopedia: nombre, una línea debajo y su ficha al abrirla. */
-interface Entrada { id: string; nombre: string; sub?: string; buscar?: string; ver: () => ReactNode }
+interface Entrada { id: string; nombre: string; sub?: string; buscar?: string; /** Filtros fijos: {«Nivel»: ['Nivel 3'], «Clase»: ['Mago', 'Brujo']…}. */ filtros?: Record<string, string[]>; ver: () => ReactNode }
 interface Montura { nombre: string; tamano: string; ca: number; pg: number; dadosPG: string; velocidad: Record<string, number | string>; caracteristicas: Record<string, number>; rasgos: RasgoDef[]; precio: string }
 
 const CATEGORIAS: { id: string; es: string; ru: string; icono: string }[] = [
@@ -169,11 +169,11 @@ async function entradas(cat: string): Promise<Entrada[]> {
     case 'conjuros': {
       const s = await cargar<Conjuro[]>('spells');
       return [...s].sort((a, b) => a.nivel - b.nivel || a.nombre.localeCompare(b.nombre, 'es')).map((x) => ({ id: `${x.nombre}:${x.nivel}`, nombre: td(x.nombre),
-        sub: `${x.nivel ? L(`Nivel ${x.nivel}`, `${x.nivel} уровень`) : L('Truco', 'Заговор')} · ${mayus(td(x.escuela))}`, buscar: `${x.clases.join(' ')} ${x.escuela}`, ver: () => <FichaConjuro c={x} /> }));
+        filtros: { [L('Nivel', 'Уровень')]: [x.nivel ? String(x.nivel) : L('Truco', 'Заговор')], [L('Clase', 'Класс')]: x.clases.map((k) => mayus(td(k))), [L('Escuela', 'Школа')]: [mayus(td(x.escuela))] }, sub: `${x.nivel ? L(`Nivel ${x.nivel}`, `${x.nivel} уровень`) : L('Truco', 'Заговор')} · ${mayus(td(x.escuela))}`, buscar: `${x.clases.join(' ')} ${x.escuela}`, ver: () => <FichaConjuro c={x} /> }));
     }
     case 'objetos': {
       const o = await cargarObjetos();
-      return o.map((x: ObjetoBase) => ({ id: `${x.categoria}:${x.nombre}`, nombre: td(x.nombre), sub: [mayus(td(x.categoria)), x.precio].filter(Boolean).join(' · '), buscar: x.categoria, ver: () => <>
+      return o.map((x: ObjetoBase) => ({ id: `${x.categoria}:${x.nombre}`, nombre: td(x.nombre), filtros: { [L('Categoría', 'Категория')]: [mayus(td(x.categoria))] }, sub: [mayus(td(x.categoria)), x.precio].filter(Boolean).join(' · '), buscar: x.categoria, ver: () => <>
         <ListaDatos datos={{ 'Categoría': mayus(x.categoria), 'Precio': x.precio, ...(x.detalles ?? {}) }} />
         {x.descripcion && <TextoLargo texto={x.descripcion} />}
       </> }));
@@ -203,10 +203,11 @@ export function Conocimientos() {
   const [lista, setLista] = useState<Entrada[] | null>(null);
   const [error, setError] = useState('');
   const [q, setQ] = useState('');
+  const [filtro, setFiltro] = useState<Record<string, string>>({});
   const [abiertas, setAbiertas] = useState<string[]>([]);
   useEffect(() => {
     try { localStorage.setItem('dicetavern.conocimientos', cat); } catch { /* sin almacenamiento */ }
-    setLista(null); setAbiertas([]); setQ(''); setError('');
+    setLista(null); setAbiertas([]); setQ(''); setFiltro({}); setError('');
     if (!cat) return;
     let vivo = true;
     entradas(cat).then((l) => vivo && setLista(l)).catch((e) => vivo && setError((e as Error).message));
@@ -214,8 +215,16 @@ export function Conocimientos() {
   }, [cat]);
   const filtradas = useMemo(() => {
     const t = normalizarTexto(q.trim());
-    return !t || !lista ? lista : lista.filter((e) => normalizarTexto(`${e.nombre} ${e.id} ${e.sub ?? ''} ${e.buscar ?? ''}`).includes(t));
-  }, [lista, q]);
+    const activos = Object.entries(filtro).filter(([, v]) => v);
+    const l = activos.length && lista ? lista.filter((e) => activos.every(([k, v]) => e.filtros?.[k]?.includes(v))) : lista;
+    return !t || !l ? l : l.filter((e) => normalizarTexto(`${e.nombre} ${e.id} ${e.sub ?? ''} ${e.buscar ?? ''}`).includes(t));
+  }, [lista, q, filtro]);
+  // Opciones de cada filtro, en el orden en que salen.
+  const grupos = useMemo(() => {
+    const m = new Map<string, string[]>();
+    for (const e of lista ?? []) for (const [k, vs] of Object.entries(e.filtros ?? {})) { const l = m.get(k) ?? []; vs.forEach((v) => { if (!l.includes(v)) l.push(v); }); m.set(k, l); }
+    return [...m.entries()].map(([k, l]) => [k, k === L('Clase', 'Класс') || k === L('Escuela', 'Школа') ? [...l].sort((a, b) => a.localeCompare(b, 'es')) : l] as const);
+  }, [lista]);
   const alternar = (id: string) => setAbiertas((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
   const c = CATEGORIAS.find((x) => x.id === cat);
   return (
@@ -229,6 +238,11 @@ export function Conocimientos() {
       {!cat && <div className="con-portada">{CATEGORIAS.map((x) => <button key={x.id} type="button" className="btn" onClick={() => setCat(x.id)}><span>{x.icono}</span> {L(x.es, x.ru)}</button>)}</div>}
       {cat && <>
         <input className="campo con-buscar" type="search" value={q} placeholder={L(`Buscar en ${c ? c.es.toLowerCase() : ''}…`, `Поиск: ${c ? c.ru.toLowerCase() : ''}…`)} onChange={(e) => setQ(e.target.value)} />
+        {grupos.map(([k, l]) => l.length > 1 && <div key={k} className="con-filtros">
+          {grupos.length > 1 && <span className="etq-filtro">{k}:</span>}
+          <button type="button" className={`chip-filtro ${!filtro[k] ? 'activo' : ''}`} onClick={() => setFiltro({ ...filtro, [k]: '' })}>{L('Todos', 'Все')}</button>
+          {l.map((g) => <button key={g} type="button" className={`chip-filtro ${filtro[k] === g ? 'activo' : ''}`} onClick={() => setFiltro({ ...filtro, [k]: filtro[k] === g ? '' : g })}>{g}</button>)}
+        </div>)}
         {error && <p className="error">{error}</p>}
         {!lista && !error && <p className="vacio">{L('Cargando…', 'Загрузка…')}</p>}
         {filtradas && <p className="nota pequena">{filtradas.length} {L('entradas', 'записей')}{q ? L(' con esa búsqueda', ' по запросу') : ''}</p>}
