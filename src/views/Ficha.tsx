@@ -29,6 +29,7 @@ import { eleccionesPendientes, sincronizarConjuros } from '../conjurosRasgos';
 import { firmaObjeto, guardarEnBiblioteca, objetosPropios } from '../bibliotecaObjetos';
 import { extraMaximo } from '../bonosObjetos';
 import { partidaDe } from '../alijos';
+import { sincronizarConjurosObjetos } from '../conjurosObjetos';
 
 interface FichaCtx {
   p: Personaje;
@@ -191,6 +192,7 @@ export function Ficha({ id, onVolver, volverTexto, ajeno }: { id: string; onVolv
         <SincronizarPG />
         {!ajeno && !bloqueado && !enAsistente && <AvisoMejora />}
         {!ajeno && <SincronizarConjuros />}
+        {!ajeno && <SincronizarConjurosObjetos />}
         {!ajeno && <SincronizarCinturon />}
         {!ajeno && <SincronizarBiblioteca />}
         {dados && <Modal titulo={L('Dados', 'Кубики')} onClose={() => setDados(false)}><PanelDados /></Modal>}
@@ -337,6 +339,17 @@ function SincronizarCinturon() {
     ].filter(Boolean).join('\n')), 50);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cap, usados]);
+  return null;
+}
+
+/** Conjuros que conceden los objetos (mejora «Concede un conjuro»). */
+function SincronizarConjurosObjetos() {
+  const { p, upd } = useFicha();
+  const firma = JSON.stringify([...Object.values(p.equipo ?? {}), ...p.mochila, ...p.cinturon.items].filter((it) => it?.bonos?.some((b) => b.donde === 'conjuro')).map((it) => [it!.id, it!.nombre, it!.bonos]));
+  useEffect(() => {
+    if (sincronizarConjurosObjetos(structuredClone(p))) upd((x) => { sincronizarConjurosObjetos(x); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [firma, p.conjuros.length]);
   return null;
 }
 

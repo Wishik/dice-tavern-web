@@ -193,6 +193,9 @@ export function textoBonos(it: Item): string {
   const op = opcionesBono(HABILIDADES.map((h) => ({ id: h.id, nombre: tr(h.nombre) })));
   return (it.bonos ?? []).map((b) => {
     if (b.donde === 'nota') return b.texto?.trim() ?? '';
+    if (b.donde === 'conjuro') return b.conjuro?.nombre ? `✨ ${td(b.conjuro.nombre)}${b.conjuro.cargas ? ` (${b.conjuro.cargas.max} ${L('cargas', 'зар.')})` : ''}` : '';
+    if (b.donde.startsWith('comp:hab:')) { const o = op.find((x) => x.id === b.donde); return o ? L(o.es, o.ru) : ''; }
+    if (b.donde.startsWith('comp:')) return b.texto?.trim() ? `${L('Competencia', 'Владение')}: ${b.texto.trim()}` : '';
     const o = op.find((x) => x.id === b.donde);
     const nombre = (o ? L(o.es, o.ru) : b.donde).replace(/\s*\((solo esta arma|todas)\)/, '');
     const pc = porcBono(b), fj = fijoBono(b);

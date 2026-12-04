@@ -1,7 +1,7 @@
 import { L } from './i18n';
 import type { Atributo, Personaje } from './types';
 import { fijosRaza, rasgoClaseActivo } from './ocultos';
-import { bonosEquipo, cubre, dadosEquipo, sumaEquipo } from './bonosObjetos';
+import { bonosEquipo, cubre, dadosEquipo, mejorasEquipadas, sumaEquipo } from './bonosObjetos';
 import { conSubclase, nivelEn } from './multiclase';
 
 /**
@@ -172,6 +172,8 @@ export function bonoHabilidad(p: Personaje, id: string, compMarcada: boolean): {
     const h = b.habilidad?.[id]; if (h) { bono += h; origen.push(`${o} ${h > 0 ? '+' : ''}${h}`); }
     if (b.nota?.[id]) notas.push(b.nota[id]);
   }
+  // Objetos equipados que dan competencia en la habilidad.
+  for (const { it, b } of mejorasEquipadas(p)) if (b.donde === `comp:hab:${id}`) { comp = true; origen.push(`🎒 ${it.nombre} (${L('competencia', 'владение')})`); }
   return { comp, bono, origen, notas };
 }
 export const bonoPrueba = (p: Personaje, a: Atributo) => sumar(bonosActivos(p), (b) => b.prueba?.[a]);

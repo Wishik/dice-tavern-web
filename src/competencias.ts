@@ -3,6 +3,7 @@ import { L, T, RU_CLASES } from './i18n';
 import { clasesDe } from './multiclase';
 import { ARMAS_NINJA, ARTESANO, INSTRUMENTOS, ORDENES_CABALLERO, elegido } from './elecciones';
 import { normalizarTexto } from './data';
+import { mejorasEquipadas } from './bonosObjetos';
 
 /** Competencias con armas, armaduras y herramientas: las automáticas salen de clase, multiclase, elecciones y dotes. */
 export type TipoComp = 'armas' | 'armaduras' | 'herramientas' | 'otras';
@@ -110,6 +111,11 @@ export function competenciasAuto(p: Personaje): CompAuto[] {
   for (const d of p.dotes) addTodo(DOTES[d.nombre], d.nombre);
   elegido(p, 'dote:musico').forEach((n) => add('herramientas', parDe(n), 'Músico'));
   elegido(p, 'dote:fabricante').forEach((n) => add('herramientas', parDe(n), 'Fabricante'));
+  // Objetos equipados con «Competencia con armas / armaduras / herramientas».
+  for (const { it, b } of mejorasEquipadas(p)) {
+    const t = b.donde === 'comp:armas' ? 'armas' : b.donde === 'comp:armaduras' ? 'armaduras' : b.donde === 'comp:herramientas' ? 'herramientas' : null;
+    if (t && b.texto?.trim()) add(t, parDe(b.texto.trim()), `🎒 ${it.nombre}`);
+  }
   return [...mapa.values()];
 }
 

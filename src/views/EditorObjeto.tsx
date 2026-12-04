@@ -8,6 +8,7 @@ import type { BonoItem, Item, TamanoCinturon } from '../types';
 import { CINTURON_ESPACIOS, HABILIDADES } from '../rules';
 import { fijoBono, opcionesBono, porcBono, soloFijo } from '../bonosObjetos';
 import { CampoBono } from './CampoBono';
+import { EditorConjuroObjeto } from './ConjuroObjeto';
 
 /** Mejoras de ataque y daño de armas y conjuros: número y dados a la vez. */
 const esAtaqueODano = (d: string) => /^(ataque|dano)(:|$)|^arma:(ataque|dano)$|^(ataque|dano|cura)Conjuro$/.test(d);
@@ -16,6 +17,12 @@ const esDano = (d: string) => /^dano(:|$)|^arma:dano$|^danoConjuro$/.test(d);
 /** Mejoras de conjuros: llevan «Se aplica a» (tipo, escuela, clase). */
 const CONJ = ['ataqueConjuro', 'danoConjuro', 'curaConjuro', 'cdConjuro', 'conjBono'];
 const MAXIMOS = ['pgMax', 'pmMax'];
+/** Competencias con nombre (armas, armaduras, herramientas): se escriben o se eligen de la lista. */
+const COMP_TEXTO: Record<string, { opciones: string[]; placeholder: () => string }> = {
+  'comp:armas': { opciones: ['Armas sencillas', 'Armas marciales', 'Armas exóticas', 'Armas improvisadas', 'Espada larga', 'Arco largo', 'Ballesta ligera', 'Ballesta de mano', 'Estoque', 'Hacha de batalla', 'Mosquete'], placeholder: () => L('Ej.: Armas marciales, Espada larga…', 'Напр.: воинское оружие, длинный меч…') },
+  'comp:armaduras': { opciones: ['Armaduras ligeras', 'Armaduras medias', 'Armaduras pesadas', 'Escudos'], placeholder: () => L('Ej.: Armaduras medias, Escudos…', 'Напр.: средние доспехи, щиты…') },
+  'comp:herramientas': { opciones: ['Herramientas de ladrón', 'Útiles de herborista', 'Útiles de envenenador', 'Útiles para disfrazarse', 'Herramientas de herrero', 'Útiles de alquimista', 'Laúd', 'Flauta', 'Juego de dados', 'Vehículos terrestres', 'Vehículos acuáticos'], placeholder: () => L('Ej.: Herramientas de ladrón, Laúd…', 'Напр.: воровские инструменты, лютня…') },
+};
 /** «-1d4» ↔ signo, cantidad y caras. */
 import { tr } from '../ru';
 import { EditorFiltroConjuro } from './Desglose';
@@ -83,6 +90,9 @@ export function EditorBonos({ it, set: setOrig }: { it: Item; set: (f: (y: Item)
   /** Al cambiar de mejora se limpian los campos que la nueva no usa. */
   const nuevoDonde = (b: BonoItem, donde: string): BonoItem => {
     if (donde === 'nota') return { donde, valor: 0, texto: b.texto ?? '' };
+    if (donde.startsWith('comp:hab:')) return { donde, valor: 0 };
+    if (COMP_TEXTO[donde]) return { donde, valor: 0, texto: '' };
+    if (donde === 'conjuro') return { donde, valor: 0, ...(b.conjuro ? { conjuro: b.conjuro } : {}) };
     if (MAXIMOS.includes(donde)) { const pc = MAXIMOS.includes(b.donde) ? porcBono(b) : 0; return { donde, valor: MAXIMOS.includes(b.donde) ? fijoBono(b) : b.valor, ...(pc ? { porc: pc } : {}) }; }
     const z: BonoItem = { donde, valor: b.donde === 'nota' ? 0 : fijoBono(b), ...(b.dado && !soloFijo(donde) ? { dado: b.dado } : {}) };
     if (esDano(donde) && b.tipo) z.tipo = b.tipo;
@@ -109,12 +119,16 @@ export function EditorBonos({ it, set: setOrig }: { it: Item; set: (f: (y: Item)
   return (
     <div className="editor-objeto editor-bonos">
       <h4>✨ {L('Mejoras que da', 'Что даёт')}</h4>
-      {bonos.length === 0 && <p className="nota pequena">{L('Ninguna. Añade una si da algo: PG, CA, ataque, daño, conjuros, velocidad, características, salvaciones, habilidades o una nota.', 'Ничего. Добавь, если предмет что-то даёт: хиты, КД, атаку, урон, заклинания, скорость, характеристики, спасброски, навыки или заметку.')}</p>}
+      {bonos.length === 0 && <p className="nota pequena">{L('Ninguna. Añade una si da algo: PG, CA, ataque, daño, conjuros, velocidad, características, salvaciones, habilidades, competencias, ataques o conjuros por turno, un conjuro o una nota.', 'Ничего. Добавь, если предмет что-то даёт: хиты, КД, атаку, урон, заклинания, скорость, характеристики, спасброски, навыки или заметку.')}</p>}
       {bonos.map((b, i) => (
         <div key={i} className="bono-con-filtro">
           <div className={`fila-bono ${esAtaqueODano(b.donde) ? 'fila-bono-dano' : ''}`}>
             {selectorDonde(b, i)}
-            {b.donde === 'nota' ? <input className="campo nota-bono" value={b.texto ?? ''} placeholder={L('Ej.: Resistencia al daño de fuego', 'Напр.: сопротивление огню')} onChange={(e) => cambiar(i, (x) => ({ ...x, texto: e.target.value }))} />
+            {b.donde.startsWith('comp:hab:') ? <span className="nota pequena sin-valor">{L('Te hace competente mientras lo llevas equipado.', 'Даёт владение, пока предмет надет.')}</span>
+              : COMP_TEXTO[b.donde] ? <><input className="campo nota-bono" list={`comp-${b.donde}`} value={b.texto ?? ''} placeholder={COMP_TEXTO[b.donde].placeholder()} onChange={(e) => cambiar(i, (x) => ({ ...x, texto: e.target.value }))} />
+                  <datalist id={`comp-${b.donde}`}>{COMP_TEXTO[b.donde].opciones.map((o) => <option key={o} value={o} />)}</datalist></>
+              : b.donde === 'conjuro' ? null
+              : b.donde === 'nota' ? <input className="campo nota-bono" value={b.texto ?? ''} placeholder={L('Ej.: Resistencia al daño de fuego', 'Напр.: сопротивление огню')} onChange={(e) => cambiar(i, (x) => ({ ...x, texto: e.target.value }))} />
               : campoValor(b, i)}
             {esDano(b.donde) && <select className="campo" value={b.tipo ?? ''} onChange={(e) => cambiar(i, (x) => { const z = { ...x }; if (e.target.value) z.tipo = e.target.value; else delete z.tipo; return z; })}>
               <option value="">{b.donde === 'danoConjuro' ? L('Tipo: el del conjuro', 'Тип: как у заклинания') : L('Tipo: el del arma', 'Тип: как у оружия')}</option>
@@ -122,6 +136,7 @@ export function EditorBonos({ it, set: setOrig }: { it: Item; set: (f: (y: Item)
             </select>}
             <button type="button" className="btn pequeno peligro" title={L('Quitar', 'Убрать')} onClick={() => quitar(i)}>✕</button>
           </div>
+          {b.donde === 'conjuro' && <EditorConjuroObjeto c={b.conjuro} set={(c) => cambiar(i, (x) => { const z = { ...x }; if (c) z.conjuro = c; else delete z.conjuro; return z; })} />}
           {CONJ.includes(b.donde) && <EditorFiltroConjuro filtro={b.filtro} set={(fl) => cambiar(i, (x) => { const z = { ...x }; if (fl) z.filtro = fl; else delete z.filtro; return z; })} />}
           {MAXIMOS.includes(b.donde) && <p className="nota pequena">{L(`El % se calcula sobre ${b.donde === 'pgMax' ? 'los PG máximos' : 'el maná máximo'} base (sin otros bonus) y se redondea a la baja; luego se suma el número.`, '% считается от базового максимума (без других бонусов), округляется вниз; потом прибавляется число.')}</p>}
         </div>

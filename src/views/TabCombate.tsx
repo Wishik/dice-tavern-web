@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ModalDesglose } from './Desglose';
-import { bonoPropioArma, clavesArma, dadosArmas, dadosPropioArma, notasEquipo, partesDanoObjetos } from '../bonosObjetos';
+import { bonosEquipoEn, sumaEquipo, bonoPropioArma, clavesArma, dadosArmas, dadosPropioArma, notasEquipo, partesDanoObjetos } from '../bonosObjetos';
 import { juntarSuelo, tirarAlSuelo } from '../alijos';
 import { ModalItem, textoBonos as textoBonosItem } from './TabInventario';
 import { CAP_CONTENEDOR, contenedorElegido, contenedoresDeArma, municionDentro, nombreMunicion, porId, caeAlSuelo } from '../municion';
@@ -58,6 +58,9 @@ export function TabCombate() {
   const llevadas: ArmaLlevada[] = [...objetos, ...armasNaturales(p, buscarClase(clases, p.clase)).map((n) => ({ ...n, ref: () => null, natural: true }))];
   const auto = CARACTERISTICA_CONJUROS[p.clase];
   const ataquesRasgos = ataquesPorRasgos(p, buscarClase(clases, p.clase));
+  // Objetos equipados que dan (o quitan) ataques por turno.
+  const exHabil = sumaEquipo(p, 'ataques:habil'), exTorpe = sumaEquipo(p, 'ataques:torpe');
+  const textoEx = (que: string) => bonosEquipoEn(p, que).map((b) => `${b.valor > 0 ? '+' : ''}${b.valor} ${b.origen}`).join(', ');
   // Bonus temporales a mano de cada arma (número o dado), como en Habilidades.
   const [rellenar, setRellenar] = useState<string | null>(null);
   const [equiparCint, setEquiparCint] = useState<number | null>(null);
@@ -215,9 +218,10 @@ export function TabCombate() {
     <div className="tab">
       <Seccion titulo="Ataques por turno">
         <div className="fila-2 alineada">
-          <Etiqueta texto="Mano hábil"><Numero valor={Math.max(p.ataquesTurno.habil, ataquesRasgos)} min={ataquesRasgos} set={(n) => upd((x) => { x.ataquesTurno.habil = n; })} /></Etiqueta>
-          <Etiqueta texto="Mano torpe"><Numero valor={Math.max(p.ataquesTurno.torpe, 1)} min={1} set={(n) => upd((x) => { x.ataquesTurno.torpe = n; })} /></Etiqueta>
+          <Etiqueta texto="Mano hábil"><Numero valor={Math.max(p.ataquesTurno.habil, ataquesRasgos) + exHabil} min={ataquesRasgos + exHabil} set={(n) => upd((x) => { x.ataquesTurno.habil = n - exHabil; })} /></Etiqueta>
+          <Etiqueta texto="Mano torpe"><Numero valor={Math.max(p.ataquesTurno.torpe, 1) + exTorpe} min={Math.max(0, 1 + exTorpe)} set={(n) => upd((x) => { x.ataquesTurno.torpe = n - exTorpe; })} /></Etiqueta>
         </div>
+        {(exHabil !== 0 || exTorpe !== 0) && <p className="nota pequena">🎒 {L('Incluye lo de tus objetos', 'Включая предметы')}: {[exHabil && `${L('mano hábil', 'ведущая')} ${textoEx('ataques:habil')}`, exTorpe && `${L('mano torpe', 'вторая')} ${textoEx('ataques:torpe')}`].filter(Boolean).join(' · ')}</p>}
         {ataquesRasgos > 1 && <p className="nota pequena">{L(`Tus rasgos te dan ${ataquesRasgos} ataques con la acción de atacar (Ataque adicional).`, `Умения дают ${ataquesRasgos} атаки за действие «Атака» (Дополнительная атака).`)}</p>}
       </Seccion>
 

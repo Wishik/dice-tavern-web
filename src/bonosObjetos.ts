@@ -58,6 +58,15 @@ export function opcionesBono(habilidades: { id: string; nombre: string }[]): { i
     { id: 'hab:fisicas', es: 'Habilidades físicas', ru: 'Физические навыки', grupo: 'Habilidades' },
     { id: 'hab:sociales', es: 'Habilidades sociales', ru: 'Социальные навыки', grupo: 'Habilidades' },
     ...habilidades.map((h) => ({ id: `hab:${h.id}`, es: h.nombre, ru: h.nombre, grupo: 'Habilidades' })),
+    { id: 'comp:armas', es: 'Competencia con armas', ru: 'Владение оружием', grupo: 'Competencias' },
+    { id: 'comp:armaduras', es: 'Competencia con armaduras', ru: 'Владение доспехами', grupo: 'Competencias' },
+    { id: 'comp:herramientas', es: 'Competencia con herramientas u objetos', ru: 'Владение инструментами или предметами', grupo: 'Competencias' },
+    ...habilidades.map((h) => ({ id: `comp:hab:${h.id}`, es: `Competencia en ${h.nombre}`, ru: `Владение: ${h.nombre}`, grupo: 'Competencias' })),
+    { id: 'ataques:habil', es: 'Ataques por turno (mano hábil)', ru: 'Атак за ход (ведущая рука)', grupo: 'Por turno' },
+    { id: 'ataques:torpe', es: 'Ataques por turno (mano torpe)', ru: 'Атак за ход (вторая рука)', grupo: 'Por turno' },
+    { id: 'conjTurno:estandar', es: 'Conjuros por turno (acción estándar)', ru: 'Заклинаний за ход (основное действие)', grupo: 'Por turno' },
+    { id: 'conjTurno:adicional', es: 'Conjuros por turno (acción adicional)', ru: 'Заклинаний за ход (бонусное действие)', grupo: 'Por turno' },
+    { id: 'conjuro', es: 'Concede un conjuro', ru: 'Даёт заклинание', grupo: 'Conjuros' },
     { id: 'nota', es: 'Nota (resistencia al fuego, no necesitas dormir…)', ru: 'Заметка (сопротивление огню…)', grupo: 'Otros' },
   ];
 }
@@ -99,6 +108,20 @@ export function bonosEquipo(p: Personaje): BonoEquipo[] {
   return out;
 }
 
+/** Mejoras sin número (competencias, conjuros…) de lo equipado, con su objeto. En las manos solo cuentan armas y escudos. */
+export function mejorasEquipadas(p: Personaje): { it: Item; b: BonoItem; i: number }[] {
+  const out: { it: Item; b: BonoItem; i: number }[] = [];
+  for (const r of RANURAS) {
+    const it = p.equipo?.[r];
+    if (!it?.bonos?.length) continue;
+    if ((r === 'manoHabil' || r === 'manoTorpe') && it.tipo !== 'arma' && it.tipo !== 'escudo') continue;
+    it.bonos.forEach((b, i) => out.push({ it, b, i }));
+  }
+  return out;
+}
+/** Mejoras sin número: no se cuentan como número ni como dado. */
+export const esMejoraSinNumero = (donde: string) => donde.startsWith('comp:') || donde === 'conjuro' || donde === 'nota';
+
 /** Mejoras de lo equipado que tocan a `donde` («salv:FUE» incluye las de «Todas las salvaciones»). */
 export function bonosEquipoEn(p: Personaje, donde: string): BonoEquipo[] {
   // El daño con tipo propio no se mezcla con el del arma: va aparte (ver `partesDanoObjetos`).
@@ -116,7 +139,7 @@ export const dadosArmas = (p: Personaje, claves: string[]) => todosEnVarias(p, c
 /** Número de las mejoras de todas las armas (el daño con su propio tipo va aparte). */
 export const sumaArmas = (p: Personaje, claves: string[]) => todosEnVarias(p, claves).filter((b) => !b.dado && !(b.donde.startsWith('dano') && b.tipo)).reduce((s, b) => s + b.valor, 0);
 /** Mejoras que solo pueden ser un número (no se tiran): CA, CD, velocidad y características. */
-export const soloFijo = (donde: string) => ['CA', 'cdConjuro', 'velocidad', 'arma:bono', 'conjBono', 'pgMax', 'pmMax', 'car:fisicas', 'car:mentales', ...ATRIBUTOS].includes(donde) || donde.startsWith('vel:');
+export const soloFijo = (donde: string) => donde.startsWith('ataques:') || donde.startsWith('conjTurno:') || ['CA', 'cdConjuro', 'velocidad', 'arma:bono', 'conjBono', 'pgMax', 'pmMax', 'car:fisicas', 'car:mentales', ...ATRIBUTOS].includes(donde) || donde.startsWith('vel:');
 export const DADOS_BONO = ['1d4', '1d6', '1d8', '1d10', '1d12', '2d4', '2d6', '2d8', '1d20'];
 export const sumaEquipo = (p: Personaje, donde: string) => bonosEquipoEn(p, donde).reduce((s, b) => s + b.valor, 0);
 

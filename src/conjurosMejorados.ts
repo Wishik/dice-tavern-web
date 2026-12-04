@@ -21,7 +21,8 @@ export const copias = (p: Personaje, nombre: string) => p.conjuros.map((c, i) =>
  * Qué copia se ve de cada conjuro repetido y cuántos «+» lleva.
  * `potencia(i)` = [ataque, CD] del grupo de la copia i: gana la mayor (a igualdad, la primera).
  */
-export function resolverMejorados(p: Personaje, potencia: (i: number) => [number, number], grupo: (i: number) => string = () => ''): { ocultos: Set<number>; plus: Map<number, number>; empates: Map<number, number[]> } {
+export function resolverMejorados(p: Personaje, _potencia?: (i: number) => [number, number], _grupo?: (i: number) => string): { ocultos: Set<number>; plus: Map<number, number>; empates: Map<number, number[]> } {
+  // Todas las copias se convierten en «+» (cada una en su grupo, con su ataque y CD) y comparten el texto mejorado.
   const ocultos = new Set<number>(), plus = new Map<number, number>(), empates = new Map<number, number[]>();
   const vistos = new Set<string>();
   p.conjuros.forEach((c) => {
@@ -30,22 +31,7 @@ export function resolverMejorados(p: Personaje, potencia: (i: number) => [number
     vistos.add(k);
     const idx = copias(p, c.nombre);
     if (idx.length < 2) return;
-    let mejor = idx[0];
-    for (const i of idx.slice(1)) {
-      const [a, d] = potencia(i), [ma, md] = potencia(mejor);
-      if (a > ma || (a === ma && d > md)) mejor = i;
-    }
-    // Empate: copias igual de potentes en grupos distintos; gana la que eligió el jugador.
-    const [ma, md] = potencia(mejor);
-    const iguales = idx.filter((i) => { const [a, d] = potencia(i); return a === ma && d === md; });
-    const porGrupo = iguales.filter((i, n) => iguales.findIndex((j) => grupo(j) === grupo(i)) === n);
-    if (porGrupo.length > 1) {
-      const elegido = porGrupo.find((i) => grupo(i) === p.ubicacionMejorados?.[k]);
-      if (elegido !== undefined) mejor = elegido;
-      empates.set(mejor, porGrupo);
-    }
-    idx.forEach((i) => { if (i !== mejor) ocultos.add(i); });
-    plus.set(mejor, idx.length - 1);
+    idx.forEach((i) => plus.set(i, idx.length - 1));
   });
   return { ocultos, plus, empates };
 }

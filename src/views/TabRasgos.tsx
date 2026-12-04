@@ -27,6 +27,7 @@ export function TabRasgos() {
     return { clave: `${e.id}:${v}`, nombre: op ? L(op.es, op.ru) : v, de: `${L(e.es, e.ru).replace(/\s*\(\d+\)$/, '')} · ${e.origen}`, texto: [op?.nota_es && L(op.nota_es, op.nota_ru ?? op.nota_es), op?.desc].filter(Boolean).join('\n\n') };
   });
   const [modal, setModal] = useState<null | 'rasgoRaza' | 'dote' | 'rasgo'>(null);
+  const [editando, setEditando] = useState(false);
   const [ver, setVer] = useState<{ titulo: string; texto: string; quitar?: () => void; ocultar?: () => void } | null>(null);
   const [verOcultos, setVerOcultos] = useState(false);
   // Ocultar = sacarlo de su lista (deja de existir) y guardarlo aparte para poder volver a mostrarlo.
@@ -128,7 +129,7 @@ export function TabRasgos() {
               }
               const op = opcionesMejora(d);
               const m = mejoraDe(d);
-              return <li key={i} className={op ? 'con-mejora' : ''}><button onClick={() => setEditar({ lista: 'dotes', i, e: d })}><strong>{td(d.nombre)}</strong><small className="fuente-dote">{fuenteDote(d, tras?.nombre, tras?.dotes)}</small><span>{td(d.texto ?? '').slice(0, 120)}{(d.texto ?? '').length > 120 ? '…' : ''}</span></button>
+              return <li key={i} className={op ? 'con-mejora' : ''}><button onClick={() => setEditar({ lista: 'dotes', i, e: d })}><strong>{td(d.nombre)}</strong><small className="fuente-dote">{fuenteDote(d, tras?.nombre, tras?.dotes)}</small></button>
                 {op && (mejoraPendiente(d)
                   ? <button className="btn enlace pequeno mejora-dote falta" onClick={() => setMejoraDote(i)}>⚠ {L('Elige a qué característica va el +1', 'Выбери характеристику для +1')}{op.cantidad > 1 ? ' (×2)' : ''}</button>
                   : <span className="nota pequena mejora-dote">📈 {[...new Set(m)].map((a) => `+${m.filter((x) => x === a).length} ${a}`).join(', ')}</span>)}
@@ -177,10 +178,10 @@ export function TabRasgos() {
 
       <Seccion titulo="Otros rasgos">
         <ul className="lista-rasgos">
-          {p.rasgos.map((d, i) => <li key={i}><button onClick={() => setEditar({ lista: 'rasgos', i, e: d })}><strong>{td(d.nombre)}</strong><span>{td(d.texto).slice(0, 120)}</span></button></li>)}
+          {p.rasgos.map((d, i) => <li key={i}><button onClick={() => setEditar({ lista: 'rasgos', i, e: d })}><strong>{td(d.nombre)}</strong></button></li>)}
         </ul>
         {p.rasgos.length === 0 && <p className="vacio">{L('Sin rasgos.', 'Нет особенностей.')}</p>}
-        {editable && <BotonAnadir onClick={() => { upd((x) => { x.rasgos.push({ nombre: L('Nuevo rasgo', 'Новая особенность'), texto: '' }); }); setEditar({ lista: 'rasgos', i: p.rasgos.length, e: { nombre: L('Nuevo rasgo', 'Новая особенность'), texto: '' } }); }}>Añadir rasgo</BotonAnadir>}
+        {editable && <BotonAnadir onClick={() => { upd((x) => { x.rasgos.push({ nombre: L('Nuevo rasgo', 'Новая особенность'), texto: '' }); }); setEditar({ lista: 'rasgos', i: p.rasgos.length, e: { nombre: L('Nuevo rasgo', 'Новая особенность'), texto: '' } }); setEditando(true); }}>Añadir rasgo</BotonAnadir>}
         {!editable && !ajeno && <p className="nota pequena">🔒 {L('Para añadir o quitar dotes y rasgos, desbloquea la hoja con el candado de la lista de personajes (modo editar).', 'Чтобы добавлять или убирать черты и особенности, разблокируй лист замком в списке персонажей.')}</p>}
       </Seccion>
 
@@ -228,20 +229,18 @@ export function TabRasgos() {
           <TextoLargo texto={ver.texto || L('Sin descripción.', 'Нет описания.')} />
         </Modal>
       )}
-      {editar && !editable && (
-        <Modal titulo={td(editar.e.nombre)} onClose={() => setEditar(null)}>
-          <TextoLargo texto={editar.e.texto || L('Sin descripción.', 'Нет описания.')} />
-        </Modal>
-      )}
-      {editar && editable && (
-        <Modal titulo="Editar" onClose={() => setEditar(null)}
-          pie={<>
-            <button className="btn" onClick={() => { ocultarEntrada(editar.lista, editar.i); setEditar(null); }}>🙈 {L('Ocultar', 'Скрыть')}</button>
-            <button className="btn peligro" onClick={() => { upd((x) => { x[editar.lista].splice(editar.i, 1); }); setEditar(null); }}>{L('Quitar', 'Убрать')}</button>
-            <button className="btn primario" onClick={() => setEditar(null)}>{L('Listo', 'Готово')}</button>
-          </>}>
-          <label className="etiqueta"><span>{L('Nombre', 'Название')}</span><input className="campo" value={editar.e.nombre} onChange={(ev) => { const v = ev.target.value; setEditar({ ...editar, e: { ...editar.e, nombre: v } }); upd((x) => { x[editar.lista][editar.i].nombre = v; }); }} /></label>
-          <label className="etiqueta"><span>{L('Descripción', 'Описание')}</span><Texto multilinea filas={10} valor={editar.e.texto} set={(v) => { setEditar((ed) => ed && { ...ed, e: { ...ed.e, texto: v } }); upd((x) => { x[editar.lista][editar.i].texto = v; }); }} /></label>
+      {editar && (
+        <Modal titulo={editando ? L('Editar', 'Изменить') : td(editar.e.nombre)} onClose={() => { setEditar(null); setEditando(false); }}
+          pie={editable ? <>
+            <button className="btn" onClick={() => { ocultarEntrada(editar.lista, editar.i); setEditar(null); setEditando(false); }}>🙈 {L('Ocultar', 'Скрыть')}</button>
+            <button className="btn peligro" onClick={() => { upd((x) => { x[editar.lista].splice(editar.i, 1); }); setEditar(null); setEditando(false); }}>{L('Quitar', 'Убрать')}</button>
+            {editando ? <button className="btn primario" onClick={() => setEditando(false)}>{L('Listo', 'Готово')}</button>
+              : <button className="btn primario" onClick={() => setEditando(true)}>✏️ {L('Editar', 'Изменить')}</button>}
+          </> : undefined}>
+          {editando && editable ? <>
+            <label className="etiqueta"><span>{L('Nombre', 'Название')}</span><input className="campo" value={editar.e.nombre} onChange={(ev) => { const v = ev.target.value; setEditar({ ...editar, e: { ...editar.e, nombre: v } }); upd((x) => { x[editar.lista][editar.i].nombre = v; }); }} /></label>
+            <label className="etiqueta"><span>{L('Descripción', 'Описание')}</span><Texto multilinea filas={10} valor={editar.e.texto} set={(v) => { setEditar((ed) => ed && { ...ed, e: { ...ed.e, texto: v } }); upd((x) => { x[editar.lista][editar.i].texto = v; }); }} /></label>
+          </> : <TextoLargo texto={editar.e.texto || L('Sin descripción.', 'Нет описания.')} />}
         </Modal>
       )}
     </div>

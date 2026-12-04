@@ -1138,3 +1138,8 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .con-tabla { list-style: none; padding: 0; margin: 0; font-size: 14px; }
 .con-tabla li { padding: 3px 0; border-bottom: 1px dotted #d6c09a; }
 .con-tabla b { display: inline-block; min-width: 24px; }
+.fila-bono .sin-valor { flex: 1 1 200px; margin: 0; }
+.conjuro-objeto { margin: 4px 0 8px; padding: 8px 10px; border: 1px dashed #c9ad7a; border-radius: 10px; }
+.fila-conjuro-objeto { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.fila-conjuro-objeto small { color: var(--tinta-suave); }
+.con-objetos { display: flex; flex-direction: column; gap: 2px; }

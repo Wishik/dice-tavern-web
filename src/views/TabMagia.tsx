@@ -15,7 +15,8 @@ import { claseDeConjuro, type MagiaClase } from '../avisos';
 import { tr } from '../ru';
 import { td } from '../datosRu';
 import { atributoAuto, atributoGrupo, ataqueCon, cdCon, fijarAtributoGrupo, grupoDe, gruposOtros, type GrupoConjuros } from '../gruposConjuros';
-import { copias, esMejorable, fijarTextoMejorado, fijarUbicacion, nombreMejorado, quitarCopias, resolverMejorados, textoMejorado } from '../conjurosMejorados';
+import { bonosEquipoEn } from '../bonosObjetos';
+import { copias, esMejorable, fijarTextoMejorado, nombreMejorado, quitarCopias, resolverMejorados, textoMejorado } from '../conjurosMejorados';
 import { TERRENOS, subclaseEn, FUENTES, cantidadEleccion, eleccionesPendientes, opcionesEleccion, concesionesActivas, type Concesion, type Fuente } from '../conjurosRasgos';
 
 const nombreNivel = (i: number) => i === 0 ? L('Trucos', 'Заговоры') : `${L('Nivel', 'Уровень')} ${i}`;
@@ -132,8 +133,8 @@ export function TabMagia() {
     const clase = c.adicional ? (u.clase ?? (u.raza ? 'Raciales' : 'Otros conjuros')) : claseDeConjuro(p, c);
     return { tipos, escuela: d?.escuela ?? '', clase };
   };
-  // Conjuros aprendidos más de una vez: se ven una sola vez («Bola de fuego +») en el grupo con mejor ataque/CD.
-  const { ocultos, plus, empates } = resolverMejorados(p, (i) => { const a = atrDe(p.conjuros[i]); return [ataqueCon(p, a) ?? -99, cdCon(p, a) ?? -99]; }, (i) => grupoDe(p, p.conjuros[i]).id);
+  // Conjuros aprendidos más de una vez: todas las copias son «Bola de fuego +» y comparten el texto mejorado.
+  const { ocultos, plus } = resolverMejorados(p);
   const nombreGrupo = (g: GrupoConjuros) => g.tipo === 'clase' ? T(RU_CLASES, g.clase ?? '') : g.tipo === 'lista' ? L(`lista de ${g.clase}`, `список: ${T(RU_CLASES, g.clase ?? '')}`) : g.tipo === 'invocacion' ? L('invocación', 'воззвание') : g.tipo === 'otros' ? L('otros', 'другое') : td(g.rasgo ?? '');
   const { tirarD20 } = useDados();
   const tituloGrupo = (g: GrupoConjuros) => g.tipo === 'subclase' ? <>{td(g.rasgo ?? '')}<small> · {L('siempre conocidos', 'всегда известны')}</small></> : g.tipo === 'raza' ? <>{L('Conjuros raciales', 'Расовые заклинания')}{g.rasgo && <small> · {td(g.rasgo)}</small>}</>
@@ -215,6 +216,16 @@ export function TabMagia() {
           <Etiqueta texto="Estándar"><Texto valor={p.conjurosTurno.estandar || '1'} set={(s) => upd((x) => { x.conjurosTurno.estandar = s; })} /></Etiqueta>
           <Etiqueta texto="Adicional"><Texto valor={p.conjurosTurno.adicional || '1'} set={(s) => upd((x) => { x.conjurosTurno.adicional = s; })} /></Etiqueta>
         </div>
+        {(() => {
+          // Objetos equipados que dan (o quitan) conjuros por turno: se suman a lo escrito.
+          const linea = (k: 'estandar' | 'adicional', t: string) => {
+            const l = bonosEquipoEn(p, `conjTurno:${k}`); if (!l.length) return null;
+            const ex = l.reduce((a, b) => a + b.valor, 0), base = parseInt(p.conjurosTurno[k] || '1', 10);
+            return <span key={k}>🎒 {t}: {l.map((b) => `${b.valor > 0 ? '+' : ''}${b.valor} ${b.origen}`).join(', ')}{Number.isFinite(base) ? ` → ${L('total', 'итого')} ${base + ex}` : ''}</span>;
+          };
+          const ls = [linea('estandar', L('Estándar', 'Основное')), linea('adicional', L('Adicional', 'Бонусное'))].filter(Boolean);
+          return ls.length ? <p className="nota pequena con-objetos">{ls}</p> : null;
+        })()}
         {p.pm.max > 0 && (
           <div className="mana-magia">
             <small>🔷 {L('Maná', 'Мана')}</small>
@@ -283,7 +294,6 @@ export function TabMagia() {
         )}
         {vistaOtros(false)}
         <BotonAnadir onClick={() => abrirOtros('')}>{L('Añadir a otros conjuros', 'Добавить в другие заклинания')}</BotonAnadir>
-        {conElecciones.length > pendientes.length && <p className="nota pequena"><button className="btn enlace pequeno" onClick={() => setElegir(conElecciones.find((c) => !pendientes.includes(c))!)}>{L('Cambiar conjuros elegidos de raza o dote', 'Поменять выбранные заклинания расы или черты')}</button></p>}
       </Seccion>
       {elegirCopia && <ModalCopias nombre={elegirCopia.nombre} ocultar={elegirCopia.ocultar} idx={elegirCopia.idx} editable={editable} onClose={() => setElegirCopia(null)}
         donde={(c) => destinoFijo(c) ? L(`Conjuros de ${destinoFijo(c)}`, `Заклинания: ${T(RU_CLASES, destinoFijo(c)!)}`) : ubicacionDe(c).raza ? L('Conjuros raciales', 'Расовые заклинания') : c.adicional ? L('Otros conjuros', 'Другие заклинания') : L(`Conjuros de ${claseDeConjuro(p, c)}`, `Заклинания: ${T(RU_CLASES, claseDeConjuro(p, c))}`)}
@@ -409,18 +419,10 @@ export function TabMagia() {
               const base = ver.def ? `${td(ver.def.tiempo)} · ${td(ver.def.alcance)} · ${td(ver.def.componentes)} · ${td(ver.def.duracion)}\n\n${td(ver.def.descripcion)}` : '';
               const texto = textoMejorado(p, ver.c.nombre, ver.plus, base);
               const donde = copias(p, ver.c.nombre).map((i) => nombreGrupo(grupoDe(p, p.conjuros[i])));
-              const shownIdx = [...plus.keys()].find((i) => p.conjuros[i] && p.conjuros[i].nombre.toLowerCase() === ver.c.nombre.toLowerCase());
-              const emp = shownIdx !== undefined ? empates.get(shownIdx) : undefined;
+              const este = ver.idx !== undefined && p.conjuros[ver.idx]?.nombre === ver.c.nombre ? p.conjuros[ver.idx] : ver.c;
               return <>
-                <p className="nota mejorado">⭐ {L(`Conjuro mejorado: lo has aprendido ${ver.plus + 1} veces (${donde.join(', ')}). Se lanza con el mejor ataque y CD.`, `Улучшенное заклинание: выучено ${ver.plus + 1} раз (${donde.join(', ')}). Накладывается с лучшей атакой и Сл.`)}</p>
-                {emp && (
-                  <label className="etiqueta"><span>{L('Tienen el mismo ataque y CD: ¿dónde lo quieres?', 'Атака и Сл одинаковые: где его показывать?')}</span>
-                    <select className="campo" value={grupoDe(p, p.conjuros[shownIdx!]).id} onChange={(e) => { const v = e.target.value; upd((x) => fijarUbicacion(x, ver.c.nombre, v)); const j = emp.find((i) => grupoDe(p, p.conjuros[i]).id === v); if (j !== undefined) setVer({ ...ver, c: p.conjuros[j] }); }}>
-                      {emp.map((i) => { const g = grupoDe(p, p.conjuros[i]); return <option key={g.id} value={g.id}>{nombreGrupo(g)}</option>; })}
-                    </select>
-                  </label>
-                )}
-                <Lanzar texto={texto} nivel={ver.c.nivel} nombre={nombreMejorado(ver.c.nombre, ver.plus)} atr={atrDe(shownIdx !== undefined ? p.conjuros[shownIdx] : ver.c)} info={infoDe(shownIdx !== undefined ? p.conjuros[shownIdx] : ver.c)} conjuro={shownIdx !== undefined ? p.conjuros[shownIdx] : ver.c} />
+                <p className="nota mejorado">⭐ {L(`Conjuro mejorado: lo has aprendido ${ver.plus + 1} veces (${donde.join(', ')}). Todas las copias son la versión mejorada y comparten este texto: si lo cambias aquí, cambia en todas. Cada una se lanza con el ataque y la CD de su grupo.`, `Улучшенное заклинание: выучено ${ver.plus + 1} раз (${donde.join(', ')}). Все копии — улучшенная версия с общим текстом: меняешь здесь — меняется везде. Каждая накладывается с атакой и Сл своей группы.`)}</p>
+                <Lanzar texto={texto} nivel={ver.c.nivel} nombre={nombreMejorado(ver.c.nombre, ver.plus)} atr={atrDe(este)} info={infoDe(este)} conjuro={este} />
                 <label className="etiqueta"><span>{L('Texto de la versión mejorada (cámbialo según la mejora de tu partida)', 'Текст улучшенной версии (поменяй под улучшение в твоей партии)')}</span>
                   <Texto multilinea filas={10} valor={texto} set={(v) => upd((x) => fijarTextoMejorado(x, ver.c.nombre, ver.plus!, v))} />
                 </label>

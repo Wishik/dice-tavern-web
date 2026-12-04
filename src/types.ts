@@ -63,7 +63,9 @@ export const CATEGORIAS_ITEM: { id: TipoItem; nombre: string; ru: string }[] = [
 ];
 /** Una mejora de un objeto. `donde`: 'CA', 'ataque', 'dano', 'ataqueConjuro', 'cdConjuro', 'iniciativa', 'velocidad', atributo ('FUE'…), 'salv:FUE' / 'salv:todas', 'hab:sigilo'. */
 /** `dado` (p. ej. «1d4»): en vez de un número fijo, se tira y se suma (entonces `valor` no cuenta). */
-export interface BonoItem { donde: string; valor: number; dado?: string; /** PG/maná máximos: % del máximo base (con signo), además de `valor`. */ porc?: number; /** Antiguo: `valor` era un % (ahora `porc`). */ pct?: boolean; /** «Nota»: texto libre (resistencia al fuego…). */ texto?: string; /** Solo daño: tipo de daño (sin él, el del arma o el conjuro). */ tipo?: string; /** Bonus de conjuros: solo para los de ese tipo, escuela o clase. */ filtro?: { tipos?: string[]; escuelas?: string[]; clases?: string[] } }
+export interface BonoItem { donde: string; valor: number; dado?: string; /** PG/maná máximos: % del máximo base (con signo), además de `valor`. */ porc?: number; /** Antiguo: `valor` era un % (ahora `porc`). */ pct?: boolean; /** «Nota»: texto libre (resistencia al fuego…). */ texto?: string; /** Solo daño: tipo de daño (sin él, el del arma o el conjuro). */ tipo?: string; /** Bonus de conjuros: solo para los de ese tipo, escuela o clase. */ filtro?: { tipos?: string[]; escuelas?: string[]; clases?: string[] }; /** «Concede un conjuro»: el conjuro (del manual o propio) y sus usos. */ conjuro?: ConjuroDeObjeto }
+/** Conjuro que da un objeto: sale en «Otros conjuros» mientras tengas el objeto y solo se puede lanzar con él equipado. */
+export interface ConjuroDeObjeto { nombre: string; nivel: number; /** Conjuro propio: su texto. */ descripcion?: string; base?: string; cargas?: { max: number; recarga: RecargaCargas } }
 
 export type RanuraEquipo = 'yelmo' | 'amuleto' | 'armadura' | 'capa' | 'brazalete' | 'guantes' | 'anillo1' | 'anillo2' | 'cinto' | 'botas' | 'carcaj' | 'manoHabil' | 'manoTorpe';
 export const RANURAS_EQUIPO: { id: RanuraEquipo; nombre: string; icono: string }[] = [
@@ -105,6 +107,8 @@ export interface ConjuroFijo {
   cargas?: { max: number; usadas: number; recarga: RecargaCargas };
   /** Objeto que lo concede: mientras esté equipado o mientras lo tengas. */
   objeto?: { id: string; nombre: string; modo: 'equipado' | 'poseido' };
+  /** Lo pone solo la mejora «Concede un conjuro» del objeto (índice de la mejora). */
+  bono?: number;
 }
 export interface ConjuroPersonaje {
   nombre: string; nivel: number; preparado?: boolean; notas?: string;
