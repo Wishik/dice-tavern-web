@@ -109,6 +109,8 @@ export interface ConjuroFijo {
   objeto?: { id: string; nombre: string; modo: 'equipado' | 'poseido' };
   /** Lo pone solo la mejora «Concede un conjuro» del objeto (índice de la mejora). */
   bono?: number;
+  /** En «Otros conjuros»: característica con la que se lanza (se agrupan por ella). */
+  atributo?: Atributo;
 }
 export interface ConjuroPersonaje {
   nombre: string; nivel: number; preparado?: boolean; notas?: string;

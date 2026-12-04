@@ -79,7 +79,7 @@ export function TabMagia() {
             <button className="conjuro-nombre" onClick={() => setVer({ c, def: d, plus: mas, idx })}>
               <strong>{nombreMejorado(td(c.nombre), mas)}{c.adicional ? <small className="etq-nivel"> · {c.nivel ? `${L('Nv', 'Ур')} ${c.nivel}` : L('Truco', 'Заговор')}</small> : null}</strong>
               {c.base && <small>{L('Propio, basado en', 'Своё, на основе')} {td(c.base)}</small>}
-              {(c.origen || c.adicional) && <small className="origen-conjuro"><span className="etq-fijo">📌 {L('Fijo', 'Постоянное')}</span> {c.origen ? origenTexto(c.origen) : textoFijo(c.fijo)}{k ? <span className="cargas-fila"> · ⚡ {k.max - k.usadas}/{k.max}</span> : null}</small>}
+              {(c.origen || c.adicional) && <small className="origen-conjuro"><span className="etq-fijo">📌 {L('Fijo', 'Постоянное')}</span> {c.fijo?.objeto ? textoFijo(c.fijo) : sinOrigen(c) ? '' : c.origen ? origenTexto(c.origen) : textoFijo(c.fijo)}{k ? <span className="cargas-fila"> · ⚡ {k.max - k.usadas}/{k.max}</span> : null}</small>}
               {bloq && <small className="aviso-bloqueo">🔒 {bloq}</small>}
               {d && <small>{td(d.escuela)} · {td(d.tiempo)} · {td(d.alcance)}{/concentración/i.test(d.duracion) ? L(' · Conc.', ' · Конц.') : ''}</small>}
               {(() => {
@@ -107,7 +107,7 @@ export function TabMagia() {
   const nombresLanzadoras = (lanzadoras.length ? lanzadoras : magia.filter((m) => CARACTERISTICA_CONJUROS[m.clase] && (m.nTrucos || m.nConj))).map((m) => m.clase);
   const atrPropio = (c: ConjuroPersonaje) => atributoGrupo(p, grupoDe(p, c), nombresLanzadoras, razas);
   // Los que van dentro de una clase usan la característica de esa clase.
-  const atrDe = (c: ConjuroPersonaje) => { const k = destinoFijo(c); return k ? atrClase(k) : atrPropio(c); };
+  const atrDe = (c: ConjuroPersonaje): Atributo | '' => { const k = destinoFijo(c); if (k) return atrClase(k); if (c.fijo?.atributo && !ubicacionDe(c).raza && !ubicacionDe(c).lista) return c.fijo.atributo; return atrPropio(c); };
   // Conjuros fijos (de raza, dote, subclase o invocación) con la misma característica que una clase lanzadora:
   // van dentro de esa clase. Primero la clase de la que dependen; si no se sabe, la principal o la de más nivel.
   const atrClase = (k: string) => atributoGrupo(p, { id: `clase:${k}`, tipo: 'clase', clase: k }, nombresLanzadoras, razas);
@@ -197,23 +197,25 @@ export function TabMagia() {
     return true;
   };
 
-  const vistaOtros = (raciales: boolean) => otros.map(({ g, idx }) => {
-          const resto = idx.filter((i) => { const u = ubicacionDe(p.conjuros[i]); return !u.clase && !u.lista && !!u.raza === raciales; });
-          if (!resto.length) return null;
-          const lista = resto.map((i) => ({ c: p.conjuros[i], idx: i })).sort((a, b) => a.c.nivel - b.c.nivel || a.c.nombre.localeCompare(b.c.nombre, 'es'));
-          const tr0 = lista.filter(({ c, idx }) => c.nivel === 0), cj = lista.filter(({ c, idx }) => c.nivel > 0);
-          if (!tr0.length && !cj.length && g.tipo !== 'lista' && g.tipo !== 'otros') return null;
-          const manual = g.tipo === 'lista' || g.tipo === 'otros' || g.id === 'raza:';
-          return (
-            <div key={g.id} className="grupo-otros">
-              <h4 className="titulo-grupo">{raciales && g.tipo === 'raza' ? (g.rasgo ? td(g.rasgo) : L('Añadidos a mano', 'Добавлены вручную')) : tituloGrupo(g)}</h4>
-              <CabeceraGrupo g={g} />
-              {tr0.length > 0 && <div className="sub-grupo"><h4 className="nivel-conjuro">{L('Trucos', 'Заговоры')}</h4><ListaConjuros lista={tr0} preparar={false} /></div>}
-              {cj.length > 0 && <div className="sub-grupo"><h4 className="nivel-conjuro">{L('Conjuros', 'Заклинания')}</h4><ListaConjuros lista={cj} preparar={false} /></div>}
-              {manual && <BotonAnadir onClick={() => abrirOtros(g.tipo === 'lista' ? g.clase! : g.tipo === 'raza' ? 'raza' : '')}>{L('Añadir aquí', 'Добавить сюда')}</BotonAnadir>}
-            </div>
-          );
-        });
+  /** «Conjuros raciales» y «Otros conjuros»: sin títulos de rasgo, agrupados por la característica con la que se lanzan. */
+  const vistaOtros = (raciales: boolean) => {
+    const idx = p.conjuros.map((_, i) => i).filter((i) => { const c = p.conjuros[i]; if (!c.adicional) return false; const u = ubicacionDe(c); return !u.clase && !u.lista && !!u.raza === raciales; });
+    const porAtr = new Map<string, number[]>();
+    idx.forEach((i) => { const a = atrDe(p.conjuros[i]); porAtr.set(a, [...(porAtr.get(a) ?? []), i]); });
+    return [...porAtr.entries()].sort((x, y) => ATRIBUTOS.indexOf(x[0] as Atributo) - ATRIBUTOS.indexOf(y[0] as Atributo)).map(([a, l]) => {
+      const lista = l.map((i) => ({ c: p.conjuros[i], idx: i })).sort((x, y) => x.c.nivel - y.c.nivel || x.c.nombre.localeCompare(y.c.nombre, 'es'));
+      const tr0 = lista.filter(({ c }) => c.nivel === 0), cj = lista.filter(({ c }) => c.nivel > 0);
+      return (
+        <div key={a || '-'} className="grupo-otros">
+          <div className="cabecera-grupo en-linea"><span className="etq-car">{L('Característica de conjuro', 'Заклинательная характеристика')}:</span> <strong>{a ? T(RU_NOMBRE_ATRIBUTO, NOMBRE_ATRIBUTO[a as Atributo]) : L('Ninguna', 'Нет')}</strong></div>
+          {tr0.length > 0 && <div className="sub-grupo"><h4 className="nivel-conjuro">{L('Trucos', 'Заговоры')}</h4><ListaConjuros lista={tr0} preparar={false} /></div>}
+          {cj.length > 0 && <div className="sub-grupo"><h4 className="nivel-conjuro">{L('Conjuros', 'Заклинания')}</h4><ListaConjuros lista={cj} preparar={false} /></div>}
+        </div>
+      );
+    });
+  };
+  // En «Conjuros raciales» y «Otros conjuros» no se dice de dónde viene (eso ya está en Rasgos).
+  const sinOrigen = (c: ConjuroPersonaje) => { const u = ubicacionDe(c); return !!c.adicional && !u.clase && !u.lista; };
   const hayRaciales = p.conjuros.some((c) => ubicacionDe(c).raza);
   // «¿Dónde lo pongo?»: tus clases primero y luego el resto (si eliges una que no tienes, se crea esa lista).
   const listasPosibles = [...bloques.map((m) => m.clase), ...TODAS_CLASES.filter((k) => !bloques.some((m) => m.clase === k))];
@@ -312,6 +314,7 @@ export function TabMagia() {
       {hayRaciales && (
         <Seccion titulo={L('Conjuros raciales', 'Расовые заклинания')} className="otros-conjuros raciales">
           {vistaOtros(true)}
+          <BotonAnadir onClick={() => abrirOtros('raza')}>{L('Añadir aquí', 'Добавить сюда')}</BotonAnadir>
         </Seccion>
       )}
       <Seccion titulo={L('Otros conjuros', 'Другие заклинания')} aviso={pendientes.length} className="otros-conjuros">
@@ -338,7 +341,7 @@ export function TabMagia() {
         onAplicar={(sel) => { upd((x) => quitarCopias(x, sel, elegirCopia.ocultar)); setElegirCopia(null); }} />}
       {fijoPend && <ModalFijo nombre={fijoPend.nombre} clases={listasPosibles} inicial={fijoInicial(fijoPend)} onClose={() => setFijoPend(null)}
         onGuardar={(fj) => { upd((x) => { if (copias(x, fijoPend.nombre).length) olvidarUbicacion(x, fijoPend.nombre); x.conjuros.push(conFijo({ ...fijoPend }, fj)); }); setFijoPend(null); }} />}
-      {fijoEditar !== null && p.conjuros[fijoEditar] && <ModalFijo nombre={p.conjuros[fijoEditar].nombre} clases={listasPosibles} inicial={p.conjuros[fijoEditar].fijo ?? fijoInicial(p.conjuros[fijoEditar])} onClose={() => setFijoEditar(null)}
+      {fijoEditar !== null && p.conjuros[fijoEditar] && <ModalFijo nombre={p.conjuros[fijoEditar].nombre} clases={listasPosibles} inicial={{ ...(p.conjuros[fijoEditar].fijo ?? fijoInicial(p.conjuros[fijoEditar])), atributo: p.conjuros[fijoEditar].fijo?.atributo ?? (atrDe(p.conjuros[fijoEditar]) || undefined) }} onClose={() => setFijoEditar(null)}
         onGuardar={(fj) => { const i = fijoEditar; upd((x) => { const c = x.conjuros[i]; if (c) { const usadas = c.fijo?.cargas?.usadas ?? 0; conFijo(c, { ...fj, ...(fj.cargas ? { cargas: { ...fj.cargas, usadas: Math.min(usadas, fj.cargas.max) } } : {}) }); } }); setFijoEditar(null); setVer(null); }} />}
       {elegir && todos && <ModalElegir c={elegir} todos={todos} otras={conElecciones} onCambiar={setElegir} onClose={() => setElegir(null)} />}
       {!p.clase && <p className="nota">{L('Elige una clase en «Personaje» para ver cuántos trucos y conjuros te tocan.', 'Выбери класс в «Персонаже», чтобы увидеть, сколько заговоров и заклинаний положено.')}</p>}
@@ -749,7 +752,7 @@ function ModalFijo({ nombre, inicial, clases, onGuardar, onClose }: { nombre: st
   const { equipados, llevados } = objetosDe(p);
   const objetos = [...equipados.map((i) => ({ i, eq: true })), ...llevados.map((i) => ({ i, eq: false }))];
   const set = (c: Partial<ConjuroFijo>) => setF((x) => ({ ...x, ...c }));
-  const falta = f.origen === 'objeto' && !f.objeto;
+  const falta = (f.origen === 'objeto' && !f.objeto) || (f.ubicacion === 'otros' && !f.atributo);
   return (
     <Modal titulo={`📌 ${td(nombre)}`} onClose={onClose}
       pie={<><button className="btn" onClick={onClose}>{L('Cancelar', 'Отмена')}</button><button className="btn primario" disabled={falta} onClick={() => onGuardar(f)}>{L('Guardar', 'Сохранить')}</button></>}>
@@ -774,6 +777,12 @@ function ModalFijo({ nombre, inicial, clases, onGuardar, onClose }: { nombre: st
           <option value="otros">{L('Otros conjuros', 'Другие заклинания')}</option>
         </select>
       </label>
+      {f.ubicacion === 'otros' && <label className="etiqueta"><span>{L('¿Qué característica usa?', 'Какую характеристику использует?')}</span>
+        <select className="campo" value={f.atributo ?? ''} onChange={(e) => set({ atributo: (e.target.value || undefined) as Atributo | undefined })}>
+          <option value="">{L('— Elige —', '— Выбери —')}</option>
+          {ATRIBUTOS.map((k) => <option key={k} value={k}>{T(RU_NOMBRE_ATRIBUTO, NOMBRE_ATRIBUTO[k])}</option>)}
+        </select>
+      </label>}
       <label className="etiqueta"><span>{L('Usos', 'Использования')}</span>
         <select className="campo" value={f.cargas ? 'cargas' : 'ilimitado'} onChange={(e) => set({ cargas: e.target.value === 'cargas' ? { max: 1, usadas: 0, recarga: 'largo' } : undefined })}>
           <option value="ilimitado">{L('Ilimitados (conjuro normal)', 'Без ограничений (обычное заклинание)')}</option>
