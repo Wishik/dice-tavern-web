@@ -1148,3 +1148,37 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .check.comp-objeto.marcado { background: radial-gradient(circle, #7b3fb5 45%, transparent 50%); }
 .conjuro-fusionado .conjuro-nombre { opacity: .7; }
 .conjuro-fusionado s { text-decoration-thickness: 2px; }
+
+/* Avisos y preguntas de la app (sustituyen a alert/confirm del navegador). */
+.dialogo-fondo { position: fixed; inset: 0; z-index: 200; background: rgba(10,6,3,.72); display: flex; align-items: center; justify-content: center; padding: 16px; animation: aparecer .15s; }
+.dialogo { position: relative; width: 100%; max-width: 380px; background: linear-gradient(180deg, var(--pergamino), var(--pergamino-2)); color: var(--tinta); border: 2px solid #b8913f; border-radius: 16px; box-shadow: 0 0 0 4px var(--madera), 0 14px 40px rgba(0,0,0,.6); padding: 30px 18px 16px; text-align: center; }
+.dialogo-icono { position: absolute; top: -22px; left: 50%; transform: translateX(-50%); width: 44px; height: 44px; border-radius: 50%; background: var(--madera); border: 2px solid #b8913f; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.dialogo-texto p { margin: 0 0 8px; font-size: 16px; line-height: 1.4; }
+.dialogo-botones { display: flex; gap: 10px; justify-content: center; margin-top: 14px; }
+.dialogo-botones .btn { flex: 1; max-width: 160px; }
+.elegir-lista-mejorado { margin: 8px 0 12px; }
+.chips-listas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.chip-lista { border: 1.5px solid #b8913f; background: #fbf3e1; color: var(--tinta); border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 14px; }
+.chip-lista.activa { background: var(--madera); color: #f3d98b; border-color: var(--madera); font-weight: 600; }
+.componentes-conjuro { font-style: italic; opacity: .85; }
+/* Elegir mejora de objeto */
+.boton-mejora { display: flex; align-items: center; gap: 8px; text-align: left; cursor: pointer; }
+.boton-mejora .texto-mejora { flex: 1; }
+.boton-mejora .flecha-mejora { opacity: .6; }
+.chip-icono { font-size: 16px; margin-right: 4px; }
+.buscar-mejora { margin-bottom: 12px; }
+.rejilla-categorias { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 520px) { .rejilla-categorias { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.categoria-mejora { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 12px 8px; border: 1.5px solid #c9a868; border-radius: 14px; background: linear-gradient(180deg, #fbf3e1, #f0e0bd); color: var(--tinta); font: inherit; text-align: center; box-shadow: 0 2px 0 rgba(74,50,33,.15); }
+.categoria-mejora:active { transform: translateY(1px); }
+.categoria-mejora.activa { border-color: var(--madera); box-shadow: 0 0 0 2px #b8913f; }
+.categoria-mejora .cat-icono { font-size: 26px; }
+.categoria-mejora strong { font-size: 15px; }
+.categoria-mejora small { font-size: 12px; opacity: .75; line-height: 1.25; }
+.apartado-mejora { margin-bottom: 12px; }
+.apartado-mejora h5 { margin: 4px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; }
+.chips-mejora { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-mejora { border: 1.5px solid #b8913f; background: #fbf3e1; color: var(--tinta); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 14px; text-align: left; }
+.chip-mejora.activa { background: var(--madera); color: #f3d98b; border-color: var(--madera); }
+.volver-mejora { margin-bottom: 8px; }
+.volver-mejora { color: #7a4f12 !important; }

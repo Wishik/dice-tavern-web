@@ -6,6 +6,7 @@ import { baseCargada, cargarObjetos, normalizarTexto, type ObjetoBase } from '..
 import { L } from '../i18n';
 import type { BonoItem, Item, TamanoCinturon } from '../types';
 import { CINTURON_ESPACIOS, HABILIDADES } from '../rules';
+import { SelectorMejora, iconoMejora } from './SelectorMejora';
 import { fijoBono, opcionesBono, porcBono, soloFijo } from '../bonosObjetos';
 import { CampoBono } from './CampoBono';
 import { ARTESANO, INSTRUMENTOS } from '../elecciones';
@@ -106,7 +107,6 @@ export function EditorBonos({ it, set: setOrig }: { it: Item; set: (f: (y: Item)
   // Cualquier cambio deja el objeto en el formato nuevo de mejoras (ver migrarObjetos).
   const set = (f: (y: Item) => void) => setOrig((y) => { f(y); y.bonosV2 = true; });
   const opciones = opcionesBono(HABILIDADES.map((h) => ({ id: h.id, nombre: tr(h.nombre) })));
-  const grupos = [...new Set(opciones.map((o) => o.grupo))];
   const bonos = it.bonos ?? [];
   const cambiar = (i: number, f: (b: BonoItem) => BonoItem) => set((y) => { const l = [...(y.bonos ?? [])]; l[i] = f({ ...l[i] }); y.bonos = l; });
   const quitar = (i: number) => set((y) => { const l = (y.bonos ?? []).filter((_, k) => k !== i); if (l.length) y.bonos = l; else delete y.bonos; });
@@ -123,11 +123,16 @@ export function EditorBonos({ it, set: setOrig }: { it: Item; set: (f: (y: Item)
     if (CONJ.includes(donde) && b.filtro) z.filtro = b.filtro;
     return z;
   };
-  const selectorDonde = (b: BonoItem, i: number) => (
-    <select className="campo donde-bono" value={b.donde} onChange={(e) => cambiar(i, (x) => nuevoDonde(x, e.target.value))}>
-      {grupos.map((g) => <optgroup key={g} label={tr(g)}>{opciones.filter((o) => o.grupo === g).map((o) => <option key={o.id} value={o.id}>{L(o.es, o.ru)}</option>)}</optgroup>)}
-    </select>
-  );
+  // Mejora que se está eligiendo: índice de la fila, o 'nueva' para añadir una.
+  const [eligiendo, setEligiendo] = useState<number | 'nueva' | null>(null);
+  const selectorDonde = (b: BonoItem, i: number) => {
+    const o = opciones.find((x) => x.id === b.donde);
+    return (
+      <button type="button" className="campo donde-bono boton-mejora" onClick={() => setEligiendo(i)}>
+        <span className="chip-icono">{iconoMejora(o?.grupo ?? '')}</span><span className="texto-mejora">{o ? L(o.es, o.ru) : b.donde}</span><span className="flecha-mejora">▾</span>
+      </button>
+    );
+  };
   /** [±][X]d[Y] [±][Z], [±][%] [±][Z] o solo [±][Z], según la mejora. */
   const campoValor = (b: BonoItem, i: number) => {
     const modo = MAXIMOS.includes(b.donde) ? 'pct' : soloFijo(b.donde) ? 'fijo' : 'dado';
@@ -165,7 +170,9 @@ export function EditorBonos({ it, set: setOrig }: { it: Item; set: (f: (y: Item)
           {MAXIMOS.includes(b.donde) && <p className="nota pequena">{L(`El % se calcula sobre ${b.donde === 'pgMax' ? 'los PG máximos' : 'el maná máximo'} base (sin otros bonus) y se redondea a la baja; luego se suma el número.`, '% считается от базового максимума (без других бонусов), округляется вниз; потом прибавляется число.')}</p>}
         </div>
       ))}
-      <button type="button" className="btn pequeno" onClick={() => set((y) => { y.bonos = [...(y.bonos ?? []), { donde: esArma ? 'arma:bono' : 'CA', valor: 0 }]; })}>+ {L('Añadir mejora', 'Добавить бонус')}</button>
+      <button type="button" className="btn pequeno" onClick={() => setEligiendo('nueva')}>+ {L('Añadir mejora', 'Добавить бонус')}</button>
+      {eligiendo !== null && <SelectorMejora opciones={opciones} actual={eligiendo === 'nueva' ? undefined : bonos[eligiendo]?.donde} onClose={() => setEligiendo(null)}
+        onElegir={(id) => { if (eligiendo === 'nueva') set((y) => { y.bonos = [...(y.bonos ?? []), nuevoDonde({ donde: id, valor: 0 }, id)]; }); else cambiar(eligiendo, (x) => nuevoDonde(x, id)); }} />}
       <p className="nota pequena">{L('Solo cuenta mientras el objeto está equipado en su casilla (armas y escudos en las manos). Pulsa ± para cambiar entre más y menos; escribe cuántos dados y el número. Los dados se tiran y se suman solos. «Del arma» vale solo para esta arma; «con armas» para todas las que uses.', 'Действует, только пока предмет надет в своём слоте (оружие и щиты — в руках). ± меняет плюс и минус; впиши число костей и число. Кости бросаются сами. «Оружия» — только это оружие; «оружием» — любое.')}</p>
     </div>
   );
