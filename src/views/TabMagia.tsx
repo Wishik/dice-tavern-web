@@ -59,7 +59,7 @@ export function TabMagia() {
           <li key={idx} className="conjuro-fusionado">
             <button className="conjuro-nombre" onClick={() => setVer({ c: p.conjuros[en], def: def(p.conjuros[en].nombre), plus: plus.get(en) ?? 0, idx: en })}>
               <strong><s>{td(c.nombre)}</s></strong>
-              <small>🔗 {L(`Fusionado en «${nombreMejorado(td(c.nombre), plus.get(en) ?? 0)}» (${nombreGrupo(grupoDe(p, p.conjuros[en]))}): no te falta, forma parte de la mejora.`, `Слито в «${nombreMejorado(td(c.nombre), plus.get(en) ?? 0)}» (${nombreGrupo(grupoDe(p, p.conjuros[en]))}): оно не пропало, а стало частью улучшения.`)}</small>
+              <small>🔗 {L(`Fusionado en «${nombreMejorado(td(c.nombre), plus.get(en) ?? 0)}» (${seccionDe(p.conjuros[en]).nombre}): no te falta, forma parte de la mejora.`, `Слито в «${nombreMejorado(td(c.nombre), plus.get(en) ?? 0)}» (${seccionDe(p.conjuros[en]).nombre}): оно не пропало, а стало частью улучшения.`)}</small>
             </button>
           </li>
         );
@@ -144,9 +144,15 @@ export function TabMagia() {
     const clase = c.adicional ? (u.clase ?? (u.raza ? 'Raciales' : 'Otros conjuros')) : claseDeConjuro(p, c);
     return { tipos, escuela: d?.escuela ?? '', clase };
   };
+  /** La lista (sección) en la que se ve el conjuro: «Conjuros de Brujo», «Conjuros raciales» u «Otros conjuros». */
+  const seccionDe = (c: ConjuroPersonaje): { id: string; nombre: string } => {
+    const u = ubicacionDe(c);
+    const k = !c.adicional ? claseDeConjuro(p, c) : u.clase;
+    if (k) return { id: `clase:${k}`, nombre: L(`Conjuros de ${k}`, `Заклинания: ${T(RU_CLASES, k)}`) };
+    return u.raza ? { id: 'raza', nombre: L('Conjuros raciales', 'Расовые заклинания') } : { id: 'otros', nombre: L('Otros conjuros', 'Другие заклинания') };
+  };
   // Conjuros aprendidos más de una vez: queda uno («Bola de fuego +») en la lista elegida; las otras copias salen tachadas como fusionadas.
-  const { plus, fusionados, grupos: gruposMejorado, preguntar } = resolverMejorados(p, (i) => { const a = atrDe(p.conjuros[i]); return [ataqueCon(p, a) ?? -99, cdCon(p, a) ?? -99]; }, (i) => grupoDe(p, p.conjuros[i]).id);
-  const nombreGrupo = (g: GrupoConjuros) => g.tipo === 'clase' ? T(RU_CLASES, g.clase ?? '') : g.tipo === 'lista' ? L(`lista de ${g.clase}`, `список: ${T(RU_CLASES, g.clase ?? '')}`) : g.tipo === 'invocacion' ? L('invocación', 'воззвание') : g.tipo === 'otros' ? L('otros', 'другое') : td(g.rasgo ?? '');
+  const { plus, fusionados, grupos: gruposMejorado, preguntar } = resolverMejorados(p, (i) => { const a = atrDe(p.conjuros[i]); return [ataqueCon(p, a) ?? -99, cdCon(p, a) ?? -99]; }, (i) => seccionDe(p.conjuros[i]).id);
   const { tirarD20 } = useDados();
   const tituloGrupo = (g: GrupoConjuros) => g.tipo === 'subclase' ? <>{td(g.rasgo ?? '')}<small> · {L('siempre conocidos', 'всегда известны')}</small></> : g.tipo === 'raza' ? <>{L('Conjuros raciales', 'Расовые заклинания')}{g.rasgo && <small> · {td(g.rasgo)}</small>}</>
     : g.tipo === 'dote' ? <>{L('Dote', 'Черта')}: {td(g.rasgo ?? '')}</>
@@ -402,7 +408,7 @@ export function TabMagia() {
         return (
           <Modal titulo={`⭐ ${nom}`} onClose={() => setAplazados((l) => [...l, q.nombre.toLowerCase()])}>
             <p>{L(`Has aprendido «${td(q.nombre)}» en varias listas, así que se fusiona en «${nom}». ¿En qué lista lo quieres?`, `«${td(q.nombre)}» выучено в нескольких списках и сливается в «${nom}». В каком списке его держать?`)}</p>
-            <div className="lista-opciones">{q.idx.map((i) => { const g = grupoDe(p, p.conjuros[i]); return <button key={g.id} className="btn" onClick={() => upd((x) => fijarUbicacion(x, q.nombre, g.id))}>{nombreGrupo(g)}</button>; })}</div>
+            <div className="lista-opciones">{q.idx.map((i) => { const g = seccionDe(p.conjuros[i]); return <button key={g.id} className="btn" onClick={() => upd((x) => fijarUbicacion(x, q.nombre, g.id))}>{g.nombre}</button>; })}</div>
             <p className="nota pequena">{L('En las otras listas saldrá tachado como «fusionado». Lo puedes cambiar luego desde el propio conjuro.', 'В других списках оно будет зачёркнуто как «слито». Потом можно поменять в самом заклинании.')}</p>
           </Modal>
         );
@@ -442,15 +448,15 @@ export function TabMagia() {
             if (ver.plus) {
               const base = ver.def ? `${td(ver.def.tiempo)} · ${td(ver.def.alcance)} · ${td(ver.def.componentes)} · ${td(ver.def.duracion)}\n\n${td(ver.def.descripcion)}` : '';
               const texto = textoMejorado(p, ver.c.nombre, ver.plus, base);
-              const donde = copias(p, ver.c.nombre).map((i) => nombreGrupo(grupoDe(p, p.conjuros[i])));
+              const donde = copias(p, ver.c.nombre).map((i) => seccionDe(p.conjuros[i]).nombre);
               const este = ver.idx !== undefined && p.conjuros[ver.idx]?.nombre === ver.c.nombre ? p.conjuros[ver.idx] : ver.c;
               const enListas = ver.idx !== undefined ? gruposMejorado.get(ver.idx) : undefined;
               return <>
                 <p className="nota mejorado">⭐ {L(`Conjuro mejorado: lo has aprendido ${ver.plus + 1} veces (${donde.join(', ')}). Las otras copias se han fusionado en esta y salen tachadas en su lista.`, `Улучшенное заклинание: выучено ${ver.plus + 1} раз (${donde.join(', ')}). Остальные копии слиты в это и показаны зачёркнутыми в своих списках.`)}</p>
                 {enListas && (
                   <label className="etiqueta"><span>{L('¿En qué lista lo quieres?', 'В каком списке его держать?')}</span>
-                    <select className="campo" value={grupoDe(p, este).id} onChange={(e) => { const v = e.target.value; upd((x) => fijarUbicacion(x, ver.c.nombre, v)); const j = enListas.find((i) => grupoDe(p, p.conjuros[i]).id === v); if (j !== undefined) setVer({ ...ver, c: p.conjuros[j], idx: j }); }}>
-                      {enListas.map((i) => { const g = grupoDe(p, p.conjuros[i]); return <option key={g.id} value={g.id}>{nombreGrupo(g)}</option>; })}
+                    <select className="campo" value={seccionDe(este).id} onChange={(e) => { const v = e.target.value; upd((x) => fijarUbicacion(x, ver.c.nombre, v)); const j = enListas.find((i) => seccionDe(p.conjuros[i]).id === v); if (j !== undefined) setVer({ ...ver, c: p.conjuros[j], idx: j }); }}>
+                      {enListas.map((i) => { const g = seccionDe(p.conjuros[i]); return <option key={g.id} value={g.id}>{g.nombre}</option>; })}
                     </select>
                   </label>
                 )}

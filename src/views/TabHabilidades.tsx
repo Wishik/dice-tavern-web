@@ -16,6 +16,12 @@ const DeMas = createContext<{ comp: Set<string>; pericia: Set<string> }>({ comp:
 const AbrirDesglose = createContext<(d: string) => void>(() => {});
 
 /** Botón pequeño con la suma de los bonus a mano (o ＋ si no hay): abre el desglose. */
+/** Quitar una competencia o pericia tuya solo en modo editar (hoja desbloqueada). */
+function sinEditar(cerrado: boolean) {
+  if (cerrado) alert(L('Para quitar una competencia o pericia tuya, desbloquea la hoja con el candado de la lista de personajes (modo editar).', 'Чтобы убрать своё владение или компетентность, разблокируй лист замком в списке персонажей.'));
+  return cerrado;
+}
+
 function BotonBonus({ donde }: { donde: string }) {
   const { p } = useFicha();
   const abrir = useContext(AbrirDesglose);
@@ -29,7 +35,7 @@ function BotonBonus({ donde }: { donde: string }) {
 const GRUPOS = [['cognitivas', 'Habilidades cognitivas', 'Умственные навыки'], ['fisicas', 'Habilidades físicas', 'Физические навыки'], ['sociales', 'Habilidades sociales', 'Социальные навыки']] as const;
 
 export function TabHabilidades() {
-  const { p, upd, clases, trasfondos, avisos } = useFicha();
+  const { p, upd, clases, trasfondos, avisos, bloqueado, ajeno } = useFicha();
   const { tirarD20 } = useDados();
   const clase = buscarClase(clases, p.clase);
   const sugeridas = new Set<string>();
@@ -90,7 +96,7 @@ export function TabHabilidades() {
                   const extra = !p.salvaciones[a].comp && (auto || obj.length);
                   return <Check valor={p.salvaciones[a].comp || !!extra} clase={!p.salvaciones[a].comp && !auto && obj.length ? 'comp-objeto' : extra ? 'comp-auto' : ''}
                     titulo={!p.salvaciones[a].comp && !auto && obj.length ? L(`Competencia por ${obj.join(', ')} (equipado)`, `Владение от ${obj.join(', ')} (надет)`) : auto && !p.salvaciones[a].comp ? L(`Competencia automática: ${auto}`, `Владение автоматически: ${auto}`) : 'Competencia'}
-                    set={(b) => upd((x) => { x.salvaciones[a].comp = b; })} />;
+                    set={() => { const b = !p.salvaciones[a].comp; if (!b && sinEditar(!!(bloqueado || ajeno))) return; upd((x) => { x.salvaciones[a].comp = b; }); }} />;
                 })()}
                 <span className="lt-nombre">{T(RU_NOMBRE_ATRIBUTO, NOMBRE_ATRIBUTO[a])}</span>
                 <BotonBonus donde={`salv:${a}`} />
@@ -121,7 +127,7 @@ export function TabHabilidades() {
 }
 
 function Grupo({ grupo, titulo, sugeridas }: { grupo: string; titulo: string; sugeridas: Set<string> }) {
-  const { p, upd } = useFicha();
+  const { p, upd, bloqueado, ajeno } = useFicha();
   const { tirarD20 } = useDados();
   const deMas = useContext(DeMas);
   const orden = (x: { ordenHabilidades?: { comp: string[]; pericia: string[] } }, id: string, comp?: boolean, pericia?: boolean) => {
@@ -139,9 +145,9 @@ function Grupo({ grupo, titulo, sugeridas }: { grupo: string; titulo: string; su
           return (
             <li key={h.id} className={`${r.origen.length ? 'con-rasgo' : ''} ${deMas.comp.has(h.id) || deMas.pericia.has(h.id) ? 'de-mas' : ''}`}>
               <Check valor={st.comp || !!r.comp} clase={deMas.comp.has(h.id) ? 'de-mas' : !st.comp && r.compObjeto ? 'comp-objeto' : !st.comp && r.comp ? 'comp-auto' : ''} titulo={deMas.comp.has(h.id) ? L('Competencia (pasa del límite)', 'Владение (сверх лимита)') : !st.comp && r.comp ? L(`Competencia automática: ${r.origen.join(', ')}`, `Владение автоматически: ${r.origen.join(', ')}`) : 'Competencia'}
-                set={(b) => upd((x) => { const quitaP = !b && x.habilidades[h.id].pericia; x.habilidades[h.id].comp = b; if (!b) x.habilidades[h.id].pericia = false; orden(x, h.id, b, quitaP ? false : undefined); })} />
+                set={() => { const b = !st.comp; if (!b && sinEditar(!!(bloqueado || ajeno))) return; upd((x) => { const quitaP = !b && x.habilidades[h.id].pericia; x.habilidades[h.id].comp = b; if (!b) x.habilidades[h.id].pericia = false; orden(x, h.id, b, quitaP ? false : undefined); }); }} />
               <Check valor={st.pericia || r.periciaObjeto} clase={deMas.pericia.has(h.id) ? 'de-mas' : !st.pericia && r.periciaObjeto ? 'comp-objeto' : ''} titulo={deMas.pericia.has(h.id) ? L('Pericia (pasa del límite)', 'Компетентность (сверх лимита)') : !st.pericia && r.periciaObjeto ? L('Pericia por un objeto equipado', 'Компетентность от надетого предмета') : 'Pericia'}
-                set={(b) => upd((x) => { const ponC = b && !x.habilidades[h.id].comp; x.habilidades[h.id].pericia = b; if (b) x.habilidades[h.id].comp = true; orden(x, h.id, ponC ? true : undefined, b); })} />
+                set={() => { const b = !st.pericia; if (!b && sinEditar(!!(bloqueado || ajeno))) return; upd((x) => { const ponC = b && !x.habilidades[h.id].comp; x.habilidades[h.id].pericia = b; if (b) x.habilidades[h.id].comp = true; orden(x, h.id, ponC ? true : undefined, b); }); }} />
               <span className="lt-nombre">{T(RU_HABILIDADES, h.id) === h.id ? h.nombre : T(RU_HABILIDADES, h.id)} <small>({T(RU_ATRIBUTOS, h.atributo.slice(0, 3))})</small>{sugeridas.has(h.id) && !st.comp && !r.comp && <span className="sugerida">◆</span>}
                 </span>
               <BotonBonus donde={`hab:${h.id}`} />
