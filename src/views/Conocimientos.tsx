@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { L, idioma } from '../i18n';
 import { td } from '../datosRu';
-import { ListaDatos, TextoLargo } from '../ui';
+import { ListaDatos, Modal, TextoLargo } from '../ui';
+import { HABILIDADES, bonoCompetencia } from '../rules';
+import { NOMBRE_ATRIBUTO, type Atributo } from '../types';
 import { cargar, cargarObjetos, normalizarTexto, type Clase, type Conjuro, type Dote, type ObjetoBase, type Razas, type RasgoDef, type Trasfondo } from '../data';
 import { imagenRaza } from '../imagenesRazas';
 import { ESTADOS } from '../estados';
@@ -27,9 +29,77 @@ const CATEGORIAS: { id: string; es: string; ru: string; icono: string }[] = [
 ];
 
 const mayus = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
-const rasgos = (l: { nombre: string; texto: string; nivel?: number }[]) => l.map((r, i) => (
-  <div key={i} className="con-rasgo"><h4>{r.nivel ? `${L('Nivel', 'Уровень')} ${r.nivel} · ` : ''}{td(r.nombre)}</h4><TextoLargo texto={r.texto} /></div>
-));
+
+// ---------------------------------------------------------------- Ventanas flotantes
+/** Pila de ventanas abiertas: al cerrar una se vuelve a la anterior (y debajo sigue la página). */
+type Flotante = { titulo: string; ver: () => ReactNode };
+let pila: Flotante[] = [];
+const oyentes = new Set<(l: Flotante[]) => void>();
+const avisar = () => oyentes.forEach((f) => f(pila));
+export const abrirFlotante = (x: Flotante) => { pila = [...pila, x]; avisar(); };
+const cerrarFlotante = () => { pila = pila.slice(0, -1); avisar(); };
+function Flotantes() {
+  const [l, setL] = useState<Flotante[]>(pila);
+  useEffect(() => { oyentes.add(setL); return () => { oyentes.delete(setL); pila = []; }; }, []);
+  const x = l[l.length - 1];
+  if (!x) return null;
+  return <Modal titulo={x.titulo} onClose={cerrarFlotante}><div className="con-flotante">{x.ver()}</div></Modal>;
+}
+/** Palabra que se toca para ver su información en una ventana flotante. */
+function Ver({ titulo, children, ver }: { titulo: string; children?: ReactNode; ver: (() => ReactNode) | null }) {
+  if (!ver) return <span className="con-chip sin-info">{children ?? titulo}</span>;
+  return <button type="button" className="con-chip" onClick={() => abrirFlotante({ titulo, ver })}>{children ?? titulo}</button>;
+}
+const Chips = ({ children }: { children: ReactNode }) => <div className="con-chips">{children}</div>;
+
+/** Lo que hace cada habilidad y característica (resumen propio). */
+const DESC_HAB: Record<string, [string, string]> = {
+  arcano: ['INT', 'Saber sobre magia, conjuros, objetos mágicos, símbolos arcanos, planos de existencia y criaturas mágicas.'],
+  historia: ['INT', 'Recordar hechos del pasado: reinos, guerras, personajes célebres, leyendas y civilizaciones perdidas.'],
+  investigacion: ['INT', 'Buscar pistas y deducir: examinar un lugar, encontrar trampas o mecanismos ocultos, sacar conclusiones de lo que ves.'],
+  medicina: ['SAB', 'Estabilizar a un compañero moribundo, diagnosticar una enfermedad o saber de qué murió alguien.'],
+  naturaleza: ['INT', 'Saber sobre terrenos, plantas, animales, el clima y los ciclos naturales.'],
+  religion: ['INT', 'Saber sobre dioses, ritos, oraciones, jerarquías religiosas, símbolos sagrados y cultos.'],
+  supervivencia: ['SAB', 'Seguir rastros, cazar, orientarte, prever el tiempo y evitar peligros naturales.'],
+  acrobacias: ['DES', 'Mantener el equilibrio, dar volteretas, saltos ágiles y escapar de situaciones complicadas con soltura.'],
+  atletismo: ['FUE', 'Trepar, saltar lejos, nadar contra corriente, forcejear y empujar o derribar.'],
+  juegoManos: ['DES', 'Trucos de manos: robar un bolsillo, esconder un objeto encima o hacer un juego de prestidigitación.'],
+  percepcion: ['SAB', 'Ver, oír u olfatear lo que te rodea: notar a alguien escondido, una emboscada o un detalle fuera de lugar.'],
+  sigilo: ['DES', 'Moverte sin ser visto ni oído y esconderte.'],
+  engano: ['CAR', 'Mentir de forma convincente, disfrazar tus intenciones o hacer creer algo falso.'],
+  interpretacion: ['CAR', 'Entretener a un público con música, baile, actuación o una buena historia.'],
+  intimidacion: ['CAR', 'Influir en alguien con amenazas, gestos hostiles o violencia.'],
+  perspicacia: ['SAB', 'Leer a una persona: notar si miente, qué siente o qué va a hacer.'],
+  persuasion: ['CAR', 'Convencer con tacto, buenos modales o buenos argumentos.'],
+  animales: ['SAB', 'Calmar a un animal, entender sus intenciones, domarlo o guiar una montura en una maniobra difícil.'],
+};
+const ALIAS_HAB: Record<string, string> = { 'conocimiento arcano': 'arcano', 'c. arcano': 'arcano', 'trato con animales': 'animales', 't. con animales': 'animales' };
+const habilidadDe = (nombre: string) => { const n = normalizarTexto(nombre); return ALIAS_HAB[n] ?? HABILIDADES.find((h) => normalizarTexto(h.nombre) === n)?.id; };
+const verHabilidad = (nombre: string) => {
+  const id = habilidadDe(nombre); const d = id && DESC_HAB[id];
+  return d ? () => <><p className="nota">{L('Característica', 'Характеристика')}: <b>{NOMBRE_ATRIBUTO[d[0] as Atributo]}</b></p><p>{d[1]}</p></> : null;
+};
+const DESC_ATR: Record<string, string> = {
+  FUE: 'Fuerza física: levantar, empujar, golpear con armas cuerpo a cuerpo y Atletismo.',
+  DES: 'Agilidad, reflejos y equilibrio: armas a distancia y sutiles, CA con armadura ligera, iniciativa, Acrobacias, Sigilo y Juego de manos.',
+  CON: 'Salud y aguante: suma a los PG en cada nivel y a mantener la concentración en un conjuro.',
+  INT: 'Razonamiento y memoria: C. Arcano, Historia, Investigación, Naturaleza y Religión. Característica de conjuros del mago.',
+  SAB: 'Percepción e intuición: Percepción, Perspicacia, Medicina, Supervivencia y Trato con animales. Conjuros de clérigo, druida y explorador.',
+  CAR: 'Presencia y fuerza de voluntad: Engaño, Interpretación, Intimidación y Persuasión. Conjuros de bardo, brujo, hechicero y paladín.',
+};
+const verAtributo = (a: string) => DESC_ATR[a] ? () => <><p>{DESC_ATR[a]}</p><p className="nota pequena">{L('Si tienes competencia en su salvación, sumas tu bonificador por competencia a esas tiradas.', 'При владении спасброском прибавляется бонус мастерства.')}</p></> : null;
+
+/** Busca un rasgo por nombre aunque cambie un poco («Sentir el peligro» ↔ «Sentido del peligro»). */
+const raiz = (t: string) => normalizarTexto(t).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !['del', 'los', 'las', 'con', 'por'].includes(w)).map((w) => w.slice(0, 5));
+function buscarRasgo<T extends { nombre: string }>(l: T[], nombre: string): T | undefined {
+  const n = normalizarTexto(nombre);
+  const exacto = l.find((r) => normalizarTexto(r.nombre) === n); if (exacto) return exacto;
+  const k = raiz(nombre).join(' ');
+  return l.find((r) => raiz(r.nombre).join(' ') === k) ?? l.find((r) => normalizarTexto(r.nombre).startsWith(n) || n.startsWith(normalizarTexto(r.nombre)));
+}
+const verTexto = (texto?: string) => (texto ? () => <TextoLargo texto={texto} /> : null);
+/** Lista de rasgos como palabras que se tocan (sin todo el texto en la página). */
+const chipsRasgos = (l: { nombre: string; texto: string; nivel?: number }[]) => <Chips>{l.map((r, i) => <Ver key={i} titulo={td(r.nombre)} ver={verTexto(r.texto)}>{r.nivel ? <small>{r.nivel} · </small> : null}{td(r.nombre)}</Ver>)}</Chips>;
 
 /** Carga y prepara las entradas de una categoría. */
 async function entradas(cat: string): Promise<Entrada[]> {
@@ -40,8 +110,8 @@ async function entradas(cat: string): Promise<Entrada[]> {
         {imagenRaza(x.nombre) && <img className="imagen-raza" src={imagenRaza(x.nombre)} alt="" loading="lazy" />}
         <TextoLargo texto={x.descripcion} />
         <ListaDatos datos={{ 'Características': x.caracteristicas, 'Tamaño': x.tamano, 'Velocidad': x.velocidad, 'Idiomas': x.idiomas }} />
-        {rasgos(x.rasgosFijos)}
-        {x.rasgosUnicos?.length > 0 && <><h4 className="con-sub">{L('Rasgos propios a elegir', 'Свои черты на выбор')}</h4>{rasgos(x.rasgosUnicos)}</>}
+        <h4 className="con-sub">{L('Rasgos', 'Черты')}</h4>{chipsRasgos(x.rasgosFijos)}
+        {x.rasgosUnicos?.length > 0 && <><h4 className="con-sub">{L('Rasgos propios a elegir', 'Свои черты на выбор')}</h4>{chipsRasgos(x.rasgosUnicos)}</>}
         {x.rasgosAdicionales && <p className="nota">{td(x.rasgosAdicionales)}</p>}
       </> }));
     }
@@ -52,25 +122,44 @@ async function entradas(cat: string): Promise<Entrada[]> {
     }
     case 'clases': {
       const c = await cargar<Clase[]>('clases');
-      return c.map((x) => ({ id: x.nombre, nombre: td(x.nombre), sub: `${L('Dado de golpe', 'Кость хитов')} ${x.atributos.dadoGolpe}`, ver: () => <>
-        <TextoLargo texto={x.descripcion} />
-        <ListaDatos datos={{ 'Característica principal': x.atributos.caracteristicaPrincipal, 'Dado de golpe': x.atributos.dadoGolpe, 'Salvaciones': x.atributos.salvaciones.join(', '),
-          'Habilidades': `${x.atributos.habilidadesN}: ${x.atributos.habilidades.join(', ')}`, 'Armas': x.atributos.armas, 'Armaduras': x.atributos.armaduras, 'Herramientas': x.atributos.herramientas, 'Equipo': x.atributos.equipo }} />
-        <h4 className="con-sub">{L('Por nivel', 'По уровням')}</h4>
-        <ul className="con-tabla">{x.tabla.map((t) => <li key={t.nivel}><b>{t.nivel}</b> {td(String(t.rasgos || '—'))}</li>)}</ul>
-        <h4 className="con-sub">{L('Rasgos', 'Умения')}</h4>{rasgos(x.rasgos)}
-        {x.subclases.length > 0 && <p className="nota">{L('Subclases', 'Подклассы')}: {x.subclases.map((s) => td(s.nombre)).join(', ')}</p>}
-      </> }));
+      return c.map((x) => ({ id: x.nombre, nombre: td(x.nombre), sub: `${L('Dado de golpe', 'Кость хитов')} ${x.atributos.dadoGolpe}`, ver: () => {
+        const verRasgo = (n: string) => { const r = buscarRasgo(x.rasgos, n) ?? buscarRasgo(x.subclases.flatMap((s) => s.rasgos), n); return r ? verTexto(r.texto) : null; };
+        // «Rasgo de subclase»: lo que da cada subclase a ese nivel.
+        const verSubNivel = (n: number) => () => <>{x.subclases.map((s) => { const l = s.rasgos.filter((r) => r.nivel === n); return l.length ? <div key={s.nombre}><h4 className="con-sub">{td(s.nombre)}</h4>{chipsRasgos(l)}</div> : null; })}</>;
+        const subclase = (s: Clase['subclases'][number]) => () => <><TextoLargo texto={s.descripcion} /><h4 className="con-sub">{L('Rasgos', 'Умения')}</h4>{chipsRasgos(s.rasgos)}</>;
+        return <>
+          <TextoLargo texto={x.descripcion} />
+          <ListaDatos datos={{ 'Característica principal': x.atributos.caracteristicaPrincipal, 'Dado de golpe': x.atributos.dadoGolpe, 'Armas': x.atributos.armas, 'Armaduras': x.atributos.armaduras, 'Herramientas': x.atributos.herramientas, 'Equipo': x.atributos.equipo }} />
+          <h4 className="con-sub">{L('Salvaciones', 'Спасброски')}</h4>
+          <Chips>{x.atributos.salvaciones.map((a) => <Ver key={a} titulo={NOMBRE_ATRIBUTO[a as Atributo] ?? a} ver={verAtributo(a)} />)}</Chips>
+          <h4 className="con-sub">{L(`Habilidades (eliges ${x.atributos.habilidadesN})`, `Навыки (выбираешь ${x.atributos.habilidadesN})`)}</h4>
+          <Chips>{x.atributos.habilidades.filter((h) => h !== '*').map((h) => <Ver key={h} titulo={h} ver={verHabilidad(h)} />)}</Chips>
+          <h4 className="con-sub">{L('Tabla de la clase', 'Таблица класса')} <small className="nota">{L('(toca un rasgo para leerlo)', '(нажми на умение)')}</small></h4>
+          <div className="con-tabla-marco"><table className="con-tabla-clase">
+            <thead><tr><th>{L('Nv', 'Ур')}</th><th>{L('BC', 'БМ')}</th><th className="col-rasgos">{L('Rasgos', 'Умения')}</th>{x.columnas.map((k) => <th key={k}>{td(k)}</th>)}</tr></thead>
+            <tbody>{x.tabla.map((t) => (
+              <tr key={t.nivel}>
+                <td className="num">{t.nivel}</td><td className="num">+{bonoCompetencia(t.nivel)}</td>
+                <td className="col-rasgos">{String(t.rasgos || '').split(/,\s*/).filter((r) => r && r !== '—' && r !== '-').map((r, i) => <Ver key={i} titulo={td(r)} ver={/rasgo de subclase/i.test(r) ? verSubNivel(t.nivel) : verRasgo(r)}>{td(r)}</Ver>)}</td>
+                {x.columnas.map((k) => <td key={k} className="num">{String((t as unknown as Record<string, unknown>)[k] ?? '—')}</td>)}
+              </tr>
+            ))}</tbody>
+          </table></div>
+          {x.subclases.length > 0 && <><h4 className="con-sub">{L('Subclases', 'Подклассы')}</h4><Chips>{x.subclases.map((s) => <Ver key={s.nombre} titulo={td(s.nombre)} ver={subclase(s)} />)}</Chips></>}
+        </>;
+      } }));
     }
     case 'subclases': {
       const c = await cargar<Clase[]>('clases');
-      return c.flatMap((x) => x.subclases.map((s) => ({ id: `${x.nombre}:${s.nombre}`, nombre: td(s.nombre), sub: td(x.nombre), ver: () => <><TextoLargo texto={s.descripcion} />{rasgos(s.rasgos)}</> })));
+      return c.flatMap((x) => x.subclases.map((s) => ({ id: `${x.nombre}:${s.nombre}`, nombre: td(s.nombre), sub: td(x.nombre), ver: () => <><TextoLargo texto={s.descripcion} /><h4 className="con-sub">{L('Rasgos', 'Умения')}</h4>{chipsRasgos(s.rasgos)}</> })));
     }
     case 'trasfondos': {
-      const t = await cargar<Trasfondo[]>('trasfondos');
+      const [t, d] = await Promise.all([cargar<Trasfondo[]>('trasfondos'), cargar<Dote[]>('dotes')]);
+      const verDote = (n: string) => { const x = buscarRasgo(d, n); return x ? verTexto(x.descripcion) : null; };
       return t.map((x) => ({ id: x.nombre, nombre: td(x.nombre), sub: x.habilidades.join(', '), ver: () => <>
         <TextoLargo texto={x.descripcion} />
-        <ListaDatos datos={{ 'Habilidades': x.habilidades.join(', '), 'Dotes': x.dotes.join(', ') }} />
+        <h4 className="con-sub">{L('Habilidades', 'Навыки')}</h4><Chips>{x.habilidades.map((h) => <Ver key={h} titulo={h} ver={verHabilidad(h)} />)}</Chips>
+        <h4 className="con-sub">{L('Dotes', 'Черты')}</h4><Chips>{x.dotes.map((n) => <Ver key={n} titulo={td(n)} ver={verDote(n)} />)}</Chips>
       </> }));
     }
     case 'dotes': {
@@ -94,7 +183,7 @@ async function entradas(cat: string): Promise<Entrada[]> {
       return m.map((x) => ({ id: x.nombre, nombre: td(x.nombre), sub: [td(x.tamano), x.precio].filter(Boolean).join(' · '), ver: () => <>
         <ListaDatos datos={{ 'Tamaño': x.tamano, 'CA': String(x.ca), 'PG': `${x.pg} (${x.dadosPG})`, 'Velocidad': Object.entries(x.velocidad).filter(([, v]) => v).map(([k, v]) => `${k} ${v} pies`).join(', '),
           'Características': Object.entries(x.caracteristicas).map(([k, v]) => `${k} ${v}`).join(' · '), 'Precio': x.precio }} />
-        {rasgos(x.rasgos)}
+        <h4 className="con-sub">{L('Rasgos', 'Черты')}</h4>{chipsRasgos(x.rasgos)}
       </> }));
     }
     case 'criaturas': {
@@ -131,12 +220,12 @@ export function Conocimientos() {
   const c = CATEGORIAS.find((x) => x.id === cat);
   return (
     <div className="conocimientos tarjeta">
-      <label className="etiqueta"><span>{L('¿Qué quieres consultar?', 'Что хочешь посмотреть?')}</span>
-        <select className="campo" value={cat} onChange={(e) => setCat(e.target.value)}>
-          <option value="">{L('— Elige un apartado —', '— Выбери раздел —')}</option>
-          {CATEGORIAS.map((x) => <option key={x.id} value={x.id}>{x.icono} {L(x.es, x.ru)}</option>)}
-        </select>
-      </label>
+      <Flotantes />
+      {!cat && <h3 className="con-cabecera">{L('¿Qué quieres consultar?', 'Что хочешь посмотреть?')}</h3>}
+      {cat && c && <div className="con-cabecera fila">
+        <button type="button" className="btn con-atras" onClick={() => setCat('')}>‹ {L('Apartados', 'Разделы')}</button>
+        <h3>{c.icono} {L(c.es, c.ru)}</h3>
+      </div>}
       {!cat && <div className="con-portada">{CATEGORIAS.map((x) => <button key={x.id} type="button" className="btn" onClick={() => setCat(x.id)}><span>{x.icono}</span> {L(x.es, x.ru)}</button>)}</div>}
       {cat && <>
         <input className="campo con-buscar" type="search" value={q} placeholder={L(`Buscar en ${c ? c.es.toLowerCase() : ''}…`, `Поиск: ${c ? c.ru.toLowerCase() : ''}…`)} onChange={(e) => setQ(e.target.value)} />
