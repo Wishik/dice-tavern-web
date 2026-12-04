@@ -1241,3 +1241,11 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .chip-filtro.activo { background: var(--madera); color: #f3d98b; border-color: var(--madera); font-weight: 600; }
 .etq-filtro { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--tinta-suave); align-self: center; min-width: 58px; }
 .pjs-master { margin-top: 10px; } .pjs-master .etiqueta-texto { display: block; font-size: 13px; color: var(--tinta-suave); margin-bottom: 6px; }
+.multi-select > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.multi-select > summary::-webkit-details-marker { display: none; }
+.multi-select > summary::after { content: '▾'; opacity: .6; }
+.multi-select[open] > summary::after { content: '▴'; }
+.multi-opciones { margin-top: 6px; border: 1px solid #c9ad7a; border-radius: 10px; background: #fbf3e1; padding: 4px; }
+.multi-opcion { display: flex; align-items: center; gap: 10px; padding: 9px 8px; border-radius: 8px; text-transform: none; letter-spacing: 0; font-size: 15px; color: var(--tinta); }
+.multi-opcion.activa { background: #efe2c2; font-weight: 600; }
+.multi-opcion input { width: 20px; height: 20px; accent-color: #7a4f12; }

@@ -106,33 +106,52 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
 
         {yo && (
           <section className="tarjeta">
-            <label className="etiqueta"><span>{soyMaster ? L('Tu personaje (opcional: si también juegas)', 'Твой персонаж (если ты тоже играешь)') : L('Tu personaje en esta partida', 'Твой персонаж в этой партии')}</span>
+            {soyMaster ? (() => {
+              // El máster puede llevar todos los personajes suyos que quiera (el suyo, un grupo rival, PNJ con hoja…):
+              // un solo desplegable donde se marcan varios. El primero va en su fila de miembros; los demás, en la partida.
+              const extra = partida.combate?.pjsMaster ?? [];
+              const elegidos = [...(yo.personaje ? [yo.personaje] : []), ...extra.filter((x) => x !== yo.personaje)];
+              const bloquear = async (id: string) => { const x = await backend.cargar(id); if (x && !x.bloqueado) await backend.guardar({ ...x, bloqueado: true, actualizado: new Date().toISOString() }); };
+              const cambiar = (id: string, on: boolean) => accion(async () => {
+                if (on) {
+                  if (!yo.personaje) await elegirPersonaje(partida.id, id); else await fijarPjsMaster(partida.id, [...extra, id]);
+                  await bloquear(id);
+                } else if (id === yo.personaje) {
+                  const sig = extra.find((x) => x !== id) ?? null;
+                  await elegirPersonaje(partida.id, sig);
+                  if (sig) await fijarPjsMaster(partida.id, extra.filter((x) => x !== sig));
+                } else await fijarPjsMaster(partida.id, extra.filter((x) => x !== id));
+              });
+              const nombre = (id: string) => mios.find((r) => r.id === id)?.nombre || L('Sin nombre', 'Без имени');
+              return (
+                <div className="etiqueta">
+                  <span>{L('Tus personajes en esta partida (opcional: si también juegas, un grupo rival, PNJ…)', 'Твои персонажи в этой партии (по желанию)')}</span>
+                  <details className="multi-select">
+                    <summary className="campo">{elegidos.length ? elegidos.map(nombre).join(', ') : L('— Sin personaje (solo máster) —', '— Без персонажа (только мастер) —')}</summary>
+                    <div className="multi-opciones">
+                      {mios.length === 0 && <p className="nota">{L('No tienes personajes creados.', 'У тебя нет персонажей.')}</p>}
+                      {mios.map((r) => { const on = elegidos.includes(r.id); return (
+                        <label key={r.id} className={`multi-opcion ${on ? 'activa' : ''}`}>
+                          <input type="checkbox" checked={on} onChange={() => cambiar(r.id, !on)} />
+                          <span>{r.nombre || L('Sin nombre', 'Без имени')} <small>({trClases(r.clase)} {r.nivel})</small></span>
+                        </label>
+                      ); })}
+                    </div>
+                  </details>
+                </div>
+              );
+            })() : (
+            <label className="etiqueta"><span>{L('Tu personaje en esta partida', 'Твой персонаж в этой партии')}</span>
               <select className="campo" value={yo.personaje ?? ''} onChange={(e) => accion(async () => {
                 const pj = e.target.value || null;
                 await elegirPersonaje(partida.id, pj);
                 // Al entrar en juego, los datos de creación quedan bloqueados (el lápiz de la lista los desbloquea).
                 if (pj) { const x = await backend.cargar(pj); if (x && !x.bloqueado) await backend.guardar({ ...x, bloqueado: true, actualizado: new Date().toISOString() }); }
               })}>
-                <option value="">{soyMaster ? L('— Sin personaje (solo máster) —', '— Без персонажа (только мастер) —') : L('— Elige —', '— Выбери —')}</option>
+                <option value="">{L('— Elige —', '— Выбери —')}</option>
                 {mios.map((r) => <option key={r.id} value={r.id}>{r.nombre || L('Sin nombre', 'Без имени')} ({trClases(r.clase)} {r.nivel})</option>)}
               </select>
-            </label>
-            {soyMaster && (() => {
-              // El máster puede llevar todos los personajes suyos que quiera (un grupo rival, PNJ con hoja…).
-              const extra = partida.combate?.pjsMaster ?? [];
-              const otros = mios.filter((r) => r.id !== yo.personaje);
-              if (!otros.length) return null;
-              const cambiar = (id: string, on: boolean) => accion(async () => {
-                await fijarPjsMaster(partida.id, on ? [...extra, id] : extra.filter((x) => x !== id));
-                if (on) { const x = await backend.cargar(id); if (x && !x.bloqueado) await backend.guardar({ ...x, bloqueado: true, actualizado: new Date().toISOString() }); }
-              });
-              return <div className="pjs-master">
-                <span className="etiqueta-texto">{L('Más personajes tuyos en esta partida (grupo rival, PNJ…)', 'Ещё твои персонажи в этой партии')}</span>
-                <div className="chips-mejora">{otros.map((r) => { const on = extra.includes(r.id); return (
-                  <button key={r.id} type="button" className={`chip-mejora ${on ? 'activa' : ''}`} onClick={() => cambiar(r.id, !on)}>{on ? '✓ ' : '+ '}{r.nombre || L('Sin nombre', 'Без имени')} <small>({trClases(r.clase)} {r.nivel})</small></button>
-                ); })}</div>
-              </div>;
-            })()}
+            </label>)}
           </section>
         )}
 
