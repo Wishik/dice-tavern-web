@@ -139,9 +139,9 @@ async function entradas(cat: string): Promise<Entrada[]> {
             <thead><tr><th>{L('Nv', 'Ур')}</th><th>{L('BC', 'БМ')}</th><th className="col-rasgos">{L('Rasgos', 'Умения')}</th>{x.columnas.map((k) => <th key={k}>{td(k)}</th>)}</tr></thead>
             <tbody>{x.tabla.map((t) => (
               <tr key={t.nivel}>
-                <td className="num">{t.nivel}</td><td className="num">+{bonoCompetencia(t.nivel)}</td>
+                <td className="num col-nivel" data-etq={L('Nivel', 'Уровень')}>{t.nivel}</td><td className="num" data-etq={L('BC', 'БМ')}>+{bonoCompetencia(t.nivel)}</td>
                 <td className="col-rasgos">{String(t.rasgos || '').split(/,\s*/).filter((r) => r && r !== '—' && r !== '-').map((r, i) => <Ver key={i} titulo={td(r)} ver={/rasgo de subclase/i.test(r) ? verSubNivel(t.nivel) : verRasgo(r)}>{td(r)}</Ver>)}</td>
-                {x.columnas.map((k) => <td key={k} className="num">{String((t as unknown as Record<string, unknown>)[k] ?? '—')}</td>)}
+                {x.columnas.map((k) => <td key={k} className="num" data-etq={td(k)}>{String((t as unknown as Record<string, unknown>)[k] ?? '—')}</td>)}
               </tr>
             ))}</tbody>
           </table></div>

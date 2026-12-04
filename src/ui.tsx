@@ -199,7 +199,29 @@ export function ListaDatos({ datos }: { datos: Record<string, string> }) {
   return <dl className="lista-datos">{e.map(([k, v]) => <div key={k} className="par"><dt>{tr(k)}</dt><dd>{td(v)}</dd></div>)}</dl>;
 }
 
+/**
+ * Textos que vienen en una sola línea con apartados « - …» (Licantropía, Vampiro, No-Muerto…):
+ * se parten en lista; «- Hombre Lobo:» es un título de apartado y lo que sigue a una frase acabada en «:» va dentro.
+ */
+type Bloque = { t: 'p' | 'h' | 'li' | 'sub'; s: string };
+export function estructurarTexto(texto: string): Bloque[] | null {
+  if (texto.includes('\n') || !/(^|\s)- (?=[A-ZÁÉÍÓÚÑ0-9¿“"(])/.test(texto)) return null;
+  const partes = texto.split(/(?:^|\s)- (?=[A-ZÁÉÍÓÚÑ0-9¿“"(])/).map((x) => x.trim()).filter(Boolean);
+  const intro = /^- /.test(texto.trim()) ? null : partes.shift();
+  const out: Bloque[] = intro ? [{ t: 'p', s: intro }] : [];
+  let dentro = false;
+  for (const x of partes) {
+    if (x.endsWith(':') && x.length <= 40) { out.push({ t: 'h', s: x.slice(0, -1) }); dentro = false; continue; }
+    out.push({ t: dentro ? 'sub' : 'li', s: x });
+    if (x.endsWith(':')) dentro = true;
+  }
+  return out;
+}
+
 export function TextoLargo({ texto }: { texto: string }) {
+  const b = estructurarTexto(td(texto));
+  if (b) return <div className="texto-largo estructurado">{b.map((x, i) => x.t === 'p' ? <p key={i}>{x.s}</p> : x.t === 'h' ? <h5 key={i} className="apartado-texto">{x.s}</h5>
+    : <p key={i} className={x.t === 'sub' ? 'punto sub' : 'punto'}>{x.s}</p>)}</div>;
   let perfil = false;
   return <div className="texto-largo">{td(texto).split('\n').map((p, i) => {
     if (p.startsWith('■ En la biblioteca')) return <p key={i} className="perfil-bib">📚 {p.slice(2)}</p>;

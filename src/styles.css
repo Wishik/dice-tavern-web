@@ -1209,9 +1209,30 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .con-tabla-clase { border-collapse: collapse; width: 100%; font-size: 13px; }
 .con-tabla-clase th { background: var(--madera); color: #f3d98b; font-weight: 600; padding: 6px; text-align: left; white-space: nowrap; }
 .con-tabla-clase td { padding: 5px 6px; border-top: 1px dotted #d6c09a; vertical-align: top; }
-.con-tabla-clase tr:nth-child(even) td { background: rgba(201,173,122,.15); }
+.con-tabla-clase tbody tr:nth-child(odd) td { background: #efe2f2; }
+.con-tabla-clase tbody tr:nth-child(even) td { background: #f8ebc6; }
 .con-tabla-clase td.num { text-align: center; white-space: nowrap; }
 .con-tabla-clase .col-rasgos { min-width: 170px; }
 .con-tabla-clase .con-chip { font-size: 12.5px; padding: 3px 9px; margin: 2px 4px 2px 0; display: inline-block; }
 .con-flotante > p:first-child { margin-top: 0; }
 .vista-partida button { font-size: 13px; padding-left: 4px; padding-right: 4px; }
+
+/* Móvil: la tabla de clase sin deslizar; cada nivel es una franja con sus datos y sus rasgos debajo. */
+@media (max-width: 640px) {
+  .con-tabla-marco { overflow: visible; border: none; }
+  .con-tabla-clase, .con-tabla-clase tbody { display: block; }
+  .con-tabla-clase thead { display: none; }
+  .con-tabla-clase tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 8px 10px; border-radius: 10px; margin-bottom: 6px; border: 1px solid #d6c09a; }
+  .con-tabla-clase tbody tr:nth-child(odd) { background: #efe2f2; border-color: #c9a9d3; }
+  .con-tabla-clase tbody tr:nth-child(even) { background: #f8ebc6; border-color: #d8bd7a; }
+  .con-tabla-clase tbody tr td { display: inline; padding: 0; border: none; background: none !important; font-size: 13px; }
+  .con-tabla-clase td.num::before { content: attr(data-etq) ' '; color: var(--tinta-suave); }
+  .con-tabla-clase td.col-nivel { font-family: var(--fuente-titulo); font-weight: 700; font-size: 15px; color: var(--tinta); }
+  .con-tabla-clase td.col-nivel::before { color: var(--tinta); }
+  .con-tabla-clase td.col-rasgos { display: block; flex-basis: 100%; order: 10; min-width: 0; margin-top: 4px; }
+}
+.texto-largo.estructurado .apartado-texto { margin: 12px 0 4px; font-family: var(--fuente-titulo); font-size: 15px; color: #6b3f12; border-bottom: 1px solid #d6c09a; padding-bottom: 2px; }
+.texto-largo.estructurado .punto { position: relative; padding-left: 16px; margin: 4px 0; }
+.texto-largo.estructurado .punto::before { content: '•'; position: absolute; left: 3px; color: #b8913f; }
+.texto-largo.estructurado .punto.sub { margin-left: 16px; }
+.texto-largo.estructurado .punto.sub::before { content: '◦'; }
