@@ -4,6 +4,7 @@ import { sincronizarConjurosObjetos } from '../conjurosObjetos';
 import { bonoHabilidad } from '../bonos';
 import { competenciasAuto } from '../competencias';
 import { sumaEquipo } from '../bonosObjetos';
+import { desgloseHabilidad, desgloseSalvacion } from '../rules';
 import type { Item } from '../types';
 
 const item = (x: Partial<Item>): Item => ({ id: 'i1', nombre: 'Varita', descripcion: '', precio: '', cantidad: 1, tipo: 'otro', ...x });
@@ -32,5 +33,16 @@ describe('mejoras nuevas de objetos', () => {
     expect(sumaEquipo(p, 'ataques:habil')).toBe(1);
     p.mochila = [p.equipo.anillo1!]; p.equipo.anillo1 = null;
     expect(bonoHabilidad(p, 'sigilo', false).comp).toBe(false);
+  });
+  it('competencia en grupos, salvaciones y pericia (que da también la competencia)', () => {
+    const p = nuevoPersonaje('x');
+    p.equipo.amuleto = item({ tipo: 'amuleto', nombre: 'Amuleto', bonos: [{ donde: 'comp:hab:sociales', valor: 0 }, { donde: 'pericia:hab:arcano', valor: 0 }, { donde: 'comp:salv:mentales', valor: 0 }] });
+    const t = (l: { texto: string }[]) => l.map((x) => x.texto).join('|');
+    expect(bonoHabilidad(p, 'persuasion', false).compObjeto).toBe(true);
+    expect(t(desgloseHabilidad(p, 'persuasion'))).toContain('Competencia (🎒 Amuleto)');
+    expect(t(desgloseHabilidad(p, 'arcano'))).toMatch(/Competencia \(🎒 Amuleto\).*Pericia \(🎒 Amuleto\)/);
+    expect(t(desgloseHabilidad(p, 'sigilo'))).not.toContain('Amuleto');
+    expect(t(desgloseSalvacion(p, 'SAB'))).toContain('Competencia (🎒 Amuleto)');
+    expect(t(desgloseSalvacion(p, 'FUE'))).not.toContain('Amuleto');
   });
 });

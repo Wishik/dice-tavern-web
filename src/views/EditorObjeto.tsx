@@ -8,6 +8,7 @@ import type { BonoItem, Item, TamanoCinturon } from '../types';
 import { CINTURON_ESPACIOS, HABILIDADES } from '../rules';
 import { fijoBono, opcionesBono, porcBono, soloFijo } from '../bonosObjetos';
 import { CampoBono } from './CampoBono';
+import { ARTESANO, INSTRUMENTOS } from '../elecciones';
 import { EditorConjuroObjeto } from './ConjuroObjeto';
 
 /** Mejoras de ataque y daño de armas y conjuros: número y dados a la vez. */
@@ -17,12 +18,35 @@ const esDano = (d: string) => /^dano(:|$)|^arma:dano$|^danoConjuro$/.test(d);
 /** Mejoras de conjuros: llevan «Se aplica a» (tipo, escuela, clase). */
 const CONJ = ['ataqueConjuro', 'danoConjuro', 'curaConjuro', 'cdConjuro', 'conjBono'];
 const MAXIMOS = ['pgMax', 'pmMax'];
-/** Competencias con nombre (armas, armaduras, herramientas): se escriben o se eligen de la lista. */
-const COMP_TEXTO: Record<string, { opciones: string[]; placeholder: () => string }> = {
-  'comp:armas': { opciones: ['Armas sencillas', 'Armas marciales', 'Armas exóticas', 'Armas improvisadas', 'Espada larga', 'Arco largo', 'Ballesta ligera', 'Ballesta de mano', 'Estoque', 'Hacha de batalla', 'Mosquete'], placeholder: () => L('Ej.: Armas marciales, Espada larga…', 'Напр.: воинское оружие, длинный меч…') },
-  'comp:armaduras': { opciones: ['Armaduras ligeras', 'Armaduras medias', 'Armaduras pesadas', 'Escudos'], placeholder: () => L('Ej.: Armaduras medias, Escudos…', 'Напр.: средние доспехи, щиты…') },
-  'comp:herramientas': { opciones: ['Herramientas de ladrón', 'Útiles de herborista', 'Útiles de envenenador', 'Útiles para disfrazarse', 'Herramientas de herrero', 'Útiles de alquimista', 'Laúd', 'Flauta', 'Juego de dados', 'Vehículos terrestres', 'Vehículos acuáticos'], placeholder: () => L('Ej.: Herramientas de ladrón, Laúd…', 'Напр.: воровские инструменты, лютня…') },
+/** Competencias con nombre (armas, armaduras y escudos, herramientas): desplegable con los grupos y cada objeto del manual. */
+const CATS_COMP: Record<string, string[]> = {
+  'comp:armas': ['Armas sencillas', 'Armas marciales', 'Armas exóticas', 'Armas sencillas cuerpo a cuerpo', 'Armas sencillas a distancia', 'Armas marciales cuerpo a cuerpo', 'Armas marciales a distancia', 'Armas exóticas cuerpo a cuerpo', 'Armas exóticas a distancia', 'Armas improvisadas'],
+  'comp:armaduras': ['Armaduras ligeras', 'Armaduras medias', 'Armaduras pesadas', 'Escudos'],
+  'comp:herramientas': ['Instrumentos musicales', 'Herramientas de artesano', 'Juegos', 'Vehículos terrestres', 'Vehículos acuáticos'],
 };
+const COMP_TEXTO: Record<string, true> = { 'comp:armas': true, 'comp:armaduras': true, 'comp:herramientas': true };
+/** Opciones sueltas de cada competencia, sacadas de la base de objetos del manual. */
+function sueltasComp(donde: string, base: ObjetoBase[] | null): { grupo: string; l: string[] }[] {
+  const nombres = (f: (o: ObjetoBase) => boolean) => [...new Set((base ?? []).filter(f).map((o) => o.nombre))].sort((x, y) => x.localeCompare(y, 'es'));
+  if (donde === 'comp:armas') return [{ grupo: L('Armas', 'Оружие'), l: nombres((o) => o.tipo === 'arma') }];
+  if (donde === 'comp:armaduras') return [{ grupo: L('Armaduras', 'Доспехи'), l: nombres((o) => o.tipo === 'armadura') }, { grupo: L('Escudos', 'Щиты'), l: nombres((o) => o.tipo === 'escudo') }];
+  return [{ grupo: L('Herramientas', 'Инструменты'), l: [...new Set([...nombres((o) => o.categoria === 'herramientas'), ...ARTESANO.map((x) => x.valor)])].sort((x, y) => x.localeCompare(y, 'es')) },
+    { grupo: L('Instrumentos', 'Инструменты музыкальные'), l: INSTRUMENTOS.map((x) => x.valor) }];
+}
+function SelectorCompetencia({ donde, valor, set }: { donde: string; valor: string; set: (v: string) => void }) {
+  const [base, setBase] = useState<ObjetoBase[] | null>(baseCargada());
+  useEffect(() => { if (!base) cargarObjetos().then(setBase); }, [base]);
+  const grupos = sueltasComp(donde, base);
+  const todas = [...CATS_COMP[donde], ...grupos.flatMap((g) => g.l)];
+  return (
+    <select className="campo nota-bono" value={valor} onChange={(e) => set(e.target.value)}>
+      <option value="">{L('— Elige —', '— Выбери —')}</option>
+      {valor && !todas.includes(valor) && <option value={valor}>{valor}</option>}
+      <optgroup label={L('Grupos', 'Группы')}>{CATS_COMP[donde].map((x) => <option key={x} value={x}>{td(x)}</option>)}</optgroup>
+      {grupos.map((g) => <optgroup key={g.grupo} label={g.grupo}>{g.l.map((x) => <option key={x} value={x}>{td(x)}</option>)}</optgroup>)}
+    </select>
+  );
+}
 /** «-1d4» ↔ signo, cantidad y caras. */
 import { tr } from '../ru';
 import { EditorFiltroConjuro } from './Desglose';
@@ -90,7 +114,7 @@ export function EditorBonos({ it, set: setOrig }: { it: Item; set: (f: (y: Item)
   /** Al cambiar de mejora se limpian los campos que la nueva no usa. */
   const nuevoDonde = (b: BonoItem, donde: string): BonoItem => {
     if (donde === 'nota') return { donde, valor: 0, texto: b.texto ?? '' };
-    if (donde.startsWith('comp:hab:')) return { donde, valor: 0 };
+    if (donde.startsWith('comp:hab:') || donde.startsWith('comp:salv:') || donde.startsWith('pericia:')) return { donde, valor: 0 };
     if (COMP_TEXTO[donde]) return { donde, valor: 0, texto: '' };
     if (donde === 'conjuro') return { donde, valor: 0, ...(b.conjuro ? { conjuro: b.conjuro } : {}) };
     if (MAXIMOS.includes(donde)) { const pc = MAXIMOS.includes(b.donde) ? porcBono(b) : 0; return { donde, valor: MAXIMOS.includes(b.donde) ? fijoBono(b) : b.valor, ...(pc ? { porc: pc } : {}) }; }
@@ -124,9 +148,9 @@ export function EditorBonos({ it, set: setOrig }: { it: Item; set: (f: (y: Item)
         <div key={i} className="bono-con-filtro">
           <div className={`fila-bono ${esAtaqueODano(b.donde) ? 'fila-bono-dano' : ''}`}>
             {selectorDonde(b, i)}
-            {b.donde.startsWith('comp:hab:') ? <span className="nota pequena sin-valor">{L('Te hace competente mientras lo llevas equipado.', 'Даёт владение, пока предмет надет.')}</span>
-              : COMP_TEXTO[b.donde] ? <><input className="campo nota-bono" list={`comp-${b.donde}`} value={b.texto ?? ''} placeholder={COMP_TEXTO[b.donde].placeholder()} onChange={(e) => cambiar(i, (x) => ({ ...x, texto: e.target.value }))} />
-                  <datalist id={`comp-${b.donde}`}>{COMP_TEXTO[b.donde].opciones.map((o) => <option key={o} value={o} />)}</datalist></>
+            {b.donde.startsWith('comp:hab:') || b.donde.startsWith('comp:salv:') ? <span className="nota pequena sin-valor">{L('Te hace competente mientras lo llevas equipado.', 'Даёт владение, пока предмет надет.')}</span>
+              : b.donde.startsWith('pericia:') ? <span className="nota pequena sin-valor">{L('Pericia (y competencia, si no la tenías) mientras lo llevas equipado.', 'Компетентность (и владение, если не было), пока предмет надет.')}</span>
+              : COMP_TEXTO[b.donde] ? <SelectorCompetencia donde={b.donde} valor={b.texto ?? ''} set={(v) => cambiar(i, (x) => ({ ...x, texto: v }))} />
               : b.donde === 'conjuro' ? null
               : b.donde === 'nota' ? <input className="campo nota-bono" value={b.texto ?? ''} placeholder={L('Ej.: Resistencia al daño de fuego', 'Напр.: сопротивление огню')} onChange={(e) => cambiar(i, (x) => ({ ...x, texto: e.target.value }))} />
               : campoValor(b, i)}

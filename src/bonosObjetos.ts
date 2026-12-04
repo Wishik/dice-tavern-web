@@ -59,9 +59,18 @@ export function opcionesBono(habilidades: { id: string; nombre: string }[]): { i
     { id: 'hab:sociales', es: 'Habilidades sociales', ru: 'Социальные навыки', grupo: 'Habilidades' },
     ...habilidades.map((h) => ({ id: `hab:${h.id}`, es: h.nombre, ru: h.nombre, grupo: 'Habilidades' })),
     { id: 'comp:armas', es: 'Competencia con armas', ru: 'Владение оружием', grupo: 'Competencias' },
-    { id: 'comp:armaduras', es: 'Competencia con armaduras', ru: 'Владение доспехами', grupo: 'Competencias' },
-    { id: 'comp:herramientas', es: 'Competencia con herramientas u objetos', ru: 'Владение инструментами или предметами', grupo: 'Competencias' },
+    { id: 'comp:armaduras', es: 'Competencia con armaduras y escudos', ru: 'Владение доспехами и щитами', grupo: 'Competencias' },
+    { id: 'comp:herramientas', es: 'Competencia con herramientas', ru: 'Владение инструментами', grupo: 'Competencias' },
+    { id: 'comp:hab:todas', es: 'Competencia en todas las habilidades', ru: 'Владение всеми навыками', grupo: 'Competencias' },
+    { id: 'comp:hab:cognitivas', es: 'Competencia en habilidades cognitivas', ru: 'Владение когнитивными навыками', grupo: 'Competencias' },
+    { id: 'comp:hab:fisicas', es: 'Competencia en habilidades físicas', ru: 'Владение физическими навыками', grupo: 'Competencias' },
+    { id: 'comp:hab:sociales', es: 'Competencia en habilidades sociales', ru: 'Владение социальными навыками', grupo: 'Competencias' },
     ...habilidades.map((h) => ({ id: `comp:hab:${h.id}`, es: `Competencia en ${h.nombre}`, ru: `Владение: ${h.nombre}`, grupo: 'Competencias' })),
+    { id: 'comp:salv:todas', es: 'Competencia en todas las salvaciones', ru: 'Владение всеми спасбросками', grupo: 'Competencias' },
+    { id: 'comp:salv:fisicas', es: 'Competencia en salvaciones físicas (FUE, DES, CON)', ru: 'Владение физическими спасбросками', grupo: 'Competencias' },
+    { id: 'comp:salv:mentales', es: 'Competencia en salvaciones mentales (INT, SAB, CAR)', ru: 'Владение ментальными спасбросками', grupo: 'Competencias' },
+    ...ATRIBUTOS.map((a) => ({ id: `comp:salv:${a}`, es: `Competencia en la salvación de ${NOMBRE_ATRIBUTO[a]}`, ru: `Владение спасброском ${a}`, grupo: 'Competencias' })),
+    ...habilidades.map((h) => ({ id: `pericia:hab:${h.id}`, es: `Pericia en ${h.nombre}`, ru: `Компетентность: ${h.nombre}`, grupo: 'Pericia' })),
     { id: 'ataques:habil', es: 'Ataques por turno (mano hábil)', ru: 'Атак за ход (ведущая рука)', grupo: 'Por turno' },
     { id: 'ataques:torpe', es: 'Ataques por turno (mano torpe)', ru: 'Атак за ход (вторая рука)', grupo: 'Por turno' },
     { id: 'conjTurno:estandar', es: 'Conjuros por turno (acción estándar)', ru: 'Заклинаний за ход (основное действие)', grupo: 'Por turno' },
@@ -120,7 +129,13 @@ export function mejorasEquipadas(p: Personaje): { it: Item; b: BonoItem; i: numb
   return out;
 }
 /** Mejoras sin número: no se cuentan como número ni como dado. */
-export const esMejoraSinNumero = (donde: string) => donde.startsWith('comp:') || donde === 'conjuro' || donde === 'nota';
+export const esMejoraSinNumero = (donde: string) => donde.startsWith('comp:') || donde.startsWith('pericia:') || donde === 'conjuro' || donde === 'nota';
+/** Objetos equipados que dan competencia en la habilidad (ella sola, su grupo o todas). */
+export const compObjetoHab = (p: Personaje, id: string) => mejorasEquipadas(p).filter(({ b }) => b.donde.startsWith('comp:hab:') && cubre(b.donde.slice(5), `hab:${id}`)).map(({ it }) => it.nombre);
+/** Objetos equipados que dan pericia en la habilidad (siempre individual; también dan la competencia). */
+export const periciaObjetoHab = (p: Personaje, id: string) => mejorasEquipadas(p).filter(({ b }) => b.donde === `pericia:hab:${id}`).map(({ it }) => it.nombre);
+/** Objetos equipados que dan competencia en la salvación (ella sola, físicas/mentales o todas). */
+export const compObjetoSalv = (p: Personaje, a: string) => mejorasEquipadas(p).filter(({ b }) => b.donde.startsWith('comp:salv:') && cubre(b.donde.slice(5), `salv:${a}`)).map(({ it }) => it.nombre);
 
 /** Mejoras de lo equipado que tocan a `donde` («salv:FUE» incluye las de «Todas las salvaciones»). */
 export function bonosEquipoEn(p: Personaje, donde: string): BonoEquipo[] {

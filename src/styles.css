@@ -1143,3 +1143,8 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .fila-conjuro-objeto { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .fila-conjuro-objeto small { color: var(--tinta-suave); }
 .con-objetos { display: flex; flex-direction: column; gap: 2px; }
+/* Competencia o pericia que da un objeto equipado */
+.check.comp-objeto { border-color: #7b3fb5; box-shadow: 0 0 0 2px rgba(123, 63, 181, .3); }
+.check.comp-objeto.marcado { background: radial-gradient(circle, #7b3fb5 45%, transparent 50%); }
+.conjuro-fusionado .conjuro-nombre { opacity: .7; }
+.conjuro-fusionado s { text-decoration-thickness: 2px; }

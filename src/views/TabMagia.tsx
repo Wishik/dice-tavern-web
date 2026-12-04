@@ -16,7 +16,7 @@ import { tr } from '../ru';
 import { td } from '../datosRu';
 import { atributoAuto, atributoGrupo, ataqueCon, cdCon, fijarAtributoGrupo, grupoDe, gruposOtros, type GrupoConjuros } from '../gruposConjuros';
 import { bonosEquipoEn } from '../bonosObjetos';
-import { copias, esMejorable, fijarTextoMejorado, nombreMejorado, quitarCopias, resolverMejorados, textoMejorado } from '../conjurosMejorados';
+import { copias, esMejorable, fijarTextoMejorado, fijarUbicacion, nombreMejorado, quitarCopias, resolverMejorados, textoMejorado } from '../conjurosMejorados';
 import { TERRENOS, subclaseEn, FUENTES, cantidadEleccion, eleccionesPendientes, opcionesEleccion, concesionesActivas, type Concesion, type Fuente } from '../conjurosRasgos';
 
 const nombreNivel = (i: number) => i === 0 ? L('Trucos', 'Заговоры') : `${L('Nivel', 'Уровень')} ${i}`;
@@ -37,6 +37,7 @@ export function TabMagia() {
   const setAnadir = (t: null | 'truco' | 'conjuro' | 'adicional', clase = p.clase) => setAnadirQue(t ? { tipo: t, clase } : null);
   const [todasClases, setTodasClases] = useState(false);
   const [ver, setVer] = useState<{ c: ConjuroPersonaje; def?: Conjuro; plus?: number; idx?: number } | null>(null);
+  const [aplazados, setAplazados] = useState<string[]>([]);
   const [nuevo, setNuevo] = useState<{ nombre: string; nivel: number; adicional: boolean; base?: Conjuro; descripcion: string; clase?: string; lista?: string } | null>(null);
   const [elegirBase, setElegirBase] = useState(false);
   const multi = esMulticlase(p);
@@ -51,7 +52,17 @@ export function TabMagia() {
 
   const ListaConjuros = ({ lista, preparar, m }: { lista: { c: ConjuroPersonaje; idx: number }[]; preparar: boolean; m?: MagiaClase }) => (
     <ul className="lista-conjuros">
-      {lista.filter(({ idx }) => !ocultos.has(idx)).map(({ c, idx }) => {
+      {lista.map(({ c, idx }) => {
+        // Copia fusionada en un conjuro «+»: se ve tachada y lleva a la versión mejorada.
+        const en = fusionados.get(idx);
+        if (en !== undefined && p.conjuros[en]) return (
+          <li key={idx} className="conjuro-fusionado">
+            <button className="conjuro-nombre" onClick={() => setVer({ c: p.conjuros[en], def: def(p.conjuros[en].nombre), plus: plus.get(en) ?? 0, idx: en })}>
+              <strong><s>{td(c.nombre)}</s></strong>
+              <small>🔗 {L(`Fusionado en «${nombreMejorado(td(c.nombre), plus.get(en) ?? 0)}» (${nombreGrupo(grupoDe(p, p.conjuros[en]))}): no te falta, forma parte de la mejora.`, `Слито в «${nombreMejorado(td(c.nombre), plus.get(en) ?? 0)}» (${nombreGrupo(grupoDe(p, p.conjuros[en]))}): оно не пропало, а стало частью улучшения.`)}</small>
+            </button>
+          </li>
+        );
         const d = def(c.nombre);
         const mas = plus.get(idx) ?? 0;
         const bloq = bloqueoObjeto(p, c);
@@ -133,8 +144,8 @@ export function TabMagia() {
     const clase = c.adicional ? (u.clase ?? (u.raza ? 'Raciales' : 'Otros conjuros')) : claseDeConjuro(p, c);
     return { tipos, escuela: d?.escuela ?? '', clase };
   };
-  // Conjuros aprendidos más de una vez: todas las copias son «Bola de fuego +» y comparten el texto mejorado.
-  const { ocultos, plus } = resolverMejorados(p);
+  // Conjuros aprendidos más de una vez: queda uno («Bola de fuego +») en la lista elegida; las otras copias salen tachadas como fusionadas.
+  const { plus, fusionados, grupos: gruposMejorado, preguntar } = resolverMejorados(p, (i) => { const a = atrDe(p.conjuros[i]); return [ataqueCon(p, a) ?? -99, cdCon(p, a) ?? -99]; }, (i) => grupoDe(p, p.conjuros[i]).id);
   const nombreGrupo = (g: GrupoConjuros) => g.tipo === 'clase' ? T(RU_CLASES, g.clase ?? '') : g.tipo === 'lista' ? L(`lista de ${g.clase}`, `список: ${T(RU_CLASES, g.clase ?? '')}`) : g.tipo === 'invocacion' ? L('invocación', 'воззвание') : g.tipo === 'otros' ? L('otros', 'другое') : td(g.rasgo ?? '');
   const { tirarD20 } = useDados();
   const tituloGrupo = (g: GrupoConjuros) => g.tipo === 'subclase' ? <>{td(g.rasgo ?? '')}<small> · {L('siempre conocidos', 'всегда известны')}</small></> : g.tipo === 'raza' ? <>{L('Conjuros raciales', 'Расовые заклинания')}{g.rasgo && <small> · {td(g.rasgo)}</small>}</>
@@ -179,7 +190,7 @@ export function TabMagia() {
           const resto = idx.filter((i) => { const u = ubicacionDe(p.conjuros[i]); return !u.clase && !!u.raza === raciales; });
           if (!resto.length) return null;
           const lista = resto.map((i) => ({ c: p.conjuros[i], idx: i })).sort((a, b) => a.c.nivel - b.c.nivel || a.c.nombre.localeCompare(b.c.nombre, 'es'));
-          const tr0 = lista.filter(({ c, idx }) => c.nivel === 0 && !ocultos.has(idx)), cj = lista.filter(({ c, idx }) => c.nivel > 0 && !ocultos.has(idx));
+          const tr0 = lista.filter(({ c, idx }) => c.nivel === 0), cj = lista.filter(({ c, idx }) => c.nivel > 0);
           if (!tr0.length && !cj.length && g.tipo !== 'lista' && g.tipo !== 'otros') return null;
           const manual = g.tipo === 'lista' || g.tipo === 'otros' || g.id === 'raza:';
           return (
@@ -244,7 +255,7 @@ export function TabMagia() {
       </Seccion>
       {grupos.map((m) => {
         const propios = conIdx.filter(({ c }) => c.adicional ? destinoFijo(c) === m.clase : (multi ? claseDeConjuro(p, c) === m.clase : true)).sort((a, b) => a.c.nombre.localeCompare(b.c.nombre, 'es'));
-        const porNivel = NIVELES.map((_, i) => propios.filter(({ c, idx }) => c.nivel === i && !ocultos.has(idx)));
+        const porNivel = NIVELES.map((_, i) => propios.filter(({ c, idx }) => c.nivel === i));
         const faltanT = m.limiteTrucos ? Math.max(0, m.limiteTrucos - m.nTrucos) : 0;
         const faltanC = m.limiteConjuros ? Math.max(0, m.limiteConjuros - m.nConj) : 0;
         const g: GrupoConjuros = { id: `clase:${m.clase}`, tipo: 'clase', clase: m.clase };
@@ -383,6 +394,19 @@ export function TabMagia() {
           )}
         </Modal>
       )}
+      {editable && (() => {
+        // Se acaba de formar un conjuro «+» con copias en listas distintas: ¿en cuál lo quieres?
+        const q = preguntar.find((x) => !aplazados.includes(x.nombre.toLowerCase()));
+        if (!q) return null;
+        const nom = nombreMejorado(td(q.nombre), copias(p, q.nombre).length - 1);
+        return (
+          <Modal titulo={`⭐ ${nom}`} onClose={() => setAplazados((l) => [...l, q.nombre.toLowerCase()])}>
+            <p>{L(`Has aprendido «${td(q.nombre)}» en varias listas, así que se fusiona en «${nom}». ¿En qué lista lo quieres?`, `«${td(q.nombre)}» выучено в нескольких списках и сливается в «${nom}». В каком списке его держать?`)}</p>
+            <div className="lista-opciones">{q.idx.map((i) => { const g = grupoDe(p, p.conjuros[i]); return <button key={g.id} className="btn" onClick={() => upd((x) => fijarUbicacion(x, q.nombre, g.id))}>{nombreGrupo(g)}</button>; })}</div>
+            <p className="nota pequena">{L('En las otras listas saldrá tachado como «fusionado». Lo puedes cambiar luego desde el propio conjuro.', 'В других списках оно будет зачёркнуто как «слито». Потом можно поменять в самом заклинании.')}</p>
+          </Modal>
+        );
+      })()}
       {ver && (
         <Modal titulo={nombreMejorado(td(ver.c.nombre), ver.plus ?? 0)} onClose={() => setVer(null)}
           pie={<>{ver.plus ? (() => {
@@ -420,8 +444,16 @@ export function TabMagia() {
               const texto = textoMejorado(p, ver.c.nombre, ver.plus, base);
               const donde = copias(p, ver.c.nombre).map((i) => nombreGrupo(grupoDe(p, p.conjuros[i])));
               const este = ver.idx !== undefined && p.conjuros[ver.idx]?.nombre === ver.c.nombre ? p.conjuros[ver.idx] : ver.c;
+              const enListas = ver.idx !== undefined ? gruposMejorado.get(ver.idx) : undefined;
               return <>
-                <p className="nota mejorado">⭐ {L(`Conjuro mejorado: lo has aprendido ${ver.plus + 1} veces (${donde.join(', ')}). Todas las copias son la versión mejorada y comparten este texto: si lo cambias aquí, cambia en todas. Cada una se lanza con el ataque y la CD de su grupo.`, `Улучшенное заклинание: выучено ${ver.plus + 1} раз (${donde.join(', ')}). Все копии — улучшенная версия с общим текстом: меняешь здесь — меняется везде. Каждая накладывается с атакой и Сл своей группы.`)}</p>
+                <p className="nota mejorado">⭐ {L(`Conjuro mejorado: lo has aprendido ${ver.plus + 1} veces (${donde.join(', ')}). Las otras copias se han fusionado en esta y salen tachadas en su lista.`, `Улучшенное заклинание: выучено ${ver.plus + 1} раз (${donde.join(', ')}). Остальные копии слиты в это и показаны зачёркнутыми в своих списках.`)}</p>
+                {enListas && (
+                  <label className="etiqueta"><span>{L('¿En qué lista lo quieres?', 'В каком списке его держать?')}</span>
+                    <select className="campo" value={grupoDe(p, este).id} onChange={(e) => { const v = e.target.value; upd((x) => fijarUbicacion(x, ver.c.nombre, v)); const j = enListas.find((i) => grupoDe(p, p.conjuros[i]).id === v); if (j !== undefined) setVer({ ...ver, c: p.conjuros[j], idx: j }); }}>
+                      {enListas.map((i) => { const g = grupoDe(p, p.conjuros[i]); return <option key={g.id} value={g.id}>{nombreGrupo(g)}</option>; })}
+                    </select>
+                  </label>
+                )}
                 <Lanzar texto={texto} nivel={ver.c.nivel} nombre={nombreMejorado(ver.c.nombre, ver.plus)} atr={atrDe(este)} info={infoDe(este)} conjuro={este} />
                 <label className="etiqueta"><span>{L('Texto de la versión mejorada (cámbialo según la mejora de tu partida)', 'Текст улучшенной версии (поменяй под улучшение в твоей партии)')}</span>
                   <Texto multilinea filas={10} valor={texto} set={(v) => upd((x) => fijarTextoMejorado(x, ver.c.nombre, ver.plus!, v))} />

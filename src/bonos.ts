@@ -1,7 +1,7 @@
 import { L } from './i18n';
 import type { Atributo, Personaje } from './types';
 import { fijosRaza, rasgoClaseActivo } from './ocultos';
-import { bonosEquipo, cubre, dadosEquipo, mejorasEquipadas, sumaEquipo } from './bonosObjetos';
+import { bonosEquipo, compObjetoHab, cubre, dadosEquipo, periciaObjetoHab, sumaEquipo } from './bonosObjetos';
 import { conSubclase, nivelEn } from './multiclase';
 
 /**
@@ -160,7 +160,7 @@ const origenes = (lista: BonoActivo[], f: (b: Bono) => number | undefined) =>
 export const lineasBonos = (p: Personaje, f: (b: Bono) => number | undefined) =>
   bonosActivos(p).filter((x) => f(x.b)).map((x) => ({ texto: x.origen, valor: f(x.b)! }));
 
-export function bonoHabilidad(p: Personaje, id: string, compMarcada: boolean): { comp: boolean; bono: number; origen: string[]; notas: string[] } {
+export function bonoHabilidad(p: Personaje, id: string, compMarcada: boolean): { comp: boolean; bono: number; origen: string[]; notas: string[]; compObjeto: boolean; periciaObjeto: boolean } {
   const l = bonosActivos(p);
   let comp = false, bono = 0;
   const origen: string[] = [], notas: string[] = [];
@@ -172,9 +172,13 @@ export function bonoHabilidad(p: Personaje, id: string, compMarcada: boolean): {
     const h = b.habilidad?.[id]; if (h) { bono += h; origen.push(`${o} ${h > 0 ? '+' : ''}${h}`); }
     if (b.nota?.[id]) notas.push(b.nota[id]);
   }
-  // Objetos equipados que dan competencia en la habilidad.
-  for (const { it, b } of mejorasEquipadas(p)) if (b.donde === `comp:hab:${id}`) { comp = true; origen.push(`🎒 ${it.nombre} (${L('competencia', 'владение')})`); }
-  return { comp, bono, origen, notas };
+  // Objetos equipados que dan competencia o pericia en la habilidad (la pericia también da la competencia).
+  const objComp = compObjetoHab(p, id), objPer = periciaObjetoHab(p, id);
+  objComp.forEach((n) => origen.push(`🎒 ${n} (${L('competencia', 'владение')})`));
+  objPer.forEach((n) => origen.push(`🎒 ${n} (${L('pericia', 'компетентность')})`));
+  const compObjeto = !comp && (objComp.length > 0 || objPer.length > 0);
+  if (compObjeto) comp = true;
+  return { comp, bono, origen, notas, compObjeto, periciaObjeto: objPer.length > 0 };
 }
 export const bonoPrueba = (p: Personaje, a: Atributo) => sumar(bonosActivos(p), (b) => b.prueba?.[a]);
 export const bonoSalvacion = (p: Personaje, a: Atributo) => sumar(bonosActivos(p), (b) => b.salvacion?.[a]);

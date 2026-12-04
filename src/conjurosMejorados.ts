@@ -21,9 +21,14 @@ export const copias = (p: Personaje, nombre: string) => p.conjuros.map((c, i) =>
  * Qué copia se ve de cada conjuro repetido y cuántos «+» lleva.
  * `potencia(i)` = [ataque, CD] del grupo de la copia i: gana la mayor (a igualdad, la primera).
  */
-export function resolverMejorados(p: Personaje, _potencia?: (i: number) => [number, number], _grupo?: (i: number) => string): { ocultos: Set<number>; plus: Map<number, number>; empates: Map<number, number[]> } {
-  // Todas las copias se convierten en «+» (cada una en su grupo, con su ataque y CD) y comparten el texto mejorado.
-  const ocultos = new Set<number>(), plus = new Map<number, number>(), empates = new Map<number, number[]>();
+/**
+ * Conjuros aprendidos más de una vez: se queda uno solo, «Bola de fuego +» (o ++…), en la lista que elija el jugador
+ * (si no ha elegido, la de mejor ataque/CD). Las demás copias se ven tachadas como «fusionadas» en esa mejora.
+ * `preguntar`: conjuros con copias en listas distintas cuya lista aún no ha elegido el jugador.
+ */
+export function resolverMejorados(p: Personaje, potencia: (i: number) => [number, number] = () => [0, 0], grupo: (i: number) => string = () => ''): { ocultos: Set<number>; plus: Map<number, number>; fusionados: Map<number, number>; grupos: Map<number, number[]>; preguntar: { nombre: string; idx: number[] }[] } {
+  const ocultos = new Set<number>(), plus = new Map<number, number>(), fusionados = new Map<number, number>(), grupos = new Map<number, number[]>();
+  const preguntar: { nombre: string; idx: number[] }[] = [];
   const vistos = new Set<string>();
   p.conjuros.forEach((c) => {
     const k = clave(c.nombre);
@@ -31,9 +36,19 @@ export function resolverMejorados(p: Personaje, _potencia?: (i: number) => [numb
     vistos.add(k);
     const idx = copias(p, c.nombre);
     if (idx.length < 2) return;
-    idx.forEach((i) => plus.set(i, idx.length - 1));
+    // Una copia por lista (para elegir dónde va).
+    const porGrupo = idx.filter((i, n) => idx.findIndex((j) => grupo(j) === grupo(i)) === n);
+    let mejor = porGrupo.find((i) => grupo(i) === p.ubicacionMejorados?.[k]);
+    if (mejor === undefined) {
+      mejor = idx[0];
+      for (const i of idx.slice(1)) { const [a, d] = potencia(i), [ma, md] = potencia(mejor); if (a > ma || (a === ma && d > md)) mejor = i; }
+      if (porGrupo.length > 1) preguntar.push({ nombre: c.nombre, idx: porGrupo });
+    }
+    if (porGrupo.length > 1) grupos.set(mejor, porGrupo);
+    idx.forEach((i) => { if (i !== mejor) { ocultos.add(i); fusionados.set(i, mejor!); } });
+    plus.set(mejor, idx.length - 1);
   });
-  return { ocultos, plus, empates };
+  return { ocultos, plus, fusionados, grupos, preguntar };
 }
 
 export function fijarUbicacion(x: Personaje, nombre: string, grupo: string) { x.ubicacionMejorados = { ...(x.ubicacionMejorados ?? {}), [clave(nombre)]: grupo }; }

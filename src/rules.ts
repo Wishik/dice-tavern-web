@@ -2,7 +2,7 @@ import { ajustarMulticlase, asignarNivel, clasesDe, conSubclase, nivelEn, nivelT
 import type { Atributo, Item, Moneda, Personaje } from './types';
 import { ventajaIniciativa, ventajasRasgos, bonoAtaqueArma, bonoAtaqueConjuro, bonoCdConjuro, bonoFuerzaCarga, bonoHabilidad, bonoPrueba, bonoSalvacion, bonosCA, bonosActivos, lineasBonos, aplicaFiltro, type InfoConjuro } from './bonos';
 import { NOMBRE_ATRIBUTO } from './types';
-import { bonoPropioArma, bonosEquipoEn, clavesArma, extraMaximo, sumaArmas, sumaEquipo } from './bonosObjetos';
+import { bonoPropioArma, bonosEquipoEn, compObjetoHab, compObjetoSalv, periciaObjetoHab, clavesArma, extraMaximo, sumaArmas, sumaEquipo } from './bonosObjetos';
 import { L, T, RU_NOMBRE_ATRIBUTO } from './i18n';
 import { tr } from './ru';
 import { aumentosDotes } from './mejoras';
@@ -148,8 +148,12 @@ export function desgloseHabilidad(p: Personaje, id: string): LineaDesglose[] {
     if (h.comp && b.competenciaO2) l.push({ texto: origen, valor: 2 });
     else if (!comp) { comp = true; l.push({ texto: L(`Competencia (${origen})`, `Владение (${origen})`), valor: bc }); }
   }
+  // Objetos equipados: competencia (o pericia, que también la da).
+  const objComp = compObjetoHab(p, id), objPer = periciaObjetoHab(p, id);
+  if (!comp && !h.comp && (objComp.length || objPer.length)) { comp = true; l.push({ texto: L(`Competencia (🎒 ${[...objComp, ...objPer][0]})`, `Владение (🎒 ${[...objComp, ...objPer][0]})`), valor: bc }); }
   if (h.comp) l.push({ texto: L('Competencia', 'Владение'), valor: bc });
   if (h.pericia) l.push({ texto: L('Pericia', 'Компетентность'), valor: bc });
+  else if (objPer.length) l.push({ texto: L(`Pericia (🎒 ${objPer[0]})`, `Компетентность (🎒 ${objPer[0]})`), valor: bc });
   if (!comp && !h.comp && nivelEn(p, 'Bardo') >= 2) l.push({ texto: L('Aprendiz de muchos (½ competencia)', 'Мастер на все руки (½ владения)'), valor: Math.floor(bc / 2) });
   l.push(...lineasBonos(p, (b) => b.habilidad?.[id]), ...lineasBonos(p, (b) => b.prueba?.[def.atributo]));
   if (h.bonus) l.push({ texto: L('Ajuste', 'Поправка'), valor: h.bonus });
@@ -167,6 +171,7 @@ export function desgloseSalvacion(p: Personaje, a: Atributo): LineaDesglose[] {
   const auto = compSalvacionAuto(p, a);
   if (s.comp) l.push({ texto: L('Competencia', 'Владение'), valor: bonoCompetencia(nivelTotal(p)) });
   else if (auto) l.push({ texto: L(`Competencia (${auto})`, `Владение (${auto})`), valor: bonoCompetencia(nivelTotal(p)) });
+  else { const o = compObjetoSalv(p, a); if (o.length) l.push({ texto: L(`Competencia (🎒 ${o[0]})`, `Владение (🎒 ${o[0]})`), valor: bonoCompetencia(nivelTotal(p)) }); }
   l.push(...lineasBonos(p, (b) => b.salvacion?.[a]));
   if (nivelEn(p, 'Paladín') >= 6) l.push({ texto: L('Aura de protección', 'Аура защиты'), valor: Math.max(1, modificador(car(p, 'CAR'))) });
   if (s.bonus) l.push({ texto: L('Ajuste', 'Поправка'), valor: s.bonus });
