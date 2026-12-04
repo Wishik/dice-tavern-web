@@ -21,6 +21,7 @@ import { TabMagia } from './TabMagia';
 import { TabRasgos } from './TabRasgos';
 import { TabInventario } from './TabInventario';
 import { TabNotas } from './TabNotas';
+import { TabBiblioteca } from './TabBiblioteca';
 import { TabMonturas } from './TabMonturas';
 import { TabMaster } from './TabMaster';
 import { ChipsEstados } from '../estados';
@@ -68,6 +69,7 @@ const TABS = [
   { id: 'combate', nombre: () => L('Combate', 'Бой'), C: TabCombate, aviso: () => 0 },
   { id: 'monturas', nombre: () => L('Monturas', 'Скакуны'), C: TabMonturas, aviso: () => 0 },
   { id: 'notas', nombre: () => L('Notas', 'Заметки'), C: TabNotas, aviso: () => 0 },
+  { id: 'biblioteca', nombre: () => L('Biblioteca', 'Библиотека'), C: TabBiblioteca, aviso: () => 0 },
 ] as const;
 
 /** volverTexto: texto del botón de volver; ajeno: el máster abre la hoja de otro jugador (no se puede borrar). */

@@ -4,7 +4,8 @@ import { BotonAnadir, Buscador, Etiqueta, ListaDatos, Modal, Numero, Seccion, Te
 import { Contador, useDados } from '../dice';
 import { cargarObjetos, detallesDeBase, useDatos, type ObjetoBase } from '../data';
 import { MOCHILA_MAX, cabeEnMochila, meterEnMochila, conSigno, espaciosItem, espaciosUsados, modificador, uid } from '../rules';
-import { nuevaMontura } from '../personaje';
+import { nuevaMontura, normalizarMontura } from '../personaje';
+import { useBibliotecaCampana } from '../bibliotecaCampana';
 import { ATRIBUTOS, NOMBRE_ATRIBUTO, type Item, type Montura } from '../types';
 import { L, T, RU_NOMBRE_ATRIBUTO } from '../i18n';
 import { tr } from '../ru';
@@ -21,6 +22,14 @@ export function TabMonturas() {
 
   const [elegir, setElegir] = useState(false);
   const base = useDatos<MonturaBase[]>('monturas');
+  // Monturas de la biblioteca de la campaña: salen primero (con 📚).
+  const deCampana = useBibliotecaCampana(p.id).monturas ?? [];
+  const crearDeCampana = (b: Montura) => {
+    const n = { ...normalizarMontura(structuredClone(b)), id: uid(), equipo: [], carga: [] };
+    n.pg = { max: n.pg.max, actual: n.pg.max };
+    upd((x) => { x.monturas.push(n); });
+    setSel(n.id); setElegir(false);
+  };
   const crear = (b?: MonturaBase) => {
     const n = nuevaMontura(b ? b.nombre : `${L('Montura', 'Скакун')} ${p.monturas.length + 1}`);
     if (b) {
@@ -49,6 +58,10 @@ export function TabMonturas() {
               render={(b) => <span className="res-conjuro"><strong>{td(b.nombre)}</strong><small>{td(b.tamano)} · {L('CA', 'КД')} {b.ca} · {L('PG', 'Хиты')} {b.pg} · {b.velocidad.andando} {L('pies', 'фт')}{b.velocidad.volando ? L(`, vuela ${b.velocidad.volando}`, `, полёт ${b.velocidad.volando}`) : ''}{b.velocidad.nadando ? L(`, nada ${b.velocidad.nadando}`, `, плавание ${b.velocidad.nadando}`) : ''}{b.precio ? ` · ${b.precio}` : ''}</small></span>}
               onElegir={(b) => typeof b === 'string' ? (() => { crear(); })() : crear(b)} />
           )}
+          {deCampana.length > 0 && <><h4>📚 {L('De la biblioteca de la campaña', 'Из библиотеки кампании')}</h4>
+            <ul className="lista-recursos">{deCampana.map((b) => (
+              <li key={b.id}><button type="button" className="btn fila-recurso" onClick={() => crearDeCampana(b)}><span>📚 {b.nombre}</span><small>{b.tipo ? td(b.tipo) : ''}</small></button></li>
+            ))}</ul></>}
           <button className="btn" onClick={() => crear()}>{L('Montura vacía (rellenar a mano)', 'Пустой скакун (заполнить вручную)')}</button>
           <p className="nota pequena">{L('Datos del SRD 5.2 (parte gratuita del Manual de monstruos 2024, CC-BY-4.0). Puedes cambiarlos en la ficha.', 'Данные из SRD 5.2 (бесплатная часть Бестиария 2024, CC-BY-4.0). Их можно поменять в листе.')}</p>
         </Modal>

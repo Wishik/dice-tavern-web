@@ -7,7 +7,10 @@ import { cambiarItems } from '../alijos';
 import { bibliotecaDe, clave, guardarEnBiblioteca, paraBiblioteca, quitarDeBiblioteca, visiblesBiblioteca } from '../bibliotecaObjetos';
 import { mismoNombre, type BibliotecaExtra, type ConjuroBib, type EntradaBib, type TipoBib } from '../bibliotecaCampana';
 import { uid } from '../rules';
-import { CATEGORIAS_ITEM, type EntradaTexto, type Item, type RecursoExtra } from '../types';
+import { ATRIBUTOS, CATEGORIAS_ITEM, type Atributo, type EntradaTexto, type Item, type Montura, type RecursoExtra } from '../types';
+import { normalizarMontura } from '../personaje';
+import type { ElementoPaquete, Paquete } from '../paquete';
+import { BarraBiblioteca, BotonExportarUno } from './ExportarBiblioteca';
 import type { Miembro, Partida } from '../partidas';
 import { Conocimientos, type Apartado, type Entrada } from './Conocimientos';
 import { BloqueMonstruo, cambiarCombate, cambiarCriaturas, combateDePartida, criaturasDe, type Monstruo } from './Combate';
@@ -22,8 +25,9 @@ const APARTADOS: Apartado[] = [
   { id: 'dotes', es: 'Dotes', ru: 'Черты', icono: '⭐' },
   { id: 'rasgos', es: 'Rasgos', ru: 'Особенности', icono: '🧬' },
   { id: 'recursos', es: 'Recursos', ru: 'Ресурсы', icono: '🔋' },
+  { id: 'monturas', es: 'Monturas', ru: 'Скакуны', icono: '🐎' },
 ];
-const NOMBRE_TIPO: Record<TipoBib, [string, string]> = { conjuros: ['conjuro', 'заклинание'], dotes: ['dote', 'черту'], rasgos: ['rasgo', 'особенность'], recursos: ['recurso', 'ресурс'] };
+const NOMBRE_TIPO: Record<TipoBib, [string, string]> = { conjuros: ['conjuro', 'заклинание'], dotes: ['dote', 'черту'], rasgos: ['rasgo', 'особенность'], recursos: ['recurso', 'ресурс'], monturas: ['montura', 'скакуна'] };
 const nombreCat = (t: Item['tipo']) => { const c = CATEGORIAS_ITEM.find((x) => x.id === (t === 'pocion' ? 'consumible' : t)); return c ? L(c.nombre, c.ru) : L('Otro', 'Другое'); };
 const textoNivel = (n: number) => (n ? L(`Nivel ${n}`, `${n} уровень`) : L('Truco', 'Заговор'));
 const RECUPERA: Record<string, [string, string]> = { corto: ['Descanso corto', 'Короткий отдых'], largo: ['Descanso largo', 'Долгий отдых'], ambos: ['Descanso corto y largo', 'Короткий и долгий отдых'] };
@@ -31,8 +35,8 @@ const ORIGEN = () => L('Origen', 'Источник');
 const DE_BIB = () => L('📚 Biblioteca', '📚 Библиотека');
 const DE_JUG = () => L('👤 De los jugadores', '👤 От игроков');
 
-type Elemento = ConjuroBib | EntradaBib | RecursoExtra;
-const nombreDe = (x: Elemento) => ('es' in x ? x.es : x.nombre);
+export type Elemento = ConjuroBib | EntradaBib | RecursoExtra | Montura;
+export const nombreDe = (x: Elemento) => ('es' in x ? x.es : x.nombre);
 
 /**
  * «Biblioteca» del máster: como Conocimientos, pero solo con lo propio de esta campaña: objetos, criaturas, conjuros,
@@ -92,9 +96,10 @@ export function BibliotecaCampana({ partida, miembros }: { partida: Partida; mie
     if (await intentar(() => cambiarCriaturas(ref.current.partida, (l) => (l.some((x) => x.id === m.id) ? l.map((x) => (x.id === m.id ? m : x)) : [...l, m])))) setCriatura(null);
   };
 
-  const botones = (editarF: () => void, quitar: () => void) => (
+  const botones = (editarF: () => void, quitar: () => void, exp: ElementoPaquete) => (
     <div className="fila-botones bib-acciones">
       <button type="button" className="btn pequeno" onClick={editarF}>✎ {L('Editar', 'Изменить')}</button>
+      <BotonExportarUno e={exp} />
       <button type="button" className="btn pequeno peligro" onClick={quitar}>🗑 {L('Eliminar', 'Удалить')}</button>
     </div>
   );
@@ -129,7 +134,7 @@ export function BibliotecaCampana({ partida, miembros }: { partida: Partida; mie
       const sub = (it: Item) => [nombreCat(it.tipo), it.precio, it.bonos?.length ? `✨ ${textoBonos(it)}` : ''].filter(Boolean).join(' · ');
       return [
         ...enBib.map((it) => ({ id: it.id, nombre: `📚 ${td(it.nombre)}`, sub: sub(it), filtros: origen(true, { [L('Categoría', 'Категория')]: [nombreCat(it.tipo)] }), buscar: it.descripcion,
-          ver: () => <>{verObjeto(it)}{botones(() => setObjeto(it), () => quitarObjeto(it))}</> })),
+          ver: () => <>{verObjeto(it)}{botones(() => setObjeto(it), () => quitarObjeto(it), { tipo: 'objetos', nombre: it.nombre, datos: it })}</> })),
         ...deJugadores((m) => m.pj!.propios, (x) => x.nombre, enBib.map((x) => x.nombre)).map(({ x: it, quien }, i) => ({
           id: `j${i}:${it.nombre}`, nombre: `👤 ${td(it.nombre)}`, sub: sub(it), filtros: origen(false, { [L('Categoría', 'Категория')]: [nombreCat(it.tipo)] }), buscar: it.descripcion,
           ver: () => <>{lineaAutor(quien)}{verObjeto(it)}{botonAnadir(() => intentar(() => guardarEnBiblioteca(ref.current.partida.id, [it])))}</> })),
@@ -139,7 +144,7 @@ export function BibliotecaCampana({ partida, miembros }: { partida: Partida; mie
       const ru = idioma() === 'ru';
       return criaturasDe(ref.current.partida).map((m) => ({
         id: m.id, nombre: `⭐ ${(ru ? m.ru : m.es) || m.es}`, sub: `${ru ? m.tipo[1] : m.tipo[0]} · ${L('VD', 'ПО')} ${vdTexto(m.vd)} · 🛡 ${m.ca} · ❤️ ${m.pg}`,
-        ver: () => <><BloqueMonstruo m={m} />{botones(() => setCriatura(m), () => quitarCriatura(m))}</>,
+        ver: () => <><BloqueMonstruo m={m} />{botones(() => setCriatura(m), () => quitarCriatura(m), { tipo: 'criaturas', nombre: m.es, datos: m })}</>,
       }));
     }
     const tipo = cat as TipoBib;
@@ -148,11 +153,12 @@ export function BibliotecaCampana({ partida, miembros }: { partida: Partida; mie
     const ver = (x: Elemento) => <VerElemento tipo={tipo} x={x} />;
     const desdeBib = enBib.map((x) => ({ id: x.id, nombre: `📚 ${nombreDe(x)}`, sub: subElemento(tipo, x), buscar: textoElemento(x),
       filtros: origen(true, tipo === 'conjuros' ? { [L('Nivel', 'Уровень')]: [textoNivel((x as ConjuroBib).nivel)] } : {}),
-      ver: () => <>{ver(x)}{botones(() => setEditar({ tipo, x }), () => quitarElemento(tipo, x))}</> }));
+      ver: () => <>{ver(x)}{botones(() => setEditar({ tipo, x }), () => quitarElemento(tipo, x), { tipo, nombre: nombreDe(x), datos: x })}</> }));
     let jugadores: { x: Elemento; quien: string[] }[] = [];
     if (tipo === 'conjuros') jugadores = deJugadores((m) => m.pj!.creados?.conjuros ?? [], (x) => x.nombre, ya);
     if (tipo === 'rasgos') jugadores = deJugadores((m) => m.pj!.creados?.rasgos ?? [], (x) => x.nombre, ya).map((o) => ({ ...o, x: { ...o.x, id: '' } }));
     if (tipo === 'recursos') jugadores = deJugadores((m) => m.pj!.creados?.recursos ?? [], (x) => x.es, ya);
+    if (tipo === 'monturas') jugadores = deJugadores((m) => m.pj!.creados?.monturas ?? [], (x) => x.nombre, ya);
     if (tipo === 'dotes') {
       // Las dotes del manual no cuentan: solo las que el jugador se ha inventado.
       const base = await cargar<Dote[]>('dotes').catch(() => [] as Dote[]);
@@ -171,6 +177,7 @@ export function BibliotecaCampana({ partida, miembros }: { partida: Partida; mie
     dotes: ['Dotes inventadas para esta campaña. Los jugadores las ven primero (con 📚) al añadir una dote.', 'Черты этой кампании. Игроки видят их первыми (с 📚).'],
     rasgos: ['Rasgos inventados para esta campaña. Los jugadores los pueden elegir al añadir un rasgo.', 'Особенности этой кампании. Игроки могут выбрать их при добавлении.'],
     recursos: ['Recursos con usos inventados para esta campaña. Los jugadores los ven al añadir un recurso.', 'Ресурсы этой кампании. Игроки видят их при добавлении ресурса.'],
+    monturas: ['Monturas de esta campaña. Los jugadores las ven primero (con 📚) al añadir una montura.', 'Скакуны этой кампании. Игроки видят их первыми (с 📚).'],
   };
   const arriba = (cat: string) => {
     const crear = () => {
@@ -187,7 +194,43 @@ export function BibliotecaCampana({ partida, miembros }: { partida: Partida; mie
     );
   };
 
+  // Todo lo de la biblioteca, para «Exportar todo» y «Exportar elementos».
+  const [elementos, setElementos] = useState<ElementoPaquete[]>([]);
+  useEffect(() => {
+    let vivo = true;
+    bibliotecaDe(partida.id).then((b) => visiblesBiblioteca(b.items)).catch(() => [] as Item[]).then((objs) => {
+      if (!vivo) return;
+      const extra = bib();
+      setElementos([
+        ...objs.map((it) => ({ tipo: 'objetos' as const, nombre: it.nombre, datos: it })),
+        ...criaturasDe(partida).map((m) => ({ tipo: 'criaturas' as const, nombre: m.es, datos: m })),
+        ...(['conjuros', 'dotes', 'rasgos', 'recursos', 'monturas'] as TipoBib[]).flatMap((t) => ((extra[t] ?? []) as Elemento[]).map((x) => ({ tipo: t, nombre: nombreDe(x), datos: x }))),
+      ]);
+    });
+    return () => { vivo = false; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [version, partida.id]);
+  const importar = async (paq: Paquete) => {
+    const pt = ref.current.partida;
+    let n = 0;
+    if (paq.objetos?.length) { await guardarEnBiblioteca(pt.id, paq.objetos.map((it) => ({ ...it, id: uid(), cantidad: 1, propio: true }))); n += paq.objetos.length; }
+    if (paq.criaturas?.length) { const nuevas = paq.criaturas.map((m) => ({ ...m, id: 'p-' + uid(), propia: true })); await cambiarCriaturas(pt, (l) => [...l.filter((x) => !nuevas.some((y) => mismoNombre(y.es, x.es))), ...nuevas]); n += nuevas.length; }
+    const tipos = (['conjuros', 'dotes', 'rasgos', 'recursos', 'monturas'] as TipoBib[]).filter((t) => paq[t]?.length);
+    if (tipos.length) await cambiarCombate(pt, (c) => {
+      const b = { ...(c.biblioteca ?? {}) } as Record<TipoBib, Elemento[] | undefined>;
+      for (const t of tipos) {
+        const nuevos = (paq[t] as Elemento[]).map((x) => limpiar(t, x));
+        n += nuevos.length;
+        b[t] = [...(b[t] ?? []).filter((x) => !nuevos.some((y) => mismoNombre(nombreDe(y), nombreDe(x)))), ...nuevos].sort((a, c2) => nombreDe(a).localeCompare(nombreDe(c2), 'es'));
+      }
+      return { ...c, biblioteca: b as BibliotecaExtra };
+    });
+    recargar();
+    return L(`Importados ${n} elementos a la biblioteca de la campaña (si ya había uno con el mismo nombre, se ha reemplazado).`, `Импортировано: ${n} (с тем же именем — заменено).`);
+  };
+
   return <>
+    <BarraBiblioteca elementos={elementos} onImportar={importar} textoImportar={L('Añadir a la biblioteca de la campaña', 'Добавить в библиотеку кампании')} />
     <Conocimientos apartados={APARTADOS} cargarEntradas={cargarEntradas} clave={`dicetavern.biblioteca.${partida.id}`} version={version} arriba={arriba}
       titulo={L('Biblioteca de la campaña: lo creado solo para esta partida', 'Библиотека кампании: созданное только для этой партии')} />
     {objeto && <ModalAnadirSuelo partida={partida.id} sinCantidad inicial={objeto === 'nuevo' ? undefined : objeto}
@@ -200,21 +243,26 @@ export function BibliotecaCampana({ partida, miembros }: { partida: Partida; mie
 }
 
 const textoElemento = (x: Elemento) => ('texto' in x ? x.texto : 'descripcion' in x ? x.descripcion : x.notas ?? '');
+const esMontura = (x: Elemento): x is Montura => 'caracteristicas' in x;
+export const velocidadMontura = (m: Montura) => [m.velocidad.andando ? `${m.velocidad.andando} ${L('pies', 'фт')}` : '', m.velocidad.volando ? L(`vuela ${m.velocidad.volando}`, `полёт ${m.velocidad.volando}`) : '', m.velocidad.nadando ? L(`nada ${m.velocidad.nadando}`, `плавание ${m.velocidad.nadando}`) : '', m.velocidad.trepando ? L(`trepa ${m.velocidad.trepando}`, `лазание ${m.velocidad.trepando}`) : ''].filter(Boolean).join(', ');
 function subElemento(tipo: TipoBib, x: Elemento): string {
+  if (esMontura(x)) return [x.tipo && td(x.tipo), x.ca && `🛡 ${x.ca}`, x.pg.max && `❤️ ${x.pg.max}`, velocidadMontura(x)].filter(Boolean).join(' · ');
   if (tipo === 'conjuros') { const c = x as ConjuroBib; return [textoNivel(c.nivel), c.base ? L(`basado en ${td(c.base)}`, `на основе «${td(c.base)}»`) : ''].filter(Boolean).join(' · '); }
   if (tipo === 'recursos') { const r = x as RecursoExtra; return `${r.max} ${L('usos', 'исп.')} · ${L(...RECUPERA[r.recupera ?? 'largo'])}`; }
   const t = textoElemento(x);
   return t.length > 70 ? t.slice(0, 70) + '…' : t;
 }
 /** Copia limpia (con id nuevo) para guardarla en la biblioteca. */
-function limpiar(tipo: TipoBib, x: Elemento): Elemento {
+export function limpiar(tipo: TipoBib, x: Elemento): Elemento {
+  if (tipo === 'monturas') { const m = normalizarMontura(structuredClone(x as Montura)); return { ...m, id: uid(), foto: '', equipo: [], carga: [], pg: { max: m.pg.max, actual: m.pg.max } }; }
   if (tipo === 'recursos') { const r = x as RecursoExtra; return { id: `propio-${uid()}`, es: r.es, ru: r.ru || r.es, max: r.max, recupera: r.recupera ?? 'largo', notas: r.notas }; }
   if (tipo === 'conjuros') { const c = x as ConjuroBib; return { id: uid(), nombre: c.nombre, nivel: c.nivel, descripcion: c.descripcion, ...(c.base ? { base: c.base } : {}) }; }
   const e = x as EntradaBib;
   return { id: uid(), nombre: e.nombre, texto: e.texto };
 }
 
-function VerElemento({ tipo, x }: { tipo: TipoBib; x: Elemento }) {
+export function VerElemento({ tipo, x }: { tipo: TipoBib; x: Elemento }) {
+  if (esMontura(x)) return <VerMontura m={x} />;
   if (tipo === 'recursos') {
     const r = x as RecursoExtra;
     return <><ListaDatos datos={{ [L('Usos', 'Использований')]: String(r.max), [L('Se recupera con', 'Восстанавливается')]: L(...RECUPERA[r.recupera ?? 'largo']) }} />{r.notas && <TextoLargo texto={r.notas} />}</>;
@@ -223,7 +271,11 @@ function VerElemento({ tipo, x }: { tipo: TipoBib; x: Elemento }) {
   return t ? <TextoLargo texto={t} /> : <p className="nota">{L('Sin descripción.', 'Нет описания.')}</p>;
 }
 
-function EditorElemento({ tipo, inicial, onGuardar, onClose }: { tipo: TipoBib; inicial: Elemento | null; onGuardar: (x: Elemento) => void; onClose: () => void }) {
+function EditorElemento(props: { tipo: TipoBib; inicial: Elemento | null; onGuardar: (x: Elemento) => void; onClose: () => void }) {
+  if (props.tipo === 'monturas') return <EditorMontura inicial={props.inicial as Montura | null} onGuardar={props.onGuardar} onClose={props.onClose} />;
+  return <EditorTexto {...props} />;
+}
+function EditorTexto({ tipo, inicial, onGuardar, onClose }: { tipo: TipoBib; inicial: Elemento | null; onGuardar: (x: Elemento) => void; onClose: () => void }) {
   const [x, setX] = useState<Elemento>(() => inicial ? structuredClone(inicial)
     : tipo === 'recursos' ? { id: `propio-${uid()}`, es: '', ru: '', max: 1, recupera: 'largo', notas: '' }
     : tipo === 'conjuros' ? { id: uid(), nombre: '', nivel: 1, descripcion: '' }
@@ -252,6 +304,50 @@ function EditorElemento({ tipo, inicial, onGuardar, onClose }: { tipo: TipoBib; 
         <Texto multilinea filas={8} valor={textoElemento(x)} placeholder={tipo === 'conjuros' ? L('Tiempo, alcance, componentes, duración y qué hace…', 'Время, дистанция, компоненты, длительность и эффект…') : ''}
           set={(v) => setX((y) => ('texto' in y ? { ...y, texto: v } : 'descripcion' in y ? { ...y, descripcion: v } : { ...y, notas: v }))} />
       </Etiqueta>
+    </Modal>
+  );
+}
+
+export function VerMontura({ m }: { m: Montura }) {
+  return <>
+    <ListaDatos datos={{ [L('Tipo', 'Тип')]: m.tipo ? td(m.tipo) : '', 'CA': m.ca, 'PG': m.pg.max ? String(m.pg.max) : '', [L('Velocidad', 'Скорость')]: velocidadMontura(m),
+      [L('Características', 'Характеристики')]: ATRIBUTOS.map((a) => `${a} ${m.caracteristicas[a]}`).join(' · ') }} />
+    {m.rasgos.filter((r) => r.nombre || r.texto).map((r, i) => <div key={i}><h4 className="con-sub">{td(r.nombre)}</h4><TextoLargo texto={r.texto} /></div>)}
+    {m.notas && <TextoLargo texto={m.notas} />}
+  </>;
+}
+
+function EditorMontura({ inicial, onGuardar, onClose }: { inicial: Montura | null; onGuardar: (m: Montura) => void; onClose: () => void }) {
+  const [m, setM] = useState<Montura>(() => (inicial ? normalizarMontura(structuredClone(inicial)) : { ...normalizarMontura({}), id: uid() }));
+  const vel = (k: keyof Montura['velocidad'], v: string) => setM((x) => ({ ...x, velocidad: { ...x.velocidad, [k]: k === 'andando' ? (parseInt(v, 10) || 0) : v } }));
+  const rasgo = (i: number, r: Partial<EntradaTexto> | null) => setM((x) => ({ ...x, rasgos: r ? x.rasgos.map((y, k) => (k === i ? { ...y, ...r } : y)) : x.rasgos.filter((_, k) => k !== i) }));
+  return (
+    <Modal titulo={inicial ? L('Editar montura', 'Изменить скакуна') : L('Crear montura', 'Создать скакуна')} onClose={onClose}
+      pie={<button className="btn primario" disabled={!m.nombre.trim()} onClick={() => onGuardar({ ...m, nombre: m.nombre.trim(), pg: { max: m.pg.max, actual: m.pg.max }, rasgos: m.rasgos.filter((r) => r.nombre.trim() || r.texto.trim()) })}>{L('Guardar en la biblioteca', 'Сохранить в библиотеку')}</button>}>
+      <div className="rejilla-campos">
+        <Etiqueta texto={L('Nombre', 'Название')}><input className="campo" autoFocus value={m.nombre} onChange={(e) => setM({ ...m, nombre: e.target.value })} /></Etiqueta>
+        <Etiqueta texto={L('Tipo (caballo, grifo…)', 'Тип (конь, грифон…)')}><input className="campo" value={m.tipo} onChange={(e) => setM({ ...m, tipo: e.target.value })} /></Etiqueta>
+        <Etiqueta texto="CA"><input className="campo" value={m.ca} onChange={(e) => setM({ ...m, ca: e.target.value })} /></Etiqueta>
+        <Etiqueta texto={L('PG máximos', 'Макс. хиты')}><Numero valor={m.pg.max} min={0} max={999} set={(n) => setM({ ...m, pg: { max: n, actual: n } })} /></Etiqueta>
+        <Etiqueta texto={L('Andando (pies)', 'Ходьба (фт)')}><input className="campo" inputMode="numeric" value={m.velocidad.andando || ''} onChange={(e) => vel('andando', e.target.value)} /></Etiqueta>
+        <Etiqueta texto={L('Volando', 'Полёт')}><input className="campo" value={m.velocidad.volando} onChange={(e) => vel('volando', e.target.value)} /></Etiqueta>
+        <Etiqueta texto={L('Nadando', 'Плавание')}><input className="campo" value={m.velocidad.nadando} onChange={(e) => vel('nadando', e.target.value)} /></Etiqueta>
+        <Etiqueta texto={L('Trepando', 'Лазание')}><input className="campo" value={m.velocidad.trepando} onChange={(e) => vel('trepando', e.target.value)} /></Etiqueta>
+      </div>
+      <h4 className="con-sub">{L('Características', 'Характеристики')}</h4>
+      <div className="rejilla-car-montura">
+        {ATRIBUTOS.map((a: Atributo) => <Etiqueta key={a} texto={a}><Numero valor={m.caracteristicas[a]} min={1} max={30} set={(n) => setM({ ...m, caracteristicas: { ...m.caracteristicas, [a]: n } })} /></Etiqueta>)}
+      </div>
+      <h4 className="con-sub">{L('Rasgos y habilidades', 'Черты и способности')}</h4>
+      {m.rasgos.map((r, i) => (
+        <div key={i} className="rasgo-montura-editor">
+          <div className="fila"><input className="campo" placeholder={L('Nombre', 'Название')} value={r.nombre} onChange={(e) => rasgo(i, { nombre: e.target.value })} />
+            <button type="button" className="quitar-enemigo" aria-label={L('Quitar', 'Убрать')} onClick={() => rasgo(i, null)}>✕</button></div>
+          <Texto multilinea filas={3} valor={r.texto} set={(v) => rasgo(i, { texto: v })} />
+        </div>
+      ))}
+      <button type="button" className="btn pequeno" onClick={() => setM({ ...m, rasgos: [...m.rasgos, { nombre: '', texto: '' }] })}>＋ {L('Rasgo', 'Черта')}</button>
+      <Etiqueta texto={L('Notas', 'Заметки')}><Texto multilinea filas={3} valor={m.notas} set={(v) => setM({ ...m, notas: v })} /></Etiqueta>
     </Modal>
   );
 }

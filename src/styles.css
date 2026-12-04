@@ -1258,3 +1258,12 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .partida-lado > .vista-partida { display: grid; grid-template-columns: repeat(6, 1fr); }
 .partida-lado > .vista-partida > button { grid-column: span 2; }
 .partida-lado > .vista-partida > button:nth-child(n + 4) { grid-column: span 3; }
+.barra-biblioteca { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.barra-biblioteca .btn { flex: 1 1 auto; }
+.multi-opcion.grupo { border-bottom: 1px dashed #c9ad7a; border-radius: 0; }
+.multi-opcion.sangria { padding-left: 26px; }
+.lista-importar { margin: 4px 0 0; padding-left: 18px; }
+.rejilla-car-montura { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 10px; }
+.rasgo-montura-editor { margin-bottom: 10px; }
+.rasgo-montura-editor .fila { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; }
+.rasgo-montura-editor .fila .campo { flex: 1; }
