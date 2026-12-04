@@ -1249,3 +1249,12 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .multi-opcion { display: flex; align-items: center; gap: 10px; padding: 9px 8px; border-radius: 8px; text-transform: none; letter-spacing: 0; font-size: 15px; color: var(--tinta); }
 .multi-opcion.activa { background: #efe2c2; font-weight: 600; }
 .multi-opcion input { width: 20px; height: 20px; accent-color: #7a4f12; }
+
+/* Biblioteca de la campaña (página del máster) */
+.bib-crear { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; margin-bottom: 10px; }
+.bib-crear .nota { margin: 0; }
+.bib-acciones { margin-top: 10px; gap: 8px; }
+/* Pestañas del máster en el móvil: 3 arriba y 2 abajo, del mismo ancho por fila */
+.partida-lado > .vista-partida { display: grid; grid-template-columns: repeat(6, 1fr); }
+.partida-lado > .vista-partida > button { grid-column: span 2; }
+.partida-lado > .vista-partida > button:nth-child(n + 4) { grid-column: span 3; }

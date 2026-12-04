@@ -24,12 +24,12 @@ export const TIPOS_DANO: [string, string][] = [['ácido', 'кислота'], ['c
 const VDS = [0, 0.125, 0.25, 0.5, ...Array.from({ length: 30 }, (_, i) => i + 1)];
 const PX: Record<string, number> = { 0: 10, 0.125: 25, 0.25: 50, 0.5: 100, 1: 200, 2: 450, 3: 700, 4: 1100, 5: 1800, 6: 2300, 7: 2900, 8: 3900, 9: 5000, 10: 5900, 11: 7200, 12: 8400, 13: 10000, 14: 11500, 15: 13000, 16: 15000, 17: 18000, 18: 20000, 19: 22000, 20: 25000, 21: 33000, 22: 41000, 23: 50000, 24: 62000, 25: 75000, 26: 90000, 27: 105000, 28: 120000, 29: 135000, 30: 155000 };
 const bcDeVd = (vd: number) => (vd < 5 ? 2 : 2 + Math.ceil((vd - 4) / 4));
-const vdTexto = (v: number) => (v === 0.125 ? '1/8' : v === 0.25 ? '1/4' : v === 0.5 ? '1/2' : String(v));
+export const vdTexto = (v: number) => (v === 0.125 ? '1/8' : v === 0.25 ? '1/4' : v === 0.5 ? '1/2' : String(v));
 const VELS: [string, string, string][] = [['walk', 'Andando', 'Шагом'], ['fly', 'Volando', 'Полёт'], ['swim', 'Nadando', 'Плавание'], ['climb', 'Trepando', 'Лазание'], ['burrow', 'Excavando', 'Копание']];
 const SENTIDOS: [string, string, string][] = [['darkvision', 'Visión en la oscuridad', 'Тёмное зрение'], ['blindsight', 'Vista ciega', 'Слепое зрение'], ['truesight', 'Visión verdadera', 'Истинное зрение'], ['tremorsense', 'Sentido de la vibración', 'Чувство вибрации']];
 const pies = (v: string | number | undefined) => parseInt(String(v ?? '0'), 10) || 0;
 
-const nueva = (): Monstruo => ({
+export const nueva = (): Monstruo => ({
   id: 'p-' + uid(), en: '', es: '', ru: '', tam: TAMANOS[2], tipo: ['humanoide', 'гуманоид'], ca: 12, pg: 11, dg: '2d8+2', vel: { walk: '30 ft.' },
   car: [10, 10, 10, 10, 10, 10], vd: 1, px: 200, bc: 2, sentidos: { passive_perception: 10 }, idiomas: '', res: [], inm: [], vul: [], inmEst: [],
   rasgos: [], acciones: [], adicionales: [], reacciones: [], legendarias: [], atq: [], salv: [null, null, null, null, null, null], hab: [], propia: true,
@@ -248,7 +248,7 @@ function EditorAtaques({ lista, set, bc, car }: { lista: Ataque[]; set: (l: Ataq
   );
 }
 
-function EditorCriatura({ inicial, monstruos, onGuardar, onCancelar }: { inicial: Monstruo; monstruos: Monstruo[]; onGuardar: (m: Monstruo) => void; onCancelar: () => void }) {
+export function EditorCriatura({ inicial, monstruos, onGuardar, onCancelar }: { inicial: Monstruo; monstruos: Monstruo[]; onGuardar: (m: Monstruo) => void; onCancelar: () => void }) {
   const [m, setM] = useState<Monstruo>(() => completar(structuredClone(inicial)));
   const [base, setBase] = useState('');
   const c = <K extends keyof Monstruo>(k: K, v: Monstruo[K]) => setM((x) => ({ ...x, [k]: v }));

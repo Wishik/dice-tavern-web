@@ -94,20 +94,24 @@ function ModalDar({ it, miembros, onClose, onDar }: { it: Item; miembros: Miembr
 }
 
 /** Elegir un objeto (biblioteca de la campaña, base del manual o uno nuevo) y ajustarlo antes de dejarlo en el suelo. */
-function ModalAnadirSuelo({ partida, onClose, onAnadir }: { partida: string; onClose: () => void; onAnadir: (it: Item) => void }) {
+export function ModalAnadirSuelo({ partida, onClose, onAnadir, titulo = L('Añadir al suelo', 'Положить на пол'), boton = L('Dejar en el suelo', 'Положить на пол'), inicial, sinCantidad }: {
+  partida: string; onClose: () => void; onAnadir: (it: Item) => void;
+  /** Para usarlo también en la biblioteca de la campaña (crear o editar un objeto). */
+  titulo?: string; boton?: string; inicial?: Item; sinCantidad?: boolean;
+}) {
   const [base, setBase] = useState<ObjetoBase[] | null>(null);
   const [bib, setBib] = useState<Item[]>([]);
-  const [b, setB] = useState<Item | null>(null);
+  const [b, setB] = useState<Item | null>(() => (inicial ? structuredClone(inicial) : null));
   useEffect(() => { cargarObjetos().then(setBase); bibliotecaDe(partida).then((x) => setBib(visiblesBiblioteca(x.items))).catch(() => {}); }, [partida]);
   const deBiblioteca: ObjetoBase[] = bib.map((it) => ({ nombre: it.nombre, descripcion: it.descripcion, precio: it.precio, tipo: it.tipo, categoria: L('📚 Biblioteca de la partida', '📚 Библиотека партии'), detalles: it.detalles, maxPorEspacio: it.maxPorEspacio, item: it }));
   const editar = (f: (y: Item) => void) => setB((x) => { if (!x) return x; const y = structuredClone(x); f(y); return y; });
 
   if (b) return (
-    <Modal titulo={L('Añadir al suelo', 'Положить на пол')} onClose={onClose}
-      pie={<button className="btn primario" disabled={!b.nombre.trim()} onClick={() => onAnadir({ ...b, nombre: b.nombre.trim() })}>{L('Dejar en el suelo', 'Положить на пол')}</button>}>
+    <Modal titulo={titulo} onClose={onClose}
+      pie={<button className="btn primario" disabled={!b.nombre.trim()} onClick={() => onAnadir({ ...b, nombre: b.nombre.trim() })}>{boton}</button>}>
       <div className="rejilla-campos">
         <Etiqueta texto="Nombre"><input className="campo" value={b.nombre} onChange={(e) => setB({ ...b, nombre: e.target.value })} /></Etiqueta>
-        <Etiqueta texto="Cantidad"><Numero valor={b.cantidad} min={1} max={9999} set={(n) => setB({ ...b, cantidad: n })} /></Etiqueta>
+        {!sinCantidad && <Etiqueta texto="Cantidad"><Numero valor={b.cantidad} min={1} max={9999} set={(n) => setB({ ...b, cantidad: n })} /></Etiqueta>}
         <Etiqueta texto="Precio (si lo sabes)"><input className="campo" value={b.precio} placeholder="p. ej. 25po" onChange={(e) => setB({ ...b, precio: e.target.value })} /></Etiqueta>
         <Etiqueta texto={L('Cantidad máxima (por pila)', 'Максимум в стопке')}><Numero valor={maxPila(b)} min={1} max={999} set={(n) => setB({ ...b, maxPorEspacio: n })} /></Etiqueta>
         <SelectorTipo it={b} set={setB} />
@@ -120,7 +124,7 @@ function ModalAnadirSuelo({ partida, onClose, onAnadir }: { partida: string; onC
   );
 
   return (
-    <Modal titulo={L('Añadir al suelo', 'Положить на пол')} onClose={onClose}>
+    <Modal titulo={titulo} onClose={onClose}>
       {!base ? <p>{L('Cargando base de objetos…', 'Загружаю базу предметов…')}</p> : (
         <Buscador<ObjetoBase>
           items={[...deBiblioteca, ...base]} texto={(o) => o.nombre} placeholder="Escribe el nombre del objeto…"

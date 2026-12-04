@@ -11,10 +11,11 @@ import { FichaConjuro } from './TabMagia';
 import { BloqueMonstruo, type Monstruo } from './Combate';
 
 /** Una entrada de la enciclopedia: nombre, una línea debajo y su ficha al abrirla. */
-interface Entrada { id: string; nombre: string; sub?: string; buscar?: string; /** Filtros fijos: {«Nivel»: ['Nivel 3'], «Clase»: ['Mago', 'Brujo']…}. */ filtros?: Record<string, string[]>; ver: () => ReactNode }
+export interface Entrada { id: string; nombre: string; sub?: string; buscar?: string; /** Filtros fijos: {«Nivel»: ['Nivel 3'], «Clase»: ['Mago', 'Brujo']…}. */ filtros?: Record<string, string[]>; ver: () => ReactNode }
 interface Montura { nombre: string; tamano: string; ca: number; pg: number; dadosPG: string; velocidad: Record<string, number | string>; caracteristicas: Record<string, number>; rasgos: RasgoDef[]; precio: string }
 
-const CATEGORIAS: { id: string; es: string; ru: string; icono: string }[] = [
+export type Apartado = { id: string; es: string; ru: string; icono: string };
+const CATEGORIAS: Apartado[] = [
   { id: 'razas', es: 'Razas', ru: 'Расы', icono: '🧝' },
   { id: 'rasgosRaza', es: 'Rasgos de raza (a elegir)', ru: 'Расовые черты (на выбор)', icono: '🧬' },
   { id: 'clases', es: 'Clases', ru: 'Классы', icono: '⚔️' },
@@ -198,21 +199,27 @@ async function entradas(cat: string): Promise<Entrada[]> {
 }
 
 /** «Conocimientos»: enciclopedia de todo lo que hay (razas, clases, dotes, conjuros, objetos…). Se elige un apartado, se busca y cada entrada se abre al tocarla. */
-export function Conocimientos() {
-  const [cat, setCat] = useState(() => { try { return localStorage.getItem('dicetavern.conocimientos') || ''; } catch { return ''; } });
+export function Conocimientos({ apartados = CATEGORIAS, cargarEntradas = entradas, clave = 'dicetavern.conocimientos', version = 0, arriba, titulo }: {
+  apartados?: Apartado[]; cargarEntradas?: (cat: string) => Promise<Entrada[]>; clave?: string;
+  /** Al cambiar, se vuelve a cargar la lista (sin cerrar lo abierto). */ version?: number;
+  /** Botones encima de la lista (p. ej. «Crear»). */ arriba?: (cat: string) => ReactNode; titulo?: string;
+} = {}) {
+  const [cat, setCat] = useState(() => { try { const v = localStorage.getItem(clave) || ''; return apartados.some((x) => x.id === v) ? v : ''; } catch { return ''; } });
   const [lista, setLista] = useState<Entrada[] | null>(null);
   const [error, setError] = useState('');
   const [q, setQ] = useState('');
   const [filtro, setFiltro] = useState<Record<string, string>>({});
   const [abiertas, setAbiertas] = useState<string[]>([]);
   useEffect(() => {
-    try { localStorage.setItem('dicetavern.conocimientos', cat); } catch { /* sin almacenamiento */ }
+    try { localStorage.setItem(clave, cat); } catch { /* sin almacenamiento */ }
     setLista(null); setAbiertas([]); setQ(''); setFiltro({}); setError('');
+  }, [cat, clave]);
+  useEffect(() => {
     if (!cat) return;
     let vivo = true;
-    entradas(cat).then((l) => vivo && setLista(l)).catch((e) => vivo && setError((e as Error).message));
+    cargarEntradas(cat).then((l) => vivo && setLista(l)).catch((e) => vivo && setError((e as Error).message));
     return () => { vivo = false; };
-  }, [cat]);
+  }, [cat, version, cargarEntradas]);
   const filtradas = useMemo(() => {
     const t = normalizarTexto(q.trim());
     const activos = Object.entries(filtro).filter(([, v]) => v);
@@ -226,17 +233,18 @@ export function Conocimientos() {
     return [...m.entries()].map(([k, l]) => [k, k === L('Clase', 'Класс') || k === L('Escuela', 'Школа') ? [...l].sort((a, b) => a.localeCompare(b, 'es')) : l] as const);
   }, [lista]);
   const alternar = (id: string) => setAbiertas((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
-  const c = CATEGORIAS.find((x) => x.id === cat);
+  const c = apartados.find((x) => x.id === cat);
   return (
     <div className="conocimientos tarjeta">
       <Flotantes />
-      {!cat && <h3 className="con-cabecera">{L('¿Qué quieres consultar?', 'Что хочешь посмотреть?')}</h3>}
+      {!cat && <h3 className="con-cabecera">{titulo ?? L('¿Qué quieres consultar?', 'Что хочешь посмотреть?')}</h3>}
       {cat && c && <div className="con-cabecera fila">
         <button type="button" className="btn con-atras" onClick={() => setCat('')}>‹ {L('Apartados', 'Разделы')}</button>
         <h3>{c.icono} {L(c.es, c.ru)}</h3>
       </div>}
-      {!cat && <div className="con-portada">{CATEGORIAS.map((x) => <button key={x.id} type="button" className="btn" onClick={() => setCat(x.id)}><span>{x.icono}</span> {L(x.es, x.ru)}</button>)}</div>}
+      {!cat && <div className="con-portada">{apartados.map((x) => <button key={x.id} type="button" className="btn" onClick={() => setCat(x.id)}><span>{x.icono}</span> {L(x.es, x.ru)}</button>)}</div>}
       {cat && <>
+        {arriba?.(cat)}
         <input className="campo con-buscar" type="search" value={q} placeholder={L(`Buscar en ${c ? c.es.toLowerCase() : ''}…`, `Поиск: ${c ? c.ru.toLowerCase() : ''}…`)} onChange={(e) => setQ(e.target.value)} />
         {grupos.map(([k, l]) => l.length > 1 && <div key={k} className="con-filtros">
           {grupos.length > 1 && <span className="etq-filtro">{k}:</span>}

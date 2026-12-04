@@ -10,6 +10,7 @@ import { ChipsEstados } from '../estados';
 import { PanelCombate } from './Combate';
 import { PanelSuelo } from './SueloMaster';
 import { Conocimientos } from './Conocimientos';
+import { BibliotecaCampana } from './BibliotecaCampana';
 import { bibliotecaDe, clave, firmaObjeto, guardarEnBiblioteca, marcarRevisado, renombrarEnBiblioteca, revisados, visiblesBiblioteca } from '../bibliotecaObjetos';
 import { CATEGORIAS_ITEM, type Item } from '../types';
 import { textoBonos } from './TabInventario';
@@ -36,8 +37,8 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
   const [sel, setSel] = useState<string | null>(null);
   // La pestaña elegida (Jugadores / Combate) se recuerda al recargar la página.
   const claveVista = `dicetavern.vista.${id}`;
-  type Vista = 'jugadores' | 'combate' | 'suelo' | 'conocimientos';
-  const [vista, setVistaE] = useState<Vista>(() => { try { const v = localStorage.getItem(claveVista); return v === 'combate' || v === 'suelo' || v === 'conocimientos' ? v : 'jugadores'; } catch { return 'jugadores'; } });
+  type Vista = 'jugadores' | 'combate' | 'suelo' | 'conocimientos' | 'biblioteca';
+  const [vista, setVistaE] = useState<Vista>(() => { try { const v = localStorage.getItem(claveVista); return v === 'combate' || v === 'suelo' || v === 'conocimientos' || v === 'biblioteca' ? v : 'jugadores'; } catch { return 'jugadores'; } });
   const setVista = (v: Vista) => { setVistaE(v); try { localStorage.setItem(claveVista, v); } catch { /* sin almacenamiento */ } };
   const recargar = () => cargarPartida(id).then((x) => { setD(x); setError(''); }).catch((e) => setError(e.message));
   useEffect(() => { recargar(); backend.listar().then(setMios).catch(() => {}); }, [id]);
@@ -79,10 +80,11 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
   const zonaCombate = soyMaster && <PanelCombate partida={partida} miembros={miembros} onRecargar={recargar} onAbrirPj={ancho ? setSel : onAbrirFicha} />;
   const zonaSuelo = soyMaster && <PanelSuelo partida={partida} miembros={miembros} />;
   const zonaConocimientos = soyMaster && <Conocimientos />;
+  const zonaBiblioteca = soyMaster && <BibliotecaCampana partida={partida} />;
   const verCombateMovil = soyMaster && !ancho && vista !== 'jugadores';
   // En el ordenador la izquierda siempre son los jugadores: a la derecha se elige Combate o Suelo.
-  const vistaDerecha = vista === 'suelo' || vista === 'conocimientos' ? vista : 'combate';
-  const zonaDe = (v: string) => (v === 'suelo' ? zonaSuelo : v === 'conocimientos' ? zonaConocimientos : zonaCombate);
+  const vistaDerecha = vista === 'suelo' || vista === 'conocimientos' || vista === 'biblioteca' ? vista : 'combate';
+  const zonaDe = (v: string) => (v === 'suelo' ? zonaSuelo : v === 'conocimientos' ? zonaConocimientos : v === 'biblioteca' ? zonaBiblioteca : zonaCombate);
 
   return (
     <div className={`pantalla-lista ${ancho ? 'partida-escritorio' : ''}`}>
@@ -99,6 +101,7 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
             <button className={vista === 'combate' ? 'activo' : ''} onClick={() => setVista('combate')}>⚔️ {L('Combate', 'Бой')}</button>
             <button className={vista === 'suelo' ? 'activo' : ''} onClick={() => setVista('suelo')}>🪨 {L('Suelo', 'Пол')}</button>
             <button className={vista === 'conocimientos' ? 'activo' : ''} onClick={() => setVista('conocimientos')}>📚 {L('Conocimientos', 'Знания')}</button>
+            <button className={vista === 'biblioteca' ? 'activo' : ''} onClick={() => setVista('biblioteca')}>🏛️ {L('Biblioteca', 'Библиотека')}</button>
           </div>
         )}
         {verCombateMovil ? zonaDe(vista) : <>
@@ -195,6 +198,7 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
                 <button className={vistaDerecha === 'combate' ? 'activo' : ''} onClick={() => setVista('combate')}>⚔️ {L('Combate', 'Бой')}</button>
                 <button className={vistaDerecha === 'suelo' ? 'activo' : ''} onClick={() => setVista('suelo')}>🪨 {L('Suelo', 'Пол')}</button>
                 <button className={vistaDerecha === 'conocimientos' ? 'activo' : ''} onClick={() => setVista('conocimientos')}>📚 {L('Conocimientos', 'Знания')}</button>
+                <button className={vistaDerecha === 'biblioteca' ? 'activo' : ''} onClick={() => setVista('biblioteca')}>🏛️ {L('Biblioteca', 'Библиотека')}</button>
               </div>
               {zonaDe(vistaDerecha)}
             </div>

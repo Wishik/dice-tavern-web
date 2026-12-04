@@ -72,6 +72,15 @@ const enCombate = (ini: number | null) => ini !== null && ini !== 0;
 
 /** Tiradas del máster en el combate de esta partida (las de los enemigos), lo más reciente primero. */
 export const tiradasDelCombate = (partida: Partida) => (cacheCombate.get(partida.id) ?? partida.combate)?.tiradas ?? [];
+/** Criaturas creadas para la partida (biblioteca de la campaña). */
+export const criaturasDe = (partida: Partida): Monstruo[] => (cacheCombate.get(partida.id) ?? partida.combate)?.criaturas ?? [];
+/** Cambia las criaturas de la partida desde fuera del panel de combate (biblioteca de la campaña) y lo guarda. */
+export async function cambiarCriaturas(partida: Partida, f: (l: Monstruo[]) => Monstruo[]) {
+  const base: CombateT = cacheCombate.get(partida.id) ?? partida.combate ?? { ronda: 1, turno: null, enemigos: [] };
+  const nuevo = { ...base, criaturas: f(base.criaturas ?? []) };
+  cacheCombate.set(partida.id, nuevo);
+  await guardarCombate(partida.id, nuevo);
+}
 
 const PRINCIPAL = 'principal';
 /** Colores de bando (sin nombres: cada uno decide qué significa). */
