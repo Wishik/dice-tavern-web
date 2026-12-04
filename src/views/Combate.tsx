@@ -75,12 +75,15 @@ export const tiradasDelCombate = (partida: Partida) => (cacheCombate.get(partida
 /** Criaturas creadas para la partida (biblioteca de la campaña). */
 export const criaturasDe = (partida: Partida): Monstruo[] => (cacheCombate.get(partida.id) ?? partida.combate)?.criaturas ?? [];
 /** Cambia las criaturas de la partida desde fuera del panel de combate (biblioteca de la campaña) y lo guarda. */
-export async function cambiarCriaturas(partida: Partida, f: (l: Monstruo[]) => Monstruo[]) {
+export const cambiarCriaturas = (partida: Partida, f: (l: Monstruo[]) => Monstruo[]) => cambiarCombate(partida, (c) => ({ ...c, criaturas: f(c.criaturas ?? []) }));
+/** Cambia lo guardado en la partida desde fuera del panel de combate y lo guarda (el panel lo recoge al volver). */
+export async function cambiarCombate(partida: Partida, f: (c: CombateT) => CombateT) {
   const base: CombateT = cacheCombate.get(partida.id) ?? partida.combate ?? { ronda: 1, turno: null, enemigos: [] };
-  const nuevo = { ...base, criaturas: f(base.criaturas ?? []) };
+  const nuevo = f(base);
   cacheCombate.set(partida.id, nuevo);
   await guardarCombate(partida.id, nuevo);
 }
+export const combateDePartida = (partida: Partida): CombateT | null => cacheCombate.get(partida.id) ?? partida.combate ?? null;
 
 const PRINCIPAL = 'principal';
 /** Colores de bando (sin nombres: cada uno decide qué significa). */

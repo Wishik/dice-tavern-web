@@ -80,7 +80,7 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
   const zonaCombate = soyMaster && <PanelCombate partida={partida} miembros={miembros} onRecargar={recargar} onAbrirPj={ancho ? setSel : onAbrirFicha} />;
   const zonaSuelo = soyMaster && <PanelSuelo partida={partida} miembros={miembros} />;
   const zonaConocimientos = soyMaster && <Conocimientos />;
-  const zonaBiblioteca = soyMaster && <BibliotecaCampana partida={partida} />;
+  const zonaBiblioteca = soyMaster && <BibliotecaCampana partida={partida} miembros={miembros} />;
   const verCombateMovil = soyMaster && !ancho && vista !== 'jugadores';
   // En el ordenador la izquierda siempre son los jugadores: a la derecha se elige Combate o Suelo.
   const vistaDerecha = vista === 'suelo' || vista === 'conocimientos' || vista === 'biblioteca' ? vista : 'combate';

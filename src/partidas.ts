@@ -6,6 +6,7 @@ import { objetosPropios } from './bibliotecaObjetos';
 import { normalizar } from './personaje';
 import { calcularCA, iniciativa, meterEnMochila } from './rules';
 import type { Monstruo } from './views/Combate';
+import { creadosDe, type BibliotecaExtra, type Creados } from './bibliotecaCampana';
 
 export interface Partida { id: string; nombre: string; codigo: string; master: string; creada: string; combate?: Combate | null }
 
@@ -16,13 +17,13 @@ export interface TiradaMaster { id: string; combate?: string; quien: string; eti
 /** Un combate. Los jugadores van al primero salvo que estén en `pjs` de otro. */
 export interface CombateUno { id: string; nombre?: string; ronda: number; turno: string | null; enemigos: Enemigo[]; pjs?: string[]; /** El historial de tiradas empieza aquí (se pone al terminar el combate). */ desde?: string; /** Color de bando de cada jugador (por id de personaje). */ colores?: Record<string, string> }
 /** Lo guardado en la partida: el primer combate en la raíz (como antes) y los demás en `otros`. */
-export interface Combate { ronda: number; turno: string | null; enemigos: Enemigo[]; nombre?: string; desde?: string; pjs?: string[]; colores?: Record<string, string>; tiradas?: TiradaMaster[]; otros?: CombateUno[]; /** Criaturas creadas por el máster para esta partida. */ criaturas?: Monstruo[]; /** Más personajes del máster (además del de su fila de miembros). */ pjsMaster?: string[] }
+export interface Combate { ronda: number; turno: string | null; enemigos: Enemigo[]; nombre?: string; desde?: string; pjs?: string[]; colores?: Record<string, string>; tiradas?: TiradaMaster[]; otros?: CombateUno[]; /** Criaturas creadas por el máster para esta partida. */ criaturas?: Monstruo[]; /** Más personajes del máster (además del de su fila de miembros). */ pjsMaster?: string[]; /** Conjuros, dotes, rasgos y recursos de la campaña. */ biblioteca?: BibliotecaExtra }
 export interface Miembro {
   usuario: string;
   alias: string;
   personaje: string | null;
   /** Resumen del personaje elegido (null si aún no ha elegido o no se puede ver). */
-  pj: (Pick<Personaje, 'nombre' | 'raza' | 'clase' | 'nivel' | 'foto' | 'pg' | 'pm' | 'estados' | 'estadosDetalle' | 'agotamiento' | 'iniciativaActual'> & { ca: number; bonoIni: number; /** Objetos creados por el jugador (para la biblioteca de la campaña). */ propios: Item[] }) | null;
+  pj: (Pick<Personaje, 'nombre' | 'raza' | 'clase' | 'nivel' | 'foto' | 'pg' | 'pm' | 'estados' | 'estadosDetalle' | 'agotamiento' | 'iniciativaActual'> & { ca: number; bonoIni: number; /** Objetos creados por el jugador (para la biblioteca de la campaña). */ propios: Item[]; /** Conjuros, dotes, rasgos y recursos creados por el jugador. */ creados: Creados }) | null;
 }
 
 // Sin 0/O ni 1/I/L para que el código se pueda dictar sin errores.
@@ -103,7 +104,7 @@ export async function cargarPartida(id: string): Promise<{ partida: Partida; mie
   const res = new Map(((pj.data ?? []) as { id: string; datos: Personaje }[]).map((x) => {
     const p = normalizar(x.datos);
     let ca = 10; try { ca = calcularCA(p).total; } catch { /* datos antiguos */ }
-    return [x.id, { nombre: p.nombre, raza: p.raza, clase: textoClasesBreve(p), nivel: p.nivel, foto: p.foto, pg: p.pg, pm: p.pm, ca, estados: p.estados ?? [], estadosDetalle: p.estadosDetalle ?? {}, agotamiento: p.agotamiento ?? 0, iniciativaActual: p.iniciativaActual ?? null, bonoIni: iniciativa(p), propios: objetosPropios(p) }];
+    return [x.id, { nombre: p.nombre, raza: p.raza, clase: textoClasesBreve(p), nivel: p.nivel, foto: p.foto, pg: p.pg, pm: p.pm, ca, estados: p.estados ?? [], estadosDetalle: p.estadosDetalle ?? {}, agotamiento: p.agotamiento ?? 0, iniciativaActual: p.iniciativaActual ?? null, bonoIni: iniciativa(p), propios: objetosPropios(p), creados: creadosDe(p) }];
   }));
   return {
     partida: p.data as Partida,

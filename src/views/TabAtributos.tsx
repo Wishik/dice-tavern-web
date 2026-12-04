@@ -14,6 +14,7 @@ import { buscarClase } from '../avisos';
 import { alTirarIniciativa, descansoCorto, descansoLargo, dgRecuperados, extraDadoGolpe, recursosPersonaje, recuperaExtra, resumenCorto } from '../recursos';
 import { L, T, RU_CLASES, RU_NOMBRE_ATRIBUTO, idioma } from '../i18n';
 import { MAX_DESCANSOS_CORTOS, catalogoRecursos, recordatoriosCorto } from '../descansoCorto';
+import { useBibliotecaCampana } from '../bibliotecaCampana';
 import { useDatos, type Conjuro } from '../data';
 import { ModalDesglose } from './Desglose';
 
@@ -256,6 +257,8 @@ function ModalRecurso({ onClose, editar }: { onClose: () => void; editar?: Recur
   const cat = catalogoRecursos(p, razas, recursosPersonaje(p, buscarClase(clases, p.clase)).filter((r) => !r.extra).map((r) => r.id));
   const [form, setForm] = useState<RecursoExtra | null>(editar ? { ...editar, recupera: recuperaExtra(editar), corto: undefined } : null);
   const nuevo = (): RecursoExtra => ({ id: `propio-${Date.now()}`, es: '', ru: '', max: 1, recupera: 'largo', notas: '' });
+  // Recursos de la biblioteca de la campaña (los que no tengas ya).
+  const deCampana = (useBibliotecaCampana(p.id).recursos ?? []).filter((r) => !(p.recursosExtra ?? []).some((e) => e.es.trim().toLowerCase() === r.es.trim().toLowerCase()));
   const guardar = () => {
     if (!form) return;
     const r: RecursoExtra = { ...form, es: form.es.trim(), ru: (form.ru || form.es).trim(), max: Math.max(1, form.max), notas: form.notas?.trim() || undefined };
@@ -299,6 +302,9 @@ function ModalRecurso({ onClose, editar }: { onClose: () => void; editar?: Recur
     <Modal titulo={L('Añadir recurso', 'Добавить ресурс')} onClose={onClose}>
       <BotonAnadir onClick={() => setForm(nuevo())}>{L('Recurso propio', 'Свой ресурс')}</BotonAnadir>
       {tuyos.length > 0 && <><h4>{L('De tu clase, raza y dotes', 'От твоего класса, расы и черт')}</h4><ul className="lista-recursos">{tuyos.map(fila)}</ul></>}
+      {deCampana.length > 0 && <><h4>📚 {L('De la biblioteca de la campaña', 'Из библиотеки кампании')}</h4><ul className="lista-recursos">{deCampana.map((r) => (
+        <li key={r.id}><button type="button" className="btn fila-recurso" onClick={() => setForm({ ...r, id: `propio-${Date.now()}`, notas: r.notas ?? '' })}><span>{r.es}</span><small>{r.max}</small></button></li>
+      ))}</ul></>}
     </Modal>
   );
 }

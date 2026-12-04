@@ -14,6 +14,7 @@ import { esDoteDeEstilo, type Eleccion } from '../elecciones';
 import { ModalElegirMejora, ModalMejoraNivel, mejorasPendientes } from './MejoraNivel';
 import { claveClase, claveRaza, inactivo, numOcultos } from '../ocultos';
 import type { Personaje } from '../types';
+import { useBibliotecaCampana, type EntradaBib } from '../bibliotecaCampana';
 
 export function TabRasgos() {
   const { p, upd, razas, clases, dotes, trasfondos, avisos, bloqueado, ajeno } = useFicha();
@@ -27,6 +28,11 @@ export function TabRasgos() {
     return { clave: `${e.id}:${v}`, nombre: op ? L(op.es, op.ru) : v, de: `${L(e.es, e.ru).replace(/\s*\(\d+\)$/, '')} · ${e.origen}`, texto: [op?.nota_es && L(op.nota_es, op.nota_ru ?? op.nota_es), op?.desc].filter(Boolean).join('\n\n') };
   });
   const [modal, setModal] = useState<null | 'rasgoRaza' | 'dote' | 'rasgo'>(null);
+  // Dotes y rasgos de la biblioteca de la campaña: salen primero (con 📚).
+  const bibCampana = useBibliotecaCampana(p.id);
+  const ETQ_BIB = L('📚 Biblioteca de la campaña', '📚 Библиотека кампании');
+  const dotesCampana: Dote[] = (bibCampana.dotes ?? []).map((d) => ({ nombre: d.nombre, categoria: ETQ_BIB, descripcion: d.texto }));
+  const rasgoEnBlanco = () => { upd((x) => { x.rasgos.push({ nombre: L('Nuevo rasgo', 'Новая особенность'), texto: '' }); }); setEditar({ lista: 'rasgos', i: p.rasgos.length, e: { nombre: L('Nuevo rasgo', 'Новая особенность'), texto: '' } }); setEditando(true); };
   const [editando, setEditando] = useState(false);
   const [ver, setVer] = useState<{ titulo: string; texto: string; quitar?: () => void; ocultar?: () => void } | null>(null);
   const [verOcultos, setVerOcultos] = useState(false);
@@ -181,7 +187,7 @@ export function TabRasgos() {
           {p.rasgos.map((d, i) => <li key={i}><button onClick={() => setEditar({ lista: 'rasgos', i, e: d })}><strong>{td(d.nombre)}</strong></button></li>)}
         </ul>
         {p.rasgos.length === 0 && <p className="vacio">{L('Sin rasgos.', 'Нет особенностей.')}</p>}
-        {editable && <BotonAnadir onClick={() => { upd((x) => { x.rasgos.push({ nombre: L('Nuevo rasgo', 'Новая особенность'), texto: '' }); }); setEditar({ lista: 'rasgos', i: p.rasgos.length, e: { nombre: L('Nuevo rasgo', 'Новая особенность'), texto: '' } }); setEditando(true); }}>Añadir rasgo</BotonAnadir>}
+        {editable && <BotonAnadir onClick={() => (bibCampana.rasgos?.length ? setModal('rasgo') : rasgoEnBlanco())}>Añadir rasgo</BotonAnadir>}
         {!editable && !ajeno && <p className="nota pequena">🔒 {L('Para añadir o quitar dotes y rasgos, desbloquea la hoja con el candado de la lista de personajes (modo editar).', 'Чтобы добавлять или убирать черты и особенности, разблокируй лист замком в списке персонажей.')}</p>}
       </Seccion>
 
@@ -206,7 +212,7 @@ export function TabRasgos() {
       {modal === 'dote' && (
         <Modal titulo="Añadir dote" onClose={() => setModal(null)}>
           <Buscador<Dote>
-            items={dotes ?? []} texto={(d) => d.nombre} placeholder="Busca una dote…"
+            items={[...dotesCampana, ...(dotes ?? [])]} texto={(d) => d.nombre} placeholder="Busca una dote…"
             filtro={(d) => !p.dotes.some((x) => x.nombre === d.nombre) || d.nombre === 'Mejora de Característica'}
             render={(d) => <span className="res-conjuro"><strong>{td(d.nombre)}{tras?.dotes.includes(d.nombre) ? ' ★' : ''}</strong><small>{L('Dote', 'Черта')} {td(d.categoria)} · {td(d.descripcion).slice(0, 80)}…</small></span>}
             onElegir={(d) => {
@@ -217,6 +223,21 @@ export function TabRasgos() {
             }}
           />
           {tras && <p className="nota">{L('★ = dote de origen de tu trasfondo.', '★ = черта происхождения твоей предыстории.')}</p>}
+        </Modal>
+      )}
+      {modal === 'rasgo' && (
+        <Modal titulo={L('Añadir rasgo', 'Добавить особенность')} onClose={() => setModal(null)}>
+          <Buscador<EntradaBib>
+            items={bibCampana.rasgos ?? []} texto={(r) => r.nombre} placeholder={L('Busca un rasgo de la campaña o escribe uno nuevo…', 'Найди особенность кампании или напиши новую…')}
+            filtro={(r) => !p.rasgos.some((x) => x.nombre === r.nombre)}
+            render={(r) => <span className="res-conjuro"><strong>📚 {r.nombre}</strong><small>{r.texto.slice(0, 90)}{r.texto.length > 90 ? '…' : ''}</small></span>}
+            onElegir={(r) => {
+              if (typeof r === 'string') { const e = { nombre: r, texto: '' }; upd((x) => { x.rasgos.push(e); }); setEditar({ lista: 'rasgos', i: p.rasgos.length, e }); setEditando(true); }
+              else upd((x) => { x.rasgos.push({ nombre: r.nombre, texto: r.texto, origen: ETQ_BIB }); });
+              setModal(null);
+            }}
+          />
+          <button className="btn crear-propio" onClick={() => { setModal(null); rasgoEnBlanco(); }}>✏️ {L('Rasgo en blanco', 'Пустая особенность')}</button>
         </Modal>
       )}
       {mejoraDote !== null && <ModalElegirMejora i={mejoraDote} onClose={() => setMejoraDote(null)} />}

@@ -7,6 +7,7 @@ import { BotonAnadir, Buscador, Check, Etiqueta, Modal, PuntoRojo, Seccion, Text
 import { Contador, useDados } from '../dice';
 import { ATRIBUTOS, NOMBRE_ATRIBUTO, type Atributo, type Personaje } from '../types';
 import { useDatos, type Conjuro } from '../data';
+import { useBibliotecaCampana } from '../bibliotecaCampana';
 import type { ConjuroFijo, ConjuroPersonaje, Item, RecargaCargas } from '../types';
 import { CARACTERISTICA_CONJUROS, gastarUnUso, textoBonos, bonosManoEn, claseTemporal, temporalesEn, conDados, conSigno, textoMod, dadosConjuro, mejoraCalculada, mejoraNivelSuperior, multiplicadorTruco } from '../rules';
 import { L, T, RU_CLASES, RU_NOMBRE_ATRIBUTO } from '../i18n';
@@ -29,7 +30,13 @@ export function TabMagia() {
   const [fijoPend, setFijoPend] = useState<ConjuroPersonaje | null>(null);
   const [fijoEditar, setFijoEditar] = useState<number | null>(null);
   const [elegirCopia, setElegirCopia] = useState<{ ocultar: boolean; idx: number[]; nombre: string } | null>(null);
-  const todos = useDatos<Conjuro[]>('spells');
+  const todosBase = useDatos<Conjuro[]>('spells');
+  // Conjuros de la biblioteca de la campaña: salen primero (con 📚) y se añaden como conjuro propio con su texto.
+  const bibCampana = useBibliotecaCampana(p.id);
+  const ETQ_BIB = L('📚 Biblioteca de la campaña', '📚 Библиотека кампании');
+  const deCampana: Conjuro[] = (bibCampana.conjuros ?? []).map((c) => ({ nombre: c.nombre, nivel: c.nivel, escuela: ETQ_BIB, clases: [], tiempo: '', alcance: '', componentes: '', duracion: '', descripcion: c.descripcion }));
+  const esDeCampana = (c: Conjuro) => c.escuela === ETQ_BIB && !c.clases.length;
+  const todos = todosBase && [...deCampana, ...todosBase];
   const [elegir, setElegir] = useState<(Concesion & { fuente: Fuente }) | null>(null);
   const pendientes = eleccionesPendientes(p, razas);
   const conElecciones = concesionesActivas(p, razas).filter((c) => c.elegir);
@@ -45,7 +52,7 @@ export function TabMagia() {
   const [elegirBase, setElegirBase] = useState(false);
   const multi = esMulticlase(p);
   const claseMin = (anadirQue?.clase ?? p.clase).toLowerCase();
-  const def = (n: string) => todos?.find((x) => x.nombre === n);
+  const def = (n: string) => todosBase?.find((x) => x.nombre === n);
   // Multiclase: un bloque de trucos y conjuros por cada clase que lanza conjuros (o la principal si ninguna).
   const magia: MagiaClase[] = avisos.magia.length ? avisos.magia : [{ clase: p.clase, nivel: p.nivel, limiteTrucos: null, limiteConjuros: null, conjurosAbierto: false, limitePreparados: null, nivelMaxConjuro: null, nTrucos: 0, nConj: 0, nPrep: 0 }];
   const lanzadoras = magia.filter((m) => m.limiteTrucos !== null || m.limiteConjuros !== null);
@@ -332,7 +339,7 @@ export function TabMagia() {
         onGuardar={(fj) => { upd((x) => { if (copias(x, fijoPend.nombre).length) olvidarUbicacion(x, fijoPend.nombre); x.conjuros.push(conFijo({ ...fijoPend }, fj)); }); setFijoPend(null); }} />}
       {fijoEditar !== null && p.conjuros[fijoEditar] && <ModalFijo nombre={p.conjuros[fijoEditar].nombre} clases={listasPosibles} inicial={{ ...(p.conjuros[fijoEditar].fijo ?? fijoInicial(p.conjuros[fijoEditar])), atributo: p.conjuros[fijoEditar].fijo?.atributo ?? (atrDe(p.conjuros[fijoEditar]) || undefined) }} onClose={() => setFijoEditar(null)}
         onGuardar={(fj) => { const i = fijoEditar; upd((x) => { const c = x.conjuros[i]; if (c) { const usadas = c.fijo?.cargas?.usadas ?? 0; conFijo(c, { ...fj, ...(fj.cargas ? { cargas: { ...fj.cargas, usadas: Math.min(usadas, fj.cargas.max) } } : {}) }); } }); setFijoEditar(null); setVer(null); }} />}
-      {elegir && todos && <ModalElegir c={elegir} todos={todos} otras={conElecciones} onCambiar={setElegir} onClose={() => setElegir(null)} />}
+      {elegir && todosBase && <ModalElegir c={elegir} todos={todosBase} otras={conElecciones} onCambiar={setElegir} onClose={() => setElegir(null)} />}
       {!p.clase && <p className="nota">{L('Elige una clase en «Personaje» para ver cuántos trucos y conjuros te tocan.', 'Выбери класс в «Персонаже», чтобы увидеть, сколько заговоров и заклинаний положено.')}</p>}
 
       {(p.ocultos?.conjuros?.length ?? 0) > 0 && (
@@ -368,11 +375,12 @@ export function TabMagia() {
               placeholder={anadir === 'truco' ? L('Escribe el nombre del truco…', 'Напиши название заговора…') : L('Escribe el nombre del conjuro…', 'Напиши название заклинания…')}
               filtro={(c) => (anadir === 'adicional' || (anadir === 'truco' ? c.nivel === 0 : c.nivel > 0))
                 && (filtroNivel === null || anadir === 'truco' || c.nivel === filtroNivel)
-                && (anadir === 'adicional' || todasClases || !claseMin || c.clases.includes(claseMin))
+                && (anadir === 'adicional' || todasClases || !claseMin || esDeCampana(c) || c.clases.includes(claseMin))
                 && (esMejorable(c.nombre) || !p.conjuros.some((x) => x.nombre === c.nombre))}
-              render={(c) => <span className="res-conjuro"><strong>{td(c.nombre)}{copias(p, c.nombre).length > 0 && <small className="ya-tienes"> · {L('ya lo tienes: se hará', 'уже есть: станет')} {nombreMejorado('', copias(p, c.nombre).length).trim()}</small>}</strong><small>{c.nivel ? `${L('Nivel', 'Уровень')} ${c.nivel}` : L('Truco', 'Заговор')} · {td(c.escuela)} · {c.clases.join(', ')}</small></span>}
+              render={(c) => <span className="res-conjuro"><strong>{td(c.nombre)}{copias(p, c.nombre).length > 0 && <small className="ya-tienes"> · {L('ya lo tienes: se hará', 'уже есть: станет')} {nombreMejorado('', copias(p, c.nombre).length).trim()}</small>}</strong><small>{c.nivel ? `${L('Nivel', 'Уровень')} ${c.nivel}` : L('Truco', 'Заговор')} · {td(c.escuela)}{c.clases.length ? ` · ${c.clases.join(', ')}` : ''}</small></span>}
               onElegir={(c) => {
                 if (typeof c === 'string') { setNuevo({ nombre: c, nivel: anadir === 'truco' ? 0 : 1, adicional: anadir === 'adicional', descripcion: '', clase: anadirQue?.clase, lista: listaAnadir }); setAnadir(null); return; }
+                if (esDeCampana(c)) { setNuevo({ nombre: c.nombre, nivel: c.nivel, adicional: anadir === 'adicional', descripcion: c.descripcion, clase: anadirQue?.clase, lista: listaAnadir }); setAnadir(null); return; }
                 if (anadirConjuro(c)) setAnadir(null);
               }}
             />
