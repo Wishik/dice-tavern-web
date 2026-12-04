@@ -1182,3 +1182,6 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .chip-mejora.activa { background: var(--madera); color: #f3d98b; border-color: var(--madera); }
 .volver-mejora { margin-bottom: 8px; }
 .volver-mejora { color: #7a4f12 !important; }
+/* Pie de las ventanas (acciones): franja de madera aparte del contenido. */
+.modal-pie { background: linear-gradient(180deg, var(--madera), var(--fondo-2)); border-top: 2px solid #b8913f; box-shadow: 0 -6px 14px rgba(40,25,12,.25); }
+@media (min-width: 720px) { .modal-pie { border-radius: 0 0 18px 18px; } }

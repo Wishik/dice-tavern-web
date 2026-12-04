@@ -79,6 +79,7 @@ export function TabMagia() {
             <button className="conjuro-nombre" onClick={() => setVer({ c, def: d, plus: mas, idx })}>
               {/* En la lista solo los datos básicos; la descripción completa, al tocarlo. */}
               <strong>{nombreMejorado(td(c.nombre), mas)}<small className="etq-nivel"> · {c.nivel ? `${L('Nivel', 'Уровень')} ${c.nivel}` : L('Truco', 'Заговор')}</small>{k ? <small className="cargas-fila"> · ⚡ {k.max - k.usadas}/{k.max}</small> : null}</strong>
+              {(c.origen || c.adicional) && <small className="origen-conjuro"><span className="etq-fijo">📌 {L('Fijo', 'Постоянное')}</span> {c.fijo?.objeto ? textoFijo(c.fijo) : sinOrigen(c) ? '' : c.origen ? origenTexto(c.origen) : textoFijo(c.fijo)}</small>}
               {bloq && <small className="aviso-bloqueo">🔒 {bloq}</small>}
               {d && <small>{[d.escuela, d.tiempo, d.alcance, d.duracion].filter(Boolean).map((x) => td(x)).join(' · ')}</small>}
               {d?.componentes && <small className="componentes-conjuro">{td(d.componentes)}</small>}
@@ -203,6 +204,8 @@ export function TabMagia() {
       );
     });
   };
+  // En «Conjuros raciales» y «Otros conjuros» no se dice de dónde viene (eso ya está en Rasgos).
+  const sinOrigen = (c: ConjuroPersonaje) => { const u = ubicacionDe(c); return !!c.adicional && !u.clase && !u.lista; };
   const hayRaciales = p.conjuros.some((c) => ubicacionDe(c).raza);
   // «¿Dónde lo pongo?»: tus clases primero y luego el resto (si eliges una que no tienes, se crea esa lista).
   const listasPosibles = [...bloques.map((m) => m.clase), ...TODAS_CLASES.filter((k) => !bloques.some((m) => m.clase === k))];
@@ -459,18 +462,8 @@ export function TabMagia() {
               const texto = textoMejorado(p, ver.c.nombre, ver.plus, base);
               const donde = copias(p, ver.c.nombre).map((i) => seccionDe(p.conjuros[i]).nombre);
               const este = ver.idx !== undefined && p.conjuros[ver.idx]?.nombre === ver.c.nombre ? p.conjuros[ver.idx] : ver.c;
-              const enListas = ver.idx !== undefined ? gruposMejorado.get(ver.idx) : undefined;
               return <>
                 <p className="nota mejorado">⭐ {L(`Conjuro mejorado: lo has aprendido ${ver.plus + 1} veces (${donde.join(', ')}). Las otras copias se han fusionado en esta y salen tachadas en su lista.`, `Улучшенное заклинание: выучено ${ver.plus + 1} раз (${donde.join(', ')}). Остальные копии слиты в это и показаны зачёркнутыми в своих списках.`)}</p>
-                {enListas && (
-                  <div className="elegir-lista-mejorado">
-                    <span className="etq-car">{L('¿En qué lista lo quieres? (toca otra para cambiarlo)', 'В каком списке его держать? (нажми другой, чтобы сменить)')}</span>
-                    <div className="chips-listas">{enListas.map((i) => { const g = seccionDe(p.conjuros[i]); const es = g.id === seccionDe(este).id; return (
-                      <button key={g.id} type="button" className={`chip-lista ${es ? 'activa' : ''}`} aria-pressed={es}
-                        onClick={() => { if (es) return; upd((x) => fijarUbicacion(x, ver.c.nombre, g.id)); setVer({ ...ver, c: p.conjuros[i], idx: i }); }}>{es ? '✓ ' : ''}{g.nombre}</button>
-                    ); })}</div>
-                  </div>
-                )}
                 <Lanzar texto={texto} nivel={ver.c.nivel} nombre={nombreMejorado(ver.c.nombre, ver.plus)} atr={atrDe(este)} info={infoDe(este)} conjuro={este} />
                 <label className="etiqueta"><span>{L('Texto de la versión mejorada (cámbialo según la mejora de tu partida)', 'Текст улучшенной версии (поменяй под улучшение в твоей партии)')}</span>
                   <Texto multilinea filas={10} valor={texto} set={(v) => upd((x) => fijarTextoMejorado(x, ver.c.nombre, ver.plus!, v))} />
