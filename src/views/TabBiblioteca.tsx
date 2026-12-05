@@ -20,7 +20,6 @@ const APARTADOS: Apartado[] = [
   { id: 'conjuros', es: 'Conjuros', ru: 'Заклинания', icono: '✨' },
   { id: 'dotes', es: 'Dotes', ru: 'Черты', icono: '⭐' },
   { id: 'rasgos', es: 'Rasgos', ru: 'Особенности', icono: '🧬' },
-  { id: 'recursos', es: 'Recursos', ru: 'Ресурсы', icono: '🔋' },
   { id: 'monturas', es: 'Monturas', ru: 'Скакуны', icono: '🐎' },
 ];
 const nombreCat = (t: Item['tipo']) => { const c = CATEGORIAS_ITEM.find((x) => x.id === (t === 'pocion' ? 'consumible' : t)); return c ? L(c.nombre, c.ru) : L('Otro', 'Другое'); };
@@ -34,7 +33,6 @@ function elementosDe(p: Personaje, dotesBase: Dote[]): ElementoPaquete[] {
     ...p.conjuros.filter((c) => c.descripcion !== undefined && !c.origen).map((c) => ({ tipo: 'conjuros' as const, nombre: c.nombre, datos: { id: '', nombre: c.nombre, nivel: c.nivel, descripcion: c.descripcion ?? '', ...(c.base ? { base: c.base } : {}) } satisfies ConjuroBib })),
     ...p.dotes.filter((d) => d.nombre.trim() && !dotesBase.some((b) => mismoNombre(b.nombre, d.nombre))).map((d) => ({ tipo: 'dotes' as const, nombre: d.nombre, datos: { id: '', nombre: d.nombre, texto: d.texto } satisfies EntradaBib })),
     ...p.rasgos.filter((r) => r.nombre.trim()).map((r) => ({ tipo: 'rasgos' as const, nombre: r.nombre, datos: { id: '', nombre: r.nombre, texto: r.texto } satisfies EntradaBib })),
-    ...(p.recursosExtra ?? []).filter((r) => r.id.startsWith('propio-')).map((r) => ({ tipo: 'recursos' as const, nombre: r.es, datos: r })),
     ...p.monturas.map((m) => ({ tipo: 'monturas' as const, nombre: m.nombre || L('Sin nombre', 'Без имени'), datos: { ...m, foto: '', equipo: [], carga: [] } })),
   ];
 }
@@ -77,7 +75,6 @@ export function TabBiblioteca() {
       for (const c of paq.conjuros ?? []) if (!x.conjuros.some((y) => mismoNombre(y.nombre, c.nombre))) { x.conjuros.push({ nombre: c.nombre, nivel: c.nivel, descripcion: c.descripcion, ...(c.base ? { base: c.base } : {}) }); n++; }
       for (const d of paq.dotes ?? []) if (!x.dotes.some((y) => mismoNombre(y.nombre, d.nombre))) { x.dotes.push({ nombre: d.nombre, texto: d.texto, fuente: 'Importada' }); n++; }
       for (const r of paq.rasgos ?? []) if (!x.rasgos.some((y) => mismoNombre(y.nombre, r.nombre))) { x.rasgos.push({ nombre: r.nombre, texto: r.texto }); n++; }
-      for (const r of paq.recursos ?? []) if (!(x.recursosExtra ?? []).some((y) => mismoNombre(y.es, r.es))) { x.recursosExtra = [...(x.recursosExtra ?? []), { ...r, id: `propio-${uid()}` }]; n++; }
       for (const m of paq.monturas ?? []) { const nm = { ...normalizarMontura(m), id: uid(), equipo: [], carga: [] }; nm.pg = { max: nm.pg.max, actual: nm.pg.max }; x.monturas.push(nm); n++; }
     });
     const partes = [L(`Añadidos ${n} elementos a tu personaje (lo que ya tenías con el mismo nombre no se repite).`, `Добавлено: ${n} (с тем же именем не повторяется).`)];
@@ -88,7 +85,7 @@ export function TabBiblioteca() {
 
   return (
     <div className="tab">
-      <p className="nota pequena">{L('Lo que ha creado este personaje y lleva ahora: objetos, conjuros, dotes, rasgos, recursos y monturas. Si lo quitas o lo tiras, deja de salir aquí. Puedes exportarlo con un código e importarlo en otro personaje o en una campaña.', 'Созданное этим персонажем, что у него есть сейчас. Если убрать — исчезнет отсюда. Можно экспортировать кодом и импортировать в другого персонажа или кампанию.')}</p>
+      <p className="nota pequena">{L('Lo que ha creado este personaje y lleva ahora: objetos, conjuros, dotes, rasgos y monturas. Si lo quitas o lo tiras, deja de salir aquí. Puedes exportarlo con un código e importarlo en otro personaje o en una campaña.', 'Созданное этим персонажем, что у него есть сейчас. Если убрать — исчезнет отсюда. Можно экспортировать кодом и импортировать в другого персонажа или кампанию.')}</p>
       <BarraBiblioteca elementos={elementos} onImportar={importar} textoImportar={L('Añadir a este personaje', 'Добавить этому персонажу')} />
       <Conocimientos apartados={APARTADOS} cargarEntradas={cargarEntradas} clave="dicetavern.bibliotecaPersonal" version={version}
         titulo={L('Tu biblioteca personal', 'Твоя личная библиотека')} />

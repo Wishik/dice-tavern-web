@@ -101,3 +101,16 @@ export async function tirarAlSuelo(pj: string, items: Item[]): Promise<boolean> 
   window.dispatchEvent(new Event('alijos-cambio'));
   return true;
 }
+
+/** ¿Soy el máster de la partida en la que juega este personaje? (para robar también a mis propios personajes). */
+const masterCache = new Map<string, boolean>();
+export async function soyMasterDe(pj: string): Promise<boolean> {
+  if (!supabase) return false;
+  if (masterCache.has(pj)) return masterCache.get(pj)!;
+  const partida = await partidaDe(pj);
+  if (!partida) { masterCache.set(pj, false); return false; }
+  const [{ data }, uid] = await Promise.all([sb().from('partidas').select('master').eq('id', partida).maybeSingle(), yo()]);
+  const r = !!data && (data as { master: string }).master === uid;
+  masterCache.set(pj, r);
+  return r;
+}

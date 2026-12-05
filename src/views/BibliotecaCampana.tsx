@@ -24,7 +24,6 @@ const APARTADOS: Apartado[] = [
   { id: 'conjuros', es: 'Conjuros', ru: 'Заклинания', icono: '✨' },
   { id: 'dotes', es: 'Dotes', ru: 'Черты', icono: '⭐' },
   { id: 'rasgos', es: 'Rasgos', ru: 'Особенности', icono: '🧬' },
-  { id: 'recursos', es: 'Recursos', ru: 'Ресурсы', icono: '🔋' },
   { id: 'monturas', es: 'Monturas', ru: 'Скакуны', icono: '🐎' },
 ];
 const NOMBRE_TIPO: Record<TipoBib, [string, string]> = { conjuros: ['conjuro', 'заклинание'], dotes: ['dote', 'черту'], rasgos: ['rasgo', 'особенность'], recursos: ['recurso', 'ресурс'], monturas: ['montura', 'скакуна'] };
@@ -204,7 +203,7 @@ export function BibliotecaCampana({ partida, miembros }: { partida: Partida; mie
       setElementos([
         ...objs.map((it) => ({ tipo: 'objetos' as const, nombre: it.nombre, datos: it })),
         ...criaturasDe(partida).map((m) => ({ tipo: 'criaturas' as const, nombre: m.es, datos: m })),
-        ...(['conjuros', 'dotes', 'rasgos', 'recursos', 'monturas'] as TipoBib[]).flatMap((t) => ((extra[t] ?? []) as Elemento[]).map((x) => ({ tipo: t, nombre: nombreDe(x), datos: x }))),
+        ...(['conjuros', 'dotes', 'rasgos', 'monturas'] as TipoBib[]).flatMap((t) => ((extra[t] ?? []) as Elemento[]).map((x) => ({ tipo: t, nombre: nombreDe(x), datos: x }))),
       ]);
     });
     return () => { vivo = false; };
@@ -215,7 +214,7 @@ export function BibliotecaCampana({ partida, miembros }: { partida: Partida; mie
     let n = 0;
     if (paq.objetos?.length) { await guardarEnBiblioteca(pt.id, paq.objetos.map((it) => ({ ...it, id: uid(), cantidad: 1, propio: true }))); n += paq.objetos.length; }
     if (paq.criaturas?.length) { const nuevas = paq.criaturas.map((m) => ({ ...m, id: 'p-' + uid(), propia: true })); await cambiarCriaturas(pt, (l) => [...l.filter((x) => !nuevas.some((y) => mismoNombre(y.es, x.es))), ...nuevas]); n += nuevas.length; }
-    const tipos = (['conjuros', 'dotes', 'rasgos', 'recursos', 'monturas'] as TipoBib[]).filter((t) => paq[t]?.length);
+    const tipos = (['conjuros', 'dotes', 'rasgos', 'monturas'] as TipoBib[]).filter((t) => paq[t]?.length);
     if (tipos.length) await cambiarCombate(pt, (c) => {
       const b = { ...(c.biblioteca ?? {}) } as Record<TipoBib, Elemento[] | undefined>;
       for (const t of tipos) {

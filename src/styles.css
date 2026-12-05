@@ -1267,3 +1267,8 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .rasgo-montura-editor { margin-bottom: 10px; }
 .rasgo-montura-editor .fila { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; }
 .rasgo-montura-editor .fila .campo { flex: 1; }
+/* Botines (cofres) del máster */
+.botin-cofre { border: 1px solid #c9ad7a; border-radius: 12px; padding: 10px; margin: 10px 0; background: rgba(255,255,255,.25); }
+.ver-botin { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 8px; }
+.botin-master .acciones-fila, .botin-cofre .acciones-fila { flex-wrap: wrap; }
+.lista-botin li .acciones-fila { flex-shrink: 0; }

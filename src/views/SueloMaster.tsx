@@ -11,6 +11,8 @@ import { nombreBotin } from '../botin';
 import type { Item } from '../types';
 import { EditorBonos, EditorObjeto, SelectorRecuperable } from './EditorObjeto';
 import { conTipo, SelectorTipo, textoBonos } from './TabInventario';
+import { cambiarBotin } from '../botin';
+import { ModalCantidad, sacarDe } from './BotinMaster';
 
 /**
  * Panel del máster: el suelo de la campaña entero, sin entrar en cada personaje.
@@ -21,6 +23,16 @@ export function PanelSuelo({ partida, miembros }: { partida: Partida; miembros: 
   const [error, setError] = useState('');
   const [anadir, setAnadir] = useState(false);
   const [dar, setDar] = useState<Item | null>(null);
+  const [robar, setRobar] = useState<Item | null>(null);
+  /** El máster se lleva n unidades del suelo a su botín. */
+  const aBotin = async (it: Item, n: number) => {
+    let estaba = false;
+    if (!(await cambiar((l) => { const y = l.find((x) => x.id === it.id); estaba = !!y && y.cantidad >= n; return estaba ? sacarDe(l, it.id, n) : l; }))) return;
+    if (!estaba) { alert(L('Ya no está en el suelo (alguien lo ha cogido).', 'Этого уже нет на полу (кто-то подобрал).')); return; }
+    const { tiradoPor, ...limpio } = it;
+    try { await cambiarBotin((l) => [...l, { ...limpio, id: uid(), cantidad: n, robadoA: tiradoPor ? L(`suelo (${tiradoPor})`, `пол (${tiradoPor})`) : L('suelo', 'пол') }]); window.dispatchEvent(new Event('botin-cambio')); }
+    catch (e) { alert((e as Error).message); await cambiar((l) => juntarSuelo(l, [{ ...it, cantidad: n }])); }
+  };
   const recargar = useCallback(() => { sueloDe(partida.id).then((s) => { setSuelo(s); setError(''); }).catch((e) => setError(e.message)); }, [partida.id]);
   useEffect(() => {
     recargar();
@@ -57,6 +69,7 @@ export function PanelSuelo({ partida, miembros }: { partida: Partida; miembros: 
               <span className="acciones-fila">
                 {!it.bolsa && <Numero valor={it.cantidad} min={1} max={9999} set={(n) => ponerCantidad(it, n)} />}
                 <button className="btn pequeno" onClick={() => setDar(it)}>{L('Dar a…', 'Отдать…')}</button>
+                <button className="btn pequeno" title={L('Llevar a tu botín de máster', 'Забрать в добычу мастера')} onClick={() => (it.cantidad > 1 && !it.bolsa ? setRobar(it) : aBotin(it, it.cantidad))}>👑 {L('Al botín', 'В добычу')}</button>
                 <button className="btn pequeno peligro" title={L('Eliminar', 'Удалить')} onClick={() => eliminar(it)}>🗑</button>
               </span>
             </li>
@@ -68,6 +81,8 @@ export function PanelSuelo({ partida, miembros }: { partida: Partida; miembros: 
         {items.length > 1 && <button className="btn pequeno peligro" onClick={eliminarTodo}>🗑 {L('Eliminar todo el suelo', 'Очистить пол')}</button>}
       </div>
       {anadir && <ModalAnadirSuelo partida={partida.id} onClose={() => setAnadir(false)} onAnadir={async (it) => { if (await cambiar((l) => juntarSuelo(l, [it]))) setAnadir(false); }} />}
+      {robar && <ModalCantidad titulo={L(`Llevar «${robar.nombre}» a tu botín`, `Забрать «${robar.nombre}» в добычу`)} it={robar} boton={`👑 ${L('Al botín', 'В добычу')}`}
+        onClose={() => setRobar(null)} onOk={(n) => { aBotin(robar, n); setRobar(null); }} />}
       {dar && <ModalDar it={dar} miembros={miembros} onClose={() => setDar(null)} onDar={async (m, n) => {
         let estaba = false;
         if (!(await cambiar((l) => { const y = l.find((x) => x.id === dar.id); estaba = !!y && y.cantidad >= n; if (!estaba) return l; return y!.cantidad > n ? l.map((x) => x.id === dar.id ? { ...x, cantidad: x.cantidad - n } : x) : l.filter((x) => x.id !== dar.id); }))) return;

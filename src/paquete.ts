@@ -16,7 +16,6 @@ export const TIPOS_PAQUETE: { id: TipoPaquete; es: string; ru: string; icono: st
   { id: 'conjuros', es: 'Conjuros', ru: 'Заклинания', icono: '✨' },
   { id: 'dotes', es: 'Dotes', ru: 'Черты', icono: '⭐' },
   { id: 'rasgos', es: 'Rasgos', ru: 'Особенности', icono: '🧬' },
-  { id: 'recursos', es: 'Recursos', ru: 'Ресурсы', icono: '🔋' },
   { id: 'monturas', es: 'Monturas', ru: 'Скакуны', icono: '🐎' },
 ];
 

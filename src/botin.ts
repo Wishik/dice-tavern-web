@@ -34,9 +34,9 @@ export function useBotin(activo = true) {
   const [items, setItems] = useState<Item[] | null>(null);
   const [error, setError] = useState('');
   const recargar = useCallback(() => { if (activo) cargarBotin().then((x) => { setItems(x); setError(''); }).catch((e) => setError(e.message)); }, [activo]);
-  useEffect(() => { recargar(); }, [recargar]);
+  useEffect(() => { recargar(); window.addEventListener('botin-cambio', recargar); return () => window.removeEventListener('botin-cambio', recargar); }, [recargar]);
   const cambiar = useCallback(async (f: (items: Item[]) => Item[]) => {
-    try { setItems(await cambiarBotin(f)); setError(''); return true; } catch (e) { alert((e as Error).message); return false; }
+    try { setItems(await cambiarBotin(f)); setError(''); window.dispatchEvent(new Event('botin-cambio')); return true; } catch (e) { alert((e as Error).message); return false; }
   }, []);
   return { items, error, recargar, cambiar };
 }

@@ -16,6 +16,7 @@ import { CATS_ARMA, CATS_ARMADURA, EditorBonos, EditorObjeto, SelectorRecuperabl
 import { fijoBono, opcionesBono, porcBono } from '../bonosObjetos';
 import { ModalDejar, SeccionAlijos, useAlijos } from './Alijos';
 import { SeccionBiblioteca } from './BibliotecaObjetos';
+import { useSoyMaster } from '../useSoyMaster';
 import { visiblesBiblioteca } from '../bibliotecaObjetos';
 import { CAP_CONTENEDOR, PILA_MUNICION_CINTURON, esContenedor, huecoEnContenedores, meterMunicionCinturon, municionDentro, nombreMunicion, recogerSueltas } from '../municion';
 import { ModalVaciar } from './Rellenar';
@@ -283,7 +284,10 @@ function devolver(x: Personaje, it: Item, origen: Lugar): 'origen' | 'mochila' |
 const avisoSuelo = (n: string) => alert(L(`«${n}» no cabía en la mochila: lo has dejado en el suelo.`, `«${n}» не поместился в рюкзак: он остался на земле.`));
 
 export function ModalItem({ lugar, onClose, equiparYa, soloEquipar }: { lugar: Lugar; onClose: () => void; /** Abrir directamente en «Equipar» (desde Combate). */ equiparYa?: boolean; /** Solo preguntar dónde se equipa (sin abrir el objeto). */ soloEquipar?: boolean }) {
-  const { p, upd, ajeno, bloqueado } = useFicha();
+  const { p, upd, ajeno: ajenoF, bloqueado } = useFicha();
+  // El máster también puede robar a sus propios personajes.
+  const masterPropio = useSoyMaster(p.id);
+  const puedeRobar = ajenoF || masterPropio;
   const botin = useBotin(false);
   /** El máster se lleva el objeto (o parte del montón) a su botín. */
   const robar = async () => {
@@ -365,7 +369,7 @@ export function ModalItem({ lugar, onClose, equiparYa, soloEquipar }: { lugar: L
         {lugar.zona !== 'cinturon' && !(lugar.zona === 'equipo' && lugar.r === 'cinto') && <button className="btn" onClick={() => mover({ zona: 'cinturon' })}>{L('Al cinturón', 'На пояс')}</button>}
         {lugar.zona !== 'mochila' && <button className="btn" onClick={() => mover({ zona: 'mochila' })}>{lugar.zona === 'equipo' ? L('Quitar del equipo (a la mochila)', 'Снять (в рюкзак)') : L('A la mochila', 'В рюкзак')}</button>}
         <button className="btn" onClick={() => setDejar(true)}>🪨 {L('Tirar o dejar en alijo', 'Бросить или в тайник')}</button>
-        {ajeno && <button className="btn robar" onClick={robar}>🫳 {L('Robar', 'Украсть')}</button>}
+        {puedeRobar && <button className="btn robar" onClick={robar}>🫳 {L('Robar', 'Украсть')}</button>}
         <button className="btn vender" onClick={() => setVender(true)}>{L('Vender', 'Продать')}</button>
         <button className="btn peligro" onClick={() => { if (confirm(L(`¿Tirar ${it.nombre}?`, `Выбросить «${it.nombre}»?`))) { upd((x) => { quitar(x, lugar); }); onClose(); } }}>{L('Tirar', 'Выбросить')}</button>
       </div>}>
@@ -530,6 +534,7 @@ function ModalVender({ lugar, onClose, onVendido }: { lugar: Lugar; onClose: () 
 
 function ModalBolsa({ lugar, onClose }: { lugar: Lugar; onClose: () => void }) {
   const { p, upd, ajeno } = useFicha();
+  const puedeRobar = useSoyMaster(p.id) || ajeno;
   const botin = useBotin(false);
   const [dejarB, setDejarB] = useState(false);
   const it = leer(p, lugar)!;
@@ -572,7 +577,7 @@ function ModalBolsa({ lugar, onClose }: { lugar: Lugar; onClose: () => void }) {
       pie={<div className="acciones-item">
         {!ajeno && <button className="btn primario" disabled={!ok} onClick={sacar}>{L('Pasar a mis monedas', 'Переложить в мои монеты')}</button>}
         <button className="btn" onClick={() => setDejarB(true)}>🪨 {L('Tirar o dejar en alijo', 'Бросить или в тайник')}</button>
-        {ajeno && <button className="btn robar" disabled={!okRobo} onClick={robarBolsa}>🫳 {okRobo && nRobo === b.cantidad ? L('Robar toda la bolsa', 'Украсть весь кошель') : L(`Robar ${okRobo ? nRobo : ''} ${b.moneda}`, `Украсть ${okRobo ? nRobo : ''} ${b.moneda}`)}</button>}
+        {puedeRobar && <button className="btn robar" disabled={!okRobo} onClick={robarBolsa}>🫳 {okRobo && nRobo === b.cantidad ? L('Robar toda la bolsa', 'Украсть весь кошель') : L(`Robar ${okRobo ? nRobo : ''} ${b.moneda}`, `Украсть ${okRobo ? nRobo : ''} ${b.moneda}`)}</button>}
         {lugar.zona === 'mochila' && <button className="btn" onClick={() => { if (!cabe(p, it, { zona: 'cinturon' }, lugar)) return; upd((x) => { const y = quitar(x, lugar); if (y) poner(x, y, { zona: 'cinturon' }); }); onClose(); }}>{L('Al cinturón', 'На пояс')}</button>}
         {lugar.zona === 'cinturon' && <button className="btn" onClick={() => { if (!cabe(p, it, { zona: 'mochila' }, lugar)) return; upd((x) => { const y = quitar(x, lugar); if (y) poner(x, y, { zona: 'mochila' }); }); onClose(); }}>{L('A la mochila', 'В рюкзак')}</button>}
         <button className="btn peligro" onClick={() => { if (confirm(L(`¿Eliminar esta bolsa con ${b.cantidad} ${b.moneda}?`, `Удалить кошель с ${b.cantidad} ${b.moneda}?`))) { upd((x) => { quitar(x, lugar); }); onClose(); } }}>{L('Eliminar bolsa', 'Удалить кошель')}</button>
@@ -597,8 +602,9 @@ function ModalBolsa({ lugar, onClose }: { lugar: Lugar; onClose: () => void }) {
 }
 
 function ModalAnadir({ destino, onClose }: { destino: Destino; onClose: () => void }) {
-  const { p, upd, ajeno } = useFicha();
-  const botin = useBotin(!!ajeno);
+  const { p, upd, ajeno: ajenoF } = useFicha();
+  const masterPropio = useSoyMaster(p.id);
+  const botin = useBotin(!!ajenoF || masterPropio);
   /** El máster da un objeto de su botín al jugador. */
   const dar = async (it: Item) => {
     if (!cabe(p, it, destino)) return;
@@ -645,7 +651,7 @@ function ModalAnadir({ destino, onClose }: { destino: Destino; onClose: () => vo
 
   return (
     <Modal titulo={L(`Añadir a ${nombreDestino}`, `Добавить: ${nombreDestino}`)} onClose={onClose}>
-      {ajeno && (
+      {(ajenoF || masterPropio) && (
         <>
           <h4>👑 {L('Tu botín de máster', 'Твоя добыча мастера')}</h4>
           {botin.error ? <p className="error">{botin.error}</p> : !botin.items ? <p className="nota">{L('Cargando…', 'Загрузка…')}</p>
@@ -818,6 +824,7 @@ function EquipoViaje() {
 // ------------------------------------------------------------ Monedas
 function Monedas() {
   const { p, upd, ajeno } = useFicha();
+  const puedeRobar = useSoyMaster(p.id) || ajeno;
   const [robar, setRobar] = useState(false);
   const [sumar, setSumar] = useState<{ m: Moneda; signo: 1 | -1 } | null>(null);
   const [conv, setConv] = useState(false);
@@ -847,7 +854,7 @@ function Monedas() {
       {aviso && <p className="exito">💰 {aviso}</p>}
       {bolsas.length > 0 && <p className="nota">{L(`Además llevas ${bolsas.length} bolsa${bolsas.length > 1 ? 's' : ''} llena${bolsas.length > 1 ? 's' : ''}:`, `Ещё полных кошелей: ${bolsas.length} —`)} {bolsas.map((it) => `${it.bolsa!.cantidad} ${it.bolsa!.moneda}`).join(', ')}. {L('Tócala en la mochila para sacar monedas.', 'Нажми на кошель в рюкзаке, чтобы достать монеты.')}</p>}
       <p className="nota">{L('Valor total', 'Всего')}{bolsas.length ? L(' (con bolsas)', ' (с кошелями)') : ''}: {totalPO.toLocaleString(idioma(), { maximumFractionDigits: 2 })} po.</p>
-      {ajeno && <button className="btn robar" onClick={() => setRobar(true)}>🫳 {L('Robar monedas', 'Украсть монеты')}</button>}
+      {puedeRobar && <button className="btn robar" onClick={() => setRobar(true)}>🫳 {L('Robar monedas', 'Украсть монеты')}</button>}
       {robar && <ModalRobarMonedas onClose={() => setRobar(false)} />}
       {sumar && <ModalSumar m={sumar.m} signo={sumar.signo} onClose={() => setSumar(null)} />}
       {conv && <ModalConvertir onClose={() => setConv(false)} />}

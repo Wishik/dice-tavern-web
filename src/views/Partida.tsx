@@ -9,6 +9,7 @@ import { Ficha } from './Ficha';
 import { ChipsEstados } from '../estados';
 import { PanelCombate } from './Combate';
 import { PanelSuelo } from './SueloMaster';
+import { PanelBotin, PanelBotines } from './BotinMaster';
 import { Conocimientos } from './Conocimientos';
 import { BibliotecaCampana } from './BibliotecaCampana';
 import { bibliotecaDe, clave, firmaObjeto, guardarEnBiblioteca, marcarRevisado, renombrarEnBiblioteca, revisados, visiblesBiblioteca } from '../bibliotecaObjetos';
@@ -78,7 +79,7 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
 
   // Máster: a la izquierda los jugadores (como antes), a la derecha los combates con el historial de tiradas debajo.
   const zonaCombate = soyMaster && <PanelCombate partida={partida} miembros={miembros} onRecargar={recargar} onAbrirPj={ancho ? setSel : onAbrirFicha} />;
-  const zonaSuelo = soyMaster && <PanelSuelo partida={partida} miembros={miembros} />;
+  const zonaSuelo = soyMaster && <><PanelSuelo partida={partida} miembros={miembros} /><PanelBotines partida={partida} miembros={miembros} /></>;
   const zonaConocimientos = soyMaster && <Conocimientos />;
   const zonaBiblioteca = soyMaster && <BibliotecaCampana partida={partida} miembros={miembros} />;
   const verCombateMovil = soyMaster && !ancho && vista !== 'jugadores';
@@ -183,7 +184,7 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
           })}
         </div>
         {soyMaster && <p className="nota">{L('Como máster puedes abrir y editar la hoja de cualquier jugador.', 'Как мастер ты можешь открыть и править лист любого игрока.')}</p>}
-        {soyMaster && <PanelBotin />}
+        {soyMaster && <PanelBotin partida={partida} />}
         {soyMaster && <RevisarObjetos partida={partida} miembros={miembros} />}
         {!soyMaster && <div className="pie-partida">
           <button className="btn peligro" onClick={async () => { if (confirm(L('¿Salir de esta partida?', 'Выйти из этой партии?'))) { try { await quitarMiembro(partida.id, usuario.id); onVolver(); } catch (e) { alert((e as Error).message); } } }}>{L('Salir de la partida', 'Выйти из партии')}</button>
@@ -210,22 +211,6 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
   );
 }
 
-/** Botín del máster: lo robado a los jugadores. Se da desde «Añadir» en el inventario de un jugador. */
-function PanelBotin() {
-  const { items, error, recargar, cambiar } = useBotin();
-  useEffect(() => { const t = setInterval(() => { if (document.visibilityState === 'visible') recargar(); }, 8000); return () => clearInterval(t); }, [recargar]);
-  return (
-    <section className="tarjeta botin-master">
-      <h3>👑 {L("Botín del máster", "Добыча мастера")}</h3>
-      {error ? <p className="error">{error}</p> : !items ? <p className="nota">{L('Cargando…', 'Загрузка…')}</p>
-        : items.length === 0 ? <p className="nota">{L('Vacío. Abre el inventario de un jugador, toca un objeto y pulsa «Robar».', 'Пусто. Открой инвентарь игрока, нажми на предмет и выбери «Украсть».')}</p>
-        : <ul className="lista-botin">{items.map((it) => (
-          <li key={it.id}><span>{nombreBotin(it)}{it.robadoA && <small className="robado-a"> · {L('robado a', 'украдено у')} {it.robadoA}</small>}</span>
-            <button className="quitar-recurso" title={L('Eliminar', 'Удалить')} onClick={() => confirm(L(`¿Eliminar ${it.nombre} del botín?`, `Удалить «${it.nombre}» из добычи?`)) && cambiar((l) => l.filter((x) => x.id !== it.id))}>✕</button></li>))}</ul>}
-      {items && items.length > 0 && <p className="nota pequena">{L('Para dárselo a un jugador: abre su inventario, pulsa «Añadir» y elige el objeto de tu botín.', 'Чтобы отдать игроку: открой его инвентарь, нажми «Добавить» и выбери предмет из добычи.')}</p>}
-    </section>
-  );
-}
 
 /** Ventana para crear una partida nueva. */
 export function ModalCrearPartida({ onClose, onCreada }: { onClose: () => void; onCreada: (id: string) => void }) {
