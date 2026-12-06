@@ -138,10 +138,9 @@ export function TabCombate() {
         const manoArma = donde === 'Mano hábil' ? 'manoHabil' : donde === 'Mano torpe' ? 'manoTorpe' : null;
         const otraMano = manoArma ? p.equipo[manoArma === 'manoHabil' ? 'manoTorpe' : 'manoHabil'] : null;
         const abierta = !!lanzada || abiertas.includes(it.id);
-        // Arma pesada: sin FUE 13 (cuerpo a cuerpo) o DES 13 (a distancia) no se ataca con ventaja y la normal pide confirmación.
-        const atrPesada: Atributo = usaMunicion(it) ? 'DES' : 'FUE';
-        const limitePesada = !natural && /pesad/i.test(it.detalles?.['Propiedades'] ?? '') && car(p, atrPesada) < 13
-          ? L(`No tienes la ${atrPesada === 'FUE' ? 'fuerza' : 'destreza'} recomendada (13+) para un arma pesada.`, `У тебя нет рекомендуемой ${atrPesada === 'FUE' ? 'силы' : 'ловкости'} (13+) для тяжёлого оружия.`) : undefined;
+        // Arma pesada (también a distancia: cuenta sostener su peso, decisión de Катя): sin FUE 13 no se ataca con ventaja y la normal pide confirmación.
+        const limitePesada = !natural && /pesad/i.test(it.detalles?.['Propiedades'] ?? '') && car(p, 'FUE') < 13
+          ? L('No tienes la fuerza recomendada (13+) para un arma pesada.', 'У тебя нет рекомендуемой силы (13+) для тяжёлого оружия.') : undefined;
         // Versátil: interruptor ✋ una mano / 🙌 dos manos en la propia línea de daño.
         const conVersatil = !!versatil && !natural && !enCint && !lanzada && !arrojando;
         const aDos = conVersatil && (p.versatilDos ?? []).includes(it.id);
