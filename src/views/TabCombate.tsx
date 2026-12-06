@@ -9,7 +9,7 @@ import { SeccionAlijos } from './Alijos';
 import { useFicha } from './Ficha';
 import { BotonAnadir, Etiqueta, Modal, Numero, Seccion, Texto } from '../ui';
 import { useDados } from '../dice';
-import { CARACTERISTICA_CONJUROS, gastarUnUso, textoBonos, bonosManoEn, claseTemporal, mediaDado, temporalesEn, conDados, textoMod, esArmaMonje, ataqueConjuros, avisosTirada, bonoArma, bonoMagicoArma, cdConjuros, uid, conSigno, parseFormula, usaMunicion } from '../rules';
+import { car, CARACTERISTICA_CONJUROS, gastarUnUso, textoBonos, bonosManoEn, claseTemporal, mediaDado, temporalesEn, conDados, textoMod, esArmaMonje, ataqueConjuros, avisosTirada, bonoArma, bonoMagicoArma, cdConjuros, uid, conSigno, parseFormula, usaMunicion } from '../rules';
 import { ATRIBUTOS, NOMBRE_ATRIBUTO, type Atributo, type Item, type Personaje } from '../types';
 import { L, T, RU_ATRIBUTOS, RU_CLASES, RU_NOMBRE_ATRIBUTO } from '../i18n';
 import { tr } from '../ru';
@@ -138,6 +138,10 @@ export function TabCombate() {
         const manoArma = donde === 'Mano hábil' ? 'manoHabil' : donde === 'Mano torpe' ? 'manoTorpe' : null;
         const otraMano = manoArma ? p.equipo[manoArma === 'manoHabil' ? 'manoTorpe' : 'manoHabil'] : null;
         const abierta = !!lanzada || abiertas.includes(it.id);
+        // Arma pesada: sin FUE 13 (cuerpo a cuerpo) o DES 13 (a distancia) no se ataca con ventaja y la normal pide confirmación.
+        const atrPesada: Atributo = usaMunicion(it) ? 'DES' : 'FUE';
+        const limitePesada = !natural && /pesad/i.test(it.detalles?.['Propiedades'] ?? '') && car(p, atrPesada) < 13
+          ? L(`No tienes la ${atrPesada === 'FUE' ? 'fuerza' : 'destreza'} recomendada (13+) para un arma pesada.`, `У тебя нет рекомендуемой ${atrPesada === 'FUE' ? 'силы' : 'ловкости'} (13+) для тяжёлого оружия.`) : undefined;
         // Versátil: interruptor ✋ una mano / 🙌 dos manos en la propia línea de daño.
         const conVersatil = !!versatil && !natural && !enCint && !lanzada && !arrojando;
         const aDos = conVersatil && (p.versatilDos ?? []).includes(it.id);
@@ -169,7 +173,7 @@ export function TabCombate() {
                         si: () => { if (dado) { tirarDano(L('Daño', 'Урон'), dado); trasCerrar(() => lanzar(it)); } else lanzar(it); },
                         no: () => lanzar(it),
                       }));
-                    }, 'combate');
+                    }, 'combate', limitePesada);
                     return;
                   }
                   if (sinMunicion && !confirm(L('No tienes munición. ¿Seguro que quieres atacar?', 'Нет боеприпасов. Точно атаковать?'))) return;
@@ -179,7 +183,7 @@ export function TabCombate() {
                     const caida: Item = { ...structuredClone(mun), id: uid(), cantidad: 1, tiradoPor: p.nombre || undefined };
                     if (caeAlSuelo(mun)) tirarAlSuelo(p.id, [caida]).then((ok) => { if (!ok) upd((x) => { x.suelo = juntarSuelo(x.suelo ?? [], [caida]); }); }).catch(() => upd((x) => { x.suelo = juntarSuelo(x.suelo ?? [], [caida]); }));
                   }
-                  tirarD20(`${L('Ataque', 'Атака')}: ${td(it.nombre)}${nombres(act.filter((x) => x.ataque))}`, conDados(ataque, dadosAt), avisosTirada(p, 'ataque', atr), () => upd((x) => gastarUnUso(x, [kAt])), 'combate');
+                  tirarD20(`${L('Ataque', 'Атака')}: ${td(it.nombre)}${nombres(act.filter((x) => x.ataque))}`, conDados(ataque, dadosAt), avisosTirada(p, 'ataque', atr), () => upd((x) => gastarUnUso(x, [kAt])), 'combate', limitePesada);
                 }}>{textoMod(conDados(ataque, dadosAt))}</button>
               </div>}
               {dado && <div className="tirada-arma">
