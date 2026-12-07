@@ -1272,3 +1272,12 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .ver-botin { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 8px; }
 .botin-master .acciones-fila, .botin-cofre .acciones-fila { flex-wrap: wrap; }
 .lista-botin li .acciones-fila { flex-shrink: 0; }
+/* Listas de conjuros plegables */
+.cinta.cinta-plegable { cursor: pointer; text-transform: uppercase; }
+.plegable-conjuros.cerrada { padding-bottom: 8px; padding-top: 22px; }
+.titulo-sub-plegable { display: flex; align-items: center; gap: 6px; width: 100%; background: none; border: none; border-bottom: 1px dashed #c3a978; text-align: left; cursor: pointer; font-family: inherit; text-transform: uppercase; }
+.titulo-sub-plegable .flecha-plegar { color: var(--oro); }
+.sub-plegable.cerrada .titulo-sub-plegable { margin-bottom: 0; }
+.filtros-conjuro { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 10px; }
+.filtros-conjuro select { width: 100%; }
+.btn.crear-nuevo { width: 100%; margin-bottom: 10px; }

@@ -17,9 +17,9 @@ export function EditorConjuroObjeto({ c, set }: { c?: ConjuroDeObjeto; set: (c: 
   if (buscando || !c) return (
     <div className="conjuro-objeto">
       {!todos ? <p className="nota">{L('Cargando conjuros…', 'Загружаю заклинания…')}</p> : (
-        <Buscador<Conjuro> items={todos} texto={(x) => x.nombre} placeholder={L('Busca el conjuro o escribe uno nuevo…', 'Найди заклинание или впиши новое…')}
+        <Buscador<Conjuro> items={todos} texto={(x) => x.nombre} placeholder={L('Busca el conjuro…', 'Найди заклинание…')} crear={L('conjuro', 'заклинание')}
           render={(x) => <span className="res-conjuro"><strong>{td(x.nombre)}</strong><small>{x.nivel ? L(`Nivel ${x.nivel}`, `${x.nivel} уровень`) : L('Truco', 'Заговор')} · {td(x.escuela)}</small></span>}
-          onElegir={(x) => { set(typeof x === 'string' ? { nombre: x, nivel: 1, descripcion: '', ...(c?.cargas ? { cargas: c.cargas } : {}) } : { nombre: x.nombre, nivel: x.nivel, ...(c?.cargas ? { cargas: c.cargas } : {}) }); setBuscando(false); }} />
+          onElegir={(x) => { set(typeof x === 'string' ? { nombre: x || L('Conjuro nuevo', 'Новое заклинание'), nivel: 1, descripcion: '', ...(c?.cargas ? { cargas: c.cargas } : {}) } : { nombre: x.nombre, nivel: x.nivel, ...(c?.cargas ? { cargas: c.cargas } : {}) }); setBuscando(false); }} />
       )}
       {c?.nombre && <button type="button" className="btn enlace pequeno" onClick={() => setBuscando(false)}>{L('Cancelar', 'Отмена')}</button>}
     </div>
@@ -32,6 +32,9 @@ export function EditorConjuroObjeto({ c, set }: { c?: ConjuroDeObjeto; set: (c: 
         <button type="button" className="btn enlace pequeno" onClick={() => setBuscando(true)}>{L('Cambiar', 'Сменить')}</button>
       </div>
       {propio && <>
+        <label className="etiqueta"><span>{L('Nombre', 'Название')}</span>
+          <input className="campo" value={c.nombre} onChange={(e) => set({ ...c, nombre: e.target.value })} />
+        </label>
         <label className="etiqueta"><span>{L('Nivel', 'Уровень')}</span>
           <select className="campo" value={c.nivel} onChange={(e) => set({ ...c, nivel: +e.target.value })}>
             {Array.from({ length: 10 }, (_, k) => <option key={k} value={k}>{k ? k : L('Truco', 'Заговор')}</option>)}

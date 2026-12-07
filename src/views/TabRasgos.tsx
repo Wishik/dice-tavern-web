@@ -212,13 +212,13 @@ export function TabRasgos() {
       {modal === 'dote' && (
         <Modal titulo="Añadir dote" onClose={() => setModal(null)}>
           <Buscador<Dote>
-            items={[...dotesCampana, ...(dotes ?? [])]} texto={(d) => d.nombre} placeholder="Busca una dote…"
+            items={[...dotesCampana, ...(dotes ?? [])]} texto={(d) => d.nombre} placeholder="Busca una dote…" crear={L('dote', 'черту')}
             filtro={(d) => !p.dotes.some((x) => x.nombre === d.nombre) || d.nombre === 'Mejora de Característica'}
             render={(d) => <span className="res-conjuro"><strong>{td(d.nombre)}{tras?.dotes.includes(d.nombre) ? ' ★' : ''}</strong><small>{L('Dote', 'Черта')} {td(d.categoria)} · {td(d.descripcion).slice(0, 80)}…</small></span>}
             onElegir={(d) => {
-              const e = typeof d === 'string' ? { nombre: d, texto: '', fuente: 'Añadida a mano' } : { nombre: d.nombre, texto: d.descripcion, origen: d.categoria, fuente: 'Añadida a mano' };
+              const e = typeof d === 'string' ? { nombre: d || L('Nueva dote', 'Новая черта'), texto: '', fuente: 'Añadida a mano' } : { nombre: d.nombre, texto: d.descripcion, origen: d.categoria, fuente: 'Añadida a mano' };
               upd((x) => { x.dotes.push(e); }); setModal(null);
-              if (typeof d === 'string') setEditar({ lista: 'dotes', i: p.dotes.length, e });
+              if (typeof d === 'string') { setEditar({ lista: 'dotes', i: p.dotes.length, e }); setEditando(true); }
               else if (mejoraPendiente(e)) setMejoraDote(p.dotes.length);
             }}
           />
@@ -228,16 +228,15 @@ export function TabRasgos() {
       {modal === 'rasgo' && (
         <Modal titulo={L('Añadir rasgo', 'Добавить особенность')} onClose={() => setModal(null)}>
           <Buscador<EntradaBib>
-            items={bibCampana.rasgos ?? []} texto={(r) => r.nombre} placeholder={L('Busca un rasgo de la campaña o escribe uno nuevo…', 'Найди особенность кампании или напиши новую…')}
+            items={bibCampana.rasgos ?? []} texto={(r) => r.nombre} placeholder={L('Busca un rasgo de la campaña…', 'Найди особенность кампании…')} crear={L('rasgo', 'особенность')}
             filtro={(r) => !p.rasgos.some((x) => x.nombre === r.nombre)}
             render={(r) => <span className="res-conjuro"><strong>📚 {r.nombre}</strong><small>{r.texto.slice(0, 90)}{r.texto.length > 90 ? '…' : ''}</small></span>}
             onElegir={(r) => {
-              if (typeof r === 'string') { const e = { nombre: r, texto: '' }; upd((x) => { x.rasgos.push(e); }); setEditar({ lista: 'rasgos', i: p.rasgos.length, e }); setEditando(true); }
+              if (typeof r === 'string') { const e = { nombre: r || L('Nuevo rasgo', 'Новая особенность'), texto: '' }; upd((x) => { x.rasgos.push(e); }); setEditar({ lista: 'rasgos', i: p.rasgos.length, e }); setEditando(true); }
               else upd((x) => { x.rasgos.push({ nombre: r.nombre, texto: r.texto, origen: ETQ_BIB }); });
               setModal(null);
             }}
           />
-          <button className="btn crear-propio" onClick={() => { setModal(null); rasgoEnBlanco(); }}>✏️ {L('Rasgo en blanco', 'Пустая особенность')}</button>
         </Modal>
       )}
       {mejoraDote !== null && <ModalElegirMejora i={mejoraDote} onClose={() => setMejoraDote(null)} />}

@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useMemo, useState, type ReactNode } from 'react';
 import { dadosAtaqueConjuro, dadosConj, equipoConj, numConj, manoConj, type InfoConjuro } from '../bonos';
 import { ModalDesglose } from './Desglose';
 import { partesBonosMano, partesPorTipo, sumarDano, tipoDanoConjuro, tiposDanoConjuro } from '../potenciadores';
@@ -42,8 +42,13 @@ export function TabMagia() {
   const conElecciones = concesionesActivas(p, razas).filter((c) => c.elegir);
   const [anadirQue, setAnadirQue] = useState<null | { tipo: 'truco' | 'conjuro' | 'adicional'; clase: string }>(null);
   const anadir = anadirQue?.tipo ?? null;
-  const setAnadir = (t: null | 'truco' | 'conjuro' | 'adicional', clase = p.clase) => setAnadirQue(t ? { tipo: t, clase } : null);
-  const [todasClases, setTodasClases] = useState(false);
+  // Filtros al añadir: nivel, clase y escuela (se combinan). Desde una lista de clase, la clase empieza marcada.
+  const [filtroClase, setFiltroClase] = useState('');
+  const [filtroEscuela, setFiltroEscuela] = useState('');
+  const setAnadir = (t: null | 'truco' | 'conjuro' | 'adicional', clase = p.clase) => {
+    setAnadirQue(t ? { tipo: t, clase } : null);
+    if (t) { setFiltroClase(t === 'adicional' ? '' : clase.toLowerCase()); setFiltroEscuela(''); setFiltroNivel(null); }
+  };
   const [ver, setVer] = useState<{ c: ConjuroPersonaje; def?: Conjuro; plus?: number; idx?: number } | null>(null);
   const [aplazados, setAplazados] = useState<string[]>([]);
   // Al formar (o subir) un conjuro «+», se vuelve a preguntar en qué lista va.
@@ -135,6 +140,12 @@ export function TabMagia() {
   };
   const destinoFijo = (c: ConjuroPersonaje): string | null => ubicacionDe(c).clase ?? null;
   /** Tipo, escuela y clase del conjuro (para los bonus con «Se aplica a»). */
+  /** Nivel más alto al que se puede lanzar: el nivel máximo de conjuro de su clase ahora (conjuros de clase o puestos en una lista de clase). */
+  const maxLanzarDe = (c: ConjuroPersonaje): number | null => {
+    const clase = destinoFijo(c) ?? (!c.adicional ? claseDeConjuro(p, c) : null);
+    const m = clase ? magia.find((x) => x.clase === clase)?.nivelMaxConjuro : null;
+    return m ?? avisos.nivelMaxLanzar ?? avisos.nivelMaxConjuro ?? null;
+  };
   const infoDe = (c: ConjuroPersonaje): InfoConjuro => {
     const d = def(c.nombre);
     const txt = (d?.descripcion ?? c.descripcion ?? '').split('\n■')[0];
@@ -179,10 +190,18 @@ export function TabMagia() {
     );
   };
   const [filtroNivel, setFiltroNivel] = useState<number | null>(null);
+  const clasesConjuros = useMemo(() => [...new Set((todosBase ?? []).flatMap((c) => c.clases.map((k) => k.toLowerCase())))].sort((a, b) => a.localeCompare(b, 'es')), [todosBase]);
+  const escuelasConjuros = useMemo(() => [...new Set((todosBase ?? []).map((c) => c.escuela.toLowerCase()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es')), [todosBase]);
   // Nivel máximo de conjuro de la clase a la que se añade (o el general).
   const maxNivelAnadir = (anadirQue ? magia.find((m) => m.clase === anadirQue.clase)?.nivelMaxConjuro : null) ?? avisos.nivelMaxConjuro ?? null;
   const anadirConjuro = (c: Conjuro) => {
     const ya = copias(p, c.nombre).length;
+    // Un solo botón por lista: si es truco va a Trucos y si no a Conjuros, cada uno con su límite.
+    if (anadir !== 'adicional') {
+      const m = magia.find((x) => x.clase === anadirQue!.clase);
+      if (m && c.nivel === 0 && m.limiteTrucos !== null && m.nTrucos >= m.limiteTrucos) { lleno('trucos', m.limiteTrucos, m.nivel); return false; }
+      if (m && c.nivel > 0 && m.limiteConjuros !== null && !m.conjurosAbierto && m.nConj >= m.limiteConjuros) { lleno('conjuros', m.limiteConjuros, m.nivel); return false; }
+    }
     const destino = anadir === 'adicional' ? grupoDe(p, { nombre: c.nombre, nivel: c.nivel, adicional: true, ...(listaAnadir ? { lista: listaAnadir } : {}) }).id : `clase:${multi ? anadirQue!.clase : p.clase}`;
     if (copias(p, c.nombre).some((i) => grupoDe(p, p.conjuros[i]).id === destino)) { alert(L(`«${td(c.nombre)}» ya está en este grupo. Para mejorarlo tiene que venir de otra clase, rasgo o dote.`, `«${td(c.nombre)}» уже есть в этой группе. Чтобы улучшить его, оно должно прийти из другого класса, умения или черты.`)); return false; }
     if (ya > 0 && !confirm(L(`Ya tienes «${nombreMejorado(td(c.nombre), ya - 1)}». Si lo aprendes otra vez se convierte en «${nombreMejorado(td(c.nombre), ya)}»: se verá una sola vez, en la lista que elijas, y podrás editar su texto. ¿Añadirlo?`, `У тебя уже есть «${nombreMejorado(td(c.nombre), ya - 1)}». Если выучить его ещё раз, оно станет «${nombreMejorado(td(c.nombre), ya)}»: будет показано один раз, там, где лучше атака и Сл, и его текст можно менять. Добавить?`))) return false;
@@ -205,8 +224,8 @@ export function TabMagia() {
       return (
         <div key={a || '-'} className="grupo-otros">
           <div className="cabecera-grupo en-linea"><span className="etq-car">{L('Característica de conjuro', 'Заклинательная характеристика')}:</span> <strong>{a ? T(RU_NOMBRE_ATRIBUTO, NOMBRE_ATRIBUTO[a as Atributo]) : L('Ninguna', 'Нет')}</strong></div>
-          {tr0.length > 0 && <div className="sub-grupo"><h4 className="nivel-conjuro">{L('Trucos', 'Заговоры')}</h4><ListaConjuros lista={tr0} preparar={false} /></div>}
-          {cj.length > 0 && <div className="sub-grupo"><h4 className="nivel-conjuro">{L('Conjuros', 'Заклинания')}</h4><ListaConjuros lista={cj} preparar={false} /></div>}
+          {tr0.length > 0 && <SubPlegable id={`${raciales ? 'raza' : 'otros'}:${a}:t`} titulo={L('Trucos', 'Заговоры')}><ListaConjuros lista={tr0} preparar={false} /></SubPlegable>}
+          {cj.length > 0 && <SubPlegable id={`${raciales ? 'raza' : 'otros'}:${a}:c`} titulo={L('Conjuros', 'Заклинания')}><ListaConjuros lista={cj} preparar={false} /></SubPlegable>}
         </div>
       );
     });
@@ -273,15 +292,12 @@ export function TabMagia() {
         const faltanC = m.limiteConjuros ? Math.max(0, m.limiteConjuros - m.nConj) : 0;
         const g: GrupoConjuros = { id: `clase:${m.clase}`, tipo: 'clase', clase: m.clase };
         return (
-          <Seccion key={m.clase} className="grupo-conjuros" titulo={m.clase ? L(`Conjuros de ${m.clase}`, `Заклинания: ${T(RU_CLASES, m.clase)}`) + (multi ? ` ${m.nivel}` : '') : L('Conjuros', 'Заклинания')} aviso={faltanT + faltanC}>
+          <Plegable key={m.clase} id={`clase:${m.clase}`} className="grupo-conjuros" titulo={m.clase ? L(`Conjuros de ${m.clase}`, `Заклинания: ${T(RU_CLASES, m.clase)}`) + (multi ? ` ${m.nivel}` : '') : L('Conjuros', 'Заклинания')} aviso={faltanT + faltanC}>
             <CabeceraGrupo g={g} />
-            <div className="sub-grupo">
-              <h4 className="nivel-conjuro">{L('Trucos', 'Заговоры')}{m.limiteTrucos !== null && <span className="contador-limite">{m.nTrucos}/{m.limiteTrucos}</span>}{faltanT > 0 && <PuntoRojo n={faltanT} />}</h4>
-              {porNivel[0].length > 0 && <ListaConjuros lista={porNivel[0]} preparar={false} />}
-              <BotonAnadir aviso={faltanT > 0} onClick={() => m.limiteTrucos !== null && m.nTrucos >= m.limiteTrucos ? lleno('trucos', m.limiteTrucos, m.nivel) : setAnadir('truco', m.clase)}>Añadir truco</BotonAnadir>
-            </div>
-            <div className="sub-grupo">
-              <h4 className="nivel-conjuro">{L('Conjuros', 'Заклинания')}{m.limiteConjuros !== null && <span className="contador-limite">{m.nConj}/{m.limiteConjuros}</span>}{faltanC > 0 && <PuntoRojo n={faltanC} />}</h4>
+            <SubPlegable id={`clase:${m.clase}:t`} titulo={<>{L('Trucos', 'Заговоры')}{m.limiteTrucos !== null && <span className="contador-limite">{m.nTrucos}/{m.limiteTrucos}</span>}{faltanT > 0 && <PuntoRojo n={faltanT} />}</>}>
+              {porNivel[0].length > 0 ? <ListaConjuros lista={porNivel[0]} preparar={false} /> : <p className="vacio">{L('Sin trucos.', 'Нет заговоров.')}</p>}
+            </SubPlegable>
+            <SubPlegable id={`clase:${m.clase}:c`} titulo={<>{L('Conjuros', 'Заклинания')}{m.limiteConjuros !== null && <span className="contador-limite">{m.nConj}/{m.limiteConjuros}</span>}{faltanC > 0 && <PuntoRojo n={faltanC} />}</>}>
               {m.limitePreparados !== null && m.nConj > 0 && <p className={`nota ${m.nPrep > m.limitePreparados ? 'error' : ''}`}>{L('Preparados', 'Подготовлено')}: {m.nPrep}/{m.limitePreparados}</p>}
               {m.nivelMaxConjuro !== null && <p className="nota">{L('Nivel máximo de conjuro', 'Максимальный уровень заклинаний')}: {m.nivelMaxConjuro}</p>}
               {porNivel.slice(1).map((lista, k) => lista.length > 0 && (
@@ -290,30 +306,31 @@ export function TabMagia() {
                   <ListaConjuros lista={lista} preparar={m.limitePreparados !== null} m={m} />
                 </div>
               ))}
-              <BotonAnadir aviso={faltanC > 0} onClick={() => m.limiteConjuros !== null && !m.conjurosAbierto && m.nConj >= m.limiteConjuros ? lleno('conjuros', m.limiteConjuros, m.nivel) : setAnadir('conjuro', m.clase)}>Añadir conjuro</BotonAnadir>
+
               {m.nConj > 0 && m.limitePreparados !== null && <p className="nota pequena">{L('● = preparado: los que tienes listos para lanzar hoy. Márcalos tras un descanso largo si tu clase prepara conjuros.', '● = подготовлено: то, что готово к накладыванию сегодня. Отмечай после долгого отдыха, если твой класс готовит заклинания.')}</p>}
-            </div>
-          </Seccion>
+            </SubPlegable>
+            <BotonAnadir aviso={faltanT + faltanC > 0} onClick={() => setAnadir('conjuro', m.clase)}>{L('Añadir truco o conjuro', 'Добавить заговор или заклинание')}</BotonAnadir>
+          </Plegable>
         );
       })}
       {listasExtra.map((k) => {
         const lista = p.conjuros.map((c, i) => ({ c, idx: i })).filter(({ c }) => ubicacionDe(c).lista === k).sort((a, b) => a.c.nivel - b.c.nivel || a.c.nombre.localeCompare(b.c.nombre, 'es'));
         const tr0 = lista.filter(({ c }) => c.nivel === 0), cj = lista.filter(({ c }) => c.nivel > 0);
         return (
-          <Seccion key={'lista:' + k} className="grupo-conjuros" titulo={L(`Conjuros de ${k}`, `Заклинания: ${T(RU_CLASES, k)}`)}>
+          <Plegable key={'lista:' + k} id={`lista:${k}`} className="grupo-conjuros" titulo={L(`Conjuros de ${k}`, `Заклинания: ${T(RU_CLASES, k)}`)}>
             <CabeceraGrupo g={{ id: `lista:${k}`, tipo: 'lista', clase: k }} />
-            {tr0.length > 0 && <div className="sub-grupo"><h4 className="nivel-conjuro">{L('Trucos', 'Заговоры')}</h4><ListaConjuros lista={tr0} preparar={false} /></div>}
-            {cj.length > 0 && <div className="sub-grupo"><h4 className="nivel-conjuro">{L('Conjuros', 'Заклинания')}</h4><ListaConjuros lista={cj} preparar={false} /></div>}
+            {tr0.length > 0 && <SubPlegable id={`lista:${k}:t`} titulo={L('Trucos', 'Заговоры')}><ListaConjuros lista={tr0} preparar={false} /></SubPlegable>}
+            {cj.length > 0 && <SubPlegable id={`lista:${k}:c`} titulo={L('Conjuros', 'Заклинания')}><ListaConjuros lista={cj} preparar={false} /></SubPlegable>}
             <BotonAnadir onClick={() => abrirOtros(k)}>{L('Añadir aquí', 'Добавить сюда')}</BotonAnadir>
-          </Seccion>
+          </Plegable>
         );
       })}
       {hayRaciales && (
-        <Seccion titulo={L('Conjuros raciales', 'Расовые заклинания')} className="otros-conjuros raciales">
+        <Plegable id="raciales" titulo={L('Conjuros raciales', 'Расовые заклинания')} className="otros-conjuros raciales">
           {vistaOtros(true)}
-        </Seccion>
+        </Plegable>
       )}
-      <Seccion titulo={L('Otros conjuros', 'Другие заклинания')} aviso={pendientes.length} className="otros-conjuros">
+      <Plegable id="otros" titulo={L('Otros conjuros', 'Другие заклинания')} aviso={pendientes.length} className="otros-conjuros">
         <p className="nota pequena">{L('Aquí se añaden los conjuros fijos: no cuentan para el límite de tu clase. Al añadirlo eliges en qué lista se ve (la de cualquier clase, raciales o aquí; si no tienes esa lista, se crea) y si tiene usos ilimitados o cargas. Los que dan tus rasgos y dotes se ponen solos al llegar al nivel.', 'От расы, черт, воззваний или предметов. Не считаются в лимит класса. Заклинания от расы и черт (✨) добавляются сами, когда доходишь до нужного уровня.')}</p>
         {pendientes.map((c) => (
           <button key={c.id} className="aviso-rojo elegir-conjuro" onClick={() => setElegir(c)}>
@@ -330,7 +347,7 @@ export function TabMagia() {
         )}
         {vistaOtros(false)}
         <BotonAnadir onClick={() => abrirOtros('')}>{L('Añadir a otros conjuros', 'Добавить в другие заклинания')}</BotonAnadir>
-      </Seccion>
+      </Plegable>
       {elegirCopia && <ModalCopias nombre={elegirCopia.nombre} ocultar={elegirCopia.ocultar} idx={elegirCopia.idx} editable={editable} onClose={() => setElegirCopia(null)}
         donde={(c) => destinoFijo(c) ? L(`Conjuros de ${destinoFijo(c)}`, `Заклинания: ${T(RU_CLASES, destinoFijo(c)!)}`) : ubicacionDe(c).raza ? L('Conjuros raciales', 'Расовые заклинания') : c.adicional ? L('Otros conjuros', 'Другие заклинания') : L(`Conjuros de ${claseDeConjuro(p, c)}`, `Заклинания: ${T(RU_CLASES, claseDeConjuro(p, c))}`)}
         origen={(c) => c.origen ? `✨ ${origenTexto(c.origen)}` : c.adicional ? `📌 ${textoFijo(c.fijo)}` : L('Aprendido con la clase', 'Выучено классом')}
@@ -355,37 +372,48 @@ export function TabMagia() {
 
       {anadir && (
         <Modal titulo={tr(anadir === 'truco' ? 'Añadir truco' : anadir === 'adicional' ? 'Añadir conjuro adicional' : 'Añadir conjuro')} onClose={() => setAnadir(null)}>
-          {claseMin && anadir !== 'adicional' && (
-            <label className="interruptor"><input type="checkbox" checked={todasClases} onChange={(e) => setTodasClases(e.target.checked)} /> {anadir === 'truco' ? L('Mostrar trucos de todas las clases', 'Показать заговоры всех классов') : L('Mostrar conjuros de todas las clases', 'Показать заклинания всех классов')}</label>
-          )}
           {anadir === 'adicional' && <p className="nota pequena">{L('Después de elegirlo te preguntaré de dónde viene, dónde ponerlo y cuántos usos tiene.', 'После выбора спрошу, откуда оно, куда его поместить и сколько у него использований.')}</p>}
-          {anadir !== 'truco' && (
-            <div className="filtro-nivel" role="group" aria-label={L('Filtrar por nivel', 'Фильтр по уровню')}>
-              <button type="button" className={`chip ${filtroNivel === null ? 'activo' : ''}`} onClick={() => setFiltroNivel(null)}>{L('Todos', 'Все')}</button>
-              {(anadir === 'adicional' ? NIVELES : NIVELES.slice(1)).map((n) => (
-                <button key={n} type="button" className={`chip ${filtroNivel === n ? 'activo' : ''} ${anadir !== 'adicional' && maxNivelAnadir !== null && n > maxNivelAnadir ? 'fuera-nivel' : ''}`} onClick={() => setFiltroNivel(n)}>{n === 0 ? L('Truco', 'Заговор') : n}</button>
-              ))}
-            </div>
-          )}
-          {anadir === 'conjuro' && maxNivelAnadir !== null && <p className="nota pequena">{L(`Ahora puedes lanzar hasta nivel ${maxNivelAnadir}. Los niveles en gris son superiores: si eliges uno, te avisaré.`, `Сейчас доступно до ${maxNivelAnadir} уровня. Серые уровни выше — если выберешь такое, я предупрежу.`)}</p>}
+          {anadir !== 'adicional' && <p className="nota pequena">{L('Si es un truco va a «Trucos»; si es un conjuro, a «Conjuros».', 'Заговор попадёт в «Заговоры», заклинание — в «Заклинания».')}</p>}
+          <div className="filtro-nivel" role="group" aria-label={L('Filtrar por nivel', 'Фильтр по уровню')}>
+            <span className="etq-filtro">{L('Nivel', 'Уровень')}:</span>
+            <button type="button" className={`chip ${filtroNivel === null ? 'activo' : ''}`} onClick={() => setFiltroNivel(null)}>{L('Todos', 'Все')}</button>
+            {NIVELES.map((n) => (
+              <button key={n} type="button" className={`chip ${filtroNivel === n ? 'activo' : ''} ${anadir !== 'adicional' && maxNivelAnadir !== null && n > maxNivelAnadir ? 'fuera-nivel' : ''}`} onClick={() => setFiltroNivel(filtroNivel === n ? null : n)}>{n === 0 ? L('Truco', 'Заговор') : n}</button>
+            ))}
+          </div>
+          <div className="filtros-conjuro">
+            <label className="etiqueta"><span>{L('Clase', 'Класс')}</span>
+              <select className="campo" value={filtroClase} onChange={(e) => setFiltroClase(e.target.value)}>
+                <option value="">{L('Todas las clases', 'Все классы')}</option>
+                {clasesConjuros.map((k) => <option key={k} value={k}>{td(k[0].toUpperCase() + k.slice(1))}</option>)}
+              </select>
+            </label>
+            <label className="etiqueta"><span>{L('Escuela', 'Школа')}</span>
+              <select className="campo" value={filtroEscuela} onChange={(e) => setFiltroEscuela(e.target.value)}>
+                <option value="">{L('Todas las escuelas', 'Все школы')}</option>
+                {escuelasConjuros.map((k) => <option key={k} value={k}>{td(k[0].toUpperCase() + k.slice(1))}</option>)}
+              </select>
+            </label>
+          </div>
+          {anadir !== 'adicional' && maxNivelAnadir !== null && <p className="nota pequena">{L(`Ahora puedes lanzar hasta nivel ${maxNivelAnadir}. Los niveles en gris son superiores: si eliges uno, te avisaré.`, `Сейчас доступно до ${maxNivelAnadir} уровня. Серые уровни выше — если выберешь такое, я предупрежу.`)}</p>}
           {!todos ? <p>{L('Cargando…', 'Загрузка…')}</p> : (
             <Buscador<Conjuro>
               items={todos}
+              crear={L('conjuro', 'заклинание')}
               texto={(c) => c.nombre}
               placeholder={anadir === 'truco' ? L('Escribe el nombre del truco…', 'Напиши название заговора…') : L('Escribe el nombre del conjuro…', 'Напиши название заклинания…')}
-              filtro={(c) => (anadir === 'adicional' || (anadir === 'truco' ? c.nivel === 0 : c.nivel > 0))
-                && (filtroNivel === null || anadir === 'truco' || c.nivel === filtroNivel)
-                && (anadir === 'adicional' || todasClases || !claseMin || esDeCampana(c) || c.clases.includes(claseMin))
+              filtro={(c) => (filtroNivel === null || c.nivel === filtroNivel)
+                && (!filtroClase || esDeCampana(c) || c.clases.includes(filtroClase))
+                && (!filtroEscuela || c.escuela.toLowerCase() === filtroEscuela)
                 && (esMejorable(c.nombre) || !p.conjuros.some((x) => x.nombre === c.nombre))}
               render={(c) => <span className="res-conjuro"><strong>{td(c.nombre)}{copias(p, c.nombre).length > 0 && <small className="ya-tienes"> · {L('ya lo tienes: se hará', 'уже есть: станет')} {nombreMejorado('', copias(p, c.nombre).length).trim()}</small>}</strong><small>{c.nivel ? `${L('Nivel', 'Уровень')} ${c.nivel}` : L('Truco', 'Заговор')} · {td(c.escuela)}{c.clases.length ? ` · ${c.clases.join(', ')}` : ''}</small></span>}
               onElegir={(c) => {
-                if (typeof c === 'string') { setNuevo({ nombre: c, nivel: anadir === 'truco' ? 0 : 1, adicional: anadir === 'adicional', descripcion: '', clase: anadirQue?.clase, lista: listaAnadir }); setAnadir(null); return; }
+                if (typeof c === 'string') { setNuevo({ nombre: c, nivel: filtroNivel ?? 1, adicional: anadir === 'adicional', descripcion: '', clase: anadirQue?.clase, lista: listaAnadir }); setAnadir(null); return; }
                 if (esDeCampana(c)) { setNuevo({ nombre: c.nombre, nivel: c.nivel, adicional: anadir === 'adicional', descripcion: c.descripcion, clase: anadirQue?.clase, lista: listaAnadir }); setAnadir(null); return; }
                 if (anadirConjuro(c)) setAnadir(null);
               }}
             />
           )}
-          <button className="btn crear-propio" onClick={() => { setNuevo({ nombre: '', nivel: anadir === 'truco' ? 0 : 1, adicional: anadir === 'adicional', descripcion: '', clase: anadirQue?.clase, lista: listaAnadir }); setAnadir(null); }}>✏️ {L('Crear conjuro propio (puede basarse en otro)', 'Создать своё заклинание (можно на основе другого)')}</button>
 
         </Modal>
       )}
@@ -472,7 +500,7 @@ export function TabMagia() {
               const este = ver.idx !== undefined && p.conjuros[ver.idx]?.nombre === ver.c.nombre ? p.conjuros[ver.idx] : ver.c;
               return <>
                 <p className="nota mejorado">⭐ {L(`Conjuro mejorado: lo has aprendido ${ver.plus + 1} veces (${donde.join(', ')}). Las otras copias se han fusionado en esta y salen tachadas en su lista.`, `Улучшенное заклинание: выучено ${ver.plus + 1} раз (${donde.join(', ')}). Остальные копии слиты в это и показаны зачёркнутыми в своих списках.`)}</p>
-                <Lanzar texto={texto} nivel={ver.c.nivel} nombre={nombreMejorado(ver.c.nombre, ver.plus)} atr={atrDe(este)} info={infoDe(este)} conjuro={este} />
+                <Lanzar texto={texto} nivel={ver.c.nivel} nombre={nombreMejorado(ver.c.nombre, ver.plus)} atr={atrDe(este)} info={infoDe(este)} conjuro={este} maxNivel={maxLanzarDe(este)} />
                 <label className="etiqueta"><span>{L('Texto de la versión mejorada (cámbialo según la mejora de tu partida)', 'Текст улучшенной версии (поменяй под улучшение в твоей партии)')}</span>
                   <Texto multilinea filas={10} valor={texto} set={(v) => upd((x) => fijarTextoMejorado(x, ver.c.nombre, ver.plus!, v))} />
                 </label>
@@ -481,14 +509,14 @@ export function TabMagia() {
             const actual = ver.idx !== undefined && p.conjuros[ver.idx]?.nombre === ver.c.nombre ? p.conjuros[ver.idx] : p.conjuros.find((c) => c.nombre === ver.c.nombre);
             const mio = actual;
             if (mio && mio.descripcion !== undefined) return <>
-              <Lanzar texto={mio.descripcion} nivel={mio.nivel} nombre={mio.nombre} atr={atrDe(mio)} info={infoDe(mio)} conjuro={mio} />
+              <Lanzar texto={mio.descripcion} nivel={mio.nivel} nombre={mio.nombre} atr={atrDe(mio)} info={infoDe(mio)} conjuro={mio} maxNivel={maxLanzarDe(mio)} />
               <p className="subtitulo">{L('Conjuro propio', 'Своё заклинание')}{mio.base ? L(` basado en ${mio.base}`, ` на основе «${mio.base}»`) : ''}</p>
               <label className="etiqueta"><span>{L('Descripción (puedes cambiarla)', 'Описание (можно менять)')}</span>
                 <Texto multilinea filas={8} valor={mio.descripcion} set={(v) => upd((x) => { const c = x.conjuros.find((c) => c.nombre === ver.c.nombre); if (c) c.descripcion = v; })} />
               </label>
             </>;
             return <>
-              <Lanzar texto={ver.def?.descripcion ?? ''} nivel={ver.c.nivel} nombre={ver.c.nombre} atr={atrDe(actual ?? ver.c)} info={infoDe(actual ?? ver.c)} conjuro={actual ?? ver.c} />
+              <Lanzar texto={ver.def?.descripcion ?? ''} nivel={ver.c.nivel} nombre={ver.c.nombre} atr={atrDe(actual ?? ver.c)} info={infoDe(actual ?? ver.c)} conjuro={actual ?? ver.c} maxNivel={maxLanzarDe(actual ?? ver.c)} />
               {ver.def ? <FichaConjuro c={ver.def} /> : <p className="nota">{L('Conjuro personalizado (no está en la base).', 'Своё заклинание (нет в базе).')}</p>}
             </>;
           })()}
@@ -525,15 +553,15 @@ export function FichaConjuro({ c }: { c: Conjuro }) {
 }
 
 /** Lanzar el conjuro: elegir a qué nivel (gasta ese maná), tirada de ataque, CD y dados de daño/curación (con la mejora por nivel). */
-function Lanzar({ texto: completo, nivel, nombre, atr, info, conjuro }: { texto: string; nivel: number; nombre: string; atr: Atributo | ''; info: InfoConjuro; conjuro?: ConjuroPersonaje }) {
+function Lanzar({ texto: completo, nivel, nombre, atr, info, conjuro, maxNivel }: { texto: string; nivel: number; nombre: string; atr: Atributo | ''; info: InfoConjuro; conjuro?: ConjuroPersonaje; /** Nivel máximo de conjuro de su clase ahora. */ maxNivel?: number | null }) {
   // El perfil de criatura (líneas «■ …») no cuenta para dados ni mejoras.
   const texto = completo.split('\n■')[0];
   const { p, upd, avisos, ajeno } = useFicha();
   const { tirar, tirarD20 } = useDados();
   const at = ataqueCon(p, atr, info), cd = cdCon(p, atr, info);
-  // Se puede elegir cualquier nivel hasta 9; los que pasan de tu nivel máximo salen marcados y piden confirmación.
-  const maxNormal = Math.max(nivel, Math.min(9, avisos.nivelMaxLanzar ?? avisos.nivelMaxConjuro ?? 9));
-  const maxEsp = 9;
+  // Solo hasta el nivel máximo de conjuro que tiene ahora su clase (Катя): un mago con nivel máximo 4 no lo sube por encima de 4.
+  const maxNormal = Math.max(nivel, Math.min(9, maxNivel ?? avisos.nivelMaxLanzar ?? avisos.nivelMaxConjuro ?? 9));
+  const maxEsp = maxNormal;
   const [espacio, setEspacio] = useState(nivel);
   const [lanzado, setLanzado] = useState('');
   const pideAtaque = /tirada de ataque|ataque de conjuro/i.test(texto);
@@ -816,5 +844,39 @@ function ModalCopias({ nombre, ocultar, idx, editable, donde, origen, onAplicar,
       </ul>
       <p className="nota">{L('Resultado', 'Результат')}: <strong>{resultado}</strong></p>
     </Modal>
+  );
+}
+
+/** Qué listas y apartados están plegados (se recuerda en este dispositivo). */
+const CLAVE_PLEGADOS = 'dicetavern.conjurosPlegados';
+function usePlegado(id: string, abiertoPorDefecto = true): [boolean, () => void] {
+  const leer = () => { try { const l: string[] = JSON.parse(localStorage.getItem(CLAVE_PLEGADOS) || '[]'); return l.includes(id) ? !abiertoPorDefecto : abiertoPorDefecto; } catch { return abiertoPorDefecto; } };
+  const [abierto, setAbierto] = useState(leer);
+  const alternar = () => {
+    const nuevo = !abierto; setAbierto(nuevo);
+    try { const l: string[] = JSON.parse(localStorage.getItem(CLAVE_PLEGADOS) || '[]'); const sin = l.filter((x) => x !== id); localStorage.setItem(CLAVE_PLEGADOS, JSON.stringify(nuevo === abiertoPorDefecto ? sin : [...sin, id])); } catch { /* sin almacenamiento */ }
+  };
+  return [abierto, alternar];
+}
+/** Una lista de conjuros que se pliega tocando su título. */
+function Plegable({ id, titulo, aviso, className = '', children }: { id: string; titulo: string; aviso?: number; className?: string; children: ReactNode }) {
+  const [abierto, alternar] = usePlegado(id);
+  return (
+    <section className={`tarjeta plegable-conjuros ${abierto ? 'abierta' : 'cerrada'} ${className}`}>
+      <button type="button" className="cinta cinta-plegable" aria-expanded={abierto} onClick={alternar}>
+        <span>{abierto ? '▾' : '▸'} {titulo}</span>{aviso ? <PuntoRojo n={aviso} /> : null}
+      </button>
+      {abierto && children}
+    </section>
+  );
+}
+/** Trucos o Conjuros dentro de una lista, también plegables. */
+function SubPlegable({ id, titulo, children }: { id: string; titulo: ReactNode; children: ReactNode }) {
+  const [abierto, alternar] = usePlegado(id);
+  return (
+    <div className={`sub-grupo sub-plegable ${abierto ? 'abierta' : 'cerrada'}`}>
+      <button type="button" className="nivel-conjuro titulo-sub-plegable" aria-expanded={abierto} onClick={alternar}><span className="flecha-plegar">{abierto ? '▾' : '▸'}</span>{titulo}</button>
+      {abierto && children}
+    </div>
   );
 }

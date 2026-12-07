@@ -172,8 +172,9 @@ export function Check({ valor, set, titulo, clase = '' }: { valor: boolean; set:
   return <button type="button" className={`check ${valor ? 'marcado' : ''} ${clase}`} title={titulo && tr(titulo)} onClick={() => set(!valor)} aria-pressed={valor} />;
 }
 
-export function Buscador<T>({ items, texto, onElegir, placeholder, render, filtro, vacio }: {
+export function Buscador<T>({ items, texto, onElegir, placeholder, render, filtro, vacio, crear }: {
   items: T[]; texto: (t: T) => string; onElegir: (t: T | string) => void; placeholder: string; render?: (t: T) => ReactNode; filtro?: (t: T) => boolean; vacio?: string;
+  /** Con esto sale un botón «Crear nuevo …» (lo que haya escrito se usa como nombre). */ crear?: string;
 }) {
   const [q, setQ] = useState('');
   const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -181,6 +182,7 @@ export function Buscador<T>({ items, texto, onElegir, placeholder, render, filtr
   const res = items.filter((i) => (!filtro || filtro(i)) && (!nq || norm(texto(i)).includes(nq) || norm(td(texto(i))).includes(nq))).slice(0, 60);
   return (
     <div className="buscador">
+      {crear && <button type="button" className="btn crear-nuevo" onClick={() => onElegir(q.trim())}>✏️ {L(`Crear nuevo ${crear}`, `Создать: ${crear}`)}</button>}
       <input className="campo" autoFocus value={q} placeholder={tr(placeholder)} onChange={(e) => setQ(e.target.value)} />
       <ul className="resultados">
         {res.map((i, k) => <li key={k}><button onClick={() => onElegir(i)}>{render ? render(i) : td(texto(i))}</button></li>)}

@@ -142,7 +142,7 @@ export function ModalAnadirSuelo({ partida, onClose, onAnadir, titulo = L('Añad
     <Modal titulo={titulo} onClose={onClose}>
       {!base ? <p>{L('Cargando base de objetos…', 'Загружаю базу предметов…')}</p> : (
         <Buscador<ObjetoBase>
-          items={[...deBiblioteca, ...base]} texto={(o) => o.nombre} placeholder="Escribe el nombre del objeto…"
+          items={[...deBiblioteca, ...base]} texto={(o) => o.nombre} placeholder="Busca el objeto…" crear={L('objeto', 'предмет')}
           render={(o) => <span className="res-conjuro"><strong>{o.item ? '📚 ' : ''}{td(o.nombre)}</strong><small>{td(o.categoria)}{o.precio ? ` · ${o.precio}` : ''}{o.detalles?.['Daño'] ? ` · ${o.detalles['Daño']}` : ''}</small></span>}
           onElegir={(o) => setB(typeof o === 'string'
             ? conTipo({ id: uid(), nombre: o, descripcion: '', precio: '', cantidad: 1, tipo: 'otro' }, 'otro')

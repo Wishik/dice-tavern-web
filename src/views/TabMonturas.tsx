@@ -54,7 +54,7 @@ export function TabMonturas() {
       {elegir && (
         <Modal titulo="Añadir montura" onClose={() => setElegir(false)}>
           {!base ? <p>{L('Cargando monturas…', 'Загружаю скакунов…')}</p> : (
-            <Buscador<MonturaBase> items={base} texto={(b) => b.nombre} placeholder="Caballo, grifo, poni…"
+            <Buscador<MonturaBase> items={base} texto={(b) => b.nombre} placeholder="Caballo, grifo, poni…" crear={L('montura', 'скакуна')}
               render={(b) => <span className="res-conjuro"><strong>{td(b.nombre)}</strong><small>{td(b.tamano)} · {L('CA', 'КД')} {b.ca} · {L('PG', 'Хиты')} {b.pg} · {b.velocidad.andando} {L('pies', 'фт')}{b.velocidad.volando ? L(`, vuela ${b.velocidad.volando}`, `, полёт ${b.velocidad.volando}`) : ''}{b.velocidad.nadando ? L(`, nada ${b.velocidad.nadando}`, `, плавание ${b.velocidad.nadando}`) : ''}{b.precio ? ` · ${b.precio}` : ''}</small></span>}
               onElegir={(b) => typeof b === 'string' ? (() => { crear(); })() : crear(b)} />
           )}
@@ -62,7 +62,6 @@ export function TabMonturas() {
             <ul className="lista-recursos">{deCampana.map((b) => (
               <li key={b.id}><button type="button" className="btn fila-recurso" onClick={() => crearDeCampana(b)}><span>📚 {b.nombre}</span><small>{b.tipo ? td(b.tipo) : ''}</small></button></li>
             ))}</ul></>}
-          <button className="btn" onClick={() => crear()}>{L('Montura vacía (rellenar a mano)', 'Пустой скакун (заполнить вручную)')}</button>
           <p className="nota pequena">{L('Datos del SRD 5.2 (parte gratuita del Manual de monstruos 2024, CC-BY-4.0). Puedes cambiarlos en la ficha.', 'Данные из SRD 5.2 (бесплатная часть Бестиария 2024, CC-BY-4.0). Их можно поменять в листе.')}</p>
         </Modal>
       )}
@@ -219,7 +218,7 @@ function ModalAnadirMontura({ m, zona, onClose }: { m: Montura; zona: Zona; onCl
       )}
       {!base ? <p>{L('Cargando base de objetos…', 'Загружаю базу предметов…')}</p> : (
         <Buscador<ObjetoBase>
-          items={base} texto={(o) => o.nombre} placeholder={zona === 'equipo' ? L('Barda, silla, bolsas laterales…', 'Бард, седло, седельные сумки…') : L('Escribe el nombre del objeto…', 'Напиши название предмета…')}
+          items={base} texto={(o) => o.nombre} crear={L('objeto', 'предмет')} placeholder={zona === 'equipo' ? L('Barda, silla, bolsas laterales…', 'Бард, седло, седельные сумки…') : L('Escribe el nombre del objeto…', 'Напиши название предмета…')}
           render={(o) => <span className="res-conjuro"><strong>{td(o.nombre)}</strong><small>{td(o.categoria)}{o.precio ? ` · ${o.precio}` : ''}</small></span>}
           onElegir={(o) => {
             poner(typeof o === 'string'

@@ -671,7 +671,7 @@ function ModalAnadir({ destino, onClose }: { destino: Destino; onClose: () => vo
       )}
       {!base ? <p>{L('Cargando base de objetos…', 'Загружаю базу предметов…')}</p> : (
         <Buscador<ObjetoBase>
-          items={[...deBiblioteca, ...base]} texto={(o) => o.nombre} placeholder="Escribe el nombre del objeto…"
+          items={[...deBiblioteca, ...base]} texto={(o) => o.nombre} placeholder="Busca el objeto…" crear={L('objeto', 'предмет')}
           filtro={(o) => !tipoFijo || o.tipo === tipoFijo}
           render={(o) => <span className="res-conjuro"><strong>{o.item ? '📚 ' : ''}{td(o.nombre)}</strong><small>{td(o.categoria)}{o.precio ? ` · ${o.precio}` : ''}{o.detalles?.['Daño'] ? ` · ${o.detalles['Daño']}` : ''}{o.detalles?.['Clase de armadura'] ? ` · ${L('CA', 'КД')} ${o.detalles['Clase de armadura']}` : ''}</small></span>}
           onElegir={(o) => { setNuevo(typeof o === 'string'); setBorrador(typeof o === 'string'
