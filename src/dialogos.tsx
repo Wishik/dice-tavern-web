@@ -18,7 +18,8 @@ const cerrar = (id: number) => { cola = cola.filter((d) => d.id !== id); avisarO
 
 /** Último gesto del jugador (clic o cambio), para repetirlo al confirmar. */
 let gesto: { el: EventTarget; tipo: string } | null = null;
-let aprobado: string | null = null;
+/** Preguntas ya contestadas con «Sí» en esta cadena de repeticiones (si un mismo clic hace dos preguntas seguidas, no vuelve a la primera). */
+let aprobados = new Set<string>();
 
 export function instalarDialogos() {
   const nativoConfirm = window.confirm.bind(window);
@@ -32,16 +33,17 @@ export function instalarDialogos() {
   window.alert = (msg?: unknown) => abrir({ texto: String(msg ?? ''), pregunta: false });
   window.confirm = (msg?: unknown) => {
     const texto = String(msg ?? '');
-    if (aprobado === texto) { aprobado = null; return true; }
+    if (aprobados.has(texto)) return true;
     const g = gesto;
     // Sin un clic detrás no se puede repetir: se usa la pregunta del navegador.
     if (!g || !(g.el as Node).isConnected) return nativoConfirm(texto);
+    const cadena = [...aprobados];
     abrir({
       texto, pregunta: true, ok: () => {
         if (!(g.el as Node).isConnected) return;
-        aprobado = texto;
-        g.el.dispatchEvent(g.tipo === 'click' ? new MouseEvent('click', { bubbles: true, cancelable: true }) : new Event('change', { bubbles: true }));
-        aprobado = null;
+        aprobados = new Set([...cadena, texto]);
+        try { g.el.dispatchEvent(g.tipo === 'click' ? new MouseEvent('click', { bubbles: true, cancelable: true }) : new Event('change', { bubbles: true })); }
+        finally { aprobados = new Set(); }
       },
     });
     return false;

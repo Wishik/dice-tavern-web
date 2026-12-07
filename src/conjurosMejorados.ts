@@ -15,7 +15,9 @@ export const nombreMejorado = (nombre: string, plus: number) => (plus > 0 ? `${n
 /** Índices de p.conjuros con el mismo conjuro (mejorable). */
 /** Los conjuros con cargas nunca se juntan con otros: van siempre aparte. */
 export const conCargas = (c: { fijo?: { cargas?: unknown } }) => !!c.fijo?.cargas;
-export const copias = (p: Personaje, nombre: string) => p.conjuros.map((c, i) => (clave(c.nombre) === clave(nombre) && !conCargas(c) ? i : -1)).filter((i) => i >= 0);
+/** Los que da un objeto (con usos o ilimitados) tampoco cuentan para hacer «+» (Катя). */
+export const deObjeto = (c: { fijo?: { origen?: string } }) => c.fijo?.origen === 'objeto';
+export const copias = (p: Personaje, nombre: string) => p.conjuros.map((c, i) => (clave(c.nombre) === clave(nombre) && !conCargas(c) && !deObjeto(c) ? i : -1)).filter((i) => i >= 0);
 
 /**
  * Qué copia se ve de cada conjuro repetido y cuántos «+» lleva.
@@ -32,7 +34,7 @@ export function resolverMejorados(p: Personaje, potencia: (i: number) => [number
   const vistos = new Set<string>();
   p.conjuros.forEach((c) => {
     const k = clave(c.nombre);
-    if (vistos.has(k) || !esMejorable(c.nombre) || conCargas(c)) return;
+    if (vistos.has(k) || !esMejorable(c.nombre) || conCargas(c) || deObjeto(c)) return;
     vistos.add(k);
     const idx = copias(p, c.nombre);
     if (idx.length < 2) return;
