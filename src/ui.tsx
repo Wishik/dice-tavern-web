@@ -186,10 +186,7 @@ export function Buscador<T>({ items, texto, onElegir, placeholder, render, filtr
       <input className="campo" autoFocus value={q} placeholder={tr(placeholder)} onChange={(e) => setQ(e.target.value)} />
       <ul className="resultados">
         {res.map((i, k) => <li key={k}><button onClick={() => onElegir(i)}>{render ? render(i) : td(texto(i))}</button></li>)}
-        {q.trim() && !res.some((i) => norm(texto(i)) === nq) && (
-          <li><button className="nuevo" onClick={() => onElegir(q.trim())}>➕ {L(`Crear «${q.trim()}» (no está en la base)`, `Создать «${q.trim()}» (нет в базе)`)}</button></li>
-        )}
-        {!q.trim() && res.length === 0 && <li className="vacio">{tr(vacio ?? 'Nada que mostrar.')}</li>}
+        {res.length === 0 && <li className="vacio">{tr(vacio ?? 'Nada que mostrar.')}</li>}
       </ul>
     </div>
   );
