@@ -88,6 +88,26 @@
   }
  },
  {
+  "nombre": "Cerradura (simple)",
+  "tipoM": "Útil",
+  "subtipo": "Cerradura",
+  "tipo": "util",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "10po",
+  "precioTexto": "según la calidad",
+  "descripcion": "Cerrar una puerta, cofre, cadena o esposas. Incluye llave.\nForzarla sin llave: Juego de manos contra su CD. Solo sumas tu bonificador por competencia si usas herramientas de ladrón (ver reglas de herramientas).",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Calidad": "Simple",
+   "CD para forzarla": "15"
+  }
+ },
+ {
   "nombre": "Cerradura (normal)",
   "tipoM": "Útil",
   "subtipo": "Cerradura",
@@ -1117,8 +1137,8 @@
   "tamano": "pequeno",
   "gasto": {
    "tipo": "usos",
-   "n": 4,
-   "texto": "Usos: 4 (15 minutos cada uno)"
+   "n": 1,
+   "texto": "Usos: 1 (1 hora, dividida en 4 cuartos de 15 minutos)"
   },
   "alAgotarse": "Desaparece",
   "recuperableM": "no",
@@ -1615,7 +1635,7 @@
   "recipiente": "Vial (se recupera)",
   "precio": "30po",
   "precioTexto": "según la variante",
-  "descripcion": "Beberla o dársela a otra criatura (acción): recupera los puntos de golpe de su variante.",
+  "descripcion": "Beberla o dársela a otra criatura (acción; acción adicional si el vial va suelto en el cinturón, no dentro de un contenedor): recupera los puntos de golpe de su variante.",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
@@ -1638,7 +1658,7 @@
   "recipiente": "Vial (se recupera)",
   "precio": "50po",
   "precioTexto": "según la variante",
-  "descripcion": "Beberla o dársela a otra criatura (acción): recupera los puntos de golpe de su variante.",
+  "descripcion": "Beberla o dársela a otra criatura (acción; acción adicional si el vial va suelto en el cinturón, no dentro de un contenedor): recupera los puntos de golpe de su variante.",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
@@ -1661,7 +1681,7 @@
   "recipiente": "Vial (se recupera)",
   "precio": "150po",
   "precioTexto": "según la variante",
-  "descripcion": "Beberla o dársela a otra criatura (acción): recupera los puntos de golpe de su variante.",
+  "descripcion": "Beberla o dársela a otra criatura (acción; acción adicional si el vial va suelto en el cinturón, no dentro de un contenedor): recupera los puntos de golpe de su variante.",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
@@ -1684,7 +1704,7 @@
   "recipiente": "Vial (se recupera)",
   "precio": "325po",
   "precioTexto": "según la variante",
-  "descripcion": "Beberla o dársela a otra criatura (acción): recupera los puntos de golpe de su variante.",
+  "descripcion": "Beberla o dársela a otra criatura (acción; acción adicional si el vial va suelto en el cinturón, no dentro de un contenedor): recupera los puntos de golpe de su variante.",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
@@ -1707,7 +1727,7 @@
   "recipiente": "Vial (se recupera)",
   "precio": "700po",
   "precioTexto": "según la variante",
-  "descripcion": "Beberla o dársela a otra criatura (acción): recupera los puntos de golpe de su variante.",
+  "descripcion": "Beberla o dársela a otra criatura (acción; acción adicional si el vial va suelto en el cinturón, no dentro de un contenedor): recupera los puntos de golpe de su variante.",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
@@ -1768,8 +1788,8 @@
   "tamano": "diminuto",
   "gasto": {
    "tipo": "usos",
-   "n": 4,
-   "texto": "Usos: 4 (15 minutos cada uno)"
+   "n": 1,
+   "texto": "Usos: 1 (1 hora, dividida en 4 cuartos de 15 minutos)"
   },
   "alAgotarse": "Desaparece",
   "recuperableM": "no",
@@ -1864,26 +1884,6 @@
   },
   "capacidad": 3,
   "clase": "flexible"
- },
- {
-  "nombre": "Aljaba",
-  "tipoM": "Contenedor de munición",
-  "subtipo": "Aljaba",
-  "tipo": "contenedorMunicion",
-  "tamano": "mediano",
-  "gasto": {
-   "tipo": "ninguno",
-   "texto": "Ninguno"
-  },
-  "precio": "1po",
-  "descripcion": "Contenedor especial: solo admite munición y ocupa siempre 1 hueco, sin el +1 de los contenedores rígidos. Solo lleva un tipo de munición a la vez: se apila como suelta en la mochila (mismo nombre, tipo, subtipo y precio). Para varias municiones, varios contenedores.\nLas flechas de la aljaba se sacan como parte del ataque si va equipada en el hueco Contenedor de munición o en el cinturón.",
-  "seccion": "Contenedores de munición",
-  "detalles": {
-   "Capacidad": "1 paquete de 20 flechas (solo munición)",
-   "Ocupa": "1 hueco, llena o vacía",
-   "Tamaño": "Mediano"
-  },
-  "capacidadMunicion": 1
  },
  {
   "nombre": "Arcón",
@@ -2101,9 +2101,9 @@
   "clase": "rigido"
  },
  {
-  "nombre": "Estuche para virotes",
+  "nombre": "Aljaba",
   "tipoM": "Contenedor de munición",
-  "subtipo": "Estuche para virotes",
+  "subtipo": "Aljaba",
   "tipo": "contenedorMunicion",
   "tamano": "mediano",
   "gasto": {
@@ -2111,11 +2111,11 @@
    "texto": "Ninguno"
   },
   "precio": "1po",
-  "descripcion": "Contenedor especial: solo admite munición y ocupa siempre 1 hueco, sin el +1 de los contenedores rígidos. Solo lleva un tipo de munición a la vez: se apila como suelta en la mochila (mismo nombre, tipo, subtipo y precio). Para varias municiones, varios contenedores.\nLos virotes del estuche se sacan como parte del ataque si va equipado en el hueco Contenedor de munición o en el cinturón.",
+  "descripcion": "Contenedor especial: solo admite munición y ocupa siempre 1 hueco, sin el +1 de los contenedores rígidos. Solo lleva un tipo de munición a la vez: se apila como suelta en la mochila (mismo nombre, tipo, subtipo y precio). Para varias municiones, varios contenedores.\nLas flechas de la aljaba se sacan como parte del ataque si va equipada en el hueco Contenedor de munición o en el cinturón.",
   "seccion": "Contenedores de munición",
   "detalles": {
-   "Capacidad": "1 paquete de 20 virotes (solo munición)",
-   "Ocupa": "1 hueco, lleno o vacío",
+   "Capacidad": "1 paquete de 20 flechas (solo munición)",
+   "Ocupa": "1 hueco, llena o vacía",
    "Tamaño": "Mediano"
   },
   "capacidadMunicion": 1
@@ -2161,6 +2161,26 @@
   "capacidadMunicion": 20
  },
  {
+  "nombre": "Estuche para virotes",
+  "tipoM": "Contenedor de munición",
+  "subtipo": "Estuche para virotes",
+  "tipo": "contenedorMunicion",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1po",
+  "descripcion": "Contenedor especial: solo admite munición y ocupa siempre 1 hueco, sin el +1 de los contenedores rígidos. Solo lleva un tipo de munición a la vez: se apila como suelta en la mochila (mismo nombre, tipo, subtipo y precio). Para varias municiones, varios contenedores.\nLos virotes del estuche se sacan como parte del ataque si va equipado en el hueco Contenedor de munición o en el cinturón.",
+  "seccion": "Contenedores de munición",
+  "detalles": {
+   "Capacidad": "1 paquete de 20 virotes (solo munición)",
+   "Ocupa": "1 hueco, lleno o vacío",
+   "Tamaño": "Mediano"
+  },
+  "capacidadMunicion": 1
+ },
+ {
   "nombre": "Botella de cristal",
   "tipoM": "Recipiente",
   "subtipo": "Botella de cristal",
@@ -2180,9 +2200,9 @@
   "boca": "estrecha"
  },
  {
-  "nombre": "Cantimplora u odre",
+  "nombre": "Cantimplora",
   "tipoM": "Recipiente",
-  "subtipo": "Cantimplora u odre",
+  "subtipo": "Cantimplora",
   "tipo": "recipiente",
   "tamano": "mediano",
   "gasto": {
@@ -2255,6 +2275,26 @@
   },
   "dosisMax": 40,
   "boca": "mediana"
+ },
+ {
+  "nombre": "Odre",
+  "tipoM": "Recipiente",
+  "subtipo": "Odre",
+  "tipo": "recipiente",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "2pp",
+  "descripcion": "Funciona exactamente igual que la cantimplora, pero es otro objeto (nombre y subtipo propios).\nUn día sin beber estas 20 dosis de agua provoca deshidratación (ver reglas del manual).",
+  "seccion": "Recipientes",
+  "detalles": {
+   "Capacidad": "20 dosis de líquido (2 L, agua para 1 día). Boca estrecha: solo objetos diminutos (hasta 40)",
+   "Tamaño": "Mediano"
+  },
+  "dosisMax": 20,
+  "boca": "estrecha"
  },
  {
   "nombre": "Olla de hierro",
@@ -2407,7 +2447,7 @@
  },
  {
   "nombre": "Anillo",
-  "tipoM": "Joya",
+  "tipoM": "Riqueza",
   "subtipo": "Anillo",
   "tipo": "anillo",
   "tamano": "diminuto",
@@ -2424,7 +2464,7 @@
  },
  {
   "nombre": "Amuleto",
-  "tipoM": "Joya",
+  "tipoM": "Riqueza",
   "subtipo": "Amuleto",
   "tipo": "amuleto",
   "tamano": "diminuto",
@@ -2441,7 +2481,7 @@
  },
  {
   "nombre": "Brazalete",
-  "tipoM": "Joya",
+  "tipoM": "Riqueza",
   "subtipo": "Brazalete",
   "tipo": "brazalete",
   "tamano": "pequeno",
@@ -2514,27 +2554,6 @@
    "Ponérsela": "acción. Soltarla: gratis"
   },
   "huecos": 10,
-  "calidades": "mochila",
-  "calidad": "tosca"
- },
- {
-  "nombre": "Mochila de viaje",
-  "tipoM": "Mochila",
-  "subtipo": "Mochila de viaje",
-  "tipo": "mochila",
-  "gasto": {
-   "tipo": "ninguno",
-   "texto": "Ninguno"
-  },
-  "precio": "10po",
-  "precioTexto": "10po + calidad",
-  "descripcion": "Amarres: objetos voluminosos atados por fuera; ocupan hueco pero no cuentan para la carga. Tosca y Corriente 1, Buena y Excelente 2, Obra maestra 3.\nPenalización fija: desventaja en Sigilo siempre.",
-  "seccion": "Mochilas",
-  "detalles": {
-   "Huecos": "13",
-   "Ponérsela": "acción. Soltarla: gratis"
-  },
-  "huecos": 13,
   "calidades": "mochila",
   "calidad": "tosca"
  },
@@ -5094,7 +5113,55 @@
   "descripcion": "Escudo pavés: empuñarlo impone −2 a las tiradas de Atletismo y de Destreza. En posición defensiva, en vez del bonificador habitual a la CA obtienes cobertura de tres cuartos y ventaja en las TS de Destreza, pero tu velocidad se reduce a la mitad y sigues atacando con desventaja."
  },
  {
-  "nombre": "Yelmo",
+  "nombre": "Sombrero de paja",
+  "tipoM": "Armadura",
+  "subtipo": "Yelmo",
+  "tipo": "yelmo",
+  "tamano": "pequeno",
+  "precio": "5pc",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Hueco de equipo": "Yelmo"
+  },
+  "seccion": "Piezas de armadura"
+ },
+ {
+  "nombre": "Capucha de tela",
+  "tipoM": "Armadura",
+  "subtipo": "Yelmo",
+  "tipo": "yelmo",
+  "tamano": "pequeno",
+  "precio": "2pp",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Hueco de equipo": "Yelmo"
+  },
+  "seccion": "Piezas de armadura"
+ },
+ {
+  "nombre": "Gorro de cuero",
+  "tipoM": "Armadura",
+  "subtipo": "Yelmo",
+  "tipo": "yelmo",
+  "tamano": "pequeno",
+  "precio": "1po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Hueco de equipo": "Yelmo"
+  },
+  "seccion": "Piezas de armadura"
+ },
+ {
+  "nombre": "Yelmo de metal",
   "tipoM": "Armadura",
   "subtipo": "Yelmo",
   "tipo": "yelmo",
@@ -5110,7 +5177,23 @@
   "seccion": "Piezas de armadura"
  },
  {
-  "nombre": "Guantes",
+  "nombre": "Guantes de tela",
+  "tipoM": "Armadura",
+  "subtipo": "Guantes",
+  "tipo": "guantes",
+  "tamano": "pequeno",
+  "precio": "5pp",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Hueco de equipo": "Guantes"
+  },
+  "seccion": "Piezas de armadura"
+ },
+ {
+  "nombre": "Guantes de cuero",
   "tipoM": "Armadura",
   "subtipo": "Guantes",
   "tipo": "guantes",
@@ -5126,12 +5209,60 @@
   "seccion": "Piezas de armadura"
  },
  {
-  "nombre": "Botas",
+  "nombre": "Guanteletes de metal",
+  "tipoM": "Armadura",
+  "subtipo": "Guantes",
+  "tipo": "guantes",
+  "tamano": "pequeno",
+  "precio": "8po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Hueco de equipo": "Guantes"
+  },
+  "seccion": "Piezas de armadura"
+ },
+ {
+  "nombre": "Sandalias",
+  "tipoM": "Armadura",
+  "subtipo": "Botas",
+  "tipo": "botas",
+  "tamano": "pequeno",
+  "precio": "2pp",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Hueco de equipo": "Botas"
+  },
+  "seccion": "Piezas de armadura"
+ },
+ {
+  "nombre": "Botas de cuero",
   "tipoM": "Armadura",
   "subtipo": "Botas",
   "tipo": "botas",
   "tamano": "mediano",
   "precio": "2po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Hueco de equipo": "Botas"
+  },
+  "seccion": "Piezas de armadura"
+ },
+ {
+  "nombre": "Botas de metal",
+  "tipoM": "Armadura",
+  "subtipo": "Botas",
+  "tipo": "botas",
+  "tamano": "mediano",
+  "precio": "10po",
   "gasto": {
    "tipo": "ninguno",
    "texto": "Ninguno"
@@ -5232,7 +5363,7 @@
   "descripcion": "Añadir un diseño a un objeto de cuero (Destreza); Identificar de qué criatura procede un cuero o una piel (Naturaleza o Supervivencia)",
   "alAgotarse": "Se rompe",
   "detalles": {
-   "Fabricar": "Honda, Látigo, Cestus, Armadura de cuero, Armadura de cuero tachonado, Armadura de pieles, Morral, Mochila de contrabandista, Mochila de viaje, Mochila de explorador, Cinturón, Aljaba, Estuche para virotes, Bolsa para balas, Estuche para dardos de cerbatana, Estuche para mapas o pergaminos, Bolsa, Bolsa grande, Cantimplora u odre, Pergamino"
+   "Fabricar": "Honda, Látigo, Cestus, Armadura de cuero, Armadura de cuero tachonado, Armadura de pieles, Gorro de cuero, Guantes de cuero, Botas de cuero, Morral, Mochila de contrabandista, Mochila de explorador, Cinturón, Aljaba, Estuche para virotes, Bolsa para balas, Estuche para dardos de cerbatana, Estuche para mapas o pergaminos, Bolsa, Bolsa grande, Cantimplora, Odre, Pergamino"
   },
   "seccion": "Herramientas de artesano"
  },
@@ -5270,7 +5401,7 @@
   "descripcion": "Forzar una puerta o un recipiente (Atletismo); Evaluar la calidad de un arma o armadura de metal (Investigación); Discernir el origen de un arma o armadura de metal (Investigación o Historia)",
   "alAgotarse": "Se rompe",
   "detalles": {
-   "Fabricar": "Todas las armas cuerpo a cuerpo salvo Bastón, Garrote, Garrote grande y Látigo; Shuriken; Proyectiles de honda, Balas, Abrojos, Bolas de metal, Puntas de hierro; Cadena, Garfio de escalada, Palanqueta, Cubo, Olla de hierro; Armaduras medias (salvo pieles) y pesadas, con sus guanteletes; Rodela de metal, Escudo de metal, Escudo pavés de metal; Armazón de porteador"
+   "Fabricar": "Todas las armas cuerpo a cuerpo salvo Bastón, Garrote, Garrote grande y Látigo; Shuriken; Proyectiles de honda, Balas, Abrojos, Abrojos de guerra, Bolas de metal, Puntas de hierro; Cadena, Garfio de escalada, Palanqueta, Cubo, Olla de hierro; Armaduras medias (salvo pieles) y pesadas, con sus guanteletes; Yelmo de metal, Guanteletes de metal, Botas de metal; Rodela de metal, Escudo de metal, Escudo pavés de metal; Armazón de porteador"
   },
   "seccion": "Herramientas de artesano"
  },
@@ -5289,7 +5420,7 @@
   "descripcion": "Discernir el valor de una gema (Investigación); Distinguir una joya auténtica de una falsificación (Investigación o Percepción)",
   "alAgotarse": "Se rompe",
   "detalles": {
-   "Fabricar": "Nudillo de latón, joyas (anillos, amuletos, colgantes), Canalizador arcano, Símbolo sagrado"
+   "Fabricar": "Nudillo de latón, Anillo, Amuleto, Brazalete, Canalizador arcano, Símbolo sagrado"
   },
   "seccion": "Herramientas de artesano"
  },
@@ -5346,7 +5477,7 @@
   "descripcion": "Remendar un roto en una prenda (Destreza); Coser un diseño diminuto (Destreza); Identificar el origen de un tejido (Investigación o Historia); Determinar la calidad de un tejido (Investigación)",
   "alAgotarse": "Se rompe",
   "detalles": {
-   "Fabricar": "Ropa de clima cálido, Ropa de clima templado, Ropa de clima frío, Armadura acolchada, Armadura de tela reforzada, Bolsa, Bolsa grande, Saco, Cesta pequeña, Cesta, Cordel, Cuerda, Red, Manta invernal, Petate o saco de dormir, Tienda, Túnica"
+   "Fabricar": "Ropa de clima cálido, Ropa de clima templado, Ropa de clima frío, Armadura acolchada, Armadura de tela reforzada, Bolsa, Bolsa grande, Saco, Cesta pequeña, Cesta, Cordel, Cuerda, Red, Manta invernal, Petate o saco de dormir, Tienda, Túnica, Capa, Sombrero de paja, Capucha de tela, Guantes de tela"
   },
   "seccion": "Herramientas de artesano"
  },
@@ -5365,7 +5496,7 @@
   "descripcion": "Modificar calzado para dar ventaja a la siguiente prueba de Acrobacias de quien lo lleve (Destreza); Deducir algo de quien dejó unas huellas: tamaño, peso, si cojea o corre (Supervivencia o Investigación)",
   "alAgotarse": "Se rompe",
   "detalles": {
-   "Fabricar": "Útiles de escalada, calzado"
+   "Fabricar": "Útiles de escalada, Sandalias, Botas de cuero"
   },
   "seccion": "Herramientas de artesano"
  },
@@ -5781,5 +5912,1042 @@
   },
   "alAgotarse": "Se rompe",
   "seccion": "Juegos"
+ },
+ {
+  "nombre": "Mithril",
+  "tipoM": "Riqueza",
+  "subtipo": "Moneda",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "100po",
+  "seccion": "Monedas",
+  "detalles": {
+   "Abreviatura": "PM",
+   "Valor": "100po"
+  }
+ },
+ {
+  "nombre": "Platino",
+  "tipoM": "Riqueza",
+  "subtipo": "Moneda",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "7po",
+  "seccion": "Monedas",
+  "detalles": {
+   "Abreviatura": "PL",
+   "Valor": "7po"
+  }
+ },
+ {
+  "nombre": "Oro",
+  "tipoM": "Riqueza",
+  "subtipo": "Moneda",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1po",
+  "seccion": "Monedas",
+  "detalles": {
+   "Abreviatura": "PO",
+   "Valor": "1po"
+  }
+ },
+ {
+  "nombre": "Electro",
+  "tipoM": "Riqueza",
+  "subtipo": "Moneda",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "2pp",
+  "seccion": "Monedas",
+  "detalles": {
+   "Abreviatura": "PE",
+   "Valor": "2pp"
+  }
+ },
+ {
+  "nombre": "Plata",
+  "tipoM": "Riqueza",
+  "subtipo": "Moneda",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1pp",
+  "seccion": "Monedas",
+  "detalles": {
+   "Abreviatura": "PP",
+   "Valor": "1pp"
+  }
+ },
+ {
+  "nombre": "Cobre",
+  "tipoM": "Riqueza",
+  "subtipo": "Moneda",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1pc",
+  "seccion": "Monedas",
+  "detalles": {
+   "Abreviatura": "PC",
+   "Valor": "1pc"
+  }
+ },
+ {
+  "nombre": "Azurita",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "10po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema ornamental",
+   "Valor": "10po"
+  }
+ },
+ {
+  "nombre": "Ágata con bandas",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "10po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema ornamental",
+   "Valor": "10po"
+  }
+ },
+ {
+  "nombre": "Cuarzo azul",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "10po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema ornamental",
+   "Valor": "10po"
+  }
+ },
+ {
+  "nombre": "Hematita",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "10po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema ornamental",
+   "Valor": "10po"
+  }
+ },
+ {
+  "nombre": "Lapislázuli",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "10po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema ornamental",
+   "Valor": "10po"
+  }
+ },
+ {
+  "nombre": "Malaquita",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "10po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema ornamental",
+   "Valor": "10po"
+  }
+ },
+ {
+  "nombre": "Obsidiana",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "10po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema ornamental",
+   "Valor": "10po"
+  }
+ },
+ {
+  "nombre": "Ojo de tigre",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "10po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema ornamental",
+   "Valor": "10po"
+  }
+ },
+ {
+  "nombre": "Turquesa",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "10po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema ornamental",
+   "Valor": "10po"
+  }
+ },
+ {
+  "nombre": "Calcedonia",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "50po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema semipreciosa",
+   "Valor": "50po"
+  }
+ },
+ {
+  "nombre": "Cornalina",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "50po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema semipreciosa",
+   "Valor": "50po"
+  }
+ },
+ {
+  "nombre": "Citrino",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "50po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema semipreciosa",
+   "Valor": "50po"
+  }
+ },
+ {
+  "nombre": "Jaspe",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "50po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema semipreciosa",
+   "Valor": "50po"
+  }
+ },
+ {
+  "nombre": "Piedra de luna",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "50po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema semipreciosa",
+   "Valor": "50po"
+  }
+ },
+ {
+  "nombre": "Ónice",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "50po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema semipreciosa",
+   "Valor": "50po"
+  }
+ },
+ {
+  "nombre": "Cuarzo",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "50po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema semipreciosa",
+   "Valor": "50po"
+  }
+ },
+ {
+  "nombre": "Circonita",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "50po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema semipreciosa",
+   "Valor": "50po"
+  }
+ },
+ {
+  "nombre": "Ámbar",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "100po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema fina",
+   "Valor": "100po"
+  }
+ },
+ {
+  "nombre": "Amatista",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "100po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema fina",
+   "Valor": "100po"
+  }
+ },
+ {
+  "nombre": "Coral",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "100po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema fina",
+   "Valor": "100po"
+  }
+ },
+ {
+  "nombre": "Granate",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "100po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema fina",
+   "Valor": "100po"
+  }
+ },
+ {
+  "nombre": "Jade",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "100po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema fina",
+   "Valor": "100po"
+  }
+ },
+ {
+  "nombre": "Azabache",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "100po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema fina",
+   "Valor": "100po"
+  }
+ },
+ {
+  "nombre": "Perla",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "100po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema fina",
+   "Valor": "100po"
+  }
+ },
+ {
+  "nombre": "Turmalina",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "100po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema fina",
+   "Valor": "100po"
+  }
+ },
+ {
+  "nombre": "Alejandrita",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "500po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema preciosa",
+   "Valor": "500po"
+  }
+ },
+ {
+  "nombre": "Aguamarina",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "500po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema preciosa",
+   "Valor": "500po"
+  }
+ },
+ {
+  "nombre": "Perla negra",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "500po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema preciosa",
+   "Valor": "500po"
+  }
+ },
+ {
+  "nombre": "Espinela azul",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "500po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema preciosa",
+   "Valor": "500po"
+  }
+ },
+ {
+  "nombre": "Peridoto",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "500po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema preciosa",
+   "Valor": "500po"
+  }
+ },
+ {
+  "nombre": "Topacio",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "500po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema preciosa",
+   "Valor": "500po"
+  }
+ },
+ {
+  "nombre": "Ópalo negro",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1000po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema de gran valor",
+   "Valor": "1000po"
+  }
+ },
+ {
+  "nombre": "Zafiro azul",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1000po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema de gran valor",
+   "Valor": "1000po"
+  }
+ },
+ {
+  "nombre": "Esmeralda",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1000po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema de gran valor",
+   "Valor": "1000po"
+  }
+ },
+ {
+  "nombre": "Ópalo de fuego",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1000po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema de gran valor",
+   "Valor": "1000po"
+  }
+ },
+ {
+  "nombre": "Rubí estrellado",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1000po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema de gran valor",
+   "Valor": "1000po"
+  }
+ },
+ {
+  "nombre": "Diamante",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "5000po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema excepcional",
+   "Valor": "5000po"
+  }
+ },
+ {
+  "nombre": "Jacinto",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "5000po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema excepcional",
+   "Valor": "5000po"
+  }
+ },
+ {
+  "nombre": "Rubí",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "5000po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema excepcional",
+   "Valor": "5000po"
+  }
+ },
+ {
+  "nombre": "Zafiro negro",
+  "tipoM": "Riqueza",
+  "subtipo": "Gema",
+  "tipo": "joya",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "5000po",
+  "seccion": "Gemas",
+  "detalles": {
+   "Categoría": "Gema excepcional",
+   "Valor": "5000po"
+  }
+ },
+ {
+  "nombre": "Aguamanil de plata",
+  "tipoM": "Riqueza",
+  "subtipo": "Obra de arte",
+  "tipo": "joya",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "25po",
+  "seccion": "Obras de arte",
+  "detalles": {
+   "Categoría": "Obra de arte menor",
+   "Valor": "25po"
+  }
+ },
+ {
+  "nombre": "Estatuilla de hueso tallada",
+  "tipoM": "Riqueza",
+  "subtipo": "Obra de arte",
+  "tipo": "joya",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "25po",
+  "seccion": "Obras de arte",
+  "detalles": {
+   "Categoría": "Obra de arte menor",
+   "Valor": "25po"
+  }
+ },
+ {
+  "nombre": "Paño de seda bordado",
+  "tipoM": "Riqueza",
+  "subtipo": "Obra de arte",
+  "tipo": "joya",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "25po",
+  "seccion": "Obras de arte",
+  "detalles": {
+   "Categoría": "Obra de arte menor",
+   "Valor": "25po"
+  }
+ },
+ {
+  "nombre": "Estatuilla de marfil",
+  "tipoM": "Riqueza",
+  "subtipo": "Obra de arte",
+  "tipo": "joya",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "250po",
+  "seccion": "Obras de arte",
+  "detalles": {
+   "Categoría": "Obra de arte notable",
+   "Valor": "250po"
+  }
+ },
+ {
+  "nombre": "Copa de oro",
+  "tipoM": "Riqueza",
+  "subtipo": "Obra de arte",
+  "tipo": "joya",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "250po",
+  "seccion": "Obras de arte",
+  "detalles": {
+   "Categoría": "Obra de arte notable",
+   "Valor": "250po"
+  }
+ },
+ {
+  "nombre": "Tapiz de seda",
+  "tipoM": "Riqueza",
+  "subtipo": "Obra de arte",
+  "tipo": "joya",
+  "tamano": "grande",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "250po",
+  "seccion": "Obras de arte",
+  "detalles": {
+   "Categoría": "Obra de arte notable",
+   "Valor": "250po"
+  }
+ },
+ {
+  "nombre": "Cáliz de plata con piedras de luna",
+  "tipoM": "Riqueza",
+  "subtipo": "Obra de arte",
+  "tipo": "joya",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "750po",
+  "seccion": "Obras de arte",
+  "detalles": {
+   "Categoría": "Obra de arte valiosa",
+   "Valor": "750po"
+  }
+ },
+ {
+  "nombre": "Espada ceremonial con incrustaciones",
+  "tipoM": "Riqueza",
+  "subtipo": "Obra de arte",
+  "tipo": "joya",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "750po",
+  "seccion": "Obras de arte",
+  "detalles": {
+   "Categoría": "Obra de arte valiosa",
+   "Valor": "750po"
+  }
+ },
+ {
+  "nombre": "Ídolo de oro",
+  "tipoM": "Riqueza",
+  "subtipo": "Obra de arte",
+  "tipo": "joya",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "750po",
+  "seccion": "Obras de arte",
+  "detalles": {
+   "Categoría": "Obra de arte valiosa",
+   "Valor": "750po"
+  }
+ },
+ {
+  "nombre": "Pintura de un maestro antiguo",
+  "tipoM": "Riqueza",
+  "subtipo": "Obra de arte",
+  "tipo": "joya",
+  "tamano": "grande",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "2500po",
+  "seccion": "Obras de arte",
+  "detalles": {
+   "Categoría": "Obra de arte magnífica",
+   "Valor": "2500po"
+  }
+ },
+ {
+  "nombre": "Cofre de oro labrado",
+  "tipoM": "Riqueza",
+  "subtipo": "Obra de arte",
+  "tipo": "joya",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "2500po",
+  "seccion": "Obras de arte",
+  "detalles": {
+   "Categoría": "Obra de arte magnífica",
+   "Valor": "2500po"
+  }
+ },
+ {
+  "nombre": "Ícono de platino",
+  "tipoM": "Riqueza",
+  "subtipo": "Obra de arte",
+  "tipo": "joya",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "2500po",
+  "seccion": "Obras de arte",
+  "detalles": {
+   "Categoría": "Obra de arte magnífica",
+   "Valor": "2500po"
+  }
+ },
+ {
+  "nombre": "Corona de oro enjoyada",
+  "tipoM": "Riqueza",
+  "subtipo": "Obra de arte",
+  "tipo": "joya",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "7500po",
+  "seccion": "Obras de arte",
+  "detalles": {
+   "Categoría": "Obra de arte legendaria",
+   "Valor": "7500po"
+  }
+ },
+ {
+  "nombre": "Estatuilla de oro con rubíes",
+  "tipoM": "Riqueza",
+  "subtipo": "Obra de arte",
+  "tipo": "joya",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "7500po",
+  "seccion": "Obras de arte",
+  "detalles": {
+   "Categoría": "Obra de arte legendaria",
+   "Valor": "7500po"
+  }
+ },
+ {
+  "nombre": "Cetro real",
+  "tipoM": "Riqueza",
+  "subtipo": "Obra de arte",
+  "tipo": "joya",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "7500po",
+  "seccion": "Obras de arte",
+  "detalles": {
+   "Categoría": "Obra de arte legendaria",
+   "Valor": "7500po"
+  }
  }
 ]

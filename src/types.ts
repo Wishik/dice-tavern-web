@@ -112,7 +112,7 @@ export const CATEGORIAS_ITEM: { id: TipoItem; nombre: string; ru: string }[] = [
   { id: 'herramienta', nombre: 'Herramienta', ru: 'Инструмент' }, { id: 'util', nombre: 'Útil', ru: 'Снаряжение' },
   { id: 'ropa', nombre: 'Ropa', ru: 'Одежда' }, { id: 'mochila', nombre: 'Mochila', ru: 'Рюкзак' },
   { id: 'contenedor', nombre: 'Contenedor', ru: 'Контейнер' }, { id: 'recipiente', nombre: 'Recipiente', ru: 'Сосуд' },
-  { id: 'joya', nombre: 'Joya', ru: 'Украшение' }, { id: 'extra', nombre: 'Extra de objeto', ru: 'Дополнение' },
+  { id: 'joya', nombre: 'Riqueza', ru: 'Ценность' }, { id: 'extra', nombre: 'Extra de objeto', ru: 'Дополнение' },
   { id: 'otro', nombre: 'Otro', ru: 'Другое' },
 ];
 /** Una mejora de un objeto. `donde`: 'CA', 'ataque', 'dano', 'ataqueConjuro', 'cdConjuro', 'iniciativa', 'velocidad', atributo ('FUE'…), 'salv:FUE' / 'salv:todas', 'hab:sigilo'. */

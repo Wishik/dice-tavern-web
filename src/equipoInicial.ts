@@ -26,7 +26,7 @@ export function trocearEquipo(texto: string): { objetos: { nombre: string; canti
 
 const singular = (s: string) => normalizarTexto(s).split(/\s+/).map((w) => (w.length > 3 && /[^aeiou]es$/.test(w) && !/(ces)$/.test(w) ? w.slice(0, -2) : w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w)).join(' ').replace(/\(.*?\)/g, '').trim();
 
-const ALIAS: Record<string, string> = { 'frascos de aceite': 'Aceite', 'hojas de pergamino': 'Pergamino', 'odre': 'Cantimplora u Odre', 'disfraces': 'Disfraz', 'mochila': 'Mochila de viaje', 'libro de conjuros': 'Libro', 'libro de conocimiento oculto': 'Libro' };
+const ALIAS: Record<string, string> = { 'frascos de aceite': 'Aceite', 'hojas de pergamino': 'Pergamino', 'odre': 'Odre', 'disfraces': 'Disfraz', 'mochila': 'Morral', 'libro de conjuros': 'Libro', 'libro de conocimiento oculto': 'Libro' };
 /** Nombres que se conservan aunque el objeto sea otro de la base (un libro de conjuros es un Libro). */
 const CONSERVAR_NOMBRE = new Set(['libro de conjuros', 'libro de conocimiento oculto']);
 
