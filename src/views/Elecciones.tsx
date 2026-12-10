@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Bloq, useFicha } from './Ficha';
-import { PuntoRojo, Seccion } from '../ui';
+import { Modal, PuntoRojo, Seccion } from '../ui';
 import { L } from '../i18n';
 import { td } from '../datosRu';
 import { buscarRaza } from '../avisos';
@@ -42,14 +42,25 @@ function FilaEleccion({ e }: { e: Eleccion }) {
   const ranuras = Array.from({ length: e.cantidad }, (_, i) => p.elecciones?.[e.id]?.[i] ?? '');
   const ponerRanura = (i: number, v: string) => { const r = [...ranuras]; r[i] = v; fijar(r); };
 
-  const elegirEquipo = async (valor: string) => {
+  /** Equipo inicial con «mochila» a secas: el jugador elige Morral tosco o Mochila de viaje tosca. */
+  const [pedirMochila, setPedirMochila] = useState<string | null>(null);
+  const elegirEquipo = async (valor: string, mochila?: string) => {
     const op = e.opciones.find((o) => o.valor === valor);
     if (valor !== 'Ya lo tengo' && op?.nota_es) {
+      if (!mochila && /\bmochila\b/i.test(op.nota_es)) { setPedirMochila(valor); return; }
       const base = await cargarObjetos();
       const instrumento = elegido(p, 'Bardo:instrumentos')[0] ?? elegido(p, 'Monje:herramienta')[0];
-      upd((x) => { meterEquipoInicial(x, op.nota_es!, base, instrumento); fijarEleccion(x, e, [valor]); });
+      upd((x) => { meterEquipoInicial(x, op.nota_es!, base, instrumento, mochila); fijarEleccion(x, e, [valor]); });
     } else fijar([valor]);
   };
+  const modalMochila = pedirMochila && (
+    <Modal titulo={L('¿Qué mochila llevas?', 'Какой рюкзак?')} onClose={() => setPedirMochila(null)}>
+      <p className="nota">{L('Tu equipo inicial trae una mochila. Elige cuál (las dos son de calidad Tosca).', 'В стартовом снаряжении есть рюкзак. Выбери какой (оба грубого качества).')}</p>
+      <div className="lista-opciones">
+        {['Morral', 'Mochila de viaje'].map((m) => <button key={m} className="btn" onClick={() => { const v = pedirMochila; setPedirMochila(null); elegirEquipo(v, m); }}>{td(m)} ({L('tosca', 'грубое')})</button>)}
+      </div>
+    </Modal>
+  );
 
   const armaDe = (v: string) => (armas ?? []).find((a) => a.nombre === v && 'dano' in a);
   /** Qué hace lo elegido (texto del manual). */
@@ -154,6 +165,7 @@ function FilaEleccion({ e }: { e: Eleccion }) {
       </div>
       {e.ayuda_es && (!hecho || abierta) && <p className="nota pequena">{L(e.ayuda_es, e.ayuda_ru ?? e.ayuda_es)}</p>}
       {e.equipo ? <Bloq>{cuerpo}</Bloq> : cuerpo}
+      {modalMochila}
     </div>
   );
 }

@@ -446,8 +446,15 @@ export function bolsaMonedas(m: Moneda, cantidad: number): Item {
 }
 /** Lee un precio libre como «50po», «155 pc» o «1,5 po». */
 export function leerPrecio(s: string): { cantidad: number; moneda: Moneda } | null {
-  const m = s.replace(',', '.').match(/(\d+(?:\.\d+)?)\s*(pm|pl|po|pe|pp|pc)\b/i);
+  const t = s.replace(',', '.');
+  const m = t.match(/(\d+(?:\.\d+)?)\s*(pm|pl|po|pe|pp|pc)\b/i);
   if (!m) return null;
+  // «1po 4pp»: varias monedas seguidas al principio → todo en piezas de cobre.
+  const varias = t.match(/^\s*(?:\d+\s*(?:po|pp|pc)\s*){2,}/i);
+  if (varias) {
+    const pc = [...varias[0].matchAll(/(\d+)\s*(po|pp|pc)/gi)].reduce((s2, x) => s2 + +x[1] * ({ po: 100, pp: 10, pc: 1 } as Record<string, number>)[x[2].toLowerCase()], 0);
+    return { cantidad: pc, moneda: 'PC' as Moneda };
+  }
   return { cantidad: parseFloat(m[1]), moneda: m[2].toUpperCase() as Moneda };
 }
 

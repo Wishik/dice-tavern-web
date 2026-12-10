@@ -26,7 +26,7 @@ export function trocearEquipo(texto: string): { objetos: { nombre: string; canti
 
 const singular = (s: string) => normalizarTexto(s).split(/\s+/).map((w) => (w.length > 3 && /[^aeiou]es$/.test(w) && !/(ces)$/.test(w) ? w.slice(0, -2) : w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w)).join(' ').replace(/\(.*?\)/g, '').trim();
 
-const ALIAS: Record<string, string> = { 'frascos de aceite': 'Aceite', 'hojas de pergamino': 'Pergamino', 'odre': 'Odre', 'disfraces': 'Disfraz', 'mochila': 'Morral', 'libro de conjuros': 'Libro', 'libro de conocimiento oculto': 'Libro' };
+const ALIAS: Record<string, string> = { 'frascos de aceite': 'Aceite', 'hojas de pergamino': 'Pergamino', 'odre': 'Odre', 'disfraces': 'Disfraz', 'libro de conjuros': 'Libro', 'libro de conocimiento oculto': 'Libro' };
 /** Nombres que se conservan aunque el objeto sea otro de la base (un libro de conjuros es un Libro). */
 const CONSERVAR_NOMBRE = new Set(['libro de conjuros', 'libro de conocimiento oculto']);
 
@@ -43,10 +43,11 @@ export function buscarObjeto(base: ObjetoBase[], nombre: string): ObjetoBase | n
 
 /** Mete en la mochila (y en las monedas) el equipo inicial elegido, p. ej. la parte «A» y la «B» del Guerrero. */
 /** `instrumento`: lo elegido para «un instrumento musical» / «herramientas de artesano o instrumento musical». */
-export function meterEquipoInicial(p: Personaje, descripcion: string, base: ObjetoBase[], instrumento?: string) {
+/** `mochila`: la que eligió el jugador para «mochila» a secas (Morral o Mochila de viaje, siempre tosca). */
+export function meterEquipoInicial(p: Personaje, descripcion: string, base: ObjetoBase[], instrumento?: string, mochila = 'Morral') {
   const { objetos, po } = trocearEquipo(descripcion.replace(/\.\s+/g, ', '));
   const items: Item[] = objetos.map((o) => {
-    const nombre = instrumento && /instrumento musical/i.test(o.nombre) ? instrumento : o.nombre;
+    const nombre = instrumento && /instrumento musical/i.test(o.nombre) ? instrumento : /^mochila$/i.test(o.nombre.trim()) ? mochila : o.nombre;
     const b = buscarObjeto(base, nombre);
     return b
       ? { ...itemDeBase(b, uid(), o.cantidad), ...(CONSERVAR_NOMBRE.has(normalizarTexto(nombre)) ? { nombre } : {}) }

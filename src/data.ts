@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { Item, TipoItem } from './types';
+import { CALIDADES, type Item, type TipoItem } from './types';
 
 export interface Conjuro { nombre: string; nivel: number; escuela: string; clases: string[]; tiempo: string; alcance: string; componentes: string; duracion: string; descripcion: string }
 export interface RasgoDef { nombre: string; texto: string }
@@ -48,7 +48,8 @@ export const CONTENEDORES_MUNICION = [
 /** Campos del sistema de carga por huecos que pasan tal cual de la base al objeto. */
 export const CAMPOS_CARGA = ['tipoM', 'subtipo', 'tamano', 'ocupa', 'calidad', 'gasto', 'alAgotarse', 'recuperableM', 'combustible', 'recipiente', 'envase', 'capacidad', 'dosisMax', 'boca', 'clase', 'capacidadMunicion', 'huecos'] as const;
 type CamposCarga = Partial<Pick<Item, typeof CAMPOS_CARGA[number]>>;
-export interface ObjetoBase extends CamposCarga { nombre: string; descripcion: string; precio: string; tipo: TipoItem; categoria: string; detalles?: Record<string, string>; maxPorEspacio?: number; /** Unidades que se compran juntas (munición). */ cantidad?: number; /** Objeto de la biblioteca de la partida (completo). */ item?: Item; /** Sección del manual («Útiles», «Mochilas»…). */ seccion?: string; /** Precio con todas sus variantes («10 po; tosca…»). */ precioTexto?: string; /** Bebidas: se guardan en recipientes (fase 4). */ liquido?: boolean; /** Qué tabla de calidades usa. */ calidades?: string }
+export interface ObjetoBase extends CamposCarga { nombre: string; descripcion: string; precio: string; tipo: TipoItem; categoria: string; detalles?: Record<string, string>; maxPorEspacio?: number; /** Unidades que se compran juntas (munición). */ cantidad?: number; /** Objeto de la biblioteca de la partida (completo). */ item?: Item; /** Sección del manual («Útiles», «Mochilas»…). */ seccion?: string; /** Precio con todas sus variantes («10 po; tosca…»). */ precioTexto?: string; /** Bebidas: se guardan en recipientes (fase 4). */ liquido?: boolean; /** Calidades del objeto (campo, no objetos distintos): precio y datos de cada una. */ calidades?: CalidadObjeto[]; /** Líquidos envasados: precio sin recipiente. */ precioGranel?: string }
+export interface CalidadObjeto { id: string; nombre: string; precio: string; detalles?: Record<string, string> }
 let baseObjetos: Promise<ObjetoBase[]> | null = null;
 let baseLista: ObjetoBase[] | null = null;
 /** La base de objetos si ya se ha cargado (sin esperar). */
@@ -68,6 +69,9 @@ export function itemDeBase(o: ObjetoBase, id: string, cantidad?: number): Item {
   if (o.maxPorEspacio) it.maxPorEspacio = o.maxPorEspacio;
   for (const k of CAMPOS_CARGA) if (o[k] !== undefined) (it as unknown as Record<string, unknown>)[k] = structuredClone(o[k]);
   if (o.tipo === 'municion' && o.recuperableM) it.recuperable = o.recuperableM !== 'no';
+  // Calidad: su precio y sus datos (las cerraduras y esposas tienen su propia escala).
+  const c = o.calidades?.find((x) => x.id === o.calidad);
+  if (c) { it.precio = c.precio; it.detalles = { ...(it.detalles ?? {}), ...(c.detalles ?? {}) }; if (!CALIDADES.some((x) => x.id === c.id)) it.detalles['Calidad'] = c.nombre; }
   return it;
 }
 

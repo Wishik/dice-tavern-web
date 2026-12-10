@@ -57,8 +57,8 @@ export interface Item {
   tamano?: Tamano;
   /** Gargantuescos: huecos que ocupa. */
   ocupa?: number;
-  /** Mochilas, cinturón, ropa y tiendas: calidad. */
-  calidad?: Calidad;
+  /** Calidad (campo del objeto): mochilas, cinturón, ropa, túnica, capa, tiendas (escala Tosca…Obra maestra); cerraduras y esposas tienen su propia escala. */
+  calidad?: Calidad | string;
   /** Gasto del objeto (nunca vacío: «Ninguno»). */
   gasto?: Gasto;
   /** Lo que queda de su gasto (usos, piezas o dosis); sin valor = lleno. */

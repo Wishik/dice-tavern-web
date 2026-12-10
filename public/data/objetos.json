@@ -68,7 +68,7 @@
   }
  },
  {
-  "nombre": "Cerradura (simple)",
+  "nombre": "Cerradura",
   "tipoM": "Útil",
   "subtipo": "Cerradura",
   "tipo": "util",
@@ -83,89 +83,43 @@
   "seccion": "Útiles",
   "detalles": {
    "Tamaño": "Pequeño",
-   "Calidad": "Simple",
    "CD para forzarla": "15"
-  }
- },
- {
-  "nombre": "Cerradura (simple)",
-  "tipoM": "Útil",
-  "subtipo": "Cerradura",
-  "tipo": "util",
-  "tamano": "pequeno",
-  "gasto": {
-   "tipo": "ninguno",
-   "texto": "Ninguno"
   },
-  "precio": "10po",
-  "precioTexto": "según la calidad",
-  "descripcion": "Cerrar una puerta, cofre, cadena o esposas. Incluye llave.\nForzarla sin llave: Juego de manos contra su CD. Solo sumas tu bonificador por competencia si usas herramientas de ladrón (ver reglas de herramientas).",
-  "seccion": "Útiles",
-  "detalles": {
-   "Tamaño": "Pequeño",
-   "Calidad": "Simple",
-   "CD para forzarla": "15"
-  }
- },
- {
-  "nombre": "Cerradura (normal)",
-  "tipoM": "Útil",
-  "subtipo": "Cerradura",
-  "tipo": "util",
-  "tamano": "pequeno",
-  "gasto": {
-   "tipo": "ninguno",
-   "texto": "Ninguno"
-  },
-  "precio": "50po",
-  "precioTexto": "según la calidad",
-  "descripcion": "Cerrar una puerta, cofre, cadena o esposas. Incluye llave.\nForzarla sin llave: Juego de manos contra su CD. Solo sumas tu bonificador por competencia si usas herramientas de ladrón (ver reglas de herramientas).",
-  "seccion": "Útiles",
-  "detalles": {
-   "Tamaño": "Pequeño",
-   "Calidad": "Normal",
-   "CD para forzarla": "20"
-  }
- },
- {
-  "nombre": "Cerradura (de calidad)",
-  "tipoM": "Útil",
-  "subtipo": "Cerradura",
-  "tipo": "util",
-  "tamano": "pequeno",
-  "gasto": {
-   "tipo": "ninguno",
-   "texto": "Ninguno"
-  },
-  "precio": "200po",
-  "precioTexto": "según la calidad",
-  "descripcion": "Cerrar una puerta, cofre, cadena o esposas. Incluye llave.\nForzarla sin llave: Juego de manos contra su CD. Solo sumas tu bonificador por competencia si usas herramientas de ladrón (ver reglas de herramientas).",
-  "seccion": "Útiles",
-  "detalles": {
-   "Tamaño": "Pequeño",
-   "Calidad": "De calidad",
-   "CD para forzarla": "25"
-  }
- },
- {
-  "nombre": "Cerradura (excelente)",
-  "tipoM": "Útil",
-  "subtipo": "Cerradura",
-  "tipo": "util",
-  "tamano": "pequeno",
-  "gasto": {
-   "tipo": "ninguno",
-   "texto": "Ninguno"
-  },
-  "precio": "500po",
-  "precioTexto": "según la calidad",
-  "descripcion": "Cerrar una puerta, cofre, cadena o esposas. Incluye llave.\nForzarla sin llave: Juego de manos contra su CD. Solo sumas tu bonificador por competencia si usas herramientas de ladrón (ver reglas de herramientas).",
-  "seccion": "Útiles",
-  "detalles": {
-   "Tamaño": "Pequeño",
-   "Calidad": "Excelente",
-   "CD para forzarla": "30"
-  }
+  "calidades": [
+   {
+    "id": "simple",
+    "nombre": "Simple",
+    "precio": "10po",
+    "detalles": {
+     "CD para forzarla": "15"
+    }
+   },
+   {
+    "id": "normal",
+    "nombre": "Normal",
+    "precio": "50po",
+    "detalles": {
+     "CD para forzarla": "20"
+    }
+   },
+   {
+    "id": "decalidad",
+    "nombre": "De calidad",
+    "precio": "200po",
+    "detalles": {
+     "CD para forzarla": "25"
+    }
+   },
+   {
+    "id": "excelente",
+    "nombre": "Excelente",
+    "precio": "500po",
+    "detalles": {
+     "CD para forzarla": "30"
+    }
+   }
+  ],
+  "calidad": "simple"
  },
  {
   "nombre": "Charlalejo",
@@ -295,7 +249,7 @@
   }
  },
  {
-  "nombre": "Esposas (simples)",
+  "nombre": "Esposas",
   "tipoM": "Útil",
   "subtipo": "Esposas",
   "tipo": "util",
@@ -310,69 +264,43 @@
   "seccion": "Útiles",
   "detalles": {
    "Tamaño": "Pequeño",
-   "Calidad": "Simples",
    "CD para forzarlas": "15"
-  }
- },
- {
-  "nombre": "Esposas (normales)",
-  "tipoM": "Útil",
-  "subtipo": "Esposas",
-  "tipo": "util",
-  "tamano": "pequeno",
-  "gasto": {
-   "tipo": "ninguno",
-   "texto": "Ninguno"
   },
-  "precio": "60po",
-  "precioTexto": "según la calidad",
-  "descripcion": "Ponérselas a una criatura Pequeña o Mediana apresada, incapacitada o que no se resiste (acción, Juego de manos CD 13). Mientras las lleve, tiene desventaja en los ataques.\nEscapar: Juego de manos CD 20. Romperlas: Atletismo CD 25.\nLlevan cerradura con llave; forzarla usa la CD de su calidad.",
-  "seccion": "Útiles",
-  "detalles": {
-   "Tamaño": "Pequeño",
-   "Calidad": "Normales",
-   "CD para forzarlas": "20"
-  }
- },
- {
-  "nombre": "Esposas (de calidad)",
-  "tipoM": "Útil",
-  "subtipo": "Esposas",
-  "tipo": "util",
-  "tamano": "pequeno",
-  "gasto": {
-   "tipo": "ninguno",
-   "texto": "Ninguno"
-  },
-  "precio": "240po",
-  "precioTexto": "según la calidad",
-  "descripcion": "Ponérselas a una criatura Pequeña o Mediana apresada, incapacitada o que no se resiste (acción, Juego de manos CD 13). Mientras las lleve, tiene desventaja en los ataques.\nEscapar: Juego de manos CD 20. Romperlas: Atletismo CD 25.\nLlevan cerradura con llave; forzarla usa la CD de su calidad.",
-  "seccion": "Útiles",
-  "detalles": {
-   "Tamaño": "Pequeño",
-   "Calidad": "De calidad",
-   "CD para forzarlas": "25"
-  }
- },
- {
-  "nombre": "Esposas (excelentes)",
-  "tipoM": "Útil",
-  "subtipo": "Esposas",
-  "tipo": "util",
-  "tamano": "pequeno",
-  "gasto": {
-   "tipo": "ninguno",
-   "texto": "Ninguno"
-  },
-  "precio": "600po",
-  "precioTexto": "según la calidad",
-  "descripcion": "Ponérselas a una criatura Pequeña o Mediana apresada, incapacitada o que no se resiste (acción, Juego de manos CD 13). Mientras las lleve, tiene desventaja en los ataques.\nEscapar: Juego de manos CD 20. Romperlas: Atletismo CD 25.\nLlevan cerradura con llave; forzarla usa la CD de su calidad.",
-  "seccion": "Útiles",
-  "detalles": {
-   "Tamaño": "Pequeño",
-   "Calidad": "Excelentes",
-   "CD para forzarlas": "30"
-  }
+  "calidades": [
+   {
+    "id": "simples",
+    "nombre": "Simples",
+    "precio": "12po",
+    "detalles": {
+     "CD para forzarlas": "15"
+    }
+   },
+   {
+    "id": "normales",
+    "nombre": "Normales",
+    "precio": "60po",
+    "detalles": {
+     "CD para forzarlas": "20"
+    }
+   },
+   {
+    "id": "decalidad",
+    "nombre": "De calidad",
+    "precio": "240po",
+    "detalles": {
+     "CD para forzarlas": "25"
+    }
+   },
+   {
+    "id": "excelentes",
+    "nombre": "Excelentes",
+    "precio": "600po",
+    "detalles": {
+     "CD para forzarlas": "30"
+    }
+   }
+  ],
+  "calidad": "simples"
  },
  {
   "nombre": "Garfio de escalada",
@@ -673,7 +601,33 @@
    "Tamaño": "Pequeña",
    "Clima": "Templado"
   },
-  "calidades": "tienda",
+  "calidades": [
+   {
+    "id": "tosca",
+    "nombre": "Tosca",
+    "precio": "3po"
+   },
+   {
+    "id": "corriente",
+    "nombre": "Corriente",
+    "precio": "6po"
+   },
+   {
+    "id": "buena",
+    "nombre": "Buena",
+    "precio": "18po"
+   },
+   {
+    "id": "excelente",
+    "nombre": "Excelente",
+    "precio": "60po"
+   },
+   {
+    "id": "obra",
+    "nombre": "Obra maestra",
+    "precio": "240po"
+   }
+  ],
   "calidad": "corriente"
  },
  {
@@ -695,7 +649,33 @@
    "Tamaño": "Pequeña",
    "Clima": "Cálido"
   },
-  "calidades": "tienda",
+  "calidades": [
+   {
+    "id": "tosca",
+    "nombre": "Tosca",
+    "precio": "9po"
+   },
+   {
+    "id": "corriente",
+    "nombre": "Corriente",
+    "precio": "18po"
+   },
+   {
+    "id": "buena",
+    "nombre": "Buena",
+    "precio": "54po"
+   },
+   {
+    "id": "excelente",
+    "nombre": "Excelente",
+    "precio": "180po"
+   },
+   {
+    "id": "obra",
+    "nombre": "Obra maestra",
+    "precio": "720po"
+   }
+  ],
   "calidad": "corriente"
  },
  {
@@ -717,7 +697,33 @@
    "Tamaño": "Pequeña",
    "Clima": "Frío"
   },
-  "calidades": "tienda",
+  "calidades": [
+   {
+    "id": "tosca",
+    "nombre": "Tosca",
+    "precio": "15po"
+   },
+   {
+    "id": "corriente",
+    "nombre": "Corriente",
+    "precio": "30po"
+   },
+   {
+    "id": "buena",
+    "nombre": "Buena",
+    "precio": "90po"
+   },
+   {
+    "id": "excelente",
+    "nombre": "Excelente",
+    "precio": "300po"
+   },
+   {
+    "id": "obra",
+    "nombre": "Obra maestra",
+    "precio": "1200po"
+   }
+  ],
   "calidad": "corriente"
  },
  {
@@ -739,7 +745,33 @@
    "Tamaño": "Mediana",
    "Clima": "Templado"
   },
-  "calidades": "tienda",
+  "calidades": [
+   {
+    "id": "tosca",
+    "nombre": "Tosca",
+    "precio": "4po 5pp"
+   },
+   {
+    "id": "corriente",
+    "nombre": "Corriente",
+    "precio": "9po"
+   },
+   {
+    "id": "buena",
+    "nombre": "Buena",
+    "precio": "27po"
+   },
+   {
+    "id": "excelente",
+    "nombre": "Excelente",
+    "precio": "90po"
+   },
+   {
+    "id": "obra",
+    "nombre": "Obra maestra",
+    "precio": "360po"
+   }
+  ],
   "calidad": "corriente"
  },
  {
@@ -761,7 +793,33 @@
    "Tamaño": "Mediana",
    "Clima": "Cálido"
   },
-  "calidades": "tienda",
+  "calidades": [
+   {
+    "id": "tosca",
+    "nombre": "Tosca",
+    "precio": "13po 5pp"
+   },
+   {
+    "id": "corriente",
+    "nombre": "Corriente",
+    "precio": "27po"
+   },
+   {
+    "id": "buena",
+    "nombre": "Buena",
+    "precio": "81po"
+   },
+   {
+    "id": "excelente",
+    "nombre": "Excelente",
+    "precio": "270po"
+   },
+   {
+    "id": "obra",
+    "nombre": "Obra maestra",
+    "precio": "1080po"
+   }
+  ],
   "calidad": "corriente"
  },
  {
@@ -783,7 +841,33 @@
    "Tamaño": "Mediana",
    "Clima": "Frío"
   },
-  "calidades": "tienda",
+  "calidades": [
+   {
+    "id": "tosca",
+    "nombre": "Tosca",
+    "precio": "22po 5pp"
+   },
+   {
+    "id": "corriente",
+    "nombre": "Corriente",
+    "precio": "45po"
+   },
+   {
+    "id": "buena",
+    "nombre": "Buena",
+    "precio": "135po"
+   },
+   {
+    "id": "excelente",
+    "nombre": "Excelente",
+    "precio": "450po"
+   },
+   {
+    "id": "obra",
+    "nombre": "Obra maestra",
+    "precio": "1800po"
+   }
+  ],
   "calidad": "corriente"
  },
  {
@@ -805,7 +889,33 @@
    "Tamaño": "Grande",
    "Clima": "Templado"
   },
-  "calidades": "tienda",
+  "calidades": [
+   {
+    "id": "tosca",
+    "nombre": "Tosca",
+    "precio": "7po"
+   },
+   {
+    "id": "corriente",
+    "nombre": "Corriente",
+    "precio": "14po"
+   },
+   {
+    "id": "buena",
+    "nombre": "Buena",
+    "precio": "42po"
+   },
+   {
+    "id": "excelente",
+    "nombre": "Excelente",
+    "precio": "140po"
+   },
+   {
+    "id": "obra",
+    "nombre": "Obra maestra",
+    "precio": "560po"
+   }
+  ],
   "calidad": "corriente",
   "ocupa": 4
  },
@@ -828,7 +938,33 @@
    "Tamaño": "Grande",
    "Clima": "Cálido"
   },
-  "calidades": "tienda",
+  "calidades": [
+   {
+    "id": "tosca",
+    "nombre": "Tosca",
+    "precio": "21po"
+   },
+   {
+    "id": "corriente",
+    "nombre": "Corriente",
+    "precio": "42po"
+   },
+   {
+    "id": "buena",
+    "nombre": "Buena",
+    "precio": "126po"
+   },
+   {
+    "id": "excelente",
+    "nombre": "Excelente",
+    "precio": "420po"
+   },
+   {
+    "id": "obra",
+    "nombre": "Obra maestra",
+    "precio": "1680po"
+   }
+  ],
   "calidad": "corriente",
   "ocupa": 4
  },
@@ -851,7 +987,33 @@
    "Tamaño": "Grande",
    "Clima": "Frío"
   },
-  "calidades": "tienda",
+  "calidades": [
+   {
+    "id": "tosca",
+    "nombre": "Tosca",
+    "precio": "35po"
+   },
+   {
+    "id": "corriente",
+    "nombre": "Corriente",
+    "precio": "70po"
+   },
+   {
+    "id": "buena",
+    "nombre": "Buena",
+    "precio": "210po"
+   },
+   {
+    "id": "excelente",
+    "nombre": "Excelente",
+    "precio": "700po"
+   },
+   {
+    "id": "obra",
+    "nombre": "Obra maestra",
+    "precio": "2800po"
+   }
+  ],
   "calidad": "corriente",
   "ocupa": 4
  },
@@ -1008,11 +1170,11 @@
    "n": 20,
    "texto": "Piezas: 20 abrojos por uso"
   },
-  "alAgotarse": "Desaparecen las piezas; el envase queda vacío y se puede rellenar",
+  "alAgotarse": "Desaparece (el envase queda vacío y se puede rellenar)",
   "recuperableM": "si",
   "envase": "se venden en su bolsa (envase propio): viene con 20 abrojos y caben 100",
-  "precio": "1po",
-  "precioTexto": "1po (la bolsa con 20). Para rellenarla: 20 abrojos sueltos, 4pp",
+  "precio": "1po 4pp",
+  "precioTexto": "1po 4pp (la bolsa, 1po, con 20 abrojos). Para rellenarla: 20 abrojos sueltos, 4pp",
   "descripcion": "Esparcirlos en un cuadrado de 5 pies (acción). Quien entre en la zona hace una TS de Destreza CD 15; si falla, recibe 1 de daño perforante y su velocidad pasa a 0 hasta el inicio de su siguiente turno.",
   "seccion": "Consumibles",
   "detalles": {
@@ -1032,11 +1194,11 @@
    "n": 5,
    "texto": "Piezas: 5 abrojos por uso"
   },
-  "alAgotarse": "Desaparecen las piezas; el envase queda vacío y se puede rellenar",
+  "alAgotarse": "Desaparece (el envase queda vacío y se puede rellenar)",
   "recuperableM": "si",
   "envase": "se venden en un saco (envase propio): viene con 10",
-  "precio": "5po",
-  "precioTexto": "5po (el saco con 10)",
+  "precio": "5po 1pc",
+  "precioTexto": "5po 1pc (el saco, 1pc, con 10 abrojos de guerra). Para rellenarlo: 5pp cada abrojo de guerra suelto",
   "descripcion": "Esparcirlos en un cuadrado de 5 pies (acción). Quien entre en la zona hace una TS de Destreza CD 15; las criaturas Grandes o mayores y las monturas la hacen con desventaja. Si falla, recibe 1d4 de daño perforante y su velocidad se reduce a la mitad durante 1 minuto.\nSon demasiado grandes para esconderlos: se ven a simple vista.",
   "seccion": "Consumibles",
   "detalles": {
@@ -1059,12 +1221,14 @@
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar (salvo si se lanza:\nentonces se rompe)",
   "recipiente": "Frasco (se recupera al rellenar una lámpara; se rompe al lanzarlo)",
   "precio": "1pp",
+  "precioTexto": "1pp con su frasco; sin recipiente (a granel, 5 dosis), 8pc",
   "descripcion": "Empapar a una criatura: lanzarlo a 20 pies, en lugar de un ataque (TS de Destreza del objetivo). Si falla, hasta que se seque (1 minuto) el siguiente daño de fuego que reciba aumenta en 5 y empieza a Arder.\nEmpapar un espacio: derramarlo en un cuadrado de 5 pies. Si se enciende, arde 2 asaltos y causa 5 de daño de fuego a quien entre o acabe su turno en él.\nCombustible: 6 horas de luz en una lámpara o linterna (no hace falta que sean seguidas).",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
    "Recipiente": "Frasco (se recupera al rellenar una lámpara; se rompe al lanzarlo)"
-  }
+  },
+  "precioGranel": "8pc"
  },
  {
   "nombre": "Ácido",
@@ -1077,15 +1241,17 @@
    "n": 1,
    "texto": "Dosis: 1 por uso"
   },
-  "alAgotarse": "Se rompe el recipiente al lanzarlo; si se usa de otra forma, queda vacío",
+  "alAgotarse": "Se vacía (si se lanza, el recipiente se rompe)",
   "recipiente": "Vial (se rompe al lanzarlo)",
   "precio": "25po",
+  "precioTexto": "25po con su vial; sin recipiente (a granel, 1 dosis), 24po",
   "descripcion": "Lanzarlo contra una criatura u objeto a 20 pies, en lugar de un ataque (TS de Destreza del objetivo). Si falla, recibe 2d6 de daño de ácido.",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
    "Recipiente": "Vial (se rompe al lanzarlo)"
-  }
+  },
+  "precioGranel": "24po"
  },
  {
   "nombre": "Agua bendita",
@@ -1098,15 +1264,17 @@
    "n": 5,
    "texto": "Dosis: 5 por uso"
   },
-  "alAgotarse": "Se rompe el recipiente al lanzarlo; si se usa de otra forma, queda vacío",
+  "alAgotarse": "Se vacía (si se lanza, el recipiente se rompe)",
   "recipiente": "Frasco (se rompe al lanzarla)",
   "precio": "25po",
+  "precioTexto": "25po con su frasco; sin recipiente (a granel, 5 dosis), 24po 9pp 8pc",
   "descripcion": "Lanzarla contra una criatura a 20 pies, en lugar de un ataque (TS de Destreza del objetivo). Si es un infernal o un muerto viviente y falla, recibe 2d8 de daño radiante.",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
    "Recipiente": "Frasco (se rompe al lanzarla)"
-  }
+  },
+  "precioGranel": "24po 9pp 8pc"
  },
  {
   "nombre": "Antitoxina",
@@ -1122,12 +1290,14 @@
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "50po",
+  "precioTexto": "50po con su vial; sin recipiente (a granel, 1 dosis), 49po",
   "descripcion": "Beberla (acción adicional). Durante 1 hora tienes ventaja en las TS para evitar o terminar el estado Envenenado.",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
    "Recipiente": "Vial (se recupera)"
-  }
+  },
+  "precioGranel": "49po"
  },
  {
   "nombre": "Antorcha",
@@ -1161,11 +1331,11 @@
    "n": 50,
    "texto": "Piezas: 50 bolas por uso (2 usos por bolsa)"
   },
-  "alAgotarse": "Desaparecen las piezas; el envase queda vacío y se puede rellenar",
+  "alAgotarse": "Desaparece (el envase queda vacío y se puede rellenar)",
   "recuperableM": "si",
   "envase": "se venden en su bolsa (envase propio): viene con 100 bolas, llena",
-  "precio": "1po",
-  "precioTexto": "1po (la bolsa con 100). Para rellenarla: 50 bolas sueltas, 3pp",
+  "precio": "1po 6pp",
+  "precioTexto": "1po 6pp (la bolsa, 1po, con 100 bolas). Para rellenarla: 50 bolas sueltas, 3pp",
   "descripcion": "Esparcirlas en un cuadrado de 10 pies (acción). Quien entre en la zona hace una TS de Destreza CD 10; si falla, queda Derribado.",
   "seccion": "Consumibles",
   "detalles": {
@@ -1188,13 +1358,15 @@
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "2500po",
+  "precioTexto": "2500po con su vial; sin recipiente (a granel, 1 dosis), 2499po",
   "descripcion": "Beberlo (acción): +2 a la característica de su variante durante 24 horas. No se acumula con otro elixir.",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
    "Recipiente": "Vial (se recupera)",
    "Característica": "FUE"
-  }
+  },
+  "precioGranel": "2499po"
  },
  {
   "nombre": "Elixir de Destreza",
@@ -1210,13 +1382,15 @@
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "2500po",
+  "precioTexto": "2500po con su vial; sin recipiente (a granel, 1 dosis), 2499po",
   "descripcion": "Beberlo (acción): +2 a la característica de su variante durante 24 horas. No se acumula con otro elixir.",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
    "Recipiente": "Vial (se recupera)",
    "Característica": "DES"
-  }
+  },
+  "precioGranel": "2499po"
  },
  {
   "nombre": "Elixir de Constitución",
@@ -1232,13 +1406,15 @@
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "2500po",
+  "precioTexto": "2500po con su vial; sin recipiente (a granel, 1 dosis), 2499po",
   "descripcion": "Beberlo (acción): +2 a la característica de su variante durante 24 horas. No se acumula con otro elixir.",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
    "Recipiente": "Vial (se recupera)",
    "Característica": "CON"
-  }
+  },
+  "precioGranel": "2499po"
  },
  {
   "nombre": "Elixir de Inteligencia",
@@ -1254,13 +1430,15 @@
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "2500po",
+  "precioTexto": "2500po con su vial; sin recipiente (a granel, 1 dosis), 2499po",
   "descripcion": "Beberlo (acción): +2 a la característica de su variante durante 24 horas. No se acumula con otro elixir.",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
    "Recipiente": "Vial (se recupera)",
    "Característica": "INT"
-  }
+  },
+  "precioGranel": "2499po"
  },
  {
   "nombre": "Elixir de Sabiduría",
@@ -1276,13 +1454,15 @@
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "2500po",
+  "precioTexto": "2500po con su vial; sin recipiente (a granel, 1 dosis), 2499po",
   "descripcion": "Beberlo (acción): +2 a la característica de su variante durante 24 horas. No se acumula con otro elixir.",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
    "Recipiente": "Vial (se recupera)",
    "Característica": "SAB"
-  }
+  },
+  "precioGranel": "2499po"
  },
  {
   "nombre": "Elixir de Carisma",
@@ -1298,13 +1478,15 @@
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "2500po",
+  "precioTexto": "2500po con su vial; sin recipiente (a granel, 1 dosis), 2499po",
   "descripcion": "Beberlo (acción): +2 a la característica de su variante durante 24 horas. No se acumula con otro elixir.",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
    "Recipiente": "Vial (se recupera)",
    "Característica": "CAR"
-  }
+  },
+  "precioGranel": "2499po"
  },
  {
   "nombre": "Fuego de alquimista",
@@ -1317,15 +1499,17 @@
    "n": 5,
    "texto": "Dosis: 5 por uso"
   },
-  "alAgotarse": "Se rompe el recipiente al lanzarlo; si se usa de otra forma, queda vacío",
+  "alAgotarse": "Se vacía (si se lanza, el recipiente se rompe)",
   "recipiente": "Frasco (se rompe al lanzarlo)",
   "precio": "50po",
+  "precioTexto": "50po con su frasco; sin recipiente (a granel, 5 dosis), 49po 9pp 8pc",
   "descripcion": "Lanzarlo contra una criatura u objeto a 20 pies, en lugar de un ataque (TS de Destreza del objetivo). Si falla, recibe 1d4 de daño de fuego y empieza a Arder.",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
    "Recipiente": "Frasco (se rompe al lanzarlo)"
-  }
+  },
+  "precioGranel": "49po 9pp 8pc"
  },
  {
   "nombre": "Papel",
@@ -1362,12 +1546,14 @@
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "5po",
+  "precioTexto": "5po con su vial; sin recipiente (a granel, 1 dosis), 4po",
   "descripcion": "Ponértelo (1 minuto): durante 1 hora tienes ventaja en las pruebas de Carisma (Persuasión).",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
    "Recipiente": "Vial (se recupera)"
-  }
+  },
+  "precioGranel": "4po"
  },
  {
   "nombre": "Pergamino",
@@ -1401,7 +1587,7 @@
    "n": 1,
    "texto": "Usos: 1"
   },
-  "alAgotarse": "Se desintegra",
+  "alAgotarse": "Desaparece (el pergamino se desintegra)",
   "recuperableM": "no",
   "precio": "30po",
   "precioTexto": "según el nivel",
@@ -1424,7 +1610,7 @@
    "n": 1,
    "texto": "Usos: 1"
   },
-  "alAgotarse": "Se desintegra",
+  "alAgotarse": "Desaparece (el pergamino se desintegra)",
   "recuperableM": "no",
   "precio": "50po",
   "precioTexto": "según el nivel",
@@ -1447,7 +1633,7 @@
    "n": 1,
    "texto": "Usos: 1"
   },
-  "alAgotarse": "Se desintegra",
+  "alAgotarse": "Desaparece (el pergamino se desintegra)",
   "recuperableM": "no",
   "precio": "200po",
   "precioTexto": "según el nivel",
@@ -1470,7 +1656,7 @@
    "n": 1,
    "texto": "Usos: 1"
   },
-  "alAgotarse": "Se desintegra",
+  "alAgotarse": "Desaparece (el pergamino se desintegra)",
   "recuperableM": "no",
   "precio": "300po",
   "precioTexto": "según el nivel",
@@ -1493,7 +1679,7 @@
    "n": 1,
    "texto": "Usos: 1"
   },
-  "alAgotarse": "Se desintegra",
+  "alAgotarse": "Desaparece (el pergamino se desintegra)",
   "recuperableM": "no",
   "precio": "2000po",
   "precioTexto": "según el nivel",
@@ -1516,7 +1702,7 @@
    "n": 1,
    "texto": "Usos: 1"
   },
-  "alAgotarse": "Se desintegra",
+  "alAgotarse": "Desaparece (el pergamino se desintegra)",
   "recuperableM": "no",
   "precio": "3000po",
   "precioTexto": "según el nivel",
@@ -1539,7 +1725,7 @@
    "n": 1,
    "texto": "Usos: 1"
   },
-  "alAgotarse": "Se desintegra",
+  "alAgotarse": "Desaparece (el pergamino se desintegra)",
   "recuperableM": "no",
   "precio": "10000po",
   "precioTexto": "según el nivel",
@@ -1562,7 +1748,7 @@
    "n": 1,
    "texto": "Usos: 1"
   },
-  "alAgotarse": "Se desintegra",
+  "alAgotarse": "Desaparece (el pergamino se desintegra)",
   "recuperableM": "no",
   "precio": "25000po",
   "precioTexto": "según el nivel",
@@ -1585,7 +1771,7 @@
    "n": 1,
    "texto": "Usos: 1"
   },
-  "alAgotarse": "Se desintegra",
+  "alAgotarse": "Desaparece (el pergamino se desintegra)",
   "recuperableM": "no",
   "precio": "30000po",
   "precioTexto": "según el nivel",
@@ -1608,7 +1794,7 @@
    "n": 1,
    "texto": "Usos: 1"
   },
-  "alAgotarse": "Se desintegra",
+  "alAgotarse": "Desaparece (el pergamino se desintegra)",
   "recuperableM": "no",
   "precio": "100000po",
   "precioTexto": "según el nivel",
@@ -1634,14 +1820,15 @@
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "30po",
-  "precioTexto": "según la variante",
+  "precioTexto": "según la variante, con su vial; sin recipiente (a granel), 1po menos (ver tabla)",
   "descripcion": "Beberla o dársela a otra criatura (acción; acción adicional si el vial va suelto en el cinturón, no dentro de un contenedor): recupera los puntos de golpe de su variante.",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
    "Recipiente": "Vial (se recupera)",
    "Cura": "2d4 + 2"
-  }
+  },
+  "precioGranel": "29po"
  },
  {
   "nombre": "Poción de curación ligera",
@@ -1657,14 +1844,15 @@
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "50po",
-  "precioTexto": "según la variante",
+  "precioTexto": "según la variante, con su vial; sin recipiente (a granel), 1po menos (ver tabla)",
   "descripcion": "Beberla o dársela a otra criatura (acción; acción adicional si el vial va suelto en el cinturón, no dentro de un contenedor): recupera los puntos de golpe de su variante.",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
    "Recipiente": "Vial (se recupera)",
    "Cura": "2d8 + 4"
-  }
+  },
+  "precioGranel": "49po"
  },
  {
   "nombre": "Poción de curación",
@@ -1680,14 +1868,15 @@
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "150po",
-  "precioTexto": "según la variante",
+  "precioTexto": "según la variante, con su vial; sin recipiente (a granel), 1po menos (ver tabla)",
   "descripcion": "Beberla o dársela a otra criatura (acción; acción adicional si el vial va suelto en el cinturón, no dentro de un contenedor): recupera los puntos de golpe de su variante.",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
    "Recipiente": "Vial (se recupera)",
    "Cura": "4d8 + 8"
-  }
+  },
+  "precioGranel": "149po"
  },
  {
   "nombre": "Poción de curación mayor",
@@ -1703,14 +1892,15 @@
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "325po",
-  "precioTexto": "según la variante",
+  "precioTexto": "según la variante, con su vial; sin recipiente (a granel), 1po menos (ver tabla)",
   "descripcion": "Beberla o dársela a otra criatura (acción; acción adicional si el vial va suelto en el cinturón, no dentro de un contenedor): recupera los puntos de golpe de su variante.",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
    "Recipiente": "Vial (se recupera)",
    "Cura": "6d8 + 16"
-  }
+  },
+  "precioGranel": "324po"
  },
  {
   "nombre": "Poción de supercuración",
@@ -1726,14 +1916,15 @@
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "700po",
-  "precioTexto": "según la variante",
+  "precioTexto": "según la variante, con su vial; sin recipiente (a granel), 1po menos (ver tabla)",
   "descripcion": "Beberla o dársela a otra criatura (acción; acción adicional si el vial va suelto en el cinturón, no dentro de un contenedor): recupera los puntos de golpe de su variante.",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
    "Recipiente": "Vial (se recupera)",
    "Cura": "8d8 + 32"
-  }
+  },
+  "precioGranel": "699po"
  },
  {
   "nombre": "Puntas de hierro",
@@ -1746,11 +1937,11 @@
    "n": 1,
    "texto": "Piezas: 1 punta por uso"
   },
-  "alAgotarse": "Desaparecen las piezas; el envase queda vacío y se puede rellenar",
+  "alAgotarse": "Desaparece (el envase queda vacío y se puede rellenar)",
   "recuperableM": "si",
   "envase": "se venden en su bolsa (envase propio): viene con 10 puntas y caben 100",
-  "precio": "1po",
-  "precioTexto": "1po (la bolsa con 10). Punta suelta: 5pc",
+  "precio": "1po 5pp",
+  "precioTexto": "1po 5pp (la bolsa, 1po, con 10 puntas). Punta suelta: 5pc",
   "descripcion": "Clavar una puerta para que no se abra (Atletismo para forzarla después).\nHacer un anclaje para escalar.",
   "seccion": "Consumibles",
   "detalles": {
@@ -1770,7 +1961,7 @@
    "n": 500,
    "texto": "Usos: 500 (1 por página)"
   },
-  "alAgotarse": "Se vacía: queda el tintero",
+  "alAgotarse": "Desaparece",
   "recuperableM": "no",
   "precio": "10po",
   "descripcion": "Escribir unas 500 páginas.",
@@ -1815,12 +2006,14 @@
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "100po",
+  "precioTexto": "100po con su vial; sin recipiente (a granel, 1 dosis), 99po",
   "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Durante 1 minuto, cada impacto causa 1d4 de daño de veneno adicional.",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
    "Recipiente": "Vial (se recupera)"
-  }
+  },
+  "precioGranel": "99po"
  },
  {
   "nombre": "Bolsa",
@@ -2193,7 +2386,7 @@
   "precio": "2po",
   "seccion": "Recipientes",
   "detalles": {
-   "Capacidad": "7 dosis de líquido (0,75 L). Cuello estrecho: solo objetos diminutos (hasta 14)",
+   "Capacidad": "7 dosis de líquido (unos 0,7 L). Cuello estrecho: solo objetos diminutos (hasta 14)",
    "Tamaño": "Pequeño"
   },
   "dosisMax": 7,
@@ -2328,7 +2521,7 @@
   "precio": "1po",
   "seccion": "Recipientes",
   "detalles": {
-   "Capacidad": "1 dosis de líquido (120 ml). Boca estrecha: solo objetos diminutos (hasta 2)",
+   "Capacidad": "1 dosis de líquido (unos 100 ml). Boca estrecha: solo objetos diminutos (hasta 2)",
    "Tamaño": "Pequeño"
   },
   "dosisMax": 1,
@@ -2348,9 +2541,35 @@
   "precioTexto": "según calidad, más bolsillos ocultos y acorazada",
   "seccion": "Ropa",
   "detalles": {
-   "Tamaño": "Mediano guardada; puesta no ocupa huecos Efectos del clima:\nEn clima cálido, el tiempo habitual no te afecta. En otro clima, los efectos climáticos se agravan (ver Común a toda la ropa)."
+   "Tamaño": "Mediano guardada; puesta no ocupa huecos"
   },
-  "calidades": "ropa",
+  "calidades": [
+   {
+    "id": "tosca",
+    "nombre": "Tosca",
+    "precio": "2po"
+   },
+   {
+    "id": "corriente",
+    "nombre": "Corriente",
+    "precio": "10po"
+   },
+   {
+    "id": "buena",
+    "nombre": "Buena",
+    "precio": "25po"
+   },
+   {
+    "id": "excelente",
+    "nombre": "Excelente",
+    "precio": "100po"
+   },
+   {
+    "id": "obra",
+    "nombre": "Obra maestra",
+    "precio": "400po"
+   }
+  ],
   "calidad": "corriente"
  },
  {
@@ -2367,9 +2586,35 @@
   "precioTexto": "según calidad, más bolsillos ocultos y acorazada",
   "seccion": "Ropa",
   "detalles": {
-   "Tamaño": "Mediano guardada; puesta no ocupa huecos Efectos del clima:\nEn clima templado, el tiempo habitual no te afecta. En otro clima, los efectos climáticos se agravan (ver Común a toda la ropa)."
+   "Tamaño": "Mediano guardada; puesta no ocupa huecos"
   },
-  "calidades": "ropa",
+  "calidades": [
+   {
+    "id": "tosca",
+    "nombre": "Tosca",
+    "precio": "2po"
+   },
+   {
+    "id": "corriente",
+    "nombre": "Corriente",
+    "precio": "10po"
+   },
+   {
+    "id": "buena",
+    "nombre": "Buena",
+    "precio": "25po"
+   },
+   {
+    "id": "excelente",
+    "nombre": "Excelente",
+    "precio": "100po"
+   },
+   {
+    "id": "obra",
+    "nombre": "Obra maestra",
+    "precio": "400po"
+   }
+  ],
   "calidad": "corriente"
  },
  {
@@ -2386,9 +2631,35 @@
   "precioTexto": "según calidad, más bolsillos ocultos y acorazada",
   "seccion": "Ropa",
   "detalles": {
-   "Tamaño": "Mediano guardada; puesta no ocupa huecos Efectos del clima:\nEn clima frío, el tiempo habitual no te afecta. En otro clima, los efectos climáticos se agravan (ver Común a toda la ropa)."
+   "Tamaño": "Mediano guardada; puesta no ocupa huecos"
   },
-  "calidades": "ropa",
+  "calidades": [
+   {
+    "id": "tosca",
+    "nombre": "Tosca",
+    "precio": "2po"
+   },
+   {
+    "id": "corriente",
+    "nombre": "Corriente",
+    "precio": "10po"
+   },
+   {
+    "id": "buena",
+    "nombre": "Buena",
+    "precio": "25po"
+   },
+   {
+    "id": "excelente",
+    "nombre": "Excelente",
+    "precio": "100po"
+   },
+   {
+    "id": "obra",
+    "nombre": "Obra maestra",
+    "precio": "400po"
+   }
+  ],
   "calidad": "corriente"
  },
  {
@@ -2418,14 +2689,40 @@
    "tipo": "ninguno",
    "texto": "Ninguno"
   },
-  "precio": "10po",
-  "precioTexto": "según la calidad, como la ropa (Tosca 1po)",
+  "precio": "15po",
+  "precioTexto": "según la calidad, con escala propia porque es un símbolo de estatus: Tosca 1po, Corriente 15po, Buena 50po, Excelente 200po, Obra maestra 750po. Bolsillos ocultos y acorazada cuestan lo mismo que en la ropa",
   "descripcion": "En algunos sitios (templos, academias, ceremonias, cortes) se exige llevar túnica; sin ella pueden negarte la entrada.\nTiene calidades, bolsillos, bolsillos ocultos y uso social como el resto de la ropa. A efectos de clima cuenta como ropa de clima templado.",
   "seccion": "Ropa",
   "detalles": {
    "Tamaño": "Mediano guardada; puesta no ocupa huecos"
   },
-  "calidades": "ropa",
+  "calidades": [
+   {
+    "id": "tosca",
+    "nombre": "Tosca",
+    "precio": "1po"
+   },
+   {
+    "id": "corriente",
+    "nombre": "Corriente",
+    "precio": "15po"
+   },
+   {
+    "id": "buena",
+    "nombre": "Buena",
+    "precio": "50po"
+   },
+   {
+    "id": "excelente",
+    "nombre": "Excelente",
+    "precio": "200po"
+   },
+   {
+    "id": "obra",
+    "nombre": "Obra maestra",
+    "precio": "750po"
+   }
+  ],
   "calidad": "corriente"
  },
  {
@@ -2439,11 +2736,40 @@
    "texto": "Ninguno"
   },
   "precio": "1po",
-  "descripcion": "Una capa normal no tiene efecto propio: su hueco de equipo existe para los bonus de las capas especiales o mágicas.",
+  "precioTexto": "según la calidad: Tosca 2pp, Corriente 1po, Buena 5po, Excelente 20po, Obra maestra 75po (más barata que la túnica, que es símbolo de estatus)",
+  "descripcion": "Una capa normal no tiene efecto propio: su hueco de equipo existe para los bonus de las capas especiales o mágicas. La lleva cualquiera, del más pobre al más rico:\nsu calidad marca su precio y su aspecto. Para el uso social manda la ropa: la capa no cambia la clase social del personaje. No tiene bolsillos.",
   "seccion": "Ropa",
   "detalles": {
    "Tamaño": "Mediano guardada; puesta no ocupa huecos"
-  }
+  },
+  "calidades": [
+   {
+    "id": "tosca",
+    "nombre": "Tosca",
+    "precio": "2pp"
+   },
+   {
+    "id": "corriente",
+    "nombre": "Corriente",
+    "precio": "1po"
+   },
+   {
+    "id": "buena",
+    "nombre": "Buena",
+    "precio": "5po"
+   },
+   {
+    "id": "excelente",
+    "nombre": "Excelente",
+    "precio": "20po"
+   },
+   {
+    "id": "obra",
+    "nombre": "Obra maestra",
+    "precio": "75po"
+   }
+  ],
+  "calidad": "corriente"
  },
  {
   "nombre": "Anillo",
@@ -2456,7 +2782,7 @@
    "texto": "Ninguno"
   },
   "precio": "5po",
-  "precioTexto": "5po uno sencillo; los de valor, según su valor",
+  "precioTexto": "5po (uno sencillo; las joyas de más valor las crea el DM con su propio precio)",
   "seccion": "Joyas",
   "detalles": {
    "Tamaño": "Diminuto"
@@ -2473,7 +2799,7 @@
    "texto": "Ninguno"
   },
   "precio": "5po",
-  "precioTexto": "5po uno sencillo; los de valor, según su valor",
+  "precioTexto": "5po (uno sencillo; las joyas de más valor las crea el DM con su propio precio)",
   "seccion": "Joyas",
   "detalles": {
    "Tamaño": "Diminuto"
@@ -2490,30 +2816,11 @@
    "texto": "Ninguno"
   },
   "precio": "5po",
-  "precioTexto": "5po uno sencillo; los de valor, según su valor",
+  "precioTexto": "5po (uno sencillo; las joyas de más valor las crea el DM con su propio precio)",
   "seccion": "Joyas",
   "detalles": {
    "Tamaño": "Pequeño"
   }
- },
- {
-  "nombre": "Cinturón",
-  "tipoM": "Cinturón",
-  "subtipo": "Cinturón",
-  "tipo": "cinturon",
-  "gasto": {
-   "tipo": "ninguno",
-   "texto": "Ninguno"
-  },
-  "precio": "10po",
-  "precioTexto": "según calidad",
-  "descripcion": "Sacar un objeto cuesta una acción adicional.\nCabe cualquier objeto salvo enormes y gargantuescos; los grandes ocupan 2 huecos. Un objeto por hueco: no se apila.\nSi llevas un contenedor en el cinturón, dentro sí se apila, pero sacar algo de él cuesta una acción.\nSus huecos no dependen de la FUE y no cuentan para los niveles de carga.\nSiempre va puesto.",
-  "seccion": "Cinturón",
-  "detalles": {
-   "Tamaño": "puesto no ocupa huecos"
-  },
-  "calidades": "cinturon",
-  "calidad": "tosca"
  },
  {
   "nombre": "Morral",
@@ -2533,7 +2840,33 @@
    "Ponérselo": "acción adicional. Soltarlo: gratis"
   },
   "huecos": 7,
-  "calidades": "mochila",
+  "calidades": [
+   {
+    "id": "tosca",
+    "nombre": "Tosca",
+    "precio": "2po"
+   },
+   {
+    "id": "corriente",
+    "nombre": "Corriente",
+    "precio": "27po"
+   },
+   {
+    "id": "buena",
+    "nombre": "Buena",
+    "precio": "102po"
+   },
+   {
+    "id": "excelente",
+    "nombre": "Excelente",
+    "precio": "402po"
+   },
+   {
+    "id": "obra",
+    "nombre": "Obra maestra",
+    "precio": "1502po"
+   }
+  ],
   "calidad": "tosca"
  },
  {
@@ -2554,7 +2887,80 @@
    "Ponérsela": "acción. Soltarla: gratis"
   },
   "huecos": 10,
-  "calidades": "mochila",
+  "calidades": [
+   {
+    "id": "tosca",
+    "nombre": "Tosca",
+    "precio": "100po"
+   },
+   {
+    "id": "corriente",
+    "nombre": "Corriente",
+    "precio": "125po"
+   },
+   {
+    "id": "buena",
+    "nombre": "Buena",
+    "precio": "200po"
+   },
+   {
+    "id": "excelente",
+    "nombre": "Excelente",
+    "precio": "500po"
+   },
+   {
+    "id": "obra",
+    "nombre": "Obra maestra",
+    "precio": "1600po"
+   }
+  ],
+  "calidad": "tosca"
+ },
+ {
+  "nombre": "Mochila de viaje",
+  "tipoM": "Mochila",
+  "subtipo": "Mochila de viaje",
+  "tipo": "mochila",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "10po",
+  "precioTexto": "10po + calidad",
+  "descripcion": "Sin rasgo especial: es la mochila estándar, barata y espaciosa. Como todas, tiene los enganches de Atado a la mochila.\nPenalización fija: desventaja en Sigilo siempre.",
+  "seccion": "Mochilas",
+  "detalles": {
+   "Huecos": "13",
+   "Ponérsela": "acción. Soltarla: gratis"
+  },
+  "huecos": 13,
+  "calidades": [
+   {
+    "id": "tosca",
+    "nombre": "Tosca",
+    "precio": "10po"
+   },
+   {
+    "id": "corriente",
+    "nombre": "Corriente",
+    "precio": "35po"
+   },
+   {
+    "id": "buena",
+    "nombre": "Buena",
+    "precio": "110po"
+   },
+   {
+    "id": "excelente",
+    "nombre": "Excelente",
+    "precio": "410po"
+   },
+   {
+    "id": "obra",
+    "nombre": "Obra maestra",
+    "precio": "1510po"
+   }
+  ],
   "calidad": "tosca"
  },
  {
@@ -2575,7 +2981,33 @@
    "Ponérsela": "acción. Soltarla: gratis"
   },
   "huecos": 18,
-  "calidades": "mochila",
+  "calidades": [
+   {
+    "id": "tosca",
+    "nombre": "Tosca",
+    "precio": "75po"
+   },
+   {
+    "id": "corriente",
+    "nombre": "Corriente",
+    "precio": "100po"
+   },
+   {
+    "id": "buena",
+    "nombre": "Buena",
+    "precio": "175po"
+   },
+   {
+    "id": "excelente",
+    "nombre": "Excelente",
+    "precio": "475po"
+   },
+   {
+    "id": "obra",
+    "nombre": "Obra maestra",
+    "precio": "1575po"
+   }
+  ],
   "calidad": "tosca"
  },
  {
@@ -2596,7 +3028,33 @@
    "Ponérselo": "1 minuto (acción desde Excelente). Quitárselo: acción"
   },
   "huecos": 25,
-  "calidades": "mochila",
+  "calidades": [
+   {
+    "id": "tosca",
+    "nombre": "Tosca",
+    "precio": "750po"
+   },
+   {
+    "id": "corriente",
+    "nombre": "Corriente",
+    "precio": "775po"
+   },
+   {
+    "id": "buena",
+    "nombre": "Buena",
+    "precio": "850po"
+   },
+   {
+    "id": "excelente",
+    "nombre": "Excelente",
+    "precio": "1150po"
+   },
+   {
+    "id": "obra",
+    "nombre": "Obra maestra",
+    "precio": "2250po"
+   }
+  ],
   "calidad": "tosca"
  },
  {
@@ -2615,7 +3073,7 @@
   "recuperableM": "no",
   "cantidad": 10,
   "detalles": {
-   "Para": "Pistolas y mosquetes",
+   "Para": "Pimentero y mosquete",
    "Unidad": "Paquete de 10"
   },
   "seccion": "Munición"
@@ -2805,6 +3263,106 @@
   }
  },
  {
+  "nombre": "Agua",
+  "tipoM": "Consumible",
+  "subtipo": "Agua",
+  "tipo": "consumible",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 (trago) por uso"
+  },
+  "seccion": "Bebida",
+  "liquido": true,
+  "precioTexto": "Gratis (fuentes, ríos, pozos) por uso (a granel)",
+  "detalles": {
+   "Clase": "Pobre",
+   "Grado": "0",
+   "Efecto": "Hidrata: hacen falta 20 dosis al día (una cantimplora u odre llenos); un día sin ellas provoca deshidratación"
+  },
+  "precio": "0pc"
+ },
+ {
+  "nombre": "Leche",
+  "tipoM": "Consumible",
+  "subtipo": "Leche",
+  "tipo": "consumible",
+  "precio": "1pc",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 2,
+   "texto": "Dosis: 2 (copa) por uso"
+  },
+  "seccion": "Bebida",
+  "liquido": true,
+  "precioTexto": "1pc por uso (a granel)",
+  "detalles": {
+   "Clase": "Común",
+   "Grado": "0",
+   "Efecto": "—"
+  }
+ },
+ {
+  "nombre": "Zumo de frutas",
+  "tipoM": "Consumible",
+  "subtipo": "Zumo de frutas",
+  "tipo": "consumible",
+  "precio": "2pc",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 2,
+   "texto": "Dosis: 2 (copa) por uso"
+  },
+  "seccion": "Bebida",
+  "liquido": true,
+  "precioTexto": "2pc por uso (a granel)",
+  "detalles": {
+   "Clase": "Común",
+   "Grado": "0",
+   "Efecto": "—"
+  }
+ },
+ {
+  "nombre": "Infusión de hierbas",
+  "tipoM": "Consumible",
+  "subtipo": "Infusión de hierbas",
+  "tipo": "consumible",
+  "precio": "3pc",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 2,
+   "texto": "Dosis: 2 (copa) por uso"
+  },
+  "seccion": "Bebida",
+  "liquido": true,
+  "precioTexto": "3pc por uso (a granel)",
+  "detalles": {
+   "Clase": "Común",
+   "Grado": "0",
+   "Efecto": "Ventaja en la siguiente TS contra una enfermedad en las 24 horas siguientes"
+  }
+ },
+ {
+  "nombre": "Té de importación",
+  "tipoM": "Consumible",
+  "subtipo": "Té de importación",
+  "tipo": "consumible",
+  "precio": "5pp",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 2,
+   "texto": "Dosis: 2 (copa) por uso"
+  },
+  "seccion": "Bebida",
+  "liquido": true,
+  "precioTexto": "5pp por uso (a granel)",
+  "detalles": {
+   "Clase": "Noble",
+   "Grado": "0",
+   "Efecto": "Invitar también funciona con quien sea de una clase superior"
+  }
+ },
+ {
   "nombre": "Cerveza aguada",
   "tipoM": "Consumible",
   "subtipo": "Cerveza aguada",
@@ -2817,7 +3375,7 @@
   },
   "seccion": "Bebida",
   "liquido": true,
-  "precioTexto": "2pc por uso",
+  "precioTexto": "2pc por uso (a granel)",
   "detalles": {
    "Clase": "Pobre",
    "Grado": "1",
@@ -2837,7 +3395,7 @@
   },
   "seccion": "Bebida",
   "liquido": true,
-  "precioTexto": "4pc por uso",
+  "precioTexto": "4pc por uso (a granel)",
   "detalles": {
    "Clase": "Común",
    "Grado": "1",
@@ -2857,7 +3415,7 @@
   },
   "seccion": "Bebida",
   "liquido": true,
-  "precioTexto": "3pc por uso",
+  "precioTexto": "3pc por uso (a granel)",
   "detalles": {
    "Clase": "Común",
    "Grado": "1",
@@ -2877,7 +3435,7 @@
   },
   "seccion": "Bebida",
   "liquido": true,
-  "precioTexto": "2pp por uso",
+  "precioTexto": "2pp por uso (a granel)",
   "detalles": {
    "Clase": "Comerciante",
    "Grado": "1",
@@ -2897,7 +3455,7 @@
   },
   "seccion": "Bebida",
   "liquido": true,
-  "precioTexto": "3pp por uso",
+  "precioTexto": "3pp por uso (a granel)",
   "detalles": {
    "Clase": "Comerciante",
    "Grado": "1",
@@ -2917,7 +3475,7 @@
   },
   "seccion": "Bebida",
   "liquido": true,
-  "precioTexto": "5pp por uso",
+  "precioTexto": "5pp por uso (a granel)",
   "detalles": {
    "Clase": "Noble",
    "Grado": "2",
@@ -2937,7 +3495,7 @@
   },
   "seccion": "Bebida",
   "liquido": true,
-  "precioTexto": "1pc por uso",
+  "precioTexto": "1pc por uso (a granel)",
   "detalles": {
    "Clase": "Pobre",
    "Grado": "1",
@@ -2957,7 +3515,7 @@
   },
   "seccion": "Bebida",
   "liquido": true,
-  "precioTexto": "5pc por uso",
+  "precioTexto": "5pc por uso (a granel)",
   "detalles": {
    "Clase": "Común",
    "Grado": "1",
@@ -2977,7 +3535,7 @@
   },
   "seccion": "Bebida",
   "liquido": true,
-  "precioTexto": "8pc por uso",
+  "precioTexto": "8pc por uso (a granel)",
   "detalles": {
    "Clase": "Común",
    "Grado": "1",
@@ -2997,7 +3555,7 @@
   },
   "seccion": "Bebida",
   "liquido": true,
-  "precioTexto": "5pp por uso",
+  "precioTexto": "5pp por uso (a granel)",
   "detalles": {
    "Clase": "Comerciante",
    "Grado": "1",
@@ -3017,7 +3575,7 @@
   },
   "seccion": "Bebida",
   "liquido": true,
-  "precioTexto": "3po por uso",
+  "precioTexto": "3po por uso (a granel)",
   "detalles": {
    "Clase": "Noble",
    "Grado": "1",
@@ -3037,7 +3595,7 @@
   },
   "seccion": "Bebida",
   "liquido": true,
-  "precioTexto": "10po por uso",
+  "precioTexto": "10po por uso (a granel)",
   "detalles": {
    "Clase": "Realeza",
    "Grado": "1",
@@ -3057,7 +3615,7 @@
   },
   "seccion": "Bebida",
   "liquido": true,
-  "precioTexto": "1pc por uso",
+  "precioTexto": "1pc por uso (a granel)",
   "detalles": {
    "Clase": "Pobre",
    "Grado": "2",
@@ -3077,7 +3635,7 @@
   },
   "seccion": "Bebida",
   "liquido": true,
-  "precioTexto": "5pc por uso",
+  "precioTexto": "5pc por uso (a granel)",
   "detalles": {
    "Clase": "Común",
    "Grado": "2",
@@ -3097,7 +3655,7 @@
   },
   "seccion": "Bebida",
   "liquido": true,
-  "precioTexto": "5pc por uso",
+  "precioTexto": "5pc por uso (a granel)",
   "detalles": {
    "Clase": "Común",
    "Grado": "2",
@@ -3117,7 +3675,7 @@
   },
   "seccion": "Bebida",
   "liquido": true,
-  "precioTexto": "4pp por uso",
+  "precioTexto": "4pp por uso (a granel)",
   "detalles": {
    "Clase": "Comerciante",
    "Grado": "2",
@@ -3137,7 +3695,7 @@
   },
   "seccion": "Bebida",
   "liquido": true,
-  "precioTexto": "5pp por uso",
+  "precioTexto": "5pp por uso (a granel)",
   "detalles": {
    "Clase": "Comerciante",
    "Grado": "2",
@@ -3157,7 +3715,7 @@
   },
   "seccion": "Bebida",
   "liquido": true,
-  "precioTexto": "1po por uso",
+  "precioTexto": "1po por uso (a granel)",
   "detalles": {
    "Clase": "Noble",
    "Grado": "2",
@@ -3177,7 +3735,7 @@
   },
   "seccion": "Bebida",
   "liquido": true,
-  "precioTexto": "2po por uso",
+  "precioTexto": "2po por uso (a granel)",
   "detalles": {
    "Clase": "Noble",
    "Grado": "3",
@@ -3197,7 +3755,7 @@
   },
   "seccion": "Bebida",
   "liquido": true,
-  "precioTexto": "10po por uso",
+  "precioTexto": "10po por uso (a granel)",
   "detalles": {
    "Clase": "Realeza",
    "Grado": "3",
@@ -4510,7 +5068,7 @@
   },
   "detalles": {
    "Daño": "1d6 perforante",
-   "Propiedades": "Arrojadiza (30/120), Sutil",
+   "Propiedades": "Arrojadiza (30/120, +10 por FUE), Sutil",
    "Maestría": "Debilitar o Ralentizar",
    "Tipo de arma": "Pilum"
   },
@@ -5363,7 +5921,7 @@
   "descripcion": "Añadir un diseño a un objeto de cuero (Destreza); Identificar de qué criatura procede un cuero o una piel (Naturaleza o Supervivencia)",
   "alAgotarse": "Se rompe",
   "detalles": {
-   "Fabricar": "Honda, Látigo, Cestus, Armadura de cuero, Armadura de cuero tachonado, Armadura de pieles, Gorro de cuero, Guantes de cuero, Botas de cuero, Morral, Mochila de contrabandista, Mochila de explorador, Cinturón, Aljaba, Estuche para virotes, Bolsa para balas, Estuche para dardos de cerbatana, Estuche para mapas o pergaminos, Bolsa, Bolsa grande, Cantimplora, Odre, Pergamino"
+   "Fabricar": "Honda, Látigo, Cestus, Armadura de cuero, Armadura de cuero tachonado, Armadura de pieles, Gorro de cuero, Guantes de cuero, Botas de cuero, Morral, Mochila de contrabandista, Mochila de viaje, Mochila de explorador, Cinturón, Aljaba, Estuche para virotes, Bolsa para balas, Estuche para dardos de cerbatana, Estuche para mapas o pergaminos, Bolsa, Bolsa grande, Cantimplora, Odre, Pergamino"
   },
   "seccion": "Herramientas de artesano"
  },
@@ -5401,7 +5959,7 @@
   "descripcion": "Forzar una puerta o un recipiente (Atletismo); Evaluar la calidad de un arma o armadura de metal (Investigación); Discernir el origen de un arma o armadura de metal (Investigación o Historia)",
   "alAgotarse": "Se rompe",
   "detalles": {
-   "Fabricar": "Todas las armas cuerpo a cuerpo salvo Bastón, Garrote, Garrote grande y Látigo; Shuriken; Proyectiles de honda, Balas, Abrojos, Abrojos de guerra, Bolas de metal, Puntas de hierro; Cadena, Garfio de escalada, Palanqueta, Cubo, Olla de hierro; Armaduras medias (salvo pieles) y pesadas, con sus guanteletes; Yelmo de metal, Guanteletes de metal, Botas de metal; Rodela de metal, Escudo de metal, Escudo pavés de metal; Armazón de porteador"
+   "Fabricar": "Todas las armas cuerpo a cuerpo salvo Bastón, Garrote, Garrote grande, Látigo, Cestus y Atlatl; Shuriken, Pilum; Proyectiles de honda, Balas, Abrojos, Abrojos de guerra, Bolas de metal, Puntas de hierro; Cadena, Garfio de escalada, Palanqueta, Cubo, Olla de hierro; Armaduras medias (salvo pieles) y pesadas, con sus guanteletes; Yelmo de metal, Guanteletes de metal, Botas de metal; Rodela de metal, Escudo de metal, Escudo pavés de metal; Armazón de porteador"
   },
   "seccion": "Herramientas de artesano"
  },
@@ -5591,7 +6149,7 @@
   "descripcion": "Mejorar el sabor de la comida (Supervivencia); Detectar alimentos podridos o envenenados (Percepción)",
   "alAgotarse": "Se rompe",
   "detalles": {
-   "Fabricar": "Toda la comida (pan duro y gachas, raciones de viaje, embutido, provisiones selectas, manjares)"
+   "Fabricar": "Toda la comida: Pan duro y gachas, Raciones de viaje, Embutido, queso y frutos secos, Provisiones selectas, Manjares; Leche, Zumo de frutas, Infusión de hierbas, Té de importación"
   },
   "seccion": "Herramientas de artesano"
  },
@@ -5940,11 +6498,11 @@
    "tipo": "ninguno",
    "texto": "Ninguno"
   },
-  "precio": "7po",
+  "precio": "10po",
   "seccion": "Monedas",
   "detalles": {
    "Abreviatura": "PL",
-   "Valor": "7po"
+   "Valor": "10po"
   }
  },
  {
@@ -6949,5 +7507,64 @@
    "Categoría": "Obra de arte legendaria",
    "Valor": "7500po"
   }
+ },
+ {
+  "nombre": "Cinturón",
+  "tipoM": "Cinturón",
+  "subtipo": "Cinturón",
+  "tipo": "cinturon",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "10po",
+  "descripcion": "Sacar un objeto cuesta una acción adicional.\nNo es un cinturón físico: son los huecos de acceso rápido del personaje. Cabe cualquier objeto hasta Grande (los grandes ocupan 2 huecos). Las armas caben aunque sean enormes o gargantuescas, ocupando los huecos de su tamaño (una enorme, 3); el resto de objetos enormes o gargantuescos, no. Un objeto por hueco: no se apila.\nSi llevas un contenedor en el cinturón, dentro sí se apila, pero sacar algo de él cuesta una acción.\nSus huecos no dependen de la FUE y no cuentan para los niveles de carga.\nSiempre va puesto.",
+  "seccion": "Cinturón",
+  "detalles": {
+   "Tamaño": "puesto no ocupa huecos"
+  },
+  "calidad": "tosca",
+  "calidades": [
+   {
+    "id": "tosca",
+    "nombre": "Tosca",
+    "precio": "10po",
+    "detalles": {
+     "Huecos": "3"
+    }
+   },
+   {
+    "id": "corriente",
+    "nombre": "Corriente",
+    "precio": "35po",
+    "detalles": {
+     "Huecos": "4"
+    }
+   },
+   {
+    "id": "buena",
+    "nombre": "Buena",
+    "precio": "110po",
+    "detalles": {
+     "Huecos": "5"
+    }
+   },
+   {
+    "id": "excelente",
+    "nombre": "Excelente",
+    "precio": "410po",
+    "detalles": {
+     "Huecos": "7"
+    }
+   },
+   {
+    "id": "obra",
+    "nombre": "Obra maestra",
+    "precio": "1510po",
+    "detalles": {
+     "Huecos": "9"
+    }
+   }
+  ]
  }
 ]
