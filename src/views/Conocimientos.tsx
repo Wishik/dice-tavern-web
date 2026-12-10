@@ -4,6 +4,7 @@ import { td } from '../datosRu';
 import { ListaDatos, Modal, TextoLargo } from '../ui';
 import { HABILIDADES, bonoCompetencia } from '../rules';
 import { NOMBRE_ATRIBUTO, type Atributo } from '../types';
+import { datosObjeto } from '../carga';
 import { cargar, cargarObjetos, normalizarTexto, type Clase, type Conjuro, type Dote, type ObjetoBase, type Razas, type RasgoDef, type Trasfondo } from '../data';
 import { imagenRaza } from '../imagenesRazas';
 import { ESTADOS } from '../estados';
@@ -175,7 +176,7 @@ async function entradas(cat: string): Promise<Entrada[]> {
     case 'objetos': {
       const o = await cargarObjetos();
       return o.map((x: ObjetoBase) => ({ id: `${x.categoria}:${x.nombre}`, nombre: td(x.nombre), filtros: { [L('Categoría', 'Категория')]: [mayus(td(x.categoria))] }, sub: [mayus(td(x.categoria)), x.precio].filter(Boolean).join(' · '), buscar: x.categoria, ver: () => <>
-        <ListaDatos datos={{ 'Categoría': mayus(x.categoria), 'Precio': x.precio, ...(x.detalles ?? {}) }} />
+        <ListaDatos datos={{ 'Categoría': mayus(x.categoria), 'Precio': x.precioTexto ?? x.precio, ...datosObjeto(x) }} />
         {x.descripcion && <TextoLargo texto={x.descripcion} />}
       </> }));
     }

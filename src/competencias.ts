@@ -128,7 +128,9 @@ function categoriaDe(it: Item): string {
   const c = it.detalles?.['Categoría'];
   if (c) return normalizarTexto(c);
   const nombre = it.detalles?.['Tipo de arma'] ?? it.nombre;
-  const b = baseCargada()?.find((o) => o.tipo === 'arma' && normalizarTexto(o.nombre) === normalizarTexto(nombre));
+  const buscar = (n: string) => baseCargada()?.find((o) => o.tipo === 'arma' && normalizarTexto(o.nombre) === normalizarTexto(n));
+  // Objetos de la base antigua: «Katana (Espada larga)» → «Katana».
+  const b = buscar(nombre) ?? buscar(nombre.replace(/\s*\(.*\)\s*$/, ''));
   return normalizarTexto(b?.categoria ?? '');
 }
 

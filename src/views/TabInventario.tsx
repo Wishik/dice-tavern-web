@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useFicha } from './Ficha';
 import { BotonAnadir, Buscador, Etiqueta, ListaDatos, Modal, Numero, Seccion, Texto, TextoLargo } from '../ui';
-import { cargarObjetos, detallesDeBase, type ObjetoBase } from '../data';
+import { cargarObjetos, itemDeBase, type ObjetoBase } from '../data';
+import { datosCarga, datosObjeto, nombreTamano } from '../carga';
 import {
   HABILIDADES, capacidadCinturon, MAX_MONEDAS, MAX_MUNICION, MOCHILA_BASE, MOCHILA_MAX, NOMBRE_MONEDA, TRAMOS_SOBRECARGA, UMBRALES_FUERZA, VALOR_PC,
   bolsaMonedas, cabeEnMochila, espaciosNuevosMochila, maxEn, maxPila, meterEnMochila, car, convertir, embolsarExceso, espaciosItem, espaciosLibresMochila, espaciosPorFuerza, espaciosUsados, estadoCarga, leerPrecio, uid, usaMunicion,
@@ -373,7 +374,7 @@ export function ModalItem({ lugar, onClose, equiparYa, soloEquipar }: { lugar: L
         <button className="btn vender" onClick={() => setVender(true)}>{L('Vender', 'Продать')}</button>
         <button className="btn peligro" onClick={() => { if (confirm(L(`¿Tirar ${it.nombre}?`, `Выбросить «${it.nombre}»?`))) { upd((x) => { quitar(x, lugar); }); onClose(); } }}>{L('Tirar', 'Выбросить')}</button>
       </div>}>
-      {it.detalles && <ListaDatos datos={it.detalles} />}
+      <ListaDatos datos={datosObjeto(it)} />
       {it.descripcion && <TextoLargo texto={it.descripcion} />}
       <div className="rejilla-campos">
         <Etiqueta texto="Nombre"><input className="campo" value={it.nombre} onChange={(e) => set((y) => { y.nombre = e.target.value; })} /></Etiqueta>
@@ -634,6 +635,7 @@ function ModalAnadir({ destino, onClose }: { destino: Destino; onClose: () => vo
         upd((x) => poner(x, nuevo || b.bonos?.length ? { ...b, propio: true } : b, destino));
         onClose();
       }}>{L('Añadir', 'Добавить')}</button>}>
+      <ListaDatos datos={['arma', 'armadura', 'escudo'].includes(borrador.tipo) ? datosCarga(borrador) : datosObjeto(borrador)} />
       <div className="rejilla-campos">
         <Etiqueta texto="Nombre"><input className="campo" value={borrador.nombre} onChange={(e) => setBorrador({ ...borrador, nombre: e.target.value })} /></Etiqueta>
         <Etiqueta texto="Cantidad"><Numero valor={Math.min(borrador.cantidad, destino.zona === 'mochila' ? maxPila(borrador) : 1)} min={1} max={destino.zona === 'mochila' ? maxPila(borrador) : 1} set={(n) => setBorrador({ ...borrador, cantidad: n })} /></Etiqueta>
@@ -673,11 +675,11 @@ function ModalAnadir({ destino, onClose }: { destino: Destino; onClose: () => vo
         <Buscador<ObjetoBase>
           items={[...deBiblioteca, ...base]} texto={(o) => o.nombre} placeholder="Busca el objeto…" crear={L('objeto', 'предмет')}
           filtro={(o) => !tipoFijo || o.tipo === tipoFijo}
-          render={(o) => <span className="res-conjuro"><strong>{o.item ? '📚 ' : ''}{td(o.nombre)}</strong><small>{td(o.categoria)}{o.precio ? ` · ${o.precio}` : ''}{o.detalles?.['Daño'] ? ` · ${o.detalles['Daño']}` : ''}{o.detalles?.['Clase de armadura'] ? ` · ${L('CA', 'КД')} ${o.detalles['Clase de armadura']}` : ''}</small></span>}
+          render={(o) => <span className="res-conjuro"><strong>{o.item ? '📚 ' : ''}{td(o.nombre)}</strong><small>{td(o.categoria)}{nombreTamano(o) ? ` · ${nombreTamano(o)}` : ''}{o.precio ? ` · ${o.precio}` : ''}{o.detalles?.['Daño'] ? ` · ${o.detalles['Daño']}` : ''}{o.detalles?.['Clase de armadura'] ? ` · ${L('CA', 'КД')} ${o.detalles['Clase de armadura']}` : ''}</small></span>}
           onElegir={(o) => { setNuevo(typeof o === 'string'); setBorrador(typeof o === 'string'
             ? conTipo({ id: uid(), nombre: o, descripcion: '', precio: '', cantidad: 1, tipo: 'otro' }, tipoFijo ?? 'otro')
             : o.item ? { ...structuredClone(o.item), id: uid(), cantidad: 1 }
-            : { id: uid(), nombre: o.nombre, descripcion: o.descripcion, precio: o.precio, cantidad: o.cantidad ?? (o.maxPorEspacio ? 20 : 1), tipo: o.tipo, detalles: detallesDeBase(o), maxPorEspacio: o.maxPorEspacio }); }}
+            : itemDeBase(o, uid())); }}
         />
       )}
     </Modal>

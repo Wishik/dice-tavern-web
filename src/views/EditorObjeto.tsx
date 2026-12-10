@@ -31,7 +31,7 @@ export function sueltasComp(donde: string, base: ObjetoBase[] | null): { grupo: 
   const nombres = (f: (o: ObjetoBase) => boolean) => [...new Set((base ?? []).filter(f).map((o) => o.nombre))].sort((x, y) => x.localeCompare(y, 'es'));
   if (donde === 'comp:armas') return [{ grupo: L('Armas', 'Оружие'), l: nombres((o) => o.tipo === 'arma') }];
   if (donde === 'comp:armaduras') return [{ grupo: L('Armaduras', 'Доспехи'), l: nombres((o) => o.tipo === 'armadura') }, { grupo: L('Escudos', 'Щиты'), l: nombres((o) => o.tipo === 'escudo') }];
-  return [{ grupo: L('Herramientas', 'Инструменты'), l: [...new Set([...nombres((o) => o.categoria === 'herramientas'), ...ARTESANO.map((x) => x.valor)])].sort((x, y) => x.localeCompare(y, 'es')) },
+  return [{ grupo: L('Herramientas', 'Инструменты'), l: [...new Set([...nombres((o) => o.tipo === 'herramienta' && o.categoria !== 'instrumentos musicales'), ...ARTESANO.map((x) => x.valor)])].sort((x, y) => x.localeCompare(y, 'es')) },
     { grupo: L('Instrumentos', 'Инструменты музыкальные'), l: INSTRUMENTOS.map((x) => x.valor) }];
 }
 function SelectorCompetencia({ donde, valor, set }: { donde: string; valor: string; set: (v: string) => void }) {
@@ -197,7 +197,8 @@ export function categoriaArma(it: Item): string {
   const c = it.detalles?.['Categoría'];
   if (c === 'Arma exótica') return CATS_ARMA[4][0];
   if (c) return c;
-  const b = baseCargada()?.find((o) => o.tipo === 'arma' && o.nombre === (it.detalles?.['Tipo de arma'] ?? it.nombre));
+  const n = it.detalles?.['Tipo de arma'] ?? it.nombre;
+  const b = baseCargada()?.find((o) => o.tipo === 'arma' && (o.nombre === n || o.nombre === n.replace(/\s*\(.*\)\s*$/, '')));
   return CATS_ARMA.find((x) => x[2] === b?.categoria)?.[0] ?? CATS_ARMA[0][0];
 }
 export const tipoArmadura = (it: Item) => { const ca = it.detalles?.['Clase de armadura'] ?? ''; return /m[aá]x/i.test(ca) ? 'media' : /destreza/i.test(ca) || !ca ? 'ligera' : 'pesada'; };

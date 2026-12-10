@@ -1,4 +1,5 @@
 import { nombreBotin, useBotin } from '../botin';
+import { datosObjeto } from '../carga';
 import { td } from '../datosRu';
 import { useEffect, useState } from 'react';
 import { backend, type Resumen, type Usuario } from '../store';
@@ -260,7 +261,7 @@ function FichaObjeto({ it, titulo, otro }: { it: Item; titulo: string; otro?: It
       <span className="etq-pequena">{titulo}</span>
       <strong className={marca(distinto((x) => x.nombre))}>{td(it.nombre)}</strong>
       <small className={marca(distinto((x) => [x.tipo, x.precio]))}>{cat ? L(cat.nombre, cat.ru) : it.tipo}{it.precio ? ` · ${it.precio}` : ''}</small>
-      {it.detalles && <div className={marca(distinto((x) => x.detalles))}><ListaDatos datos={it.detalles} /></div>}
+      <div className={marca(distinto((x) => x.detalles))}><ListaDatos datos={datosObjeto(it)} /></div>
       {(it.magico || it.bonos?.length) ? <p className={`nota ${marca(distinto((x) => [x.magico, x.bonos]))}`}>✨ {[it.magico && `+${it.magico}`, it.bonos?.length && textoBonos(it)].filter(Boolean).join(' · ')}</p> : null}
       {it.descripcion?.trim() ? <div className={marca(distinto((x) => x.descripcion?.trim()))}><TextoLargo texto={it.descripcion} /></div> : <p className={`nota pequena ${marca(distinto((x) => x.descripcion?.trim()))}`}>{L('Sin descripción.', 'Без описания.')}</p>}
     </div>

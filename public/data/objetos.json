@@ -1,0 +1,5785 @@
+[
+ {
+  "nombre": "Ariete portátil",
+  "tipoM": "Útil",
+  "subtipo": "Ariete portátil",
+  "tipo": "util",
+  "tamano": "grande",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "4po",
+  "descripcion": "Derribar una puerta (Atletismo, con +4). Si otra criatura te ayuda a sostenerlo, tienes ventaja.",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Grande"
+  }
+ },
+ {
+  "nombre": "Cadena",
+  "tipoM": "Útil",
+  "subtipo": "Cadena",
+  "tipo": "util",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "5po",
+  "descripcion": "Atar a una criatura apresada, incapacitada o que no se resiste (acción, Atletismo CD 13). Si le atas las piernas, queda Apresada.\nLiberarse: Acrobacias CD 18. Romperla: Atletismo CD 20.\nSe puede cerrar con una cerradura.",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Mediano"
+  }
+ },
+ {
+  "nombre": "Campana",
+  "tipoM": "Útil",
+  "subtipo": "Campana",
+  "tipo": "util",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1po",
+  "descripcion": "Hacerla sonar: se oye a 60 pies. Sirve de alarma colgada en puertas o cuerdas.",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Pequeño"
+  }
+ },
+ {
+  "nombre": "Catalejo",
+  "tipoM": "Útil",
+  "subtipo": "Catalejo",
+  "tipo": "util",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1000po",
+  "descripcion": "Ver los objetos al doble de tamaño (Percepción).",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Pequeño"
+  }
+ },
+ {
+  "nombre": "Cerradura (simple)",
+  "tipoM": "Útil",
+  "subtipo": "Cerradura",
+  "tipo": "util",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "10po",
+  "precioTexto": "según la calidad",
+  "descripcion": "Cerrar una puerta, cofre, cadena o esposas. Incluye llave.\nForzarla sin llave: Juego de manos contra su CD. Solo sumas tu bonificador por competencia si usas herramientas de ladrón (ver reglas de herramientas).",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Calidad": "Simple",
+   "CD para forzarla": "15"
+  }
+ },
+ {
+  "nombre": "Cerradura (normal)",
+  "tipoM": "Útil",
+  "subtipo": "Cerradura",
+  "tipo": "util",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "50po",
+  "precioTexto": "según la calidad",
+  "descripcion": "Cerrar una puerta, cofre, cadena o esposas. Incluye llave.\nForzarla sin llave: Juego de manos contra su CD. Solo sumas tu bonificador por competencia si usas herramientas de ladrón (ver reglas de herramientas).",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Calidad": "Normal",
+   "CD para forzarla": "20"
+  }
+ },
+ {
+  "nombre": "Cerradura (de calidad)",
+  "tipoM": "Útil",
+  "subtipo": "Cerradura",
+  "tipo": "util",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "200po",
+  "precioTexto": "según la calidad",
+  "descripcion": "Cerrar una puerta, cofre, cadena o esposas. Incluye llave.\nForzarla sin llave: Juego de manos contra su CD. Solo sumas tu bonificador por competencia si usas herramientas de ladrón (ver reglas de herramientas).",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Calidad": "De calidad",
+   "CD para forzarla": "25"
+  }
+ },
+ {
+  "nombre": "Cerradura (excelente)",
+  "tipoM": "Útil",
+  "subtipo": "Cerradura",
+  "tipo": "util",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "500po",
+  "precioTexto": "según la calidad",
+  "descripcion": "Cerrar una puerta, cofre, cadena o esposas. Incluye llave.\nForzarla sin llave: Juego de manos contra su CD. Solo sumas tu bonificador por competencia si usas herramientas de ladrón (ver reglas de herramientas).",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Calidad": "Excelente",
+   "CD para forzarla": "30"
+  }
+ },
+ {
+  "nombre": "Charlalejo",
+  "tipoM": "Útil",
+  "subtipo": "Charlalejo",
+  "tipo": "util",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "2000po",
+  "descripcion": "Hablar con quien lleve el otro charlalejo del par, a hasta 14 millas.",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Pequeño"
+  }
+ },
+ {
+  "nombre": "Cordel",
+  "tipoM": "Útil",
+  "subtipo": "Cordel",
+  "tipo": "util",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1pp",
+  "descripcion": "10 pies de cordel. Atar objetos pequeños o hacer un nudo.",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Diminuto"
+  }
+ },
+ {
+  "nombre": "Cuerda de cáñamo",
+  "tipoM": "Útil",
+  "subtipo": "Cuerda",
+  "tipo": "util",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1po",
+  "precioTexto": "según la variante",
+  "descripcion": "Trepar o descolgarse (Atletismo).\nAtar a una criatura apresada, incapacitada o que no se resiste: Juego de manos CD 10 para el nudo.\nLiberarse: Acrobacias CD 15. Romperla: Atletismo contra la CD de su variante.",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Mediano",
+   "CD para romperla": "10"
+  }
+ },
+ {
+  "nombre": "Cuerda de seda",
+  "tipoM": "Útil",
+  "subtipo": "Cuerda",
+  "tipo": "util",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "10po",
+  "precioTexto": "según la variante",
+  "descripcion": "Trepar o descolgarse (Atletismo).\nAtar a una criatura apresada, incapacitada o que no se resiste: Juego de manos CD 10 para el nudo.\nLiberarse: Acrobacias CD 15. Romperla: Atletismo contra la CD de su variante.",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Mediano",
+   "CD para romperla": "17"
+  }
+ },
+ {
+  "nombre": "Cuerda de seda de araña",
+  "tipoM": "Útil",
+  "subtipo": "Cuerda",
+  "tipo": "util",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "100po",
+  "precioTexto": "según la variante",
+  "descripcion": "Trepar o descolgarse (Atletismo).\nAtar a una criatura apresada, incapacitada o que no se resiste: Juego de manos CD 10 para el nudo.\nLiberarse: Acrobacias CD 15. Romperla: Atletismo contra la CD de su variante.",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Mediano",
+   "CD para romperla": "25"
+  }
+ },
+ {
+  "nombre": "Escalera",
+  "tipoM": "Útil",
+  "subtipo": "Escalera",
+  "tipo": "util",
+  "tamano": "gargantuesco",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1pp",
+  "descripcion": "Subir o bajar 10 pies sin tirada.",
+  "seccion": "Útiles",
+  "detalles": {
+   "Ocupa": "4 huecos",
+   "Tamaño": "Gargantuesco"
+  },
+  "ocupa": 4
+ },
+ {
+  "nombre": "Espejo",
+  "tipoM": "Útil",
+  "subtipo": "Espejo",
+  "tipo": "util",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "5po",
+  "descripcion": "Mirar tras una esquina sin asomarte (Percepción).\nHacer señales con el reflejo del sol.",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Pequeño"
+  }
+ },
+ {
+  "nombre": "Esposas (simples)",
+  "tipoM": "Útil",
+  "subtipo": "Esposas",
+  "tipo": "util",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "12po",
+  "precioTexto": "según la calidad",
+  "descripcion": "Ponérselas a una criatura Pequeña o Mediana apresada, incapacitada o que no se resiste (acción, Juego de manos CD 13). Mientras las lleve, tiene desventaja en los ataques.\nEscapar: Juego de manos CD 20. Romperlas: Atletismo CD 25.\nLlevan cerradura con llave; forzarla usa la CD de su calidad.",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Calidad": "Simples",
+   "CD para forzarlas": "15"
+  }
+ },
+ {
+  "nombre": "Esposas (normales)",
+  "tipoM": "Útil",
+  "subtipo": "Esposas",
+  "tipo": "util",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "60po",
+  "precioTexto": "según la calidad",
+  "descripcion": "Ponérselas a una criatura Pequeña o Mediana apresada, incapacitada o que no se resiste (acción, Juego de manos CD 13). Mientras las lleve, tiene desventaja en los ataques.\nEscapar: Juego de manos CD 20. Romperlas: Atletismo CD 25.\nLlevan cerradura con llave; forzarla usa la CD de su calidad.",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Calidad": "Normales",
+   "CD para forzarlas": "20"
+  }
+ },
+ {
+  "nombre": "Esposas (de calidad)",
+  "tipoM": "Útil",
+  "subtipo": "Esposas",
+  "tipo": "util",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "240po",
+  "precioTexto": "según la calidad",
+  "descripcion": "Ponérselas a una criatura Pequeña o Mediana apresada, incapacitada o que no se resiste (acción, Juego de manos CD 13). Mientras las lleve, tiene desventaja en los ataques.\nEscapar: Juego de manos CD 20. Romperlas: Atletismo CD 25.\nLlevan cerradura con llave; forzarla usa la CD de su calidad.",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Calidad": "De calidad",
+   "CD para forzarlas": "25"
+  }
+ },
+ {
+  "nombre": "Esposas (excelentes)",
+  "tipoM": "Útil",
+  "subtipo": "Esposas",
+  "tipo": "util",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "600po",
+  "precioTexto": "según la calidad",
+  "descripcion": "Ponérselas a una criatura Pequeña o Mediana apresada, incapacitada o que no se resiste (acción, Juego de manos CD 13). Mientras las lleve, tiene desventaja en los ataques.\nEscapar: Juego de manos CD 20. Romperlas: Atletismo CD 25.\nLlevan cerradura con llave; forzarla usa la CD de su calidad.",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Calidad": "Excelentes",
+   "CD para forzarlas": "30"
+  }
+ },
+ {
+  "nombre": "Garfio de escalada",
+  "tipoM": "Útil",
+  "subtipo": "Garfio de escalada",
+  "tipo": "util",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "2po",
+  "descripcion": "Lanzarlo hasta 50 pies (15 m) y engancharlo: Acrobacias CD 13. Necesita una cuerda.",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Mediano"
+  }
+ },
+ {
+  "nombre": "Lámpara",
+  "tipoM": "Útil",
+  "subtipo": "Lámpara",
+  "tipo": "util",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "combustible": "Aceite: 1 frasco da 6 horas = 6 usos, que se gastan por cuartos (15 minutos encendida es ¼ de uso). Sin aceite queda vacía hasta recargarla.",
+  "precio": "5pp",
+  "descripcion": "Luz brillante en 15 pies y tenue 30 pies más.",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Combustible": "Aceite: 1 frasco da 6 horas = 6 usos, que se gastan por cuartos (15 minutos encendida es ¼ de uso). Sin aceite queda vacía hasta recargarla."
+  }
+ },
+ {
+  "nombre": "Libro",
+  "tipoM": "Útil",
+  "subtipo": "Libro",
+  "tipo": "util",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "25po",
+  "descripcion": "Consultarlo (1 minuto o más): +5 a las pruebas de Inteligencia sobre su tema.",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Mediano"
+  }
+ },
+ {
+  "nombre": "Linterna de ojo de buey",
+  "tipoM": "Útil",
+  "subtipo": "Linterna de ojo de buey",
+  "tipo": "util",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "combustible": "Aceite: 1 frasco da 6 horas = 6 usos, que se gastan por cuartos (15 minutos encendida es ¼ de uso). Sin aceite queda vacía hasta recargarla.",
+  "precio": "10po",
+  "descripcion": "Luz brillante en un cono de 60 pies y tenue 60 pies más.",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Mediano",
+   "Combustible": "Aceite: 1 frasco da 6 horas = 6 usos, que se gastan por cuartos (15 minutos encendida es ¼ de uso). Sin aceite queda vacía hasta recargarla."
+  }
+ },
+ {
+  "nombre": "Linterna sorda",
+  "tipoM": "Útil",
+  "subtipo": "Linterna sorda",
+  "tipo": "util",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "combustible": "Aceite: 1 frasco da 6 horas = 6 usos, que se gastan por cuartos (15 minutos encendida es ¼ de uso). Sin aceite queda vacía hasta recargarla.",
+  "precio": "5po",
+  "descripcion": "Luz brillante en 30 pies y tenue 30 pies más.\nTaparla (acción adicional): solo luz tenue en 5 pies.",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Mediano",
+   "Combustible": "Aceite: 1 frasco da 6 horas = 6 usos, que se gastan por cuartos (15 minutos encendida es ¼ de uso). Sin aceite queda vacía hasta recargarla."
+  }
+ },
+ {
+  "nombre": "Lupa",
+  "tipoM": "Útil",
+  "subtipo": "Lupa",
+  "tipo": "util",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "100po",
+  "descripcion": "Tasar o examinar un objeto pequeño o con mucho detalle: ventaja en la prueba.\nEncender fuego con la luz del sol (5 minutos).",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Pequeño"
+  }
+ },
+ {
+  "nombre": "Manta invernal",
+  "tipoM": "Útil",
+  "subtipo": "Manta invernal",
+  "tipo": "util",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "5pp",
+  "descripcion": "Abrigarse con ella: ventaja en las TS contra el frío extremo.",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Mediano"
+  }
+ },
+ {
+  "nombre": "Mapa",
+  "tipoM": "Útil",
+  "subtipo": "Mapa",
+  "tipo": "util",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1po",
+  "descripcion": "Orientarte en la zona que representa: +5 a las pruebas de Supervivencia.",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Diminuto"
+  }
+ },
+ {
+  "nombre": "Pala",
+  "tipoM": "Útil",
+  "subtipo": "Pala",
+  "tipo": "util",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "2po",
+  "descripcion": "Cavar: en 1 hora, un agujero de 5 pies de lado en tierra blanda (Atletismo si el terreno es duro).",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Mediano"
+  }
+ },
+ {
+  "nombre": "Palanqueta",
+  "tipoM": "Útil",
+  "subtipo": "Palanqueta",
+  "tipo": "util",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "2po",
+  "descripcion": "Hacer palanca: ventaja en las pruebas de Fuerza donde sirva (Atletismo).",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Mediano"
+  }
+ },
+ {
+  "nombre": "Petate o saco de dormir",
+  "tipoM": "Útil",
+  "subtipo": "Petate o saco de dormir",
+  "tipo": "util",
+  "tamano": "grande",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1po",
+  "descripcion": "Dormir en él: superas automáticamente las TS contra el frío extremo.",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Grande"
+  }
+ },
+ {
+  "nombre": "Pluma",
+  "tipoM": "Útil",
+  "subtipo": "Pluma",
+  "tipo": "util",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "2pc",
+  "descripcion": "Escribir (necesita tinta).",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Diminuto"
+  }
+ },
+ {
+  "nombre": "Polipasto",
+  "tipoM": "Útil",
+  "subtipo": "Polipasto",
+  "tipo": "util",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "2po",
+  "descripcion": "Levantar hasta cuatro veces el peso que podrías levantar normalmente (necesita una cuerda y un punto de anclaje).",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Mediano"
+  }
+ },
+ {
+  "nombre": "Red",
+  "tipoM": "Útil",
+  "subtipo": "Red",
+  "tipo": "util",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "recuperableM": "siempre",
+  "precio": "1po",
+  "descripcion": "Lanzarla contra una criatura a 15 pies, en lugar de un ataque (TS de Destreza del objetivo). Si falla, queda Apresada. Las criaturas Enormes o mayores la superan automáticamente.\nEscapar: Atletismo CD 10 (acción). La red tiene CA 10 y 5 puntos de golpe; si se destruye, la criatura queda libre.",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Mediano",
+   "Recuperable": "Siempre: queda en el suelo y se recoge"
+  }
+ },
+ {
+  "nombre": "Saquito de componentes",
+  "tipoM": "Útil",
+  "subtipo": "Saquito de componentes",
+  "tipo": "util",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "25po",
+  "descripcion": "Sustituye a los componentes materiales de los conjuros que no tienen coste indicado.",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Pequeño"
+  }
+ },
+ {
+  "nombre": "Silbato de supervivencia",
+  "tipoM": "Útil",
+  "subtipo": "Silbato de supervivencia",
+  "tipo": "util",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "5pc",
+  "descripcion": "Hacerlo sonar: se oye a 600 pies.",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Diminuto"
+  }
+ },
+ {
+  "nombre": "Tienda pequeña de clima templado",
+  "tipoM": "Útil",
+  "subtipo": "Tienda",
+  "tipo": "util",
+  "tamano": "grande",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "6po",
+  "precioTexto": "según tamaño y clima (calidad Corriente); calidad: Tosca ×½, Corriente ×1, Buena ×3, Excelente ×10, Obra maestra ×40",
+  "descripcion": "Montarla o desmontarla: 10 minutos (la mitad si te ayuda otra criatura).\nCapacidad: pequeña, 1 criatura Pequeña. Mediana, 1 Mediana o 2 Pequeñas.\nGrande, 4 Pequeñas, 2 Pequeñas y 1 Mediana, 2 Medianas o 1 Grande.\nClima: cada tienda es para un clima, como la ropa. Montada en otro clima, cuenta como Tosca.\nCalidad: sus efectos se suman de una calidad a la siguiente (ver la tabla de calidades).\nPrecio base (calidad Corriente):\nCalidad de las tiendas:",
+  "seccion": "Útiles",
+  "detalles": {
+   "Ocupa": "pequeña 2 huecos; mediana 3; grande 4",
+   "Tamaño": "Pequeña",
+   "Clima": "Templado"
+  },
+  "calidades": "tienda",
+  "calidad": "corriente"
+ },
+ {
+  "nombre": "Tienda pequeña de clima cálido",
+  "tipoM": "Útil",
+  "subtipo": "Tienda",
+  "tipo": "util",
+  "tamano": "grande",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "18po",
+  "precioTexto": "según tamaño y clima (calidad Corriente); calidad: Tosca ×½, Corriente ×1, Buena ×3, Excelente ×10, Obra maestra ×40",
+  "descripcion": "Montarla o desmontarla: 10 minutos (la mitad si te ayuda otra criatura).\nCapacidad: pequeña, 1 criatura Pequeña. Mediana, 1 Mediana o 2 Pequeñas.\nGrande, 4 Pequeñas, 2 Pequeñas y 1 Mediana, 2 Medianas o 1 Grande.\nClima: cada tienda es para un clima, como la ropa. Montada en otro clima, cuenta como Tosca.\nCalidad: sus efectos se suman de una calidad a la siguiente (ver la tabla de calidades).\nPrecio base (calidad Corriente):\nCalidad de las tiendas:",
+  "seccion": "Útiles",
+  "detalles": {
+   "Ocupa": "pequeña 2 huecos; mediana 3; grande 4",
+   "Tamaño": "Pequeña",
+   "Clima": "Cálido"
+  },
+  "calidades": "tienda",
+  "calidad": "corriente"
+ },
+ {
+  "nombre": "Tienda pequeña de clima frío",
+  "tipoM": "Útil",
+  "subtipo": "Tienda",
+  "tipo": "util",
+  "tamano": "grande",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "30po",
+  "precioTexto": "según tamaño y clima (calidad Corriente); calidad: Tosca ×½, Corriente ×1, Buena ×3, Excelente ×10, Obra maestra ×40",
+  "descripcion": "Montarla o desmontarla: 10 minutos (la mitad si te ayuda otra criatura).\nCapacidad: pequeña, 1 criatura Pequeña. Mediana, 1 Mediana o 2 Pequeñas.\nGrande, 4 Pequeñas, 2 Pequeñas y 1 Mediana, 2 Medianas o 1 Grande.\nClima: cada tienda es para un clima, como la ropa. Montada en otro clima, cuenta como Tosca.\nCalidad: sus efectos se suman de una calidad a la siguiente (ver la tabla de calidades).\nPrecio base (calidad Corriente):\nCalidad de las tiendas:",
+  "seccion": "Útiles",
+  "detalles": {
+   "Ocupa": "pequeña 2 huecos; mediana 3; grande 4",
+   "Tamaño": "Pequeña",
+   "Clima": "Frío"
+  },
+  "calidades": "tienda",
+  "calidad": "corriente"
+ },
+ {
+  "nombre": "Tienda mediana de clima templado",
+  "tipoM": "Útil",
+  "subtipo": "Tienda",
+  "tipo": "util",
+  "tamano": "enorme",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "9po",
+  "precioTexto": "según tamaño y clima (calidad Corriente); calidad: Tosca ×½, Corriente ×1, Buena ×3, Excelente ×10, Obra maestra ×40",
+  "descripcion": "Montarla o desmontarla: 10 minutos (la mitad si te ayuda otra criatura).\nCapacidad: pequeña, 1 criatura Pequeña. Mediana, 1 Mediana o 2 Pequeñas.\nGrande, 4 Pequeñas, 2 Pequeñas y 1 Mediana, 2 Medianas o 1 Grande.\nClima: cada tienda es para un clima, como la ropa. Montada en otro clima, cuenta como Tosca.\nCalidad: sus efectos se suman de una calidad a la siguiente (ver la tabla de calidades).\nPrecio base (calidad Corriente):\nCalidad de las tiendas:",
+  "seccion": "Útiles",
+  "detalles": {
+   "Ocupa": "pequeña 2 huecos; mediana 3; grande 4",
+   "Tamaño": "Mediana",
+   "Clima": "Templado"
+  },
+  "calidades": "tienda",
+  "calidad": "corriente"
+ },
+ {
+  "nombre": "Tienda mediana de clima cálido",
+  "tipoM": "Útil",
+  "subtipo": "Tienda",
+  "tipo": "util",
+  "tamano": "enorme",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "27po",
+  "precioTexto": "según tamaño y clima (calidad Corriente); calidad: Tosca ×½, Corriente ×1, Buena ×3, Excelente ×10, Obra maestra ×40",
+  "descripcion": "Montarla o desmontarla: 10 minutos (la mitad si te ayuda otra criatura).\nCapacidad: pequeña, 1 criatura Pequeña. Mediana, 1 Mediana o 2 Pequeñas.\nGrande, 4 Pequeñas, 2 Pequeñas y 1 Mediana, 2 Medianas o 1 Grande.\nClima: cada tienda es para un clima, como la ropa. Montada en otro clima, cuenta como Tosca.\nCalidad: sus efectos se suman de una calidad a la siguiente (ver la tabla de calidades).\nPrecio base (calidad Corriente):\nCalidad de las tiendas:",
+  "seccion": "Útiles",
+  "detalles": {
+   "Ocupa": "pequeña 2 huecos; mediana 3; grande 4",
+   "Tamaño": "Mediana",
+   "Clima": "Cálido"
+  },
+  "calidades": "tienda",
+  "calidad": "corriente"
+ },
+ {
+  "nombre": "Tienda mediana de clima frío",
+  "tipoM": "Útil",
+  "subtipo": "Tienda",
+  "tipo": "util",
+  "tamano": "enorme",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "45po",
+  "precioTexto": "según tamaño y clima (calidad Corriente); calidad: Tosca ×½, Corriente ×1, Buena ×3, Excelente ×10, Obra maestra ×40",
+  "descripcion": "Montarla o desmontarla: 10 minutos (la mitad si te ayuda otra criatura).\nCapacidad: pequeña, 1 criatura Pequeña. Mediana, 1 Mediana o 2 Pequeñas.\nGrande, 4 Pequeñas, 2 Pequeñas y 1 Mediana, 2 Medianas o 1 Grande.\nClima: cada tienda es para un clima, como la ropa. Montada en otro clima, cuenta como Tosca.\nCalidad: sus efectos se suman de una calidad a la siguiente (ver la tabla de calidades).\nPrecio base (calidad Corriente):\nCalidad de las tiendas:",
+  "seccion": "Útiles",
+  "detalles": {
+   "Ocupa": "pequeña 2 huecos; mediana 3; grande 4",
+   "Tamaño": "Mediana",
+   "Clima": "Frío"
+  },
+  "calidades": "tienda",
+  "calidad": "corriente"
+ },
+ {
+  "nombre": "Tienda grande de clima templado",
+  "tipoM": "Útil",
+  "subtipo": "Tienda",
+  "tipo": "util",
+  "tamano": "gargantuesco",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "14po",
+  "precioTexto": "según tamaño y clima (calidad Corriente); calidad: Tosca ×½, Corriente ×1, Buena ×3, Excelente ×10, Obra maestra ×40",
+  "descripcion": "Montarla o desmontarla: 10 minutos (la mitad si te ayuda otra criatura).\nCapacidad: pequeña, 1 criatura Pequeña. Mediana, 1 Mediana o 2 Pequeñas.\nGrande, 4 Pequeñas, 2 Pequeñas y 1 Mediana, 2 Medianas o 1 Grande.\nClima: cada tienda es para un clima, como la ropa. Montada en otro clima, cuenta como Tosca.\nCalidad: sus efectos se suman de una calidad a la siguiente (ver la tabla de calidades).\nPrecio base (calidad Corriente):\nCalidad de las tiendas:",
+  "seccion": "Útiles",
+  "detalles": {
+   "Ocupa": "pequeña 2 huecos; mediana 3; grande 4",
+   "Tamaño": "Grande",
+   "Clima": "Templado"
+  },
+  "calidades": "tienda",
+  "calidad": "corriente",
+  "ocupa": 4
+ },
+ {
+  "nombre": "Tienda grande de clima cálido",
+  "tipoM": "Útil",
+  "subtipo": "Tienda",
+  "tipo": "util",
+  "tamano": "gargantuesco",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "42po",
+  "precioTexto": "según tamaño y clima (calidad Corriente); calidad: Tosca ×½, Corriente ×1, Buena ×3, Excelente ×10, Obra maestra ×40",
+  "descripcion": "Montarla o desmontarla: 10 minutos (la mitad si te ayuda otra criatura).\nCapacidad: pequeña, 1 criatura Pequeña. Mediana, 1 Mediana o 2 Pequeñas.\nGrande, 4 Pequeñas, 2 Pequeñas y 1 Mediana, 2 Medianas o 1 Grande.\nClima: cada tienda es para un clima, como la ropa. Montada en otro clima, cuenta como Tosca.\nCalidad: sus efectos se suman de una calidad a la siguiente (ver la tabla de calidades).\nPrecio base (calidad Corriente):\nCalidad de las tiendas:",
+  "seccion": "Útiles",
+  "detalles": {
+   "Ocupa": "pequeña 2 huecos; mediana 3; grande 4",
+   "Tamaño": "Grande",
+   "Clima": "Cálido"
+  },
+  "calidades": "tienda",
+  "calidad": "corriente",
+  "ocupa": 4
+ },
+ {
+  "nombre": "Tienda grande de clima frío",
+  "tipoM": "Útil",
+  "subtipo": "Tienda",
+  "tipo": "util",
+  "tamano": "gargantuesco",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "70po",
+  "precioTexto": "según tamaño y clima (calidad Corriente); calidad: Tosca ×½, Corriente ×1, Buena ×3, Excelente ×10, Obra maestra ×40",
+  "descripcion": "Montarla o desmontarla: 10 minutos (la mitad si te ayuda otra criatura).\nCapacidad: pequeña, 1 criatura Pequeña. Mediana, 1 Mediana o 2 Pequeñas.\nGrande, 4 Pequeñas, 2 Pequeñas y 1 Mediana, 2 Medianas o 1 Grande.\nClima: cada tienda es para un clima, como la ropa. Montada en otro clima, cuenta como Tosca.\nCalidad: sus efectos se suman de una calidad a la siguiente (ver la tabla de calidades).\nPrecio base (calidad Corriente):\nCalidad de las tiendas:",
+  "seccion": "Útiles",
+  "detalles": {
+   "Ocupa": "pequeña 2 huecos; mediana 3; grande 4",
+   "Tamaño": "Grande",
+   "Clima": "Frío"
+  },
+  "calidades": "tienda",
+  "calidad": "corriente",
+  "ocupa": 4
+ },
+ {
+  "nombre": "Trampa para cazar",
+  "tipoM": "Útil",
+  "subtipo": "Trampa para cazar",
+  "tipo": "util",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "recuperableM": "siempre",
+  "precio": "5po",
+  "descripcion": "Colocarla (acción). Quien la pise hace una TS de Destreza CD 13; si falla, recibe 1d4 de daño perforante y su velocidad pasa a 0. Mientras siga atrapada, no puede alejarse más de 3 pies (el largo de la cadena).\nEscapar (acción): Atletismo CD 13. Cada intento fallido causa 1 de daño perforante.\nEsconderla (Supervivencia o Juego de manos). Detectarla: Percepción contra el resultado.",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Mediano",
+   "Recuperable": "Siempre: queda en el suelo y se recoge"
+  }
+ },
+ {
+  "nombre": "Útiles de escalada",
+  "tipoM": "Útil",
+  "subtipo": "Útiles de escalada",
+  "tipo": "util",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "25po",
+  "descripcion": "Anclarte (acción). Mientras estés anclado, no puedes caer más de 25 pies desde el anclaje ni alejarte más de esa distancia.",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Mediano"
+  }
+ },
+ {
+  "nombre": "Útiles de sanador",
+  "tipoM": "Útil",
+  "subtipo": "Útiles de sanador",
+  "tipo": "util",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "usos",
+   "n": 10,
+   "texto": "Usos: 10"
+  },
+  "alAgotarse": "Desaparece",
+  "precio": "5po",
+  "descripcion": "Estabilizar a una criatura a 0 puntos de golpe sin hacer prueba de Medicina (acción).",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Pequeño"
+  }
+ },
+ {
+  "nombre": "Vara",
+  "tipoM": "Útil",
+  "subtipo": "Vara",
+  "tipo": "util",
+  "tamano": "grande",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "5pc",
+  "descripcion": "Vara de 10 pies. Tantear el suelo para encontrar trampas (Investigación o Percepción).\nAyudarte a saltar: ventaja en los saltos (Atletismo).",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Grande"
+  }
+ },
+ {
+  "nombre": "Yesquero o pedernal",
+  "tipoM": "Útil",
+  "subtipo": "Yesquero o pedernal",
+  "tipo": "util",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "usos",
+   "n": 10,
+   "texto": "Usos: 10"
+  },
+  "alAgotarse": "Desaparece",
+  "precio": "1po",
+  "descripcion": "Encender una antorcha, vela, lámpara o linterna (acción). Encender otro fuego lleva 1 minuto.",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Pequeño"
+  }
+ },
+ {
+  "nombre": "Canalizador arcano",
+  "tipoM": "Extra",
+  "subtipo": "Canalizador arcano",
+  "tipo": "extra",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1po",
+  "precioTexto": "1po (más el del objeto, si lo compras con él)",
+  "descripcion": "Sustituye a los componentes materiales sin coste de los conjuros arcanos.",
+  "seccion": "Extras de objetos",
+  "detalles": {
+   "Se añade a": "cualquier objeto que lleves equipado (espada, yelmo, anillo, amuleto, bastón…)\nLímite: 1 de esta clase por persona. Lo fabrican: herramientas de joyero o de soplador de vidrio"
+  }
+ },
+ {
+  "nombre": "Canalizador druídico",
+  "tipoM": "Extra",
+  "subtipo": "Canalizador druídico",
+  "tipo": "extra",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1po",
+  "precioTexto": "1po (más el del objeto, si lo compras con él)",
+  "descripcion": "Sustituye a los componentes materiales sin coste de los conjuros de druida y explorador.",
+  "seccion": "Extras de objetos",
+  "detalles": {
+   "Se añade a": "cualquier objeto que lleves equipado Límite: 1 de esta clase por persona. Lo fabrican: útiles de herborista o herramientas de ebanista"
+  }
+ },
+ {
+  "nombre": "Símbolo sagrado",
+  "tipoM": "Extra",
+  "subtipo": "Símbolo sagrado",
+  "tipo": "extra",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "5po",
+  "precioTexto": "5po (más el del objeto, si lo compras con él)",
+  "descripcion": "Sustituye a los componentes materiales sin coste de los conjuros de clérigo y paladín.",
+  "seccion": "Extras de objetos",
+  "detalles": {
+   "Se añade a": "cualquier objeto que lleves equipado (amuleto, escudo, anillo, arma…)\nLímite: 1 de esta clase por persona. Lo fabrican: herramientas de joyero o suministros de pintor"
+  }
+ },
+ {
+  "nombre": "Abrojos",
+  "tipoM": "Consumible",
+  "subtipo": "Abrojos",
+  "tipo": "consumible",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "piezas",
+   "n": 20,
+   "texto": "Piezas: 20 abrojos por uso"
+  },
+  "alAgotarse": "Desaparecen las piezas; el envase queda vacío y se puede rellenar",
+  "recuperableM": "si",
+  "envase": "se venden en su bolsa (envase propio): viene con 20 abrojos y caben 100",
+  "precio": "1po",
+  "precioTexto": "1po (la bolsa con 20). Para rellenarla: 20 abrojos sueltos, 4pp",
+  "descripcion": "Esparcirlos en un cuadrado de 5 pies (acción). Quien entre en la zona hace una TS de Destreza CD 15; si falla, recibe 1 de daño perforante y su velocidad pasa a 0 hasta el inicio de su siguiente turno.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Diminuto (cada abrojo)",
+   "Recuperable": "Sí: tira 1d6 por cada pieza usada; con 4+ se recupera (50 %). Lo recuperable cae al suelo; recogerlos lleva 10 minutos",
+   "Envase": "se venden en su bolsa (envase propio): viene con 20 abrojos y caben 100"
+  }
+ },
+ {
+  "nombre": "Abrojos de guerra",
+  "tipoM": "Consumible",
+  "subtipo": "Abrojos de guerra",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "piezas",
+   "n": 5,
+   "texto": "Piezas: 5 abrojos por uso"
+  },
+  "alAgotarse": "Desaparecen las piezas; el envase queda vacío y se puede rellenar",
+  "recuperableM": "si",
+  "envase": "se venden en un saco (envase propio): viene con 10",
+  "precio": "5po",
+  "precioTexto": "5po (el saco con 10)",
+  "descripcion": "Esparcirlos en un cuadrado de 5 pies (acción). Quien entre en la zona hace una TS de Destreza CD 15; las criaturas Grandes o mayores y las monturas la hacen con desventaja. Si falla, recibe 1d4 de daño perforante y su velocidad se reduce a la mitad durante 1 minuto.\nSon demasiado grandes para esconderlos: se ven a simple vista.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño (cada abrojo)",
+   "Recuperable": "Sí: tira 1d6 por cada pieza usada; con 4+ se recupera (50 %). Lo recuperable cae al suelo; recogerlos lleva 10 minutos",
+   "Envase": "se venden en un saco (envase propio): viene con 10"
+  }
+ },
+ {
+  "nombre": "Aceite",
+  "tipoM": "Consumible",
+  "subtipo": "Aceite",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 5,
+   "texto": "Dosis: 5 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar (salvo si se lanza:\nentonces se rompe)",
+  "recipiente": "Frasco (se recupera al rellenar una lámpara; se rompe al lanzarlo)",
+  "precio": "1pp",
+  "descripcion": "Empapar a una criatura: lanzarlo a 20 pies, en lugar de un ataque (TS de Destreza del objetivo). Si falla, hasta que se seque (1 minuto) el siguiente daño de fuego que reciba aumenta en 5 y empieza a Arder.\nEmpapar un espacio: derramarlo en un cuadrado de 5 pies. Si se enciende, arde 2 asaltos y causa 5 de daño de fuego a quien entre o acabe su turno en él.\nCombustible: 6 horas de luz en una lámpara o linterna (no hace falta que sean seguidas).",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Frasco (se recupera al rellenar una lámpara; se rompe al lanzarlo)"
+  }
+ },
+ {
+  "nombre": "Ácido",
+  "tipoM": "Consumible",
+  "subtipo": "Ácido",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se rompe el recipiente al lanzarlo; si se usa de otra forma, queda vacío",
+  "recipiente": "Vial (se rompe al lanzarlo)",
+  "precio": "25po",
+  "descripcion": "Lanzarlo contra una criatura u objeto a 20 pies, en lugar de un ataque (TS de Destreza del objetivo). Si falla, recibe 2d6 de daño de ácido.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se rompe al lanzarlo)"
+  }
+ },
+ {
+  "nombre": "Agua bendita",
+  "tipoM": "Consumible",
+  "subtipo": "Agua bendita",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 5,
+   "texto": "Dosis: 5 por uso"
+  },
+  "alAgotarse": "Se rompe el recipiente al lanzarlo; si se usa de otra forma, queda vacío",
+  "recipiente": "Frasco (se rompe al lanzarla)",
+  "precio": "25po",
+  "descripcion": "Lanzarla contra una criatura a 20 pies, en lugar de un ataque (TS de Destreza del objetivo). Si es un infernal o un muerto viviente y falla, recibe 2d8 de daño radiante.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Frasco (se rompe al lanzarla)"
+  }
+ },
+ {
+  "nombre": "Antitoxina",
+  "tipoM": "Consumible",
+  "subtipo": "Antitoxina",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "50po",
+  "descripcion": "Beberla (acción adicional). Durante 1 hora tienes ventaja en las TS para evitar o terminar el estado Envenenado.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)"
+  }
+ },
+ {
+  "nombre": "Antorcha",
+  "tipoM": "Consumible",
+  "subtipo": "Antorcha",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "usos",
+   "n": 4,
+   "texto": "Usos: 4 (15 minutos cada uno)"
+  },
+  "alAgotarse": "Desaparece",
+  "recuperableM": "no",
+  "precio": "1pc",
+  "descripcion": "Luz brillante en 20 pies y tenue 20 pies más.\nGolpear con ella encendida como arma improvisada: 1 de daño de fuego.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recuperable": "No"
+  }
+ },
+ {
+  "nombre": "Bolas de metal",
+  "tipoM": "Consumible",
+  "subtipo": "Bolas de metal",
+  "tipo": "consumible",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "piezas",
+   "n": 50,
+   "texto": "Piezas: 50 bolas por uso (2 usos por bolsa)"
+  },
+  "alAgotarse": "Desaparecen las piezas; el envase queda vacío y se puede rellenar",
+  "recuperableM": "si",
+  "envase": "se venden en su bolsa (envase propio): viene con 100 bolas, llena",
+  "precio": "1po",
+  "precioTexto": "1po (la bolsa con 100). Para rellenarla: 50 bolas sueltas, 3pp",
+  "descripcion": "Esparcirlas en un cuadrado de 10 pies (acción). Quien entre en la zona hace una TS de Destreza CD 10; si falla, queda Derribado.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Diminuto (cada bola)",
+   "Recuperable": "Sí: tira 1d6 por cada pieza usada; con 4+ se recupera (50 %). Lo recuperable cae al suelo; recogerlas lleva 10 minutos",
+   "Envase": "se venden en su bolsa (envase propio): viene con 100 bolas, llena"
+  }
+ },
+ {
+  "nombre": "Elixir de Fuerza",
+  "tipoM": "Consumible",
+  "subtipo": "Elixir",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "2500po",
+  "descripcion": "Beberlo (acción): +2 a la característica de su variante durante 24 horas. No se acumula con otro elixir.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Característica": "FUE"
+  }
+ },
+ {
+  "nombre": "Elixir de Destreza",
+  "tipoM": "Consumible",
+  "subtipo": "Elixir",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "2500po",
+  "descripcion": "Beberlo (acción): +2 a la característica de su variante durante 24 horas. No se acumula con otro elixir.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Característica": "DES"
+  }
+ },
+ {
+  "nombre": "Elixir de Constitución",
+  "tipoM": "Consumible",
+  "subtipo": "Elixir",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "2500po",
+  "descripcion": "Beberlo (acción): +2 a la característica de su variante durante 24 horas. No se acumula con otro elixir.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Característica": "CON"
+  }
+ },
+ {
+  "nombre": "Elixir de Inteligencia",
+  "tipoM": "Consumible",
+  "subtipo": "Elixir",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "2500po",
+  "descripcion": "Beberlo (acción): +2 a la característica de su variante durante 24 horas. No se acumula con otro elixir.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Característica": "INT"
+  }
+ },
+ {
+  "nombre": "Elixir de Sabiduría",
+  "tipoM": "Consumible",
+  "subtipo": "Elixir",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "2500po",
+  "descripcion": "Beberlo (acción): +2 a la característica de su variante durante 24 horas. No se acumula con otro elixir.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Característica": "SAB"
+  }
+ },
+ {
+  "nombre": "Elixir de Carisma",
+  "tipoM": "Consumible",
+  "subtipo": "Elixir",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "2500po",
+  "descripcion": "Beberlo (acción): +2 a la característica de su variante durante 24 horas. No se acumula con otro elixir.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Característica": "CAR"
+  }
+ },
+ {
+  "nombre": "Fuego de alquimista",
+  "tipoM": "Consumible",
+  "subtipo": "Fuego de alquimista",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 5,
+   "texto": "Dosis: 5 por uso"
+  },
+  "alAgotarse": "Se rompe el recipiente al lanzarlo; si se usa de otra forma, queda vacío",
+  "recipiente": "Frasco (se rompe al lanzarlo)",
+  "precio": "50po",
+  "descripcion": "Lanzarlo contra una criatura u objeto a 20 pies, en lugar de un ataque (TS de Destreza del objetivo). Si falla, recibe 1d4 de daño de fuego y empieza a Arder.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Frasco (se rompe al lanzarlo)"
+  }
+ },
+ {
+  "nombre": "Papel",
+  "tipoM": "Consumible",
+  "subtipo": "Papel",
+  "tipo": "consumible",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "piezas",
+   "n": 1,
+   "texto": "Piezas: 1 hoja por uso"
+  },
+  "alAgotarse": "Desaparece",
+  "recuperableM": "no",
+  "precio": "2pp",
+  "descripcion": "Escribir o dibujar unas 250 palabras por hoja (necesita tinta y pluma).",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Diminuto",
+   "Recuperable": "No"
+  }
+ },
+ {
+  "nombre": "Perfume",
+  "tipoM": "Consumible",
+  "subtipo": "Perfume",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "5po",
+  "descripcion": "Ponértelo (1 minuto): durante 1 hora tienes ventaja en las pruebas de Carisma (Persuasión).",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)"
+  }
+ },
+ {
+  "nombre": "Pergamino",
+  "tipoM": "Consumible",
+  "subtipo": "Pergamino",
+  "tipo": "consumible",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "piezas",
+   "n": 1,
+   "texto": "Piezas: 1 hoja por uso"
+  },
+  "alAgotarse": "Desaparece",
+  "recuperableM": "no",
+  "precio": "1pp",
+  "descripcion": "Escribir o dibujar (necesita tinta y pluma). Más resistente que el papel.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Diminuto",
+   "Recuperable": "No"
+  }
+ },
+ {
+  "nombre": "Pergamino de conjuro de truco",
+  "tipoM": "Consumible",
+  "subtipo": "Pergamino de conjuro",
+  "tipo": "consumible",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1"
+  },
+  "alAgotarse": "Se desintegra",
+  "recuperableM": "no",
+  "precio": "30po",
+  "precioTexto": "según el nivel",
+  "descripcion": "Lanzar el conjuro que contiene si está en tu lista de conjuros. Si no lo conoces, antes haces una prueba de Arcanos CD 15 + nivel del conjuro.\nCD de salvación: 10 + nivel del conjuro. Bonificador de ataque: +5.\nAl usarlo, el pergamino se desintegra.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Diminuto",
+   "Recuperable": "No",
+   "Nivel": "Truco"
+  }
+ },
+ {
+  "nombre": "Pergamino de conjuro de nivel 1",
+  "tipoM": "Consumible",
+  "subtipo": "Pergamino de conjuro",
+  "tipo": "consumible",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1"
+  },
+  "alAgotarse": "Se desintegra",
+  "recuperableM": "no",
+  "precio": "50po",
+  "precioTexto": "según el nivel",
+  "descripcion": "Lanzar el conjuro que contiene si está en tu lista de conjuros. Si no lo conoces, antes haces una prueba de Arcanos CD 15 + nivel del conjuro.\nCD de salvación: 10 + nivel del conjuro. Bonificador de ataque: +5.\nAl usarlo, el pergamino se desintegra.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Diminuto",
+   "Recuperable": "No",
+   "Nivel": "1"
+  }
+ },
+ {
+  "nombre": "Pergamino de conjuro de nivel 2",
+  "tipoM": "Consumible",
+  "subtipo": "Pergamino de conjuro",
+  "tipo": "consumible",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1"
+  },
+  "alAgotarse": "Se desintegra",
+  "recuperableM": "no",
+  "precio": "200po",
+  "precioTexto": "según el nivel",
+  "descripcion": "Lanzar el conjuro que contiene si está en tu lista de conjuros. Si no lo conoces, antes haces una prueba de Arcanos CD 15 + nivel del conjuro.\nCD de salvación: 10 + nivel del conjuro. Bonificador de ataque: +5.\nAl usarlo, el pergamino se desintegra.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Diminuto",
+   "Recuperable": "No",
+   "Nivel": "2"
+  }
+ },
+ {
+  "nombre": "Pergamino de conjuro de nivel 3",
+  "tipoM": "Consumible",
+  "subtipo": "Pergamino de conjuro",
+  "tipo": "consumible",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1"
+  },
+  "alAgotarse": "Se desintegra",
+  "recuperableM": "no",
+  "precio": "300po",
+  "precioTexto": "según el nivel",
+  "descripcion": "Lanzar el conjuro que contiene si está en tu lista de conjuros. Si no lo conoces, antes haces una prueba de Arcanos CD 15 + nivel del conjuro.\nCD de salvación: 10 + nivel del conjuro. Bonificador de ataque: +5.\nAl usarlo, el pergamino se desintegra.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Diminuto",
+   "Recuperable": "No",
+   "Nivel": "3"
+  }
+ },
+ {
+  "nombre": "Pergamino de conjuro de nivel 4",
+  "tipoM": "Consumible",
+  "subtipo": "Pergamino de conjuro",
+  "tipo": "consumible",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1"
+  },
+  "alAgotarse": "Se desintegra",
+  "recuperableM": "no",
+  "precio": "2000po",
+  "precioTexto": "según el nivel",
+  "descripcion": "Lanzar el conjuro que contiene si está en tu lista de conjuros. Si no lo conoces, antes haces una prueba de Arcanos CD 15 + nivel del conjuro.\nCD de salvación: 10 + nivel del conjuro. Bonificador de ataque: +5.\nAl usarlo, el pergamino se desintegra.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Diminuto",
+   "Recuperable": "No",
+   "Nivel": "4"
+  }
+ },
+ {
+  "nombre": "Pergamino de conjuro de nivel 5",
+  "tipoM": "Consumible",
+  "subtipo": "Pergamino de conjuro",
+  "tipo": "consumible",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1"
+  },
+  "alAgotarse": "Se desintegra",
+  "recuperableM": "no",
+  "precio": "3000po",
+  "precioTexto": "según el nivel",
+  "descripcion": "Lanzar el conjuro que contiene si está en tu lista de conjuros. Si no lo conoces, antes haces una prueba de Arcanos CD 15 + nivel del conjuro.\nCD de salvación: 10 + nivel del conjuro. Bonificador de ataque: +5.\nAl usarlo, el pergamino se desintegra.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Diminuto",
+   "Recuperable": "No",
+   "Nivel": "5"
+  }
+ },
+ {
+  "nombre": "Pergamino de conjuro de nivel 6",
+  "tipoM": "Consumible",
+  "subtipo": "Pergamino de conjuro",
+  "tipo": "consumible",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1"
+  },
+  "alAgotarse": "Se desintegra",
+  "recuperableM": "no",
+  "precio": "10000po",
+  "precioTexto": "según el nivel",
+  "descripcion": "Lanzar el conjuro que contiene si está en tu lista de conjuros. Si no lo conoces, antes haces una prueba de Arcanos CD 15 + nivel del conjuro.\nCD de salvación: 10 + nivel del conjuro. Bonificador de ataque: +5.\nAl usarlo, el pergamino se desintegra.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Diminuto",
+   "Recuperable": "No",
+   "Nivel": "6"
+  }
+ },
+ {
+  "nombre": "Pergamino de conjuro de nivel 7",
+  "tipoM": "Consumible",
+  "subtipo": "Pergamino de conjuro",
+  "tipo": "consumible",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1"
+  },
+  "alAgotarse": "Se desintegra",
+  "recuperableM": "no",
+  "precio": "25000po",
+  "precioTexto": "según el nivel",
+  "descripcion": "Lanzar el conjuro que contiene si está en tu lista de conjuros. Si no lo conoces, antes haces una prueba de Arcanos CD 15 + nivel del conjuro.\nCD de salvación: 10 + nivel del conjuro. Bonificador de ataque: +5.\nAl usarlo, el pergamino se desintegra.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Diminuto",
+   "Recuperable": "No",
+   "Nivel": "7"
+  }
+ },
+ {
+  "nombre": "Pergamino de conjuro de nivel 8",
+  "tipoM": "Consumible",
+  "subtipo": "Pergamino de conjuro",
+  "tipo": "consumible",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1"
+  },
+  "alAgotarse": "Se desintegra",
+  "recuperableM": "no",
+  "precio": "30000po",
+  "precioTexto": "según el nivel",
+  "descripcion": "Lanzar el conjuro que contiene si está en tu lista de conjuros. Si no lo conoces, antes haces una prueba de Arcanos CD 15 + nivel del conjuro.\nCD de salvación: 10 + nivel del conjuro. Bonificador de ataque: +5.\nAl usarlo, el pergamino se desintegra.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Diminuto",
+   "Recuperable": "No",
+   "Nivel": "8"
+  }
+ },
+ {
+  "nombre": "Pergamino de conjuro de nivel 9",
+  "tipoM": "Consumible",
+  "subtipo": "Pergamino de conjuro",
+  "tipo": "consumible",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1"
+  },
+  "alAgotarse": "Se desintegra",
+  "recuperableM": "no",
+  "precio": "100000po",
+  "precioTexto": "según el nivel",
+  "descripcion": "Lanzar el conjuro que contiene si está en tu lista de conjuros. Si no lo conoces, antes haces una prueba de Arcanos CD 15 + nivel del conjuro.\nCD de salvación: 10 + nivel del conjuro. Bonificador de ataque: +5.\nAl usarlo, el pergamino se desintegra.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Diminuto",
+   "Recuperable": "No",
+   "Nivel": "9"
+  }
+ },
+ {
+  "nombre": "Poción de curación menor",
+  "tipoM": "Consumible",
+  "subtipo": "Poción de curación",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "30po",
+  "precioTexto": "según la variante",
+  "descripcion": "Beberla o dársela a otra criatura (acción): recupera los puntos de golpe de su variante.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Cura": "2d4 + 2"
+  }
+ },
+ {
+  "nombre": "Poción de curación ligera",
+  "tipoM": "Consumible",
+  "subtipo": "Poción de curación",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "50po",
+  "precioTexto": "según la variante",
+  "descripcion": "Beberla o dársela a otra criatura (acción): recupera los puntos de golpe de su variante.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Cura": "2d8 + 4"
+  }
+ },
+ {
+  "nombre": "Poción de curación",
+  "tipoM": "Consumible",
+  "subtipo": "Poción de curación",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "150po",
+  "precioTexto": "según la variante",
+  "descripcion": "Beberla o dársela a otra criatura (acción): recupera los puntos de golpe de su variante.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Cura": "4d8 + 8"
+  }
+ },
+ {
+  "nombre": "Poción de curación mayor",
+  "tipoM": "Consumible",
+  "subtipo": "Poción de curación",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "325po",
+  "precioTexto": "según la variante",
+  "descripcion": "Beberla o dársela a otra criatura (acción): recupera los puntos de golpe de su variante.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Cura": "6d8 + 16"
+  }
+ },
+ {
+  "nombre": "Poción de supercuración",
+  "tipoM": "Consumible",
+  "subtipo": "Poción de curación",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "700po",
+  "precioTexto": "según la variante",
+  "descripcion": "Beberla o dársela a otra criatura (acción): recupera los puntos de golpe de su variante.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Cura": "8d8 + 32"
+  }
+ },
+ {
+  "nombre": "Puntas de hierro",
+  "tipoM": "Consumible",
+  "subtipo": "Puntas de hierro",
+  "tipo": "consumible",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "piezas",
+   "n": 1,
+   "texto": "Piezas: 1 punta por uso"
+  },
+  "alAgotarse": "Desaparecen las piezas; el envase queda vacío y se puede rellenar",
+  "recuperableM": "si",
+  "envase": "se venden en su bolsa (envase propio): viene con 10 puntas y caben 100",
+  "precio": "1po",
+  "precioTexto": "1po (la bolsa con 10). Punta suelta: 5pc",
+  "descripcion": "Clavar una puerta para que no se abra (Atletismo para forzarla después).\nHacer un anclaje para escalar.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Diminuto (cada punta)",
+   "Recuperable": "Sí: tira 1d6 por cada pieza usada; con 4+ se recupera (50 %). Lo recuperable cae al suelo; se recupera al arrancarla",
+   "Envase": "se venden en su bolsa (envase propio): viene con 10 puntas y caben 100"
+  }
+ },
+ {
+  "nombre": "Tinta",
+  "tipoM": "Consumible",
+  "subtipo": "Tinta",
+  "tipo": "consumible",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "usos",
+   "n": 500,
+   "texto": "Usos: 500 (1 por página)"
+  },
+  "alAgotarse": "Se vacía: queda el tintero",
+  "recuperableM": "no",
+  "precio": "10po",
+  "descripcion": "Escribir unas 500 páginas.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Diminuto",
+   "Recuperable": "No"
+  }
+ },
+ {
+  "nombre": "Vela",
+  "tipoM": "Consumible",
+  "subtipo": "Vela",
+  "tipo": "consumible",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "usos",
+   "n": 4,
+   "texto": "Usos: 4 (15 minutos cada uno)"
+  },
+  "alAgotarse": "Desaparece",
+  "recuperableM": "no",
+  "precio": "1pc",
+  "descripcion": "Luz brillante en 5 pies y tenue 5 pies más.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Diminuto",
+   "Recuperable": "No"
+  }
+ },
+ {
+  "nombre": "Veneno básico",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno básico",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "100po",
+  "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Durante 1 minuto, cada impacto causa 1d4 de daño de veneno adicional.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)"
+  }
+ },
+ {
+  "nombre": "Bolsa",
+  "tipoM": "Contenedor flexible",
+  "subtipo": "Bolsa",
+  "tipo": "contenedor",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1po",
+  "descripcion": "Si todo lo que lleva es del mismo tipo y subtipo (pociones de curación distintas, o solo riquezas), dentro se apilan 5 pequeños o 100 diminutos por hueco; si mezcla, cada tipo y subtipo se apila a 2 pequeños o 50 diminutos por hueco. En el cinturón, sacar algo de ella cuesta una acción.\nEs la bolsa en la que vienen abrojos, bolas de metal y puntas de hierro.",
+  "seccion": "Contenedores",
+  "detalles": {
+   "Capacidad": "1 hueco",
+   "Ocupa": "vacía 1; con algo dentro, 2; si solo lleva objetos diminutos, 1",
+   "Tamaño": "Pequeño vacía; Grande llena"
+  },
+  "capacidad": 1,
+  "clase": "flexible"
+ },
+ {
+  "nombre": "Bolsa grande",
+  "tipoM": "Contenedor flexible",
+  "subtipo": "Bolsa grande",
+  "tipo": "contenedor",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "2po",
+  "descripcion": "Si todo lo que lleva es del mismo tipo y subtipo, dentro se apilan 5 pequeños o 100 diminutos por hueco; si mezcla, cada tipo y subtipo se apila a 2 pequeños o 50 diminutos por hueco. En el cinturón, sacar algo de ella cuesta una acción.",
+  "seccion": "Contenedores",
+  "detalles": {
+   "Capacidad": "2 huecos",
+   "Ocupa": "vacía 1; con algo dentro, 1 + los huecos usados (máximo 3); si solo lleva objetos diminutos, solo los huecos usados",
+   "Tamaño": "Mediano vacía; Enorme llena"
+  },
+  "capacidad": 2,
+  "clase": "flexible"
+ },
+ {
+  "nombre": "Saco",
+  "tipoM": "Contenedor flexible",
+  "subtipo": "Saco",
+  "tipo": "contenedor",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1pc",
+  "descripcion": "Si todo lo que lleva es del mismo tipo y subtipo, dentro se apilan 5 pequeños o 100 diminutos por hueco; si mezcla, cada tipo y subtipo se apila a 2 pequeños o 50 diminutos por hueco. Se puede cargar en la mano o al hombro, fuera de la mochila.",
+  "seccion": "Contenedores",
+  "detalles": {
+   "Capacidad": "3 huecos",
+   "Ocupa": "vacío 1; con algo dentro, 1 + los huecos usados (máximo 4); si solo lleva objetos diminutos, solo los huecos usados",
+   "Tamaño": "Mediano vacío; Grande con 1 hueco usado; Enorme con 2; Gargantuesco con 3"
+  },
+  "capacidad": 3,
+  "clase": "flexible"
+ },
+ {
+  "nombre": "Aljaba",
+  "tipoM": "Contenedor de munición",
+  "subtipo": "Aljaba",
+  "tipo": "contenedorMunicion",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1po",
+  "descripcion": "Contenedor especial: solo admite munición y ocupa siempre 1 hueco, sin el +1 de los contenedores rígidos. Solo lleva un tipo de munición a la vez: se apila como suelta en la mochila (mismo nombre, tipo, subtipo y precio). Para varias municiones, varios contenedores.\nLas flechas de la aljaba se sacan como parte del ataque si va equipada en el hueco Contenedor de munición o en el cinturón.",
+  "seccion": "Contenedores de munición",
+  "detalles": {
+   "Capacidad": "1 paquete de 20 flechas (solo munición)",
+   "Ocupa": "1 hueco, llena o vacía",
+   "Tamaño": "Mediano"
+  },
+  "capacidadMunicion": 1
+ },
+ {
+  "nombre": "Arcón",
+  "tipoM": "Contenedor rígido",
+  "subtipo": "Arcón",
+  "tipo": "contenedor",
+  "tamano": "gargantuesco",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "10po",
+  "descripcion": "Se puede cerrar con una cerradura.",
+  "seccion": "Contenedores",
+  "detalles": {
+   "Capacidad": "40 huecos",
+   "Ocupa": "41 huecos",
+   "Tamaño": "Gargantuesco"
+  },
+  "capacidad": 40,
+  "clase": "rigido",
+  "ocupa": 41
+ },
+ {
+  "nombre": "Arqueta",
+  "tipoM": "Contenedor rígido",
+  "subtipo": "Arqueta",
+  "tipo": "contenedor",
+  "tamano": "grande",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1po",
+  "descripcion": "Se puede cerrar con una cerradura.",
+  "seccion": "Contenedores",
+  "detalles": {
+   "Capacidad": "1 hueco",
+   "Ocupa": "2 huecos",
+   "Tamaño": "Grande"
+  },
+  "capacidad": 1,
+  "clase": "rigido"
+ },
+ {
+  "nombre": "Barrica",
+  "tipoM": "Contenedor rígido",
+  "subtipo": "Barrica",
+  "tipo": "contenedor",
+  "tamano": "gargantuesco",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1po",
+  "descripcion": "Admite líquidos y objetos sumergidos (ver reglas generales). Sellada es estanca.",
+  "seccion": "Contenedores",
+  "detalles": {
+   "Capacidad": "15 huecos o 750 dosis",
+   "Ocupa": "16 huecos",
+   "Tamaño": "Gargantuesco"
+  },
+  "capacidad": 15,
+  "dosisMax": 750,
+  "clase": "rigido",
+  "ocupa": 16
+ },
+ {
+  "nombre": "Barril",
+  "tipoM": "Contenedor rígido",
+  "subtipo": "Barril",
+  "tipo": "contenedor",
+  "tamano": "gargantuesco",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "2po",
+  "descripcion": "Admite líquidos y objetos sumergidos (ver reglas generales). Sellado es estanco.",
+  "seccion": "Contenedores",
+  "detalles": {
+   "Capacidad": "30 huecos o 1.500 dosis",
+   "Ocupa": "31 huecos",
+   "Tamaño": "Gargantuesco"
+  },
+  "capacidad": 30,
+  "dosisMax": 1500,
+  "clase": "rigido",
+  "ocupa": 31
+ },
+ {
+  "nombre": "Barrilete",
+  "tipoM": "Contenedor rígido",
+  "subtipo": "Barrilete",
+  "tipo": "contenedor",
+  "tamano": "grande",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "5pp",
+  "descripcion": "Admite líquidos y objetos sumergidos (ver reglas generales). Sellado es estanco.",
+  "seccion": "Contenedores",
+  "detalles": {
+   "Capacidad": "1 hueco o 50 dosis",
+   "Ocupa": "2 huecos",
+   "Tamaño": "Grande"
+  },
+  "capacidad": 1,
+  "dosisMax": 50,
+  "clase": "rigido"
+ },
+ {
+  "nombre": "Cesta",
+  "tipoM": "Contenedor rígido",
+  "subtipo": "Cesta",
+  "tipo": "contenedor",
+  "tamano": "enorme",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "4pp",
+  "seccion": "Contenedores",
+  "detalles": {
+   "Capacidad": "2 huecos",
+   "Ocupa": "3 huecos",
+   "Tamaño": "Enorme"
+  },
+  "capacidad": 2,
+  "clase": "rigido"
+ },
+ {
+  "nombre": "Cesta pequeña",
+  "tipoM": "Contenedor rígido",
+  "subtipo": "Cesta pequeña",
+  "tipo": "contenedor",
+  "tamano": "grande",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "2pp",
+  "seccion": "Contenedores",
+  "detalles": {
+   "Capacidad": "1 hueco",
+   "Ocupa": "2 huecos",
+   "Tamaño": "Grande"
+  },
+  "capacidad": 1,
+  "clase": "rigido"
+ },
+ {
+  "nombre": "Cofre",
+  "tipoM": "Contenedor rígido",
+  "subtipo": "Cofre",
+  "tipo": "contenedor",
+  "tamano": "gargantuesco",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "5po",
+  "descripcion": "Se puede cerrar con una cerradura.",
+  "seccion": "Contenedores",
+  "detalles": {
+   "Capacidad": "15 huecos",
+   "Ocupa": "16 huecos",
+   "Tamaño": "Gargantuesco"
+  },
+  "capacidad": 15,
+  "clase": "rigido",
+  "ocupa": 16
+ },
+ {
+  "nombre": "Cofre pequeño",
+  "tipoM": "Contenedor rígido",
+  "subtipo": "Cofre pequeño",
+  "tipo": "contenedor",
+  "tamano": "enorme",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "2po",
+  "descripcion": "Se puede cerrar con una cerradura.",
+  "seccion": "Contenedores",
+  "detalles": {
+   "Capacidad": "2 huecos",
+   "Ocupa": "3 huecos",
+   "Tamaño": "Enorme"
+  },
+  "capacidad": 2,
+  "clase": "rigido"
+ },
+ {
+  "nombre": "Estuche para mapas o pergaminos",
+  "tipoM": "Contenedor rígido",
+  "subtipo": "Estuche para mapas o pergaminos",
+  "tipo": "contenedor",
+  "tamano": "grande",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1po",
+  "descripcion": "Estanco: protege su contenido del agua y de los golpes.",
+  "seccion": "Contenedores",
+  "detalles": {
+   "Capacidad": "1 hueco (hasta 100 hojas de papel, pergamino o mapas, mezclados: dentro cuentan como un solo tipo)",
+   "Ocupa": "2 huecos",
+   "Tamaño": "Grande"
+  },
+  "capacidad": 1,
+  "clase": "rigido"
+ },
+ {
+  "nombre": "Estuche para virotes",
+  "tipoM": "Contenedor de munición",
+  "subtipo": "Estuche para virotes",
+  "tipo": "contenedorMunicion",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1po",
+  "descripcion": "Contenedor especial: solo admite munición y ocupa siempre 1 hueco, sin el +1 de los contenedores rígidos. Solo lleva un tipo de munición a la vez: se apila como suelta en la mochila (mismo nombre, tipo, subtipo y precio). Para varias municiones, varios contenedores.\nLos virotes del estuche se sacan como parte del ataque si va equipado en el hueco Contenedor de munición o en el cinturón.",
+  "seccion": "Contenedores de munición",
+  "detalles": {
+   "Capacidad": "1 paquete de 20 virotes (solo munición)",
+   "Ocupa": "1 hueco, lleno o vacío",
+   "Tamaño": "Mediano"
+  },
+  "capacidadMunicion": 1
+ },
+ {
+  "nombre": "Bolsa para balas",
+  "tipoM": "Contenedor de munición",
+  "subtipo": "Bolsa para balas",
+  "tipo": "contenedorMunicion",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1po",
+  "descripcion": "Contenedor especial: solo admite munición y ocupa siempre 1 hueco, sin el +1 de los contenedores rígidos. Solo lleva un tipo de munición a la vez: se apila como suelta en la mochila (mismo nombre, tipo, subtipo y precio). Llena de balas no sirve para la honda, y al revés.\nLas balas o proyectiles de la bolsa se sacan como parte del ataque si va equipada en el hueco Contenedor de munición o en el cinturón.",
+  "seccion": "Contenedores de munición",
+  "detalles": {
+   "Capacidad": "20 balas o 20 proyectiles de honda, de un solo tipo a la vez (solo munición)",
+   "Ocupa": "1 hueco, llena o vacía",
+   "Tamaño": "Mediano"
+  },
+  "capacidadMunicion": 20
+ },
+ {
+  "nombre": "Estuche para dardos de cerbatana",
+  "tipoM": "Contenedor de munición",
+  "subtipo": "Estuche para dardos de cerbatana",
+  "tipo": "contenedorMunicion",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1po",
+  "descripcion": "Contenedor especial: solo admite munición y ocupa siempre 1 hueco, sin el +1 de los contenedores rígidos. Solo lleva un tipo de munición a la vez: se apila como suelta en la mochila (mismo nombre, tipo, subtipo y precio). Para varias municiones, varios contenedores.\nLos dardos del estuche se sacan como parte del ataque si va equipado en el hueco Contenedor de munición o en el cinturón.",
+  "seccion": "Contenedores de munición",
+  "detalles": {
+   "Capacidad": "20 dardos de cerbatana (solo munición)",
+   "Ocupa": "1 hueco, lleno o vacío",
+   "Tamaño": "Mediano"
+  },
+  "capacidadMunicion": 20
+ },
+ {
+  "nombre": "Botella de cristal",
+  "tipoM": "Recipiente",
+  "subtipo": "Botella de cristal",
+  "tipo": "recipiente",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "2po",
+  "seccion": "Recipientes",
+  "detalles": {
+   "Capacidad": "7 dosis de líquido (0,75 L). Cuello estrecho: solo objetos diminutos (hasta 14)",
+   "Tamaño": "Pequeño"
+  },
+  "dosisMax": 7,
+  "boca": "estrecha"
+ },
+ {
+  "nombre": "Cantimplora u odre",
+  "tipoM": "Recipiente",
+  "subtipo": "Cantimplora u odre",
+  "tipo": "recipiente",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "2pp",
+  "descripcion": "Un día sin beber estas 20 dosis de agua provoca deshidratación (ver reglas del manual).",
+  "seccion": "Recipientes",
+  "detalles": {
+   "Capacidad": "20 dosis de líquido (2 L, agua para 1 día). Boca estrecha: solo objetos diminutos (hasta 40)",
+   "Tamaño": "Mediano"
+  },
+  "dosisMax": 20,
+  "boca": "estrecha"
+ },
+ {
+  "nombre": "Cubo",
+  "tipoM": "Recipiente",
+  "subtipo": "Cubo",
+  "tipo": "recipiente",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "5pc",
+  "seccion": "Recipientes",
+  "detalles": {
+   "Capacidad": "50 dosis de líquido (5 L). Boca ancha: hasta 1 objeto mediano, 5 pequeños o 100 diminutos",
+   "Tamaño": "Mediano"
+  },
+  "dosisMax": 50,
+  "boca": "ancha"
+ },
+ {
+  "nombre": "Frasco",
+  "tipoM": "Recipiente",
+  "subtipo": "Frasco",
+  "tipo": "recipiente",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "2pc",
+  "seccion": "Recipientes",
+  "detalles": {
+   "Capacidad": "5 dosis de líquido (0,5 L). Boca estrecha: solo objetos diminutos (hasta 10)",
+   "Tamaño": "Pequeño"
+  },
+  "dosisMax": 5,
+  "boca": "estrecha"
+ },
+ {
+  "nombre": "Jarro",
+  "tipoM": "Recipiente",
+  "subtipo": "Jarro",
+  "tipo": "recipiente",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "2pc",
+  "seccion": "Recipientes",
+  "detalles": {
+   "Capacidad": "40 dosis de líquido (4 L). Boca mediana: objetos pequeños o diminutos (hasta 4 pequeños u 80 diminutos)",
+   "Tamaño": "Mediano"
+  },
+  "dosisMax": 40,
+  "boca": "mediana"
+ },
+ {
+  "nombre": "Olla de hierro",
+  "tipoM": "Recipiente",
+  "subtipo": "Olla de hierro",
+  "tipo": "recipiente",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "2po",
+  "seccion": "Recipientes",
+  "detalles": {
+   "Capacidad": "40 dosis de líquido (4 L). Boca ancha: hasta 4 objetos pequeños u 80 diminutos (uno mediano no cabe)",
+   "Tamaño": "Mediano"
+  },
+  "dosisMax": 40,
+  "boca": "ancha"
+ },
+ {
+  "nombre": "Vial",
+  "tipoM": "Recipiente",
+  "subtipo": "Vial",
+  "tipo": "recipiente",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1po",
+  "seccion": "Recipientes",
+  "detalles": {
+   "Capacidad": "1 dosis de líquido (120 ml). Boca estrecha: solo objetos diminutos (hasta 2)",
+   "Tamaño": "Pequeño"
+  },
+  "dosisMax": 1,
+  "boca": "estrecha"
+ },
+ {
+  "nombre": "Ropa de clima cálido",
+  "tipoM": "Ropa",
+  "subtipo": "Ropa de clima cálido",
+  "tipo": "ropa",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "10po",
+  "precioTexto": "según calidad, más bolsillos ocultos y acorazada",
+  "seccion": "Ropa",
+  "detalles": {
+   "Tamaño": "Mediano guardada; puesta no ocupa huecos Efectos del clima:\nEn clima cálido, el tiempo habitual no te afecta. En otro clima, los efectos climáticos se agravan (ver Común a toda la ropa)."
+  },
+  "calidades": "ropa",
+  "calidad": "corriente"
+ },
+ {
+  "nombre": "Ropa de clima templado",
+  "tipoM": "Ropa",
+  "subtipo": "Ropa de clima templado",
+  "tipo": "ropa",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "10po",
+  "precioTexto": "según calidad, más bolsillos ocultos y acorazada",
+  "seccion": "Ropa",
+  "detalles": {
+   "Tamaño": "Mediano guardada; puesta no ocupa huecos Efectos del clima:\nEn clima templado, el tiempo habitual no te afecta. En otro clima, los efectos climáticos se agravan (ver Común a toda la ropa)."
+  },
+  "calidades": "ropa",
+  "calidad": "corriente"
+ },
+ {
+  "nombre": "Ropa de clima frío",
+  "tipoM": "Ropa",
+  "subtipo": "Ropa de clima frío",
+  "tipo": "ropa",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "10po",
+  "precioTexto": "según calidad, más bolsillos ocultos y acorazada",
+  "seccion": "Ropa",
+  "detalles": {
+   "Tamaño": "Mediano guardada; puesta no ocupa huecos Efectos del clima:\nEn clima frío, el tiempo habitual no te afecta. En otro clima, los efectos climáticos se agravan (ver Común a toda la ropa)."
+  },
+  "calidades": "ropa",
+  "calidad": "corriente"
+ },
+ {
+  "nombre": "Disfraz",
+  "tipoM": "Ropa",
+  "subtipo": "Disfraz",
+  "tipo": "ropa",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "5po",
+  "descripcion": "Ventaja en las pruebas para hacerte pasar por otra persona o por alguien de otro oficio o clase.\nA efectos de clima, bolsillos y uso social cuenta como ropa de clima templado de la clase que imite.",
+  "seccion": "Ropa",
+  "detalles": {
+   "Tamaño": "Mediano guardado; puesto no ocupa huecos"
+  }
+ },
+ {
+  "nombre": "Túnica",
+  "tipoM": "Ropa",
+  "subtipo": "Túnica",
+  "tipo": "ropa",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "10po",
+  "precioTexto": "según la calidad, como la ropa (Tosca 1po)",
+  "descripcion": "En algunos sitios (templos, academias, ceremonias, cortes) se exige llevar túnica; sin ella pueden negarte la entrada.\nTiene calidades, bolsillos, bolsillos ocultos y uso social como el resto de la ropa. A efectos de clima cuenta como ropa de clima templado.",
+  "seccion": "Ropa",
+  "detalles": {
+   "Tamaño": "Mediano guardada; puesta no ocupa huecos"
+  },
+  "calidades": "ropa",
+  "calidad": "corriente"
+ },
+ {
+  "nombre": "Capa",
+  "tipoM": "Ropa",
+  "subtipo": "Capa",
+  "tipo": "capa",
+  "tamano": "mediano",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1po",
+  "descripcion": "Una capa normal no tiene efecto propio: su hueco de equipo existe para los bonus de las capas especiales o mágicas.",
+  "seccion": "Ropa",
+  "detalles": {
+   "Tamaño": "Mediano guardada; puesta no ocupa huecos"
+  }
+ },
+ {
+  "nombre": "Anillo",
+  "tipoM": "Joya",
+  "subtipo": "Anillo",
+  "tipo": "anillo",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "5po",
+  "precioTexto": "5po uno sencillo; los de valor, según su valor",
+  "seccion": "Joyas",
+  "detalles": {
+   "Tamaño": "Diminuto"
+  }
+ },
+ {
+  "nombre": "Amuleto",
+  "tipoM": "Joya",
+  "subtipo": "Amuleto",
+  "tipo": "amuleto",
+  "tamano": "diminuto",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "5po",
+  "precioTexto": "5po uno sencillo; los de valor, según su valor",
+  "seccion": "Joyas",
+  "detalles": {
+   "Tamaño": "Diminuto"
+  }
+ },
+ {
+  "nombre": "Brazalete",
+  "tipoM": "Joya",
+  "subtipo": "Brazalete",
+  "tipo": "brazalete",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "5po",
+  "precioTexto": "5po uno sencillo; los de valor, según su valor",
+  "seccion": "Joyas",
+  "detalles": {
+   "Tamaño": "Pequeño"
+  }
+ },
+ {
+  "nombre": "Cinturón",
+  "tipoM": "Cinturón",
+  "subtipo": "Cinturón",
+  "tipo": "cinturon",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "10po",
+  "precioTexto": "según calidad",
+  "descripcion": "Sacar un objeto cuesta una acción adicional.\nCabe cualquier objeto salvo enormes y gargantuescos; los grandes ocupan 2 huecos. Un objeto por hueco: no se apila.\nSi llevas un contenedor en el cinturón, dentro sí se apila, pero sacar algo de él cuesta una acción.\nSus huecos no dependen de la FUE y no cuentan para los niveles de carga.\nSiempre va puesto.",
+  "seccion": "Cinturón",
+  "detalles": {
+   "Tamaño": "puesto no ocupa huecos"
+  },
+  "calidades": "cinturon",
+  "calidad": "tosca"
+ },
+ {
+  "nombre": "Morral",
+  "tipoM": "Mochila",
+  "subtipo": "Morral",
+  "tipo": "mochila",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "2po",
+  "precioTexto": "2po + calidad",
+  "descripcion": "Ligero: todos sus huecos de FUE amplían el nivel Ligero. Nunca te penaliza.\nPenalizaciones fijas: ninguna.",
+  "seccion": "Mochilas",
+  "detalles": {
+   "Huecos": "7",
+   "Ponérselo": "acción adicional. Soltarlo: gratis"
+  },
+  "huecos": 7,
+  "calidades": "mochila",
+  "calidad": "tosca"
+ },
+ {
+  "nombre": "Mochila de contrabandista",
+  "tipoM": "Mochila",
+  "subtipo": "Mochila de contrabandista",
+  "tipo": "mochila",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "100po",
+  "precioTexto": "100po + calidad",
+  "descripcion": "Silenciosa: ignora la desventaja en Sigilo del nivel Cargado.\nAcolchada: pociones y frascos no se rompen; el contenido está a salvo del agua y del fuego.\nDoble fondo (huecos ocultos · CD fija; la CD real es la más alta entre la fija y tu Juego de manos):\nTosca 1 · CD 12 Corriente 2 · CD 14 Buena 3 · CD 16 Excelente 4 · CD 18 Obra maestra 5 · CD 20 Penalizaciones fijas: ninguna.",
+  "seccion": "Mochilas",
+  "detalles": {
+   "Huecos": "10",
+   "Ponérsela": "acción. Soltarla: gratis"
+  },
+  "huecos": 10,
+  "calidades": "mochila",
+  "calidad": "tosca"
+ },
+ {
+  "nombre": "Mochila de viaje",
+  "tipoM": "Mochila",
+  "subtipo": "Mochila de viaje",
+  "tipo": "mochila",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "10po",
+  "precioTexto": "10po + calidad",
+  "descripcion": "Amarres: objetos voluminosos atados por fuera; ocupan hueco pero no cuentan para la carga. Tosca y Corriente 1, Buena y Excelente 2, Obra maestra 3.\nPenalización fija: desventaja en Sigilo siempre.",
+  "seccion": "Mochilas",
+  "detalles": {
+   "Huecos": "13",
+   "Ponérsela": "acción. Soltarla: gratis"
+  },
+  "huecos": 13,
+  "calidades": "mochila",
+  "calidad": "tosca"
+ },
+ {
+  "nombre": "Mochila de explorador",
+  "tipoM": "Mochila",
+  "subtipo": "Mochila de explorador",
+  "tipo": "mochila",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "75po",
+  "precioTexto": "75po + calidad",
+  "descripcion": "Equipo de batidor (cada calidad suma a la anterior):\nTosca: la velocidad se calcula un nivel de carga por debajo Corriente: gancho para lámpara: añade el hueco Farol en Equipo (una luz encendida sin ocupar mano)\nBuena: forrada, pierde la desventaja fija en Sigilo Excelente: la velocidad se calcula dos niveles por debajo Obra maestra: todos los efectos de carga un nivel por debajo (la velocidad, dos)\nPenalización fija: desventaja en Sigilo siempre (salvo desde Buena).",
+  "seccion": "Mochilas",
+  "detalles": {
+   "Huecos": "18",
+   "Ponérsela": "acción. Soltarla: gratis"
+  },
+  "huecos": 18,
+  "calidades": "mochila",
+  "calidad": "tosca"
+ },
+ {
+  "nombre": "Armazón de porteador",
+  "tipoM": "Mochila",
+  "subtipo": "Armazón de porteador",
+  "tipo": "mochila",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "750po",
+  "precioTexto": "750po + calidad",
+  "descripcion": "Armazón: todos los efectos de carga se calculan un nivel por debajo, si cumples la FUE mínima.\nMejoras por calidad:\nTosca: requiere FUE 15 Corriente: requiere FUE 14 Buena: requiere FUE 13 Excelente: ponértelo cuesta una acción Obra maestra: Porteador admite una criatura Mediana (10 huecos)\nPorteador: puedes cargar una criatura Pequeña (6 huecos).\nPenalizaciones fijas: desventaja en Sigilo y Acrobacias siempre.",
+  "seccion": "Mochilas",
+  "detalles": {
+   "Huecos": "25",
+   "Ponérselo": "1 minuto (acción desde Excelente). Quitárselo: acción"
+  },
+  "huecos": 25,
+  "calidades": "mochila",
+  "calidad": "tosca"
+ },
+ {
+  "nombre": "Balas",
+  "tipoM": "Consumible",
+  "subtipo": "Balas",
+  "tipo": "municion",
+  "tamano": "pequeno",
+  "precio": "3po",
+  "gasto": {
+   "tipo": "piezas",
+   "n": 1,
+   "texto": "Piezas: 1 por disparo"
+  },
+  "alAgotarse": "Desaparece",
+  "recuperableM": "no",
+  "cantidad": 10,
+  "detalles": {
+   "Para": "Pistolas y mosquetes",
+   "Unidad": "Paquete de 10"
+  },
+  "seccion": "Munición"
+ },
+ {
+  "nombre": "Dardos de cerbatana",
+  "tipoM": "Consumible",
+  "subtipo": "Dardos de cerbatana",
+  "tipo": "municion",
+  "tamano": "pequeno",
+  "precio": "4pc",
+  "gasto": {
+   "tipo": "piezas",
+   "n": 1,
+   "texto": "Piezas: 1 por disparo"
+  },
+  "alAgotarse": "Desaparece",
+  "recuperableM": "si",
+  "cantidad": 50,
+  "detalles": {
+   "Para": "Cerbatana",
+   "Unidad": "Paquete de 50"
+  },
+  "seccion": "Munición"
+ },
+ {
+  "nombre": "Flechas",
+  "tipoM": "Consumible",
+  "subtipo": "Flechas",
+  "tipo": "municion",
+  "tamano": "mediano",
+  "precio": "1po",
+  "gasto": {
+   "tipo": "piezas",
+   "n": 1,
+   "texto": "Piezas: 1 por disparo"
+  },
+  "alAgotarse": "Desaparece",
+  "recuperableM": "si",
+  "cantidad": 20,
+  "detalles": {
+   "Para": "Arcos",
+   "Unidad": "Paquete de 20"
+  },
+  "seccion": "Munición"
+ },
+ {
+  "nombre": "Proyectiles de honda",
+  "tipoM": "Consumible",
+  "subtipo": "Proyectiles de honda",
+  "tipo": "municion",
+  "tamano": "pequeno",
+  "precio": "4pc",
+  "gasto": {
+   "tipo": "piezas",
+   "n": 1,
+   "texto": "Piezas: 1 por disparo"
+  },
+  "alAgotarse": "Desaparece",
+  "recuperableM": "si",
+  "cantidad": 20,
+  "detalles": {
+   "Para": "Honda",
+   "Unidad": "Paquete de 20"
+  },
+  "seccion": "Munición"
+ },
+ {
+  "nombre": "Virotes",
+  "tipoM": "Consumible",
+  "subtipo": "Virotes",
+  "tipo": "municion",
+  "tamano": "mediano",
+  "precio": "1po",
+  "gasto": {
+   "tipo": "piezas",
+   "n": 1,
+   "texto": "Piezas: 1 por disparo"
+  },
+  "alAgotarse": "Desaparece",
+  "recuperableM": "si",
+  "cantidad": 20,
+  "detalles": {
+   "Para": "Ballestas",
+   "Unidad": "Paquete de 20"
+  },
+  "seccion": "Munición"
+ },
+ {
+  "nombre": "Pan duro y gachas",
+  "tipoM": "Consumible",
+  "subtipo": "Pan duro y gachas",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "precio": "1pp",
+  "gasto": {
+   "tipo": "piezas",
+   "n": 1,
+   "texto": "Piezas: 1 por día"
+  },
+  "alAgotarse": "Desaparece",
+  "seccion": "Comida",
+  "detalles": {
+   "Clase": "Pobre",
+   "Conserva": "3 días",
+   "Efecto": "Alimenta"
+  }
+ },
+ {
+  "nombre": "Raciones de viaje",
+  "tipoM": "Consumible",
+  "subtipo": "Raciones de viaje",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "precio": "5pp",
+  "gasto": {
+   "tipo": "piezas",
+   "n": 1,
+   "texto": "Piezas: 1 por día"
+  },
+  "alAgotarse": "Desaparece",
+  "seccion": "Comida",
+  "detalles": {
+   "Clase": "Común",
+   "Conserva": "1 mes",
+   "Efecto": "Alimenta"
+  }
+ },
+ {
+  "nombre": "Embutido, queso y frutos secos",
+  "tipoM": "Consumible",
+  "subtipo": "Embutido, queso y frutos secos",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "precio": "1po",
+  "gasto": {
+   "tipo": "piezas",
+   "n": 1,
+   "texto": "Piezas: 1 por día"
+  },
+  "alAgotarse": "Desaparece",
+  "seccion": "Comida",
+  "detalles": {
+   "Clase": "Comerciante",
+   "Conserva": "2 semanas",
+   "Efecto": "Alimenta; al terminar el siguiente descanso largo recuperas 1 dado de golpe extra"
+  }
+ },
+ {
+  "nombre": "Provisiones selectas",
+  "tipoM": "Consumible",
+  "subtipo": "Provisiones selectas",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "precio": "5po",
+  "gasto": {
+   "tipo": "piezas",
+   "n": 1,
+   "texto": "Piezas: 1 por día"
+  },
+  "alAgotarse": "Desaparece",
+  "seccion": "Comida",
+  "detalles": {
+   "Clase": "Noble",
+   "Conserva": "1 semana",
+   "Efecto": "Alimenta; 1 dado de golpe extra en el siguiente descanso largo; ventaja en la siguiente TS contra el Cansancio en las 24 horas siguientes"
+  }
+ },
+ {
+  "nombre": "Manjares",
+  "tipoM": "Consumible",
+  "subtipo": "Manjares",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "precio": "20po",
+  "gasto": {
+   "tipo": "piezas",
+   "n": 1,
+   "texto": "Piezas: 1 por día"
+  },
+  "alAgotarse": "Desaparece",
+  "seccion": "Comida",
+  "detalles": {
+   "Clase": "Realeza",
+   "Conserva": "3 días",
+   "Efecto": "Alimenta; 2 dados de golpe extra en el siguiente descanso largo; ventaja en la siguiente TS contra el Cansancio en las 24 horas siguientes"
+  }
+ },
+ {
+  "nombre": "Cerveza aguada",
+  "tipoM": "Consumible",
+  "subtipo": "Cerveza aguada",
+  "tipo": "consumible",
+  "precio": "2pc",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 5,
+   "texto": "Dosis: 5 (jarra) por uso"
+  },
+  "seccion": "Bebida",
+  "liquido": true,
+  "precioTexto": "2pc por uso",
+  "detalles": {
+   "Clase": "Pobre",
+   "Grado": "1",
+   "Efecto": "—"
+  }
+ },
+ {
+  "nombre": "Cerveza común",
+  "tipoM": "Consumible",
+  "subtipo": "Cerveza común",
+  "tipo": "consumible",
+  "precio": "4pc",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 5,
+   "texto": "Dosis: 5 (jarra) por uso"
+  },
+  "seccion": "Bebida",
+  "liquido": true,
+  "precioTexto": "4pc por uso",
+  "detalles": {
+   "Clase": "Común",
+   "Grado": "1",
+   "Efecto": "—"
+  }
+ },
+ {
+  "nombre": "Sidra",
+  "tipoM": "Consumible",
+  "subtipo": "Sidra",
+  "tipo": "consumible",
+  "precio": "3pc",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 5,
+   "texto": "Dosis: 5 (jarra) por uso"
+  },
+  "seccion": "Bebida",
+  "liquido": true,
+  "precioTexto": "3pc por uso",
+  "detalles": {
+   "Clase": "Común",
+   "Grado": "1",
+   "Efecto": "—"
+  }
+ },
+ {
+  "nombre": "Cerveza de abadía",
+  "tipoM": "Consumible",
+  "subtipo": "Cerveza de abadía",
+  "tipo": "consumible",
+  "precio": "2pp",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 5,
+   "texto": "Dosis: 5 (jarra) por uso"
+  },
+  "seccion": "Bebida",
+  "liquido": true,
+  "precioTexto": "2pp por uso",
+  "detalles": {
+   "Clase": "Comerciante",
+   "Grado": "1",
+   "Efecto": "1d4 puntos de golpe temporales durante 1 hora"
+  }
+ },
+ {
+  "nombre": "Hidromiel",
+  "tipoM": "Consumible",
+  "subtipo": "Hidromiel",
+  "tipo": "consumible",
+  "precio": "3pp",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 5,
+   "texto": "Dosis: 5 (jarra) por uso"
+  },
+  "seccion": "Bebida",
+  "liquido": true,
+  "precioTexto": "3pp por uso",
+  "detalles": {
+   "Clase": "Comerciante",
+   "Grado": "1",
+   "Efecto": "1d4 puntos de golpe temporales durante 1 hora"
+  }
+ },
+ {
+  "nombre": "Cerveza enana",
+  "tipoM": "Consumible",
+  "subtipo": "Cerveza enana",
+  "tipo": "consumible",
+  "precio": "5pp",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 5,
+   "texto": "Dosis: 5 (jarra) por uso"
+  },
+  "seccion": "Bebida",
+  "liquido": true,
+  "precioTexto": "5pp por uso",
+  "detalles": {
+   "Clase": "Noble",
+   "Grado": "2",
+   "Efecto": "1d6 puntos de golpe temporales durante 1 hora"
+  }
+ },
+ {
+  "nombre": "Vino peleón",
+  "tipoM": "Consumible",
+  "subtipo": "Vino peleón",
+  "tipo": "consumible",
+  "precio": "1pc",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 2,
+   "texto": "Dosis: 2 (copa) por uso"
+  },
+  "seccion": "Bebida",
+  "liquido": true,
+  "precioTexto": "1pc por uso",
+  "detalles": {
+   "Clase": "Pobre",
+   "Grado": "1",
+   "Efecto": "—"
+  }
+ },
+ {
+  "nombre": "Vino de mesa",
+  "tipoM": "Consumible",
+  "subtipo": "Vino de mesa",
+  "tipo": "consumible",
+  "precio": "5pc",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 2,
+   "texto": "Dosis: 2 (copa) por uso"
+  },
+  "seccion": "Bebida",
+  "liquido": true,
+  "precioTexto": "5pc por uso",
+  "detalles": {
+   "Clase": "Común",
+   "Grado": "1",
+   "Efecto": "—"
+  }
+ },
+ {
+  "nombre": "Vino especiado",
+  "tipoM": "Consumible",
+  "subtipo": "Vino especiado",
+  "tipo": "consumible",
+  "precio": "8pc",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 2,
+   "texto": "Dosis: 2 (copa) por uso"
+  },
+  "seccion": "Bebida",
+  "liquido": true,
+  "precioTexto": "8pc por uso",
+  "detalles": {
+   "Clase": "Común",
+   "Grado": "1",
+   "Efecto": "Ventaja en la siguiente TS contra el frío extremo en 1 hora"
+  }
+ },
+ {
+  "nombre": "Vino de reserva",
+  "tipoM": "Consumible",
+  "subtipo": "Vino de reserva",
+  "tipo": "consumible",
+  "precio": "5pp",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 2,
+   "texto": "Dosis: 2 (copa) por uso"
+  },
+  "seccion": "Bebida",
+  "liquido": true,
+  "precioTexto": "5pp por uso",
+  "detalles": {
+   "Clase": "Comerciante",
+   "Grado": "1",
+   "Efecto": "Invitar también funciona con quien sea de una clase superior"
+  }
+ },
+ {
+  "nombre": "Vino fino",
+  "tipoM": "Consumible",
+  "subtipo": "Vino fino",
+  "tipo": "consumible",
+  "precio": "3po",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 2,
+   "texto": "Dosis: 2 (copa) por uso"
+  },
+  "seccion": "Bebida",
+  "liquido": true,
+  "precioTexto": "3po por uso",
+  "detalles": {
+   "Clase": "Noble",
+   "Grado": "1",
+   "Efecto": "Invitar también funciona con quien sea de una clase superior"
+  }
+ },
+ {
+  "nombre": "Vino élfico",
+  "tipoM": "Consumible",
+  "subtipo": "Vino élfico",
+  "tipo": "consumible",
+  "precio": "10po",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 2,
+   "texto": "Dosis: 2 (copa) por uso"
+  },
+  "seccion": "Bebida",
+  "liquido": true,
+  "precioTexto": "10po por uso",
+  "detalles": {
+   "Clase": "Realeza",
+   "Grado": "1",
+   "Efecto": "Invitar funciona con cualquiera; ventaja en la siguiente TS de Sabiduría en 1 hora"
+  }
+ },
+ {
+  "nombre": "Aguardiente",
+  "tipoM": "Consumible",
+  "subtipo": "Aguardiente",
+  "tipo": "consumible",
+  "precio": "1pc",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 (trago) por uso"
+  },
+  "seccion": "Bebida",
+  "liquido": true,
+  "precioTexto": "1pc por uso",
+  "detalles": {
+   "Clase": "Pobre",
+   "Grado": "2",
+   "Efecto": "Coraje"
+  }
+ },
+ {
+  "nombre": "Ron",
+  "tipoM": "Consumible",
+  "subtipo": "Ron",
+  "tipo": "consumible",
+  "precio": "5pc",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 (trago) por uso"
+  },
+  "seccion": "Bebida",
+  "liquido": true,
+  "precioTexto": "5pc por uso",
+  "detalles": {
+   "Clase": "Común",
+   "Grado": "2",
+   "Efecto": "Coraje"
+  }
+ },
+ {
+  "nombre": "Ginebra",
+  "tipoM": "Consumible",
+  "subtipo": "Ginebra",
+  "tipo": "consumible",
+  "precio": "5pc",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 (trago) por uso"
+  },
+  "seccion": "Bebida",
+  "liquido": true,
+  "precioTexto": "5pc por uso",
+  "detalles": {
+   "Clase": "Común",
+   "Grado": "2",
+   "Efecto": "Coraje"
+  }
+ },
+ {
+  "nombre": "Whisky",
+  "tipoM": "Consumible",
+  "subtipo": "Whisky",
+  "tipo": "consumible",
+  "precio": "4pp",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 (trago) por uso"
+  },
+  "seccion": "Bebida",
+  "liquido": true,
+  "precioTexto": "4pp por uso",
+  "detalles": {
+   "Clase": "Comerciante",
+   "Grado": "2",
+   "Efecto": "Coraje"
+  }
+ },
+ {
+  "nombre": "Licor añejo",
+  "tipoM": "Consumible",
+  "subtipo": "Licor añejo",
+  "tipo": "consumible",
+  "precio": "5pp",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 (trago) por uso"
+  },
+  "seccion": "Bebida",
+  "liquido": true,
+  "precioTexto": "5pp por uso",
+  "detalles": {
+   "Clase": "Comerciante",
+   "Grado": "2",
+   "Efecto": "Coraje"
+  }
+ },
+ {
+  "nombre": "Brandy",
+  "tipoM": "Consumible",
+  "subtipo": "Brandy",
+  "tipo": "consumible",
+  "precio": "1po",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 (trago) por uso"
+  },
+  "seccion": "Bebida",
+  "liquido": true,
+  "precioTexto": "1po por uso",
+  "detalles": {
+   "Clase": "Noble",
+   "Grado": "2",
+   "Efecto": "Coraje; Invitar también funciona con quien sea de una clase superior"
+  }
+ },
+ {
+  "nombre": "Licor enano de fuego",
+  "tipoM": "Consumible",
+  "subtipo": "Licor enano de fuego",
+  "tipo": "consumible",
+  "precio": "2po",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 (trago) por uso"
+  },
+  "seccion": "Bebida",
+  "liquido": true,
+  "precioTexto": "2po por uso",
+  "detalles": {
+   "Clase": "Noble",
+   "Grado": "3",
+   "Efecto": "Coraje; resistencia al daño de frío durante 1 hora"
+  }
+ },
+ {
+  "nombre": "Licor de las hadas",
+  "tipoM": "Consumible",
+  "subtipo": "Licor de las hadas",
+  "tipo": "consumible",
+  "precio": "10po",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 (trago) por uso"
+  },
+  "seccion": "Bebida",
+  "liquido": true,
+  "precioTexto": "10po por uso",
+  "detalles": {
+   "Clase": "Realeza",
+   "Grado": "3",
+   "Efecto": "Coraje; Invitar funciona con cualquiera; ventaja en la siguiente TS de Carisma en 1 hora"
+  }
+ },
+ {
+  "nombre": "Bastón",
+  "tipoM": "Arma sencilla cuerpo a cuerpo",
+  "subtipo": "Bastón",
+  "tipo": "arma",
+  "tamano": "grande",
+  "precio": "2pp",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d6 contundente",
+   "Propiedades": "Versátil (1d8)",
+   "Maestría": "Derribar",
+   "Tipo de arma": "Bastón"
+  },
+  "seccion": "Armas sencillas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Cestus",
+  "tipoM": "Arma sencilla cuerpo a cuerpo",
+  "subtipo": "Cestus",
+  "tipo": "arma",
+  "tamano": "pequeno",
+  "precio": "10po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d4 contundente",
+   "Propiedades": "Ligera, Sutil",
+   "Maestría": "Debilitar",
+   "Tipo de arma": "Cestus"
+  },
+  "seccion": "Armas sencillas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Daga",
+  "tipoM": "Arma sencilla cuerpo a cuerpo",
+  "subtipo": "Daga",
+  "tipo": "arma",
+  "tamano": "pequeno",
+  "precio": "2po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d4 perforante",
+   "Propiedades": "Arrojadiza (20/60, +5 por FUE), Ligera, Sutil",
+   "Maestría": "Mellar",
+   "Tipo de arma": "Daga"
+  },
+  "seccion": "Armas sencillas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Dardo",
+  "tipoM": "Arma sencilla cuerpo a cuerpo",
+  "subtipo": "Dardo",
+  "tipo": "arma",
+  "tamano": "diminuto",
+  "precio": "5pc",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d4 perforante",
+   "Propiedades": "Arrojadiza (20/60, +5 por FUE), Silenciosa, Sutil",
+   "Maestría": "Molestar",
+   "Tipo de arma": "Dardo"
+  },
+  "seccion": "Armas sencillas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Garrote",
+  "tipoM": "Arma sencilla cuerpo a cuerpo",
+  "subtipo": "Garrote",
+  "tipo": "arma",
+  "tamano": "mediano",
+  "precio": "1pp",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d6 contundente",
+   "Propiedades": "Ligera",
+   "Maestría": "Ralentizar",
+   "Tipo de arma": "Garrote"
+  },
+  "seccion": "Armas sencillas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Garrote grande",
+  "tipoM": "Arma sencilla cuerpo a cuerpo",
+  "subtipo": "Garrote grande",
+  "tipo": "arma",
+  "tamano": "grande",
+  "precio": "2pp",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d8 contundente",
+   "Propiedades": "A dos manos",
+   "Maestría": "Empujar",
+   "Tipo de arma": "Garrote grande"
+  },
+  "seccion": "Armas sencillas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Hacha de mano",
+  "tipoM": "Arma sencilla cuerpo a cuerpo",
+  "subtipo": "Hacha de mano",
+  "tipo": "arma",
+  "tamano": "mediano",
+  "precio": "5po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d6 cortante",
+   "Propiedades": "Arrojadiza (20/60, +5 por FUE), Ligera",
+   "Maestría": "Molestar",
+   "Tipo de arma": "Hacha de mano"
+  },
+  "seccion": "Armas sencillas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Hoz",
+  "tipoM": "Arma sencilla cuerpo a cuerpo",
+  "subtipo": "Hoz",
+  "tipo": "arma",
+  "tamano": "pequeno",
+  "precio": "1po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d4 cortante",
+   "Propiedades": "Ligera",
+   "Maestría": "Mellar",
+   "Tipo de arma": "Hoz"
+  },
+  "seccion": "Armas sencillas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Jabalina",
+  "tipoM": "Arma sencilla cuerpo a cuerpo",
+  "subtipo": "Jabalina",
+  "tipo": "arma",
+  "tamano": "mediano",
+  "precio": "5pp",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d6 perforante",
+   "Propiedades": "Arrojadiza (30/120, +10 por FUE)",
+   "Maestría": "Ralentizar",
+   "Tipo de arma": "Jabalina"
+  },
+  "seccion": "Armas sencillas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Lanza",
+  "tipoM": "Arma sencilla cuerpo a cuerpo",
+  "subtipo": "Lanza",
+  "tipo": "arma",
+  "tamano": "grande",
+  "precio": "1po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d6 perforante",
+   "Propiedades": "Arrojadiza (20/60, +5 por FUE), Versátil (1d8)",
+   "Maestría": "Debilitar",
+   "Tipo de arma": "Lanza"
+  },
+  "seccion": "Armas sencillas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Lanza de caza",
+  "tipoM": "Arma sencilla cuerpo a cuerpo",
+  "subtipo": "Lanza de caza",
+  "tipo": "arma",
+  "tamano": "enorme",
+  "precio": "5po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "2d4 perforante",
+   "Propiedades": "A dos manos, Gran alcance",
+   "Maestría": "Debilitar",
+   "Tipo de arma": "Lanza de caza"
+  },
+  "seccion": "Armas sencillas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Martillo ligero",
+  "tipoM": "Arma sencilla cuerpo a cuerpo",
+  "subtipo": "Martillo ligero",
+  "tipo": "arma",
+  "tamano": "pequeno",
+  "precio": "2po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d4 contundente",
+   "Propiedades": "Arrojadiza (20/60, +5 por FUE), Ligera",
+   "Maestría": "Mellar",
+   "Tipo de arma": "Martillo ligero"
+  },
+  "seccion": "Armas sencillas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Maza",
+  "tipoM": "Arma sencilla cuerpo a cuerpo",
+  "subtipo": "Maza",
+  "tipo": "arma",
+  "tamano": "mediano",
+  "precio": "5po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d6 contundente",
+   "Propiedades": "—",
+   "Maestría": "Derribar",
+   "Tipo de arma": "Maza"
+  },
+  "seccion": "Armas sencillas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Nudillo de latón",
+  "tipoM": "Arma sencilla cuerpo a cuerpo",
+  "subtipo": "Nudillo de latón",
+  "tipo": "arma",
+  "tamano": "pequeno",
+  "precio": "10po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d4 contundente",
+   "Propiedades": "Ligera, Sutil",
+   "Maestría": "Derribar",
+   "Tipo de arma": "Nudillo de latón"
+  },
+  "seccion": "Armas sencillas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Puñal",
+  "tipoM": "Arma sencilla cuerpo a cuerpo",
+  "subtipo": "Puñal",
+  "tipo": "arma",
+  "tamano": "pequeno",
+  "precio": "5po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d6 cortante",
+   "Propiedades": "Ligera, Sutil",
+   "Maestría": "Mellar",
+   "Tipo de arma": "Puñal"
+  },
+  "seccion": "Armas sencillas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Arco corto",
+  "tipoM": "Arma sencilla a distancia",
+  "subtipo": "Arco corto",
+  "tipo": "arma",
+  "tamano": "mediano",
+  "precio": "25po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d6 perforante",
+   "Propiedades": "A dos manos, Munición (Flechas), Alcance (80/320)",
+   "Maestría": "Molestar",
+   "Tipo de arma": "Arco corto"
+  },
+  "seccion": "Armas sencillas a distancia"
+ },
+ {
+  "nombre": "Ballesta ligera",
+  "tipoM": "Arma sencilla a distancia",
+  "subtipo": "Ballesta ligera",
+  "tipo": "arma",
+  "tamano": "mediano",
+  "precio": "25po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d8 perforante",
+   "Propiedades": "A dos manos, Munición (Virotes), Recarga, Alcance (80/320)",
+   "Maestría": "Ralentizar",
+   "Tipo de arma": "Ballesta ligera"
+  },
+  "seccion": "Armas sencillas a distancia"
+ },
+ {
+  "nombre": "Honda",
+  "tipoM": "Arma sencilla a distancia",
+  "subtipo": "Honda",
+  "tipo": "arma",
+  "tamano": "diminuto",
+  "precio": "1pp",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d4 contundente",
+   "Propiedades": "Munición (Proyectiles de honda), Alcance (30/120)",
+   "Maestría": "Ralentizar",
+   "Tipo de arma": "Honda"
+  },
+  "seccion": "Armas sencillas a distancia"
+ },
+ {
+  "nombre": "Alabarda",
+  "tipoM": "Arma marcial cuerpo a cuerpo",
+  "subtipo": "Alabarda",
+  "tipo": "arma",
+  "tamano": "enorme",
+  "precio": "50po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d10 cortante o perforante",
+   "Propiedades": "A dos manos, Gran alcance, Pesada",
+   "Maestría": "Hender",
+   "Tipo de arma": "Alabarda"
+  },
+  "seccion": "Armas marciales cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Cimitarra",
+  "tipoM": "Arma marcial cuerpo a cuerpo",
+  "subtipo": "Cimitarra",
+  "tipo": "arma",
+  "tamano": "mediano",
+  "precio": "25po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d6 cortante",
+   "Propiedades": "Ligera, Sutil",
+   "Maestría": "Mellar",
+   "Tipo de arma": "Cimitarra"
+  },
+  "seccion": "Armas marciales cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Espada corta",
+  "tipoM": "Arma marcial cuerpo a cuerpo",
+  "subtipo": "Espada corta",
+  "tipo": "arma",
+  "tamano": "mediano",
+  "precio": "10po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d6 perforante",
+   "Propiedades": "Ligera, Sutil",
+   "Maestría": "Molestar",
+   "Tipo de arma": "Espada corta"
+  },
+  "seccion": "Armas marciales cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Espada larga",
+  "tipoM": "Arma marcial cuerpo a cuerpo",
+  "subtipo": "Espada larga",
+  "tipo": "arma",
+  "tamano": "grande",
+  "precio": "15po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d8 cortante",
+   "Propiedades": "Versátil (1d10)",
+   "Maestría": "Debilitar",
+   "Tipo de arma": "Espada larga"
+  },
+  "seccion": "Armas marciales cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Espadón",
+  "tipoM": "Arma marcial cuerpo a cuerpo",
+  "subtipo": "Espadón",
+  "tipo": "arma",
+  "tamano": "grande",
+  "precio": "50po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d12 cortante",
+   "Propiedades": "A dos manos, Pesada",
+   "Maestría": "Rozar",
+   "Tipo de arma": "Espadón"
+  },
+  "seccion": "Armas marciales cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Estoque",
+  "tipoM": "Arma marcial cuerpo a cuerpo",
+  "subtipo": "Estoque",
+  "tipo": "arma",
+  "tamano": "mediano",
+  "precio": "25po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d8 perforante",
+   "Propiedades": "Sutil",
+   "Maestría": "Molestar",
+   "Tipo de arma": "Estoque"
+  },
+  "seccion": "Armas marciales cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Garra",
+  "tipoM": "Arma marcial cuerpo a cuerpo",
+  "subtipo": "Garra",
+  "tipo": "arma",
+  "tamano": "mediano",
+  "precio": "10po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d6 cortante",
+   "Propiedades": "Ligera, Sutil",
+   "Maestría": "Mellar",
+   "Tipo de arma": "Garra"
+  },
+  "seccion": "Armas marciales cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Guja",
+  "tipoM": "Arma marcial cuerpo a cuerpo",
+  "subtipo": "Guja",
+  "tipo": "arma",
+  "tamano": "enorme",
+  "precio": "20po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d10 cortante",
+   "Propiedades": "A dos manos, Gran alcance, Pesada",
+   "Maestría": "Rozar",
+   "Tipo de arma": "Guja"
+  },
+  "seccion": "Armas marciales cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Hacha a dos manos",
+  "tipoM": "Arma marcial cuerpo a cuerpo",
+  "subtipo": "Hacha a dos manos",
+  "tipo": "arma",
+  "tamano": "grande",
+  "precio": "50po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d12 cortante",
+   "Propiedades": "A dos manos, Pesada",
+   "Maestría": "Hender",
+   "Tipo de arma": "Hacha a dos manos"
+  },
+  "seccion": "Armas marciales cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Hacha de guerra",
+  "tipoM": "Arma marcial cuerpo a cuerpo",
+  "subtipo": "Hacha de guerra",
+  "tipo": "arma",
+  "tamano": "grande",
+  "precio": "10po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d8 cortante",
+   "Propiedades": "Versátil (1d10)",
+   "Maestría": "Derribar",
+   "Tipo de arma": "Hacha de guerra"
+  },
+  "seccion": "Armas marciales cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Lanza de caballería",
+  "tipoM": "Arma marcial cuerpo a cuerpo",
+  "subtipo": "Lanza de caballería",
+  "tipo": "arma",
+  "tamano": "enorme",
+  "precio": "50po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "2d6 perforante",
+   "Propiedades": "A dos manos (si no montas), Gran alcance, Pesada",
+   "Maestría": "Derribar",
+   "Tipo de arma": "Lanza de caballería"
+  },
+  "seccion": "Armas marciales cuerpo a cuerpo",
+  "descripcion": "Lanza de caballería: si se usa sin ir montado, además de necesitar ambas manos, sus ataques tienen desventaja."
+ },
+ {
+  "nombre": "Látigo",
+  "tipoM": "Arma marcial cuerpo a cuerpo",
+  "subtipo": "Látigo",
+  "tipo": "arma",
+  "tamano": "mediano",
+  "precio": "2po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d4 cortante",
+   "Propiedades": "Gran alcance, Sutil",
+   "Maestría": "Ralentizar",
+   "Tipo de arma": "Látigo"
+  },
+  "seccion": "Armas marciales cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Lucero del alba",
+  "tipoM": "Arma marcial cuerpo a cuerpo",
+  "subtipo": "Lucero del alba",
+  "tipo": "arma",
+  "tamano": "mediano",
+  "precio": "10po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d8 perforante",
+   "Propiedades": "—",
+   "Maestría": "Debilitar",
+   "Tipo de arma": "Lucero del alba"
+  },
+  "seccion": "Armas marciales cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Mangual",
+  "tipoM": "Arma marcial cuerpo a cuerpo",
+  "subtipo": "Mangual",
+  "tipo": "arma",
+  "tamano": "mediano",
+  "precio": "10po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d8 contundente",
+   "Propiedades": "—",
+   "Maestría": "Debilitar",
+   "Tipo de arma": "Mangual"
+  },
+  "seccion": "Armas marciales cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Martillo de guerra",
+  "tipoM": "Arma marcial cuerpo a cuerpo",
+  "subtipo": "Martillo de guerra",
+  "tipo": "arma",
+  "tamano": "grande",
+  "precio": "15po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d8 contundente",
+   "Propiedades": "Versátil (1d10)",
+   "Maestría": "Empujar",
+   "Tipo de arma": "Martillo de guerra"
+  },
+  "seccion": "Armas marciales cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Maza a dos manos",
+  "tipoM": "Arma marcial cuerpo a cuerpo",
+  "subtipo": "Maza a dos manos",
+  "tipo": "arma",
+  "tamano": "grande",
+  "precio": "50po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d12 contundente",
+   "Propiedades": "A dos manos, Pesada",
+   "Maestría": "Derribar",
+   "Tipo de arma": "Maza a dos manos"
+  },
+  "seccion": "Armas marciales cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Pica",
+  "tipoM": "Arma marcial cuerpo a cuerpo",
+  "subtipo": "Pica",
+  "tipo": "arma",
+  "tamano": "enorme",
+  "precio": "20po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d10 perforante",
+   "Propiedades": "A dos manos, Gran alcance, Pesada",
+   "Maestría": "Empujar",
+   "Tipo de arma": "Pica"
+  },
+  "seccion": "Armas marciales cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Pico de guerra",
+  "tipoM": "Arma marcial cuerpo a cuerpo",
+  "subtipo": "Pico de guerra",
+  "tipo": "arma",
+  "tamano": "grande",
+  "precio": "15po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d8 perforante",
+   "Propiedades": "Versátil (1d10)",
+   "Maestría": "Debilitar",
+   "Tipo de arma": "Pico de guerra"
+  },
+  "seccion": "Armas marciales cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Tridente",
+  "tipoM": "Arma marcial cuerpo a cuerpo",
+  "subtipo": "Tridente",
+  "tipo": "arma",
+  "tamano": "grande",
+  "precio": "20po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d8 perforante",
+   "Propiedades": "Arrojadiza (20/60, +5 por FUE), Versátil (1d10)",
+   "Maestría": "Derribar",
+   "Tipo de arma": "Tridente"
+  },
+  "seccion": "Armas marciales cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Arco largo",
+  "tipoM": "Arma marcial a distancia",
+  "subtipo": "Arco largo",
+  "tipo": "arma",
+  "tamano": "grande",
+  "precio": "50po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d8 perforante",
+   "Propiedades": "A dos manos, Munición (Flechas), Pesada, Alcance (150/600)",
+   "Maestría": "Ralentizar",
+   "Tipo de arma": "Arco largo"
+  },
+  "seccion": "Armas marciales a distancia"
+ },
+ {
+  "nombre": "Ballesta de mano",
+  "tipoM": "Arma marcial a distancia",
+  "subtipo": "Ballesta de mano",
+  "tipo": "arma",
+  "tamano": "pequeno",
+  "precio": "75po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d6 perforante",
+   "Propiedades": "Ligera, Munición (Virotes), Recarga, Alcance (30/120)",
+   "Maestría": "Molestar",
+   "Tipo de arma": "Ballesta de mano"
+  },
+  "seccion": "Armas marciales a distancia"
+ },
+ {
+  "nombre": "Ballesta pesada",
+  "tipoM": "Arma marcial a distancia",
+  "subtipo": "Ballesta pesada",
+  "tipo": "arma",
+  "tamano": "grande",
+  "precio": "50po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d10 perforante",
+   "Propiedades": "A dos manos, Munición (Virotes), Pesada, Recarga, Alcance (100/400)",
+   "Maestría": "Empujar",
+   "Tipo de arma": "Ballesta pesada"
+  },
+  "seccion": "Armas marciales a distancia"
+ },
+ {
+  "nombre": "Cerbatana",
+  "tipoM": "Arma marcial a distancia",
+  "subtipo": "Cerbatana",
+  "tipo": "arma",
+  "tamano": "mediano",
+  "precio": "10po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1 perforante",
+   "Propiedades": "A dos manos, Munición (Dardos de cerbatana), Recarga, Silenciosa, Alcance (25/70)",
+   "Maestría": "Molestar",
+   "Tipo de arma": "Cerbatana"
+  },
+  "seccion": "Armas marciales a distancia"
+ },
+ {
+  "nombre": "Atlatl",
+  "tipoM": "Arma exótica cuerpo a cuerpo",
+  "subtipo": "Jabalina",
+  "tipo": "arma",
+  "tamano": "mediano",
+  "precio": "20po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d6 perforante",
+   "Propiedades": "Arrojadiza (60/200, +10 por FUE), Sutil",
+   "Maestría": "Debilitar o Ralentizar",
+   "Tipo de arma": "Atlatl"
+  },
+  "seccion": "Armas exóticas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Bec de corbin",
+  "tipoM": "Arma exótica cuerpo a cuerpo",
+  "subtipo": "Alabarda",
+  "tipo": "arma",
+  "tamano": "enorme",
+  "precio": "250po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "2d6 cortante o perforante",
+   "Propiedades": "A dos manos, Gran alcance, Pesada",
+   "Maestría": "Hender o Empujar",
+   "Tipo de arma": "Bec de corbin"
+  },
+  "seccion": "Armas exóticas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Breidox",
+  "tipoM": "Arma exótica cuerpo a cuerpo",
+  "subtipo": "Hacha a dos manos",
+  "tipo": "arma",
+  "tamano": "grande",
+  "precio": "250po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "2d6 cortante",
+   "Propiedades": "A dos manos, Pesada",
+   "Maestría": "Hender o Derribar",
+   "Tipo de arma": "Breidox"
+  },
+  "seccion": "Armas exóticas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Contus",
+  "tipoM": "Arma exótica cuerpo a cuerpo",
+  "subtipo": "Lanza",
+  "tipo": "arma",
+  "tamano": "grande",
+  "precio": "25po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d6 perforante",
+   "Propiedades": "Arrojadiza (20/60, +5 por FUE), Gran alcance, Versátil (2d4)",
+   "Maestría": "Empujar o Debilitar",
+   "Tipo de arma": "Contus"
+  },
+  "seccion": "Armas exóticas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Espada de arzón",
+  "tipoM": "Arma exótica cuerpo a cuerpo",
+  "subtipo": "Espada larga",
+  "tipo": "arma",
+  "tamano": "grande",
+  "precio": "150po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "2d4 cortante",
+   "Propiedades": "Versátil (1d10)",
+   "Maestría": "Hender o Debilitar",
+   "Tipo de arma": "Espada de arzón"
+  },
+  "seccion": "Armas exóticas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Espada Ulfberht",
+  "tipoM": "Arma exótica cuerpo a cuerpo",
+  "subtipo": "Espada larga",
+  "tipo": "arma",
+  "tamano": "grande",
+  "precio": "150po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d10 cortante",
+   "Propiedades": "Pesada, Versátil (2d6)",
+   "Maestría": "Hender o Molestar",
+   "Tipo de arma": "Espada Ulfberht"
+  },
+  "seccion": "Armas exóticas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Gladius",
+  "tipoM": "Arma exótica cuerpo a cuerpo",
+  "subtipo": "Espada corta",
+  "tipo": "arma",
+  "tamano": "mediano",
+  "precio": "100po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d6 cortante o perforante",
+   "Propiedades": "Ligera, Sutil",
+   "Maestría": "Rozar o Molestar",
+   "Tipo de arma": "Gladius"
+  },
+  "seccion": "Armas exóticas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Kama",
+  "tipoM": "Arma exótica cuerpo a cuerpo",
+  "subtipo": "Hoz",
+  "tipo": "arma",
+  "tamano": "pequeno",
+  "precio": "50po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d4 cortante",
+   "Propiedades": "Ligera, Sutil, Veloz",
+   "Maestría": "Ralentizar o Mellar",
+   "Tipo de arma": "Kama"
+  },
+  "seccion": "Armas exóticas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Kama con cadena",
+  "tipoM": "Arma exótica cuerpo a cuerpo",
+  "subtipo": "Látigo",
+  "tipo": "arma",
+  "tamano": "mediano",
+  "precio": "150po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d6 cortante",
+   "Propiedades": "A dos manos, Gran alcance, Sutil",
+   "Maestría": "Derribar o Ralentizar",
+   "Tipo de arma": "Kama con cadena"
+  },
+  "seccion": "Armas exóticas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Katana",
+  "tipoM": "Arma exótica cuerpo a cuerpo",
+  "subtipo": "Espada larga",
+  "tipo": "arma",
+  "tamano": "grande",
+  "precio": "150po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "2d4 cortante",
+   "Propiedades": "Sutil, Veloz, Versátil (1d10)",
+   "Maestría": "Debilitar o Molestar",
+   "Tipo de arma": "Katana"
+  },
+  "seccion": "Armas exóticas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Katar",
+  "tipoM": "Arma exótica cuerpo a cuerpo",
+  "subtipo": "Garra",
+  "tipo": "arma",
+  "tamano": "mediano",
+  "precio": "100po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d6 cortante o perforante",
+   "Propiedades": "Ligera, Sutil, Veloz",
+   "Maestría": "Debilitar o Mellar",
+   "Tipo de arma": "Katar"
+  },
+  "seccion": "Armas exóticas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Khopesh",
+  "tipoM": "Arma exótica cuerpo a cuerpo",
+  "subtipo": "Cimitarra",
+  "tipo": "arma",
+  "tamano": "mediano",
+  "precio": "150po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d6 cortante",
+   "Propiedades": "Ligera, Sutil, Versátil (2d4)",
+   "Maestría": "Empujar o Molestar",
+   "Tipo de arma": "Khopesh"
+  },
+  "seccion": "Armas exóticas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Macuahuitl",
+  "tipoM": "Arma exótica cuerpo a cuerpo",
+  "subtipo": "Espada larga",
+  "tipo": "arma",
+  "tamano": "grande",
+  "precio": "150po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d10 cortante",
+   "Propiedades": "Pesada, Versátil (2d6)",
+   "Maestría": "Hender o Rozar",
+   "Tipo de arma": "Macuahuitl"
+  },
+  "seccion": "Armas exóticas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Mayal",
+  "tipoM": "Arma exótica cuerpo a cuerpo",
+  "subtipo": "Mangual",
+  "tipo": "arma",
+  "tamano": "pequeno",
+  "precio": "100po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "2d4 contundente o perforante",
+   "Propiedades": "Veloz",
+   "Maestría": "Derribar o Molestar",
+   "Tipo de arma": "Mayal"
+  },
+  "seccion": "Armas exóticas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Mer",
+  "tipoM": "Arma exótica cuerpo a cuerpo",
+  "subtipo": "Lanza",
+  "tipo": "arma",
+  "tamano": "grande",
+  "precio": "50po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d6 perforante",
+   "Propiedades": "Arrojadiza (20/60, +5 por FUE), Sutil, Versátil (2d4)",
+   "Maestría": "Debilitar o Empujar",
+   "Tipo de arma": "Mer"
+  },
+  "seccion": "Armas exóticas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Pugio",
+  "tipoM": "Arma exótica cuerpo a cuerpo",
+  "subtipo": "Daga",
+  "tipo": "arma",
+  "tamano": "pequeno",
+  "precio": "50po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d4 perforante",
+   "Propiedades": "Arrojadiza (20/60, +5 por FUE), Ligera, Sutil",
+   "Maestría": "Debilitar o Empujar",
+   "Tipo de arma": "Pugio"
+  },
+  "seccion": "Armas exóticas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Sekhetep",
+  "tipoM": "Arma exótica cuerpo a cuerpo",
+  "subtipo": "Hacha a dos manos",
+  "tipo": "arma",
+  "tamano": "grande",
+  "precio": "250po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "2d6 cortante",
+   "Propiedades": "A dos manos, Pesada",
+   "Maestría": "Debilitar o Derribar",
+   "Tipo de arma": "Sekhetep"
+  },
+  "seccion": "Armas exóticas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Skeggox",
+  "tipoM": "Arma exótica cuerpo a cuerpo",
+  "subtipo": "Hacha de mano",
+  "tipo": "arma",
+  "tamano": "mediano",
+  "precio": "100po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d6 cortante",
+   "Propiedades": "Arrojadiza (20/60, +5 por FUE), Ligera, Sutil, Veloz",
+   "Maestría": "Rozar o Mellar",
+   "Tipo de arma": "Skeggox"
+  },
+  "seccion": "Armas exóticas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Stilleto",
+  "tipoM": "Arma exótica cuerpo a cuerpo",
+  "subtipo": "Puñal",
+  "tipo": "arma",
+  "tamano": "pequeno",
+  "precio": "50po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d6 cortante o perforante",
+   "Propiedades": "Ligera, Sutil, Veloz",
+   "Maestría": "Mellar o Rozar",
+   "Tipo de arma": "Stilleto"
+  },
+  "seccion": "Armas exóticas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Tepoztopilli",
+  "tipoM": "Arma exótica cuerpo a cuerpo",
+  "subtipo": "Lanza",
+  "tipo": "arma",
+  "tamano": "grande",
+  "precio": "25po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d6 perforante",
+   "Propiedades": "Arrojadiza (20/60, +5 por FUE), Veloz, Versátil (2d4)",
+   "Maestría": "Hender o Debilitar",
+   "Tipo de arma": "Tepoztopilli"
+  },
+  "seccion": "Armas exóticas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Wakizashi",
+  "tipoM": "Arma exótica cuerpo a cuerpo",
+  "subtipo": "Espada corta",
+  "tipo": "arma",
+  "tamano": "mediano",
+  "precio": "100po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d6 cortante",
+   "Propiedades": "Ligera, Sutil, Veloz",
+   "Maestría": "Mellar o Rozar",
+   "Tipo de arma": "Wakizashi"
+  },
+  "seccion": "Armas exóticas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Yari",
+  "tipoM": "Arma exótica cuerpo a cuerpo",
+  "subtipo": "Lanza de caza",
+  "tipo": "arma",
+  "tamano": "grande",
+  "precio": "50po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "2d4 perforante",
+   "Propiedades": "A dos manos, Gran alcance, Sutil",
+   "Maestría": "Molestar o Debilitar",
+   "Tipo de arma": "Yari"
+  },
+  "seccion": "Armas exóticas cuerpo a cuerpo"
+ },
+ {
+  "nombre": "Arco nubio",
+  "tipoM": "Arma exótica a distancia",
+  "subtipo": "Arco largo",
+  "tipo": "arma",
+  "tamano": "grande",
+  "precio": "250po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "2d4 perforante",
+   "Propiedades": "A dos manos, Compuesto, Munición (Flechas), Pesada, Alcance (150/600, +10 por FUE)",
+   "Maestría": "Ralentizar o Debilitar",
+   "Tipo de arma": "Arco nubio"
+  },
+  "seccion": "Armas exóticas a distancia"
+ },
+ {
+  "nombre": "Arcus",
+  "tipoM": "Arma exótica a distancia",
+  "subtipo": "Arco corto",
+  "tipo": "arma",
+  "tamano": "mediano",
+  "precio": "125po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d6 perforante",
+   "Propiedades": "A dos manos, Compuesto, Munición (Flechas), Alcance (80/320, +10 por FUE)",
+   "Maestría": "Molestar o Rozar",
+   "Tipo de arma": "Arcus"
+  },
+  "seccion": "Armas exóticas a distancia"
+ },
+ {
+  "nombre": "Ballesta de asedio",
+  "tipoM": "Arma exótica a distancia",
+  "subtipo": "Ballesta pesada",
+  "tipo": "arma",
+  "tamano": "grande",
+  "precio": "250po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "2d6 perforante",
+   "Propiedades": "A dos manos, Munición (Virotes), Pesada, Recarga, Alcance (120/450)",
+   "Maestría": "Empujar o Debilitar",
+   "Tipo de arma": "Ballesta de asedio"
+  },
+  "seccion": "Armas exóticas a distancia"
+ },
+ {
+  "nombre": "Bogi",
+  "tipoM": "Arma exótica a distancia",
+  "subtipo": "Arco largo",
+  "tipo": "arma",
+  "tamano": "grande",
+  "precio": "250po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "2d4 perforante",
+   "Propiedades": "A dos manos, Munición (Flechas), Pesada, Veloz, Alcance (150/600)",
+   "Maestría": "Ralentizar o Rozar",
+   "Tipo de arma": "Bogi"
+  },
+  "seccion": "Armas exóticas a distancia"
+ },
+ {
+  "nombre": "Mosquete",
+  "tipoM": "Arma exótica a distancia",
+  "subtipo": "Mosquete",
+  "tipo": "arma",
+  "tamano": "grande",
+  "precio": "500po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "2d8 perforante",
+   "Propiedades": "A dos manos, Munición (Balas), Pesada, Recarga, Alcance (100/300)",
+   "Maestría": "Ralentizar",
+   "Tipo de arma": "Mosquete"
+  },
+  "seccion": "Armas exóticas a distancia"
+ },
+ {
+  "nombre": "Pilum",
+  "tipoM": "Arma exótica a distancia",
+  "subtipo": "Jabalina",
+  "tipo": "arma",
+  "tamano": "mediano",
+  "precio": "5po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d6 perforante",
+   "Propiedades": "Arrojadiza (30/120), Sutil",
+   "Maestría": "Debilitar o Ralentizar",
+   "Tipo de arma": "Pilum"
+  },
+  "seccion": "Armas exóticas a distancia",
+  "descripcion": "Pilum (no recuperable): tras arrojarlo, impacte o no, se rompe y se elimina. Pilum (escudo): si impactas a un objetivo con escudo, puedes no infligir daño y clavarlo en el escudo: su bonificador a la CA baja 1 por cada pilum clavado. El bonificador puede quedar negativo, aunque el escudo se sigue tratando como si diera CA 0; un bonificador negativo se aplica como penalizador a las tiradas de Destreza y"
+ },
+ {
+  "nombre": "Pimentero",
+  "tipoM": "Arma exótica a distancia",
+  "subtipo": "Pimentero",
+  "tipo": "arma",
+  "tamano": "pequeno",
+  "precio": "350po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d10 perforante",
+   "Propiedades": "Ligera, Munición (Balas), Recarga, Alcance (30/100)",
+   "Maestría": "Molestar",
+   "Tipo de arma": "Pimentero"
+  },
+  "seccion": "Armas exóticas a distancia"
+ },
+ {
+  "nombre": "Shuriken",
+  "tipoM": "Arma exótica a distancia",
+  "subtipo": "Dardo",
+  "tipo": "arma",
+  "tamano": "diminuto",
+  "precio": "5pp",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d4 perforante",
+   "Propiedades": "Arrojadiza (30/90, +5 por FUE), Ligera, Silenciosa, Sutil, Veloz",
+   "Maestría": "Mellar",
+   "Tipo de arma": "Shuriken"
+  },
+  "seccion": "Armas exóticas a distancia"
+ },
+ {
+  "nombre": "Tlahuitolli",
+  "tipoM": "Arma exótica a distancia",
+  "subtipo": "Arco corto",
+  "tipo": "arma",
+  "tamano": "mediano",
+  "precio": "125po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "1d6 perforante",
+   "Propiedades": "A dos manos, Munición (Flechas), Silenciosa, Veloz, Alcance (80/320)",
+   "Maestría": "Molestar o Rozar",
+   "Tipo de arma": "Tlahuitolli"
+  },
+  "seccion": "Armas exóticas a distancia"
+ },
+ {
+  "nombre": "Yumi",
+  "tipoM": "Arma exótica a distancia",
+  "subtipo": "Arco largo",
+  "tipo": "arma",
+  "tamano": "grande",
+  "precio": "250po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Daño": "2d4 perforante",
+   "Propiedades": "A dos manos, Munición (Flechas), Pesada, Alcance (200/600)",
+   "Maestría": "Molestar o Debilitar",
+   "Tipo de arma": "Yumi"
+  },
+  "seccion": "Armas exóticas a distancia"
+ },
+ {
+  "nombre": "Armadura acolchada",
+  "tipoM": "Armadura ligera",
+  "subtipo": "Armadura acolchada",
+  "tipo": "armadura",
+  "tamano": "mediano",
+  "precio": "5po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Clase de armadura": "11 + modificador de Destreza",
+   "Sigilo": "Desventaja",
+   "Ponérsela": "1 minuto; quitársela, 1 minuto"
+  },
+  "seccion": "Armaduras ligeras"
+ },
+ {
+  "nombre": "Armadura de cuero",
+  "tipoM": "Armadura ligera",
+  "subtipo": "Armadura de cuero",
+  "tipo": "armadura",
+  "tamano": "mediano",
+  "precio": "10po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Clase de armadura": "11 + modificador de Destreza",
+   "Ponérsela": "1 minuto; quitársela, 1 minuto"
+  },
+  "seccion": "Armaduras ligeras"
+ },
+ {
+  "nombre": "Armadura de tela reforzada",
+  "tipoM": "Armadura ligera",
+  "subtipo": "Armadura de tela reforzada",
+  "tipo": "armadura",
+  "tamano": "mediano",
+  "precio": "100po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Clase de armadura": "11 + modificador de Destreza",
+   "Ponérsela": "1 minuto; quitársela, 1 minuto"
+  },
+  "seccion": "Armaduras ligeras",
+  "descripcion": "Armadura de tela reforzada: reduce en 3 el daño perforante no mágico que sufre el portador."
+ },
+ {
+  "nombre": "Armadura de cuero tachonado",
+  "tipoM": "Armadura ligera",
+  "subtipo": "Armadura de cuero tachonado",
+  "tipo": "armadura",
+  "tamano": "mediano",
+  "precio": "45po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Clase de armadura": "12 + modificador de Destreza",
+   "Ponérsela": "1 minuto; quitársela, 1 minuto"
+  },
+  "seccion": "Armaduras ligeras"
+ },
+ {
+  "nombre": "Armadura de madera",
+  "tipoM": "Armadura ligera",
+  "subtipo": "Armadura de madera",
+  "tipo": "armadura",
+  "tamano": "grande",
+  "precio": "50po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Clase de armadura": "13 + modificador de Destreza",
+   "Sigilo": "Desventaja",
+   "Ponérsela": "1 minuto; quitársela, 1 minuto"
+  },
+  "seccion": "Armaduras ligeras",
+  "descripcion": "Armadura de madera: en pruebas de Sigilo para esconderte en zonas boscosas no tiene desventaja, sino ventaja. Cuando el portador sufre daño de fuego, hay un 50 % de que la armadura se prenda: su CA baja 1 de forma permanente (hasta repararla) y, mientras arda, el portador sufre 1d4 de daño de fuego al inicio de cada uno de sus turnos hasta apagarla."
+ },
+ {
+  "nombre": "Armadura de pieles",
+  "tipoM": "Armadura media",
+  "subtipo": "Armadura de pieles",
+  "tipo": "armadura",
+  "tamano": "mediano",
+  "precio": "10po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Clase de armadura": "12 + modificador de Destreza (máx.2)",
+   "Ponérsela": "5 minutos; quitársela, 1 minuto"
+  },
+  "seccion": "Armaduras medias"
+ },
+ {
+  "nombre": "Camisa de malla",
+  "tipoM": "Armadura media",
+  "subtipo": "Camisa de malla",
+  "tipo": "armadura",
+  "tamano": "mediano",
+  "precio": "50po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Clase de armadura": "13 + modificador de Destreza (máx.2)",
+   "Ponérsela": "5 minutos; quitársela, 1 minuto"
+  },
+  "seccion": "Armaduras medias"
+ },
+ {
+  "nombre": "Cota de escamas",
+  "tipoM": "Armadura media",
+  "subtipo": "Cota de escamas",
+  "tipo": "armadura",
+  "tamano": "grande",
+  "precio": "50po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Clase de armadura": "14 + modificador de Destreza (máx.2)",
+   "Sigilo": "Desventaja",
+   "Ponérsela": "5 minutos; quitársela, 1 minuto"
+  },
+  "seccion": "Armaduras medias"
+ },
+ {
+  "nombre": "Coraza",
+  "tipoM": "Armadura media",
+  "subtipo": "Coraza",
+  "tipo": "armadura",
+  "tamano": "grande",
+  "precio": "400po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Clase de armadura": "14 + modificador de Destreza (máx.2)",
+   "Ponérsela": "5 minutos; quitársela, 1 minuto"
+  },
+  "seccion": "Armaduras medias"
+ },
+ {
+  "nombre": "Media armadura",
+  "tipoM": "Armadura media",
+  "subtipo": "Media armadura",
+  "tipo": "armadura",
+  "tamano": "grande",
+  "precio": "750po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Clase de armadura": "15 + modificador de Destreza (máx.2)",
+   "Sigilo": "Desventaja",
+   "Ponérsela": "5 minutos; quitársela, 1 minuto"
+  },
+  "seccion": "Armaduras medias"
+ },
+ {
+  "nombre": "Cota guarnecida",
+  "tipoM": "Armadura pesada",
+  "subtipo": "Cota guarnecida",
+  "tipo": "armadura",
+  "tamano": "grande",
+  "precio": "30po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Clase de armadura": "14",
+   "Sigilo": "Desventaja",
+   "Ponérsela": "10 minutos; quitársela, 5 minutos"
+  },
+  "seccion": "Armaduras pesadas"
+ },
+ {
+  "nombre": "Cota guarnecida con guantelete",
+  "tipoM": "Armadura pesada",
+  "subtipo": "Cota guarnecida",
+  "tipo": "armadura",
+  "tamano": "grande",
+  "precio": "80po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Clase de armadura": "14",
+   "Sigilo": "Desventaja",
+   "Extra": "Guantelete",
+   "Ponérsela": "10 minutos; quitársela, 5 minutos"
+  },
+  "seccion": "Armaduras pesadas",
+  "descripcion": "Guantelete: ventaja en las tiradas para evitar ser desarmado."
+ },
+ {
+  "nombre": "Cota guarnecida con guantelete armado",
+  "tipoM": "Armadura pesada",
+  "subtipo": "Cota guarnecida",
+  "tipo": "armadura",
+  "tamano": "grande",
+  "precio": "130po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Clase de armadura": "14",
+   "Sigilo": "Desventaja",
+   "Extra": "Guantelete armado",
+   "Ponérsela": "10 minutos; quitársela, 5 minutos"
+  },
+  "seccion": "Armaduras pesadas",
+  "descripcion": "Guantelete armado: lo mismo que el guantelete y, además, tus ataques sin arma infligen 1d4 de daño contundente o perforante."
+ },
+ {
+  "nombre": "Cota de malla",
+  "tipoM": "Armadura pesada",
+  "subtipo": "Cota de malla",
+  "tipo": "armadura",
+  "tamano": "grande",
+  "precio": "75po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Clase de armadura": "16",
+   "Fuerza": "13",
+   "Sigilo": "Desventaja",
+   "Ponérsela": "10 minutos; quitársela, 5 minutos"
+  },
+  "seccion": "Armaduras pesadas"
+ },
+ {
+  "nombre": "Cota de malla con guantelete",
+  "tipoM": "Armadura pesada",
+  "subtipo": "Cota de malla",
+  "tipo": "armadura",
+  "tamano": "grande",
+  "precio": "125po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Clase de armadura": "16",
+   "Fuerza": "13",
+   "Sigilo": "Desventaja",
+   "Extra": "Guantelete",
+   "Ponérsela": "10 minutos; quitársela, 5 minutos"
+  },
+  "seccion": "Armaduras pesadas",
+  "descripcion": "Guantelete: ventaja en las tiradas para evitar ser desarmado."
+ },
+ {
+  "nombre": "Cota de malla con guantelete armado",
+  "tipoM": "Armadura pesada",
+  "subtipo": "Cota de malla",
+  "tipo": "armadura",
+  "tamano": "grande",
+  "precio": "175po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Clase de armadura": "16",
+   "Fuerza": "13",
+   "Sigilo": "Desventaja",
+   "Extra": "Guantelete armado",
+   "Ponérsela": "10 minutos; quitársela, 5 minutos"
+  },
+  "seccion": "Armaduras pesadas",
+  "descripcion": "Guantelete armado: lo mismo que el guantelete y, además, tus ataques sin arma infligen 1d4 de daño contundente o perforante."
+ },
+ {
+  "nombre": "Armadura de bandas",
+  "tipoM": "Armadura pesada",
+  "subtipo": "Armadura de bandas",
+  "tipo": "armadura",
+  "tamano": "enorme",
+  "precio": "200po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Clase de armadura": "17",
+   "Fuerza": "15",
+   "Sigilo": "Desventaja",
+   "Ponérsela": "10 minutos; quitársela, 5 minutos"
+  },
+  "seccion": "Armaduras pesadas"
+ },
+ {
+  "nombre": "Armadura de bandas con guantelete",
+  "tipoM": "Armadura pesada",
+  "subtipo": "Armadura de bandas",
+  "tipo": "armadura",
+  "tamano": "enorme",
+  "precio": "250po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Clase de armadura": "17",
+   "Fuerza": "15",
+   "Sigilo": "Desventaja",
+   "Extra": "Guantelete",
+   "Ponérsela": "10 minutos; quitársela, 5 minutos"
+  },
+  "seccion": "Armaduras pesadas",
+  "descripcion": "Guantelete: ventaja en las tiradas para evitar ser desarmado."
+ },
+ {
+  "nombre": "Armadura de bandas con guantelete armado",
+  "tipoM": "Armadura pesada",
+  "subtipo": "Armadura de bandas",
+  "tipo": "armadura",
+  "tamano": "enorme",
+  "precio": "300po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Clase de armadura": "17",
+   "Fuerza": "15",
+   "Sigilo": "Desventaja",
+   "Extra": "Guantelete armado",
+   "Ponérsela": "10 minutos; quitársela, 5 minutos"
+  },
+  "seccion": "Armaduras pesadas",
+  "descripcion": "Guantelete armado: lo mismo que el guantelete y, además, tus ataques sin arma infligen 1d4 de daño contundente o perforante."
+ },
+ {
+  "nombre": "Armadura de placas",
+  "tipoM": "Armadura pesada",
+  "subtipo": "Armadura de placas",
+  "tipo": "armadura",
+  "tamano": "enorme",
+  "precio": "1500po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Clase de armadura": "18",
+   "Fuerza": "17",
+   "Sigilo": "Desventaja",
+   "Ponérsela": "10 minutos; quitársela, 5 minutos"
+  },
+  "seccion": "Armaduras pesadas"
+ },
+ {
+  "nombre": "Armadura de placas con guantelete",
+  "tipoM": "Armadura pesada",
+  "subtipo": "Armadura de placas",
+  "tipo": "armadura",
+  "tamano": "enorme",
+  "precio": "1550po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Clase de armadura": "18",
+   "Fuerza": "17",
+   "Sigilo": "Desventaja",
+   "Extra": "Guantelete",
+   "Ponérsela": "10 minutos; quitársela, 5 minutos"
+  },
+  "seccion": "Armaduras pesadas",
+  "descripcion": "Guantelete: ventaja en las tiradas para evitar ser desarmado."
+ },
+ {
+  "nombre": "Armadura de placas con guantelete armado",
+  "tipoM": "Armadura pesada",
+  "subtipo": "Armadura de placas",
+  "tipo": "armadura",
+  "tamano": "enorme",
+  "precio": "1650po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Clase de armadura": "18",
+   "Fuerza": "17",
+   "Sigilo": "Desventaja",
+   "Extra": "Guantelete armado",
+   "Ponérsela": "10 minutos; quitársela, 5 minutos"
+  },
+  "seccion": "Armaduras pesadas",
+  "descripcion": "Guantelete armado: lo mismo que el guantelete y, además, tus ataques sin arma infligen 1d4 de daño contundente o perforante."
+ },
+ {
+  "nombre": "Rodela de madera",
+  "tipoM": "Escudo",
+  "subtipo": "Rodela",
+  "tipo": "escudo",
+  "tamano": "mediano",
+  "precio": "3po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Clase de armadura": "+1"
+  },
+  "seccion": "Escudos"
+ },
+ {
+  "nombre": "Rodela de metal",
+  "tipoM": "Escudo",
+  "subtipo": "Rodela",
+  "tipo": "escudo",
+  "tamano": "mediano",
+  "precio": "5po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Clase de armadura": "+1"
+  },
+  "seccion": "Escudos"
+ },
+ {
+  "nombre": "Escudo de madera",
+  "tipoM": "Escudo",
+  "subtipo": "Escudo",
+  "tipo": "escudo",
+  "tamano": "grande",
+  "precio": "10po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Clase de armadura": "+2"
+  },
+  "seccion": "Escudos"
+ },
+ {
+  "nombre": "Escudo de metal",
+  "tipoM": "Escudo",
+  "subtipo": "Escudo",
+  "tipo": "escudo",
+  "tamano": "grande",
+  "precio": "15po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Clase de armadura": "+2"
+  },
+  "seccion": "Escudos"
+ },
+ {
+  "nombre": "Escudo pavés de madera",
+  "tipoM": "Escudo",
+  "subtipo": "Escudo pavés",
+  "tipo": "escudo",
+  "tamano": "enorme",
+  "precio": "100po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Clase de armadura": "+3",
+   "Fuerza": "15",
+   "Sigilo": "Desventaja"
+  },
+  "seccion": "Escudos",
+  "descripcion": "Escudo pavés: empuñarlo impone −2 a las tiradas de Atletismo y de Destreza. En posición defensiva, en vez del bonificador habitual a la CA obtienes cobertura de tres cuartos y ventaja en las TS de Destreza, pero tu velocidad se reduce a la mitad y sigues atacando con desventaja."
+ },
+ {
+  "nombre": "Escudo pavés de metal",
+  "tipoM": "Escudo",
+  "subtipo": "Escudo pavés",
+  "tipo": "escudo",
+  "tamano": "enorme",
+  "precio": "150po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Clase de armadura": "+3",
+   "Fuerza": "15",
+   "Sigilo": "Desventaja"
+  },
+  "seccion": "Escudos",
+  "descripcion": "Escudo pavés: empuñarlo impone −2 a las tiradas de Atletismo y de Destreza. En posición defensiva, en vez del bonificador habitual a la CA obtienes cobertura de tres cuartos y ventaja en las TS de Destreza, pero tu velocidad se reduce a la mitad y sigues atacando con desventaja."
+ },
+ {
+  "nombre": "Yelmo",
+  "tipoM": "Armadura",
+  "subtipo": "Yelmo",
+  "tipo": "yelmo",
+  "tamano": "mediano",
+  "precio": "10po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Hueco de equipo": "Yelmo"
+  },
+  "seccion": "Piezas de armadura"
+ },
+ {
+  "nombre": "Guantes",
+  "tipoM": "Armadura",
+  "subtipo": "Guantes",
+  "tipo": "guantes",
+  "tamano": "pequeno",
+  "precio": "2po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Hueco de equipo": "Guantes"
+  },
+  "seccion": "Piezas de armadura"
+ },
+ {
+  "nombre": "Botas",
+  "tipoM": "Armadura",
+  "subtipo": "Botas",
+  "tipo": "botas",
+  "tamano": "mediano",
+  "precio": "2po",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "detalles": {
+   "Hueco de equipo": "Botas"
+  },
+  "seccion": "Piezas de armadura"
+ },
+ {
+  "nombre": "Herramientas de albañil",
+  "tipoM": "Herramientas de artesano",
+  "subtipo": "Herramientas de albañil",
+  "tipo": "herramienta",
+  "tamano": "grande",
+  "precio": "10po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 20,
+   "texto": "Usos: 20"
+  },
+  "descripcion": "Esculpir en piedra (Fuerza o Destreza); Encontrar el punto débil de un muro o estructura de piedra (Investigación o Percepción)",
+  "alAgotarse": "Se rompe",
+  "detalles": {
+   "Fabricar": "Polipasto"
+  },
+  "seccion": "Herramientas de artesano"
+ },
+ {
+  "nombre": "Herramientas de alfarero",
+  "tipoM": "Herramientas de artesano",
+  "subtipo": "Herramientas de alfarero",
+  "tipo": "herramienta",
+  "tamano": "mediano",
+  "precio": "10po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 20,
+   "texto": "Usos: 20"
+  },
+  "descripcion": "Distinguir lo que ha contenido un objeto de cerámica durante las últimas 24 horas (Investigación)",
+  "alAgotarse": "Se rompe",
+  "detalles": {
+   "Fabricar": "Jarro, Lámpara"
+  },
+  "seccion": "Herramientas de artesano"
+ },
+ {
+  "nombre": "Herramientas de carpintero",
+  "tipoM": "Herramientas de artesano",
+  "subtipo": "Herramientas de carpintero",
+  "tipo": "herramienta",
+  "tamano": "mediano",
+  "precio": "10po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 20,
+   "texto": "Usos: 20"
+  },
+  "descripcion": "Forzar una puerta o un recipiente (Atletismo); Sellar una puerta o un recipiente (Destreza)",
+  "alAgotarse": "Se rompe",
+  "detalles": {
+   "Fabricar": "Bastón, Garrote, Garrote grande, Antorcha, Ariete portátil, Escalera, Vara, Arqueta, Cofre pequeño, Cofre, Arcón, Barrilete, Barrica, Barril, Armadura de madera, Rodela de madera, Escudo de madera, Escudo pavés de madera"
+  },
+  "seccion": "Herramientas de artesano"
+ },
+ {
+  "nombre": "Herramientas de cartógrafo",
+  "tipoM": "Herramientas de artesano",
+  "subtipo": "Herramientas de cartógrafo",
+  "tipo": "herramienta",
+  "tamano": "mediano",
+  "precio": "15po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 10,
+   "texto": "Usos: 10"
+  },
+  "descripcion": "Dibujar un mapa de una zona pequeña (Supervivencia); Interpretar un mapa antiguo (Historia o Investigación); Datar un mapa antiguo (Historia o Investigación)",
+  "alAgotarse": "Se rompe",
+  "detalles": {
+   "Fabricar": "Mapa"
+  },
+  "seccion": "Herramientas de artesano"
+ },
+ {
+  "nombre": "Herramientas de curtidor",
+  "tipoM": "Herramientas de artesano",
+  "subtipo": "Herramientas de curtidor",
+  "tipo": "herramienta",
+  "tamano": "mediano",
+  "precio": "5po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 15,
+   "texto": "Usos: 15"
+  },
+  "descripcion": "Añadir un diseño a un objeto de cuero (Destreza); Identificar de qué criatura procede un cuero o una piel (Naturaleza o Supervivencia)",
+  "alAgotarse": "Se rompe",
+  "detalles": {
+   "Fabricar": "Honda, Látigo, Cestus, Armadura de cuero, Armadura de cuero tachonado, Armadura de pieles, Morral, Mochila de contrabandista, Mochila de viaje, Mochila de explorador, Cinturón, Aljaba, Estuche para virotes, Bolsa para balas, Estuche para dardos de cerbatana, Estuche para mapas o pergaminos, Bolsa, Bolsa grande, Cantimplora u odre, Pergamino"
+  },
+  "seccion": "Herramientas de artesano"
+ },
+ {
+  "nombre": "Herramientas de ebanista",
+  "tipoM": "Herramientas de artesano",
+  "subtipo": "Herramientas de ebanista",
+  "tipo": "herramienta",
+  "tamano": "mediano",
+  "precio": "1po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 20,
+   "texto": "Usos: 20"
+  },
+  "descripcion": "Tallar un dibujo en madera (Destreza)",
+  "alAgotarse": "Se rompe",
+  "detalles": {
+   "Fabricar": "Bastón, Garrote, Garrote grande, Arco corto, Arco largo, Arcus, Arco nubio, Bogi, Tlahuitolli, Yumi, Ballesta ligera, Ballesta de mano, Ballesta pesada, Ballesta de asedio, Cerbatana, Atlatl, Dardo, Flechas, Virotes, Dardos de cerbatana, Pluma, Canalizador druídico, Armadura de madera, Rodela de madera, Escudo de madera, Escudo pavés de madera"
+  },
+  "seccion": "Herramientas de artesano"
+ },
+ {
+  "nombre": "Herramientas de herrero",
+  "tipoM": "Herramientas de artesano",
+  "subtipo": "Herramientas de herrero",
+  "tipo": "herramienta",
+  "tamano": "grande",
+  "precio": "20po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 20,
+   "texto": "Usos: 20"
+  },
+  "descripcion": "Forzar una puerta o un recipiente (Atletismo); Evaluar la calidad de un arma o armadura de metal (Investigación); Discernir el origen de un arma o armadura de metal (Investigación o Historia)",
+  "alAgotarse": "Se rompe",
+  "detalles": {
+   "Fabricar": "Todas las armas cuerpo a cuerpo salvo Bastón, Garrote, Garrote grande y Látigo; Shuriken; Proyectiles de honda, Balas, Abrojos, Bolas de metal, Puntas de hierro; Cadena, Garfio de escalada, Palanqueta, Cubo, Olla de hierro; Armaduras medias (salvo pieles) y pesadas, con sus guanteletes; Rodela de metal, Escudo de metal, Escudo pavés de metal; Armazón de porteador"
+  },
+  "seccion": "Herramientas de artesano"
+ },
+ {
+  "nombre": "Herramientas de joyero",
+  "tipoM": "Herramientas de artesano",
+  "subtipo": "Herramientas de joyero",
+  "tipo": "herramienta",
+  "tamano": "pequeno",
+  "precio": "25po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 15,
+   "texto": "Usos: 15"
+  },
+  "descripcion": "Discernir el valor de una gema (Investigación); Distinguir una joya auténtica de una falsificación (Investigación o Percepción)",
+  "alAgotarse": "Se rompe",
+  "detalles": {
+   "Fabricar": "Nudillo de latón, joyas (anillos, amuletos, colgantes), Canalizador arcano, Símbolo sagrado"
+  },
+  "seccion": "Herramientas de artesano"
+ },
+ {
+  "nombre": "Herramientas de manitas",
+  "tipoM": "Herramientas de artesano",
+  "subtipo": "Herramientas de manitas",
+  "tipo": "herramienta",
+  "tamano": "grande",
+  "precio": "50po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 15,
+   "texto": "Usos: 15"
+  },
+  "descripcion": "Montar un objeto diminuto de chatarra que se desarma tras 1 minuto (Destreza); Entender cómo funciona un mecanismo (Investigación)",
+  "alAgotarse": "Se rompe",
+  "detalles": {
+   "Fabricar": "Mosquete, Pimentero, Campana, Trampa para cazar, Cerradura, Esposas, Espejo, Linterna de ojo de buey, Linterna sorda, Pala, Silbato de supervivencia, Yesquero o pedernal, Frasco, Charlalejo"
+  },
+  "seccion": "Herramientas de artesano"
+ },
+ {
+  "nombre": "Herramientas de soplador de vidrio",
+  "tipoM": "Herramientas de artesano",
+  "subtipo": "Herramientas de soplador de vidrio",
+  "tipo": "herramienta",
+  "tamano": "mediano",
+  "precio": "30po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 15,
+   "texto": "Usos: 15"
+  },
+  "descripcion": "Distinguir lo que ha contenido un objeto de vidrio durante las últimas 24 horas (Investigación o Percepción)",
+  "alAgotarse": "Se rompe",
+  "detalles": {
+   "Fabricar": "Vial, Frasco, Botella de cristal, Lupa, Catalejo, Canalizador arcano"
+  },
+  "seccion": "Herramientas de artesano"
+ },
+ {
+  "nombre": "Herramientas de tejedor",
+  "tipoM": "Herramientas de artesano",
+  "subtipo": "Herramientas de tejedor",
+  "tipo": "herramienta",
+  "tamano": "mediano",
+  "precio": "1po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 15,
+   "texto": "Usos: 15"
+  },
+  "descripcion": "Remendar un roto en una prenda (Destreza); Coser un diseño diminuto (Destreza); Identificar el origen de un tejido (Investigación o Historia); Determinar la calidad de un tejido (Investigación)",
+  "alAgotarse": "Se rompe",
+  "detalles": {
+   "Fabricar": "Ropa de clima cálido, Ropa de clima templado, Ropa de clima frío, Armadura acolchada, Armadura de tela reforzada, Bolsa, Bolsa grande, Saco, Cesta pequeña, Cesta, Cordel, Cuerda, Red, Manta invernal, Petate o saco de dormir, Tienda, Túnica"
+  },
+  "seccion": "Herramientas de artesano"
+ },
+ {
+  "nombre": "Herramientas de zapatero",
+  "tipoM": "Herramientas de artesano",
+  "subtipo": "Herramientas de zapatero",
+  "tipo": "herramienta",
+  "tamano": "mediano",
+  "precio": "5po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 15,
+   "texto": "Usos: 15"
+  },
+  "descripcion": "Modificar calzado para dar ventaja a la siguiente prueba de Acrobacias de quien lo lleve (Destreza); Deducir algo de quien dejó unas huellas: tamaño, peso, si cojea o corre (Supervivencia o Investigación)",
+  "alAgotarse": "Se rompe",
+  "detalles": {
+   "Fabricar": "Útiles de escalada, calzado"
+  },
+  "seccion": "Herramientas de artesano"
+ },
+ {
+  "nombre": "Suministros de alquimista",
+  "tipoM": "Herramientas de artesano",
+  "subtipo": "Suministros de alquimista",
+  "tipo": "herramienta",
+  "tamano": "grande",
+  "precio": "50po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 10,
+   "texto": "Usos: 10"
+  },
+  "descripcion": "Identificar una sustancia (Investigación); Encender un fuego (Supervivencia)",
+  "alAgotarse": "Se rompe",
+  "detalles": {
+   "Fabricar": "Ácido, Fuego de alquimista, Aceite, Perfume, Papel, Tinta, Saquito de componentes, Elixir"
+  },
+  "seccion": "Herramientas de artesano"
+ },
+ {
+  "nombre": "Suministros de calígrafo",
+  "tipoM": "Herramientas de artesano",
+  "subtipo": "Suministros de calígrafo",
+  "tipo": "herramienta",
+  "tamano": "pequeno",
+  "precio": "10po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 10,
+   "texto": "Usos: 10"
+  },
+  "descripcion": "Escribir texto lleno de florituras que no se puede falsificar (Juego de manos); Detectar si un escrito es falso o ha sido alterado (Investigación)",
+  "alAgotarse": "Se rompe",
+  "detalles": {
+   "Fabricar": "Tinta, Pergamino de conjuro (de un conjuro que puedas lanzar), Libro"
+  },
+  "seccion": "Herramientas de artesano"
+ },
+ {
+  "nombre": "Suministros de cervecero",
+  "tipoM": "Herramientas de artesano",
+  "subtipo": "Suministros de cervecero",
+  "tipo": "herramienta",
+  "tamano": "grande",
+  "precio": "20po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 15,
+   "texto": "Usos: 15"
+  },
+  "descripcion": "Detectar bebida envenenada (Investigación o Medicina); Identificar alcohol (Investigación o Percepción)",
+  "alAgotarse": "Se rompe",
+  "detalles": {
+   "Fabricar": "Antitoxina, todas las cervezas, vinos y licores"
+  },
+  "seccion": "Herramientas de artesano"
+ },
+ {
+  "nombre": "Suministros de pintor",
+  "tipoM": "Herramientas de artesano",
+  "subtipo": "Suministros de pintor",
+  "tipo": "herramienta",
+  "tamano": "mediano",
+  "precio": "10po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 10,
+   "texto": "Usos: 10"
+  },
+  "descripcion": "Pintar una imagen reconocible de algo que hayas visto (Interpretación); Distinguir una obra auténtica de una falsificación (Investigación o Historia)",
+  "alAgotarse": "Se rompe",
+  "detalles": {
+   "Fabricar": "Símbolo sagrado, cuadros y retratos (obras de arte)"
+  },
+  "seccion": "Herramientas de artesano"
+ },
+ {
+  "nombre": "Útiles de cocinero",
+  "tipoM": "Herramientas de artesano",
+  "subtipo": "Útiles de cocinero",
+  "tipo": "herramienta",
+  "tamano": "mediano",
+  "precio": "1po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 15,
+   "texto": "Usos: 15"
+  },
+  "descripcion": "Mejorar el sabor de la comida (Supervivencia); Detectar alimentos podridos o envenenados (Percepción)",
+  "alAgotarse": "Se rompe",
+  "detalles": {
+   "Fabricar": "Toda la comida (pan duro y gachas, raciones de viaje, embutido, provisiones selectas, manjares)"
+  },
+  "seccion": "Herramientas de artesano"
+ },
+ {
+  "nombre": "Útiles de envenenador",
+  "tipoM": "Herramientas de artesano",
+  "subtipo": "Útiles de envenenador",
+  "tipo": "herramienta",
+  "tamano": "pequeno",
+  "precio": "50po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 10,
+   "texto": "Usos: 10"
+  },
+  "descripcion": "Detectar un objeto envenenado (Investigación); Identificar un veneno y sus síntomas (Medicina o Naturaleza)",
+  "alAgotarse": "Se rompe",
+  "detalles": {
+   "Fabricar": "Veneno básico"
+  },
+  "seccion": "Herramientas de artesano"
+ },
+ {
+  "nombre": "Útiles de herborista",
+  "tipoM": "Herramientas de artesano",
+  "subtipo": "Útiles de herborista",
+  "tipo": "herramienta",
+  "tamano": "mediano",
+  "precio": "5po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 15,
+   "texto": "Usos: 15"
+  },
+  "descripcion": "Identificar una planta (Naturaleza o Supervivencia)",
+  "alAgotarse": "Se rompe",
+  "detalles": {
+   "Fabricar": "Antitoxina, Poción de curación (todas las variantes), Útiles de sanador, Vela, Canalizador druídico"
+  },
+  "seccion": "Herramientas de artesano"
+ },
+ {
+  "nombre": "Útiles para disfrazarse",
+  "tipoM": "Herramientas de artesano",
+  "subtipo": "Útiles para disfrazarse",
+  "tipo": "herramienta",
+  "tamano": "mediano",
+  "precio": "25po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 15,
+   "texto": "Usos: 15"
+  },
+  "descripcion": "Maquillar o caracterizar a alguien (Engaño o Interpretación); Detectar que alguien va disfrazado (Percepción o Perspicacia)",
+  "alAgotarse": "Se rompe",
+  "detalles": {
+   "Fabricar": "Disfraz: ropa que aparenta una clase social distinta (sin bolsillos ocultos ni acorazada)"
+  },
+  "seccion": "Herramientas de artesano"
+ },
+ {
+  "nombre": "Herramientas de ladrón",
+  "tipoM": "Útiles especializados",
+  "subtipo": "Herramientas de ladrón",
+  "tipo": "herramienta",
+  "tamano": "pequeno",
+  "precio": "25po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 15,
+   "texto": "Usos: 15"
+  },
+  "descripcion": "Forzar cerraduras (Juego de manos); Desarmar trampas (Juego de manos); Entender cómo funciona una cerradura o una trampa (Investigación)",
+  "alAgotarse": "Se rompe",
+  "seccion": "Útiles especializados"
+ },
+ {
+  "nombre": "Herramientas de navegante",
+  "tipoM": "Útiles especializados",
+  "subtipo": "Herramientas de navegante",
+  "tipo": "herramienta",
+  "tamano": "pequeno",
+  "precio": "25po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 15,
+   "texto": "Usos: 15"
+  },
+  "descripcion": "Trazar un rumbo (Supervivencia); Determinar la posición contemplando las estrellas (Supervivencia o Naturaleza); Predecir el tiempo de las próximas horas (Naturaleza o Supervivencia)",
+  "alAgotarse": "Se rompe",
+  "seccion": "Útiles especializados"
+ },
+ {
+  "nombre": "Útiles para falsificar",
+  "tipoM": "Útiles especializados",
+  "subtipo": "Útiles para falsificar",
+  "tipo": "herramienta",
+  "tamano": "mediano",
+  "precio": "15po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 10,
+   "texto": "Usos: 10"
+  },
+  "descripcion": "Escribir 10 o menos palabras imitando la letra de otra persona (Juego de manos o Engaño); Duplicar un sello de cera (Juego de manos); Detectar si un documento es falso (Investigación o Percepción)",
+  "alAgotarse": "Se rompe",
+  "seccion": "Útiles especializados"
+ },
+ {
+  "nombre": "Chirimía",
+  "tipoM": "Instrumento musical",
+  "subtipo": "Chirimía",
+  "tipo": "herramienta",
+  "tamano": "pequeno",
+  "precio": "2po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 20,
+   "texto": "Usos: 20"
+  },
+  "alAgotarse": "Se desafina",
+  "seccion": "Instrumentos musicales"
+ },
+ {
+  "nombre": "Cuerno",
+  "tipoM": "Instrumento musical",
+  "subtipo": "Cuerno",
+  "tipo": "herramienta",
+  "tamano": "mediano",
+  "precio": "3po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 20,
+   "texto": "Usos: 20"
+  },
+  "descripcion": "Dar una señal que se oiga a gran distancia (Supervivencia o Interpretación)",
+  "alAgotarse": "Se desafina",
+  "seccion": "Instrumentos musicales"
+ },
+ {
+  "nombre": "Dulcémele",
+  "tipoM": "Instrumento musical",
+  "subtipo": "Dulcémele",
+  "tipo": "herramienta",
+  "tamano": "grande",
+  "precio": "25po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 50,
+   "texto": "Usos: 50"
+  },
+  "alAgotarse": "Se desafina",
+  "seccion": "Instrumentos musicales"
+ },
+ {
+  "nombre": "Flauta",
+  "tipoM": "Instrumento musical",
+  "subtipo": "Flauta",
+  "tipo": "herramienta",
+  "tamano": "pequeno",
+  "precio": "2po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 20,
+   "texto": "Usos: 20"
+  },
+  "alAgotarse": "Se desafina",
+  "seccion": "Instrumentos musicales"
+ },
+ {
+  "nombre": "Flauta de pan",
+  "tipoM": "Instrumento musical",
+  "subtipo": "Flauta de pan",
+  "tipo": "herramienta",
+  "tamano": "pequeno",
+  "precio": "12po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 20,
+   "texto": "Usos: 20"
+  },
+  "alAgotarse": "Se desafina",
+  "seccion": "Instrumentos musicales"
+ },
+ {
+  "nombre": "Gaita",
+  "tipoM": "Instrumento musical",
+  "subtipo": "Gaita",
+  "tipo": "herramienta",
+  "tamano": "grande",
+  "precio": "25po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 40,
+   "texto": "Usos: 40"
+  },
+  "descripcion": "Dar una señal que se oiga a gran distancia (Interpretación)",
+  "alAgotarse": "Se desafina",
+  "seccion": "Instrumentos musicales"
+ },
+ {
+  "nombre": "Laúd",
+  "tipoM": "Instrumento musical",
+  "subtipo": "Laúd",
+  "tipo": "herramienta",
+  "tamano": "mediano",
+  "precio": "15po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 30,
+   "texto": "Usos: 30"
+  },
+  "alAgotarse": "Se desafina",
+  "seccion": "Instrumentos musicales"
+ },
+ {
+  "nombre": "Lira",
+  "tipoM": "Instrumento musical",
+  "subtipo": "Lira",
+  "tipo": "herramienta",
+  "tamano": "mediano",
+  "precio": "25po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 30,
+   "texto": "Usos: 30"
+  },
+  "alAgotarse": "Se desafina",
+  "seccion": "Instrumentos musicales"
+ },
+ {
+  "nombre": "Tambor",
+  "tipoM": "Instrumento musical",
+  "subtipo": "Tambor",
+  "tipo": "herramienta",
+  "tamano": "mediano",
+  "precio": "6po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 30,
+   "texto": "Usos: 30"
+  },
+  "descripcion": "Marcar el paso para una marcha o una formación (Interpretación o Persuasión)",
+  "alAgotarse": "Se desafina",
+  "seccion": "Instrumentos musicales"
+ },
+ {
+  "nombre": "Viola",
+  "tipoM": "Instrumento musical",
+  "subtipo": "Viola",
+  "tipo": "herramienta",
+  "tamano": "grande",
+  "precio": "25po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 40,
+   "texto": "Usos: 40"
+  },
+  "alAgotarse": "Se desafina",
+  "seccion": "Instrumentos musicales"
+ },
+ {
+  "nombre": "Ajedrez de dragón",
+  "tipoM": "Juego",
+  "subtipo": "Ajedrez de dragón",
+  "tipo": "herramienta",
+  "tamano": "mediano",
+  "precio": "1po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 100,
+   "texto": "Usos: 100"
+  },
+  "alAgotarse": "Se rompe",
+  "seccion": "Juegos"
+ },
+ {
+  "nombre": "Apuesta de los tres dragones",
+  "tipoM": "Juego",
+  "subtipo": "Apuesta de los tres dragones",
+  "tipo": "herramienta",
+  "tamano": "pequeno",
+  "precio": "1po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 50,
+   "texto": "Usos: 50"
+  },
+  "alAgotarse": "Se rompe",
+  "seccion": "Juegos"
+ },
+ {
+  "nombre": "Dados",
+  "tipoM": "Juego",
+  "subtipo": "Dados",
+  "tipo": "herramienta",
+  "tamano": "diminuto",
+  "precio": "1pp",
+  "gasto": {
+   "tipo": "usos",
+   "n": 100,
+   "texto": "Usos: 100"
+  },
+  "alAgotarse": "Se rompe",
+  "seccion": "Juegos"
+ },
+ {
+  "nombre": "Naipes",
+  "tipoM": "Juego",
+  "subtipo": "Naipes",
+  "tipo": "herramienta",
+  "tamano": "pequeno",
+  "precio": "5pp",
+  "gasto": {
+   "tipo": "usos",
+   "n": 50,
+   "texto": "Usos: 50"
+  },
+  "alAgotarse": "Se rompe",
+  "seccion": "Juegos"
+ }
+]

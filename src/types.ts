@@ -48,9 +48,59 @@ export interface Item {
   danoExtra?: string;
   /** Solo en la biblioteca de la partida: objeto quitado a mano (firma de su contenido). */
   borrado?: string;
+  // ---- Sistema de carga por huecos (manual casero, 2026-12) ----
+  /** Tipo del manual («Arma sencilla cuerpo a cuerpo», «Contenedor flexible», «Útil»…): nunca cambia y decide las reglas. */
+  tipoM?: string;
+  /** Subtipo: el nombre base (en armas exóticas, el arma base). Nunca cambia aunque se renombre el objeto. */
+  subtipo?: string;
+  /** Tamaño: decide los huecos que ocupa. */
+  tamano?: Tamano;
+  /** Gargantuescos: huecos que ocupa. */
+  ocupa?: number;
+  /** Mochilas, cinturón, ropa y tiendas: calidad. */
+  calidad?: Calidad;
+  /** Gasto del objeto (nunca vacío: «Ninguno»). */
+  gasto?: Gasto;
+  /** Lo que queda de su gasto (usos, piezas o dosis); sin valor = lleno. */
+  queda?: number;
+  alAgotarse?: string;
+  /** Recuperable: no, sí (tirada por pieza) o siempre (red, trampa). */
+  recuperableM?: 'no' | 'si' | 'siempre';
+  combustible?: string;
+  recipiente?: string;
+  envase?: string;
+  /** Contenedores: huecos de capacidad; recipientes: dosis. */
+  capacidad?: number;
+  dosisMax?: number;
+  boca?: 'estrecha' | 'mediana' | 'ancha';
+  /** Contenedores: flexible o rígido. */
+  clase?: 'flexible' | 'rigido';
+  /** Contenedores de munición: piezas que caben. */
+  capacidadMunicion?: number;
+  /** Mochilas: huecos. */
+  huecos?: number;
 }
 
-export type TipoItem = 'yelmo' | 'amuleto' | 'armadura' | 'capa' | 'arma' | 'escudo' | 'brazalete' | 'guantes' | 'anillo' | 'cinturon' | 'botas' | 'municion' | 'contenedorMunicion' | 'consumible' | 'herramienta' | 'otro' | 'pocion' | 'monedas';
+export type Tamano = 'diminuto' | 'pequeno' | 'mediano' | 'grande' | 'enorme' | 'gargantuesco';
+export const TAMANOS: { id: Tamano; es: string; ru: string; huecos: number; unidades: number }[] = [
+  { id: 'diminuto', es: 'Diminuto', ru: 'Крошечный', huecos: 1, unidades: 1 },
+  { id: 'pequeno', es: 'Pequeño', ru: 'Маленький', huecos: 1, unidades: 20 },
+  { id: 'mediano', es: 'Mediano', ru: 'Средний', huecos: 1, unidades: 100 },
+  { id: 'grande', es: 'Grande', ru: 'Большой', huecos: 2, unidades: 200 },
+  { id: 'enorme', es: 'Enorme', ru: 'Огромный', huecos: 3, unidades: 300 },
+  { id: 'gargantuesco', es: 'Gargantuesco', ru: 'Громадный', huecos: 4, unidades: 400 },
+];
+export type Calidad = 'tosca' | 'corriente' | 'buena' | 'excelente' | 'obra';
+export const CALIDADES: { id: Calidad; es: string; ru: string; recargo: number; cinturon: number; precioCinturon: number; ropa: { clase: string; precio: number; bolsillo: number; cd: number } }[] = [
+  { id: 'tosca', es: 'Tosca', ru: 'Грубое', recargo: 0, cinturon: 3, precioCinturon: 10, ropa: { clase: 'Pobre', precio: 2, bolsillo: 10, cd: 10 } },
+  { id: 'corriente', es: 'Corriente', ru: 'Обычное', recargo: 25, cinturon: 4, precioCinturon: 35, ropa: { clase: 'Común', precio: 10, bolsillo: 25, cd: 12 } },
+  { id: 'buena', es: 'Buena', ru: 'Хорошее', recargo: 100, cinturon: 5, precioCinturon: 110, ropa: { clase: 'Comerciante', precio: 25, bolsillo: 50, cd: 14 } },
+  { id: 'excelente', es: 'Excelente', ru: 'Отличное', recargo: 400, cinturon: 7, precioCinturon: 410, ropa: { clase: 'Noble', precio: 100, bolsillo: 100, cd: 16 } },
+  { id: 'obra', es: 'Obra maestra', ru: 'Шедевр', recargo: 1500, cinturon: 9, precioCinturon: 1510, ropa: { clase: 'Realeza', precio: 400, bolsillo: 250, cd: 18 } },
+];
+export interface Gasto { tipo: 'ninguno' | 'usos' | 'piezas' | 'dosis'; n?: number; texto?: string }
+
+export type TipoItem = 'yelmo' | 'amuleto' | 'armadura' | 'capa' | 'arma' | 'escudo' | 'brazalete' | 'guantes' | 'anillo' | 'cinturon' | 'botas' | 'municion' | 'contenedorMunicion' | 'consumible' | 'herramienta' | 'otro' | 'pocion' | 'monedas' | 'util' | 'ropa' | 'mochila' | 'contenedor' | 'recipiente' | 'extra' | 'joya';
 /** Categorías que se pueden elegir al crear un objeto, en este orden. */
 export const CATEGORIAS_ITEM: { id: TipoItem; nombre: string; ru: string }[] = [
   { id: 'yelmo', nombre: 'Yelmo', ru: 'Шлем' }, { id: 'amuleto', nombre: 'Amuleto', ru: 'Амулет' }, { id: 'armadura', nombre: 'Armadura', ru: 'Доспех' },
@@ -59,7 +109,11 @@ export const CATEGORIAS_ITEM: { id: TipoItem; nombre: string; ru: string }[] = [
   { id: 'cinturon', nombre: 'Cinturón', ru: 'Пояс' }, { id: 'botas', nombre: 'Botas', ru: 'Сапоги' },
   { id: 'municion', nombre: 'Munición', ru: 'Боеприпасы' }, { id: 'contenedorMunicion', nombre: 'Contenedor de munición', ru: 'Контейнер для боеприпасов' },
   { id: 'consumible', nombre: 'Consumible', ru: 'Расходник' },
-  { id: 'herramienta', nombre: 'Herramienta', ru: 'Инструмент' }, { id: 'otro', nombre: 'Otro', ru: 'Другое' },
+  { id: 'herramienta', nombre: 'Herramienta', ru: 'Инструмент' }, { id: 'util', nombre: 'Útil', ru: 'Снаряжение' },
+  { id: 'ropa', nombre: 'Ropa', ru: 'Одежда' }, { id: 'mochila', nombre: 'Mochila', ru: 'Рюкзак' },
+  { id: 'contenedor', nombre: 'Contenedor', ru: 'Контейнер' }, { id: 'recipiente', nombre: 'Recipiente', ru: 'Сосуд' },
+  { id: 'joya', nombre: 'Joya', ru: 'Украшение' }, { id: 'extra', nombre: 'Extra de objeto', ru: 'Дополнение' },
+  { id: 'otro', nombre: 'Otro', ru: 'Другое' },
 ];
 /** Una mejora de un objeto. `donde`: 'CA', 'ataque', 'dano', 'ataqueConjuro', 'cdConjuro', 'iniciativa', 'velocidad', atributo ('FUE'…), 'salv:FUE' / 'salv:todas', 'hab:sigilo'. */
 /** `dado` (p. ej. «1d4»): en vez de un número fijo, se tira y se suma (entonces `valor` no cuenta). */

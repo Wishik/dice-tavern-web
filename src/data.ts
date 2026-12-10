@@ -45,35 +45,30 @@ export const CONTENEDORES_MUNICION = [
   { nombre: 'Bolsa para balas', manual: false, precio: '1po', descripcion: 'En una bolsa para balas caben hasta 20 balas o proyectiles de honda.' },
   { nombre: 'Estuche para dardos de cerbatana', manual: false, precio: '1po', descripcion: 'En un estuche para dardos de cerbatana caben hasta 20 dardos de cerbatana.' },
 ];
-export interface ObjetoBase { nombre: string; descripcion: string; precio: string; tipo: TipoItem; categoria: string; detalles?: Record<string, string>; maxPorEspacio?: number; /** Unidades que se compran juntas (munición). */ cantidad?: number; /** Objeto de la biblioteca de la partida (completo). */ item?: Item }
+/** Campos del sistema de carga por huecos que pasan tal cual de la base al objeto. */
+export const CAMPOS_CARGA = ['tipoM', 'subtipo', 'tamano', 'ocupa', 'calidad', 'gasto', 'alAgotarse', 'recuperableM', 'combustible', 'recipiente', 'envase', 'capacidad', 'dosisMax', 'boca', 'clase', 'capacidadMunicion', 'huecos'] as const;
+type CamposCarga = Partial<Pick<Item, typeof CAMPOS_CARGA[number]>>;
+export interface ObjetoBase extends CamposCarga { nombre: string; descripcion: string; precio: string; tipo: TipoItem; categoria: string; detalles?: Record<string, string>; maxPorEspacio?: number; /** Unidades que se compran juntas (munición). */ cantidad?: number; /** Objeto de la biblioteca de la partida (completo). */ item?: Item; /** Sección del manual («Útiles», «Mochilas»…). */ seccion?: string; /** Precio con todas sus variantes («10 po; tosca…»). */ precioTexto?: string; /** Bebidas: se guardan en recipientes (fase 4). */ liquido?: boolean; /** Qué tabla de calidades usa. */ calidades?: string }
 let baseObjetos: Promise<ObjetoBase[]> | null = null;
 let baseLista: ObjetoBase[] | null = null;
 /** La base de objetos si ya se ha cargado (sin esperar). */
 export const baseCargada = () => baseLista;
+/** Base de objetos: «Sistema de carga por huecos» (2026-12), sustituye a la del manual antiguo. */
 export function cargarObjetos(): Promise<ObjetoBase[]> {
-  if (!baseObjetos) baseObjetos = Promise.all([cargar<(Arma | Armadura)[]>('armas'), cargar<Equipo[]>('gear')]).then(([aa, gg]) => {
-    const out: ObjetoBase[] = [];
-    for (const a of aa) {
-      if ('dano' in a) out.push({ nombre: a.nombre, precio: a.precio, tipo: 'arma', categoria: a.categoria, descripcion: a.nota ?? '',
-        detalles: { 'Daño': a.dano, 'Propiedades': a.propiedades, 'Maestría': a.maestria } });
-      else out.push({ nombre: a.nombre, precio: a.precio, tipo: a.categoria === 'escudos' ? 'escudo' : 'armadura', categoria: a.categoria, descripcion: a.nota ?? '',
-        detalles: { 'Clase de armadura': a.ca, 'Fuerza': a.fuerza, 'Sigilo': a.sigilo } });
-    }
-    for (const g of gg) {
-      const contenedor = CONTENEDORES_MUNICION.some((c) => c.nombre === g.nombre);
-      const tipo = contenedor ? 'contenedorMunicion' : g.categoria === 'pociones' ? 'consumible' : g.categoria === 'herramientas' ? 'herramienta' : g.categoria === 'pergaminos' ? 'consumible' : 'otro';
-      out.push({ nombre: g.nombre, precio: g.precio, tipo, categoria: contenedor ? 'contenedores de munición' : g.categoria, descripcion: g.descripcion });
-    }
-    // Contenedores que no vienen en el manual (los crea la mesa).
-    for (const c of CONTENEDORES_MUNICION) if (!c.manual)
-      out.push({ nombre: c.nombre, precio: c.precio, tipo: 'contenedorMunicion', categoria: 'contenedores de munición', descripcion: c.descripcion });
-    // Munición: tabla «Lista de munición para armas a distancia» del manual (cantidad que se compra y precio).
-    for (const m of MUNICION)
-      out.push({ nombre: m.nombre, precio: m.precio, tipo: 'municion', categoria: 'munición', descripcion: m.descripcion, cantidad: m.cantidad });
-    baseLista = out.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  if (!baseObjetos) baseObjetos = cargar<ObjetoBase[]>('objetos').then((oo) => {
+    baseLista = oo.filter((o) => !o.liquido).map((o) => ({ ...o, descripcion: o.descripcion ?? '', precio: o.precio ?? '', categoria: (o.seccion ?? '').toLowerCase() }))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
     return baseLista;
   });
   return baseObjetos;
+}
+/** Objeto nuevo a partir de la base (con todos sus datos de carga). `id` lo pone quien llama. */
+export function itemDeBase(o: ObjetoBase, id: string, cantidad?: number): Item {
+  const it: Item = { id, nombre: o.nombre, descripcion: o.descripcion, precio: o.precio, cantidad: cantidad ?? o.cantidad ?? (o.maxPorEspacio ? 20 : 1), tipo: o.tipo, detalles: detallesDeBase(o) };
+  if (o.maxPorEspacio) it.maxPorEspacio = o.maxPorEspacio;
+  for (const k of CAMPOS_CARGA) if (o[k] !== undefined) (it as unknown as Record<string, unknown>)[k] = structuredClone(o[k]);
+  if (o.tipo === 'municion' && o.recuperableM) it.recuperable = o.recuperableM !== 'no';
+  return it;
 }
 
 export const normalizarTexto = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
