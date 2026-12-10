@@ -19,35 +19,33 @@ describe('reglas', () => {
   it('espacios por fuerza', () => {
     expect(espaciosPorFuerza(11)).toBe(0); expect(espaciosPorFuerza(12)).toBe(1); expect(espaciosPorFuerza(20)).toBe(5);
   });
-  it('sobrecarga reduce la velocidad', () => {
-    const p = nuevoPersonaje('x'); p.caracteristicas.FUE = 12; // 8 espacios libres
+  it('sobrecarga reduce la velocidad (mochila de viaje tosca, FUE 12: Ligero hasta 8)', () => {
+    const p = nuevoPersonaje('x'); p.caracteristicas.FUE = 12;
+    p.equipo.mochila = { ...item('Mochila de viaje'), tipo: 'mochila', subtipo: 'Mochila de viaje', huecos: 13, calidad: 'tosca' };
     p.mochila = Array.from({ length: 8 }, (_, i) => item('a' + i));
     expect(estadoCarga(p).penalizacion).toBe(0);
     p.mochila.push(item('extra'));
     expect(estadoCarga(p).penalizacion).toBe(-5);
-    p.mochila.push(...Array.from({ length: 6 }, (_, i) => item('b' + i))); // exceso 7
-    expect(estadoCarga(p).penalizacion).toBe(-10);
-    p.mochila.push(...Array.from({ length: 5 }, (_, i) => item('c' + i))); // exceso 12
-    expect(estadoCarga(p).penalizacion).toBe(-20);
+    expect(estadoCarga(p).capacidad).toBe(14);
   });
-  it('pilas: 25 flechas con máximo 20 ocupan 2 espacios; sin máximo, cada unidad 1', () => {
-    const p = nuevoPersonaje('x'); p.mochila = [item('flechas', 25, 20), item('velas', 3)];
-    expect(estadoCarga(p).usados).toBe(5);
+  it('pilas: flechas 50 por hueco, pequeños 2 iguales, medianos 1 cada uno', () => {
+    const p = nuevoPersonaje('x'); p.equipo.mochila = { ...item('Morral'), tipo: 'mochila', huecos: 7 };
+    p.mochila = [{ ...item('flechas', 60), tipo: 'municion' }, { ...item('velas', 3), tamano: 'pequeno' }, item('cuerda')];
+    expect(estadoCarga(p).usados).toBe(2 + 2 + 1);
   });
   it('meterEnMochila completa la pila y crea otra con lo que sobra', () => {
-    const p = nuevoPersonaje('x'); p.mochila = [item('flechas', 18, 20)];
-    meterEnMochila(p, item('flechas', 5, 20));
-    expect(p.mochila.map((i) => i.cantidad)).toEqual([20, 3]);
-    meterEnMochila(p, item('velas', 1));
-    meterEnMochila(p, item('velas', 1));
-    expect(p.mochila.filter((i) => i.nombre === 'velas').map((i) => i.cantidad)).toEqual([1, 1]);
+    const p = nuevoPersonaje('x'); p.mochila = [{ ...item('daga', 1), tamano: 'pequeno' }];
+    meterEnMochila(p, { ...item('daga', 4), tamano: 'pequeno' });
+    expect(p.mochila.map((i) => i.cantidad)).toEqual([2, 2, 1]);
+    meterEnMochila(p, item('libro', 2));
+    expect(p.mochila.filter((i) => i.nombre === 'libro').map((i) => i.cantidad)).toEqual([1, 1]);
   });
   it('repartirPilas: fuera de la mochila una unidad, el resto a la mochila', () => {
-    const p = nuevoPersonaje('x'); p.cinturon.items = [item('pocion', 3)]; p.mochila = [item('daga', 4)];
+    const p = nuevoPersonaje('x'); p.cinturon.items = [{ ...item('pocion', 3), tamano: 'pequeno' }];
     repartirPilas(p);
     expect(p.cinturon.items[0].cantidad).toBe(1);
-    expect(p.mochila.map((i) => `${i.nombre}${i.cantidad}`)).toEqual(['daga1', 'daga1', 'daga1', 'daga1', 'pocion1', 'pocion1']);
-    expect(maxPila({ ...item('Dardo', 1), tipo: 'arma' })).toBe(20);
+    expect(p.mochila.map((i) => `${i.nombre}${i.cantidad}`)).toEqual(['pocion2']);
+    expect(maxPila({ ...item('Dardo', 1), tipo: 'arma', tamano: 'diminuto' })).toBe(50);
   });
   it('conversión de monedas', () => {
     const m = { PM: 0, PL: 0, PO: 7, PE: 0, PP: 0, PC: 96 };
@@ -79,13 +77,13 @@ describe('experiencia', () => {
 
 describe('bolsas de monedas', () => {
   it('600 PO → bolsa de 500 y quedan 100', () => {
-    const p = nuevoPersonaje(); p.monedas.PO = 600;
+    const p = nuevoPersonaje(); p.monedas.PO = 600; p.equipo.mochila = { ...item('Morral'), tipo: 'mochila', huecos: 7 };
     expect(embolsarExceso(p)).toBe(1);
     expect(p.monedas.PO).toBe(100);
     expect(p.mochila[0].bolsa).toEqual({ moneda: 'PO', cantidad: 500 });
   });
   it('500 justas no se tocan; 1001 → dos bolsas', () => {
-    const p = nuevoPersonaje(); p.monedas.PC = 500; p.monedas.PP = 1001;
+    const p = nuevoPersonaje(); p.monedas.PC = 500; p.monedas.PP = 1001; p.equipo.mochila = { ...item('Morral'), tipo: 'mochila', huecos: 7 };
     expect(embolsarExceso(p)).toBe(2);
     expect(p.monedas.PC).toBe(500); expect(p.monedas.PP).toBe(1);
   });

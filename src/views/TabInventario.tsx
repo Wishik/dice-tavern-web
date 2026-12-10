@@ -4,11 +4,12 @@ import { BotonAnadir, Buscador, Etiqueta, ListaDatos, Modal, Numero, Seccion, Te
 import { cargarObjetos, itemDeBase, type ObjetoBase } from '../data';
 import { datosCarga, datosObjeto, nombreTamano } from '../carga';
 import {
-  HABILIDADES, capacidadCinturon, MAX_MONEDAS, MAX_MUNICION, MOCHILA_BASE, MOCHILA_MAX, NOMBRE_MONEDA, TRAMOS_SOBRECARGA, UMBRALES_FUERZA, VALOR_PC,
-  bolsaMonedas, cabeEnMochila, espaciosNuevosMochila, maxEn, maxPila, meterEnMochila, car, convertir, embolsarExceso, espaciosItem, espaciosLibresMochila, espaciosPorFuerza, espaciosUsados, estadoCarga, leerPrecio, uid, usaMunicion,
+  HABILIDADES, capacidadCinturon, MAX_MONEDAS, MAX_MUNICION, NOMBRE_MONEDA, VALOR_PC, espaciosCinturon, ponerEnRanura, type EstadoCarga,
+  bolsaMonedas, cabeEnMochila, espaciosNuevosMochila, maxEn, maxPila, meterEnMochila, car, convertir, embolsarExceso, espaciosItem, espaciosLibresMochila, estadoCarga, leerPrecio, uid, usaMunicion,
   bonoArma,
 } from '../rules';
-import { CATEGORIAS_ITEM, MONEDAS, RANURAS_EQUIPO, TIPO_RANURA, cabeEnRanura, ATRIBUTOS, type Atributo, type Item, type Moneda, type Personaje, type RanuraEquipo } from '../types';
+import { NIVELES_CARGA, cabeTamanoCinturon, huecosCinturon, indiceCalidad, tamanoDe } from '../huecos';
+import { CALIDADES, CATEGORIAS_ITEM, TAMANOS, type Tamano, MONEDAS, RANURAS_EQUIPO, TIPO_RANURA, cabeEnRanura, ATRIBUTOS, type Atributo, type Item, type Moneda, type Personaje, type RanuraEquipo } from '../types';
 import { L, T, idioma, RU_MONEDAS, RU_ATRIBUTOS } from '../i18n';
 import { tr } from '../ru';
 import { td } from '../datosRu';
@@ -44,6 +45,15 @@ export function conTipo(it: Item, tipo: Item['tipo']): Item {
 
 /** Categoría del objeto. `fija`: va en un hueco del equipo que solo acepta esa categoría (no se puede cambiar). */
 /** Las armas y armaduras salen con su subcategoría (arma sencilla, armadura pesada…). */
+export function SelectorTamano({ it, set }: { it: Item; set: (t: Tamano) => void }) {
+  return (
+    <Etiqueta texto={L('Tamaño (huecos)', 'Размер (ячейки)')}>
+      <select className="campo" value={tamanoDe(it)} onChange={(e) => set(e.target.value as Tamano)}>
+        {TAMANOS.map((t) => <option key={t.id} value={t.id}>{L(t.es, t.ru)} ({t.id === 'gargantuesco' ? '4+' : t.huecos})</option>)}
+      </select>
+    </Etiqueta>
+  );
+}
 export function SelectorTipo({ it, set, fija }: { it: Item; set: (y: Item) => void; fija?: boolean }) {
   return (
     <Etiqueta texto={L('Categoría', 'Категория')}>
@@ -60,7 +70,8 @@ export function SelectorTipo({ it, set, fija }: { it: Item; set: (y: Item) => vo
     </Etiqueta>
   );
 }
-const tieneEditor = (t: Item['tipo']) => t === 'arma' || t === 'armadura' || t === 'escudo' || t === 'cinturon';
+const tieneEditor = (t: Item['tipo']) => t === 'arma' || t === 'armadura' || t === 'escudo' || t === 'cinturon' || t === 'mochila';
+const sinMochila = () => L('No llevas mochila: equipa una en «Equipo» → «Mochila» para tener huecos de mochila.', 'Рюкзака нет: надень его в «Снаряжение» → «Рюкзак», чтобы появились ячейки рюкзака.');
 const sinCinturon = () => L('No llevas cinturón: equipa uno en «Equipo» → «Cinturón» para tener espacios de acceso rápido.', 'Пояса нет: надень его в «Снаряжение» → «Пояс», чтобы появились ячейки быстрого доступа.');
 const nombreRanura = (r: RanuraEquipo) => tr(RANURAS_EQUIPO.find((x) => x.id === r)!.nombre);
 
@@ -72,12 +83,12 @@ function leer(p: Personaje, l: Lugar): Item | null {
   return (l.zona === 'mochila' ? p.mochila : p.cinturon.items)[l.i] ?? null;
 }
 function quitar(p: Personaje, l: Lugar): Item | null {
-  if (l.zona === 'equipo') { const it = p.equipo[l.r]; p.equipo[l.r] = null; return it; }
+  if (l.zona === 'equipo') return ponerEnRanura(p, l.r, null);
   const arr = l.zona === 'mochila' ? p.mochila : p.cinturon.items;
   return arr.splice(l.i, 1)[0] ?? null;
 }
 export function poner(p: Personaje, it: Item, d: Destino) {
-  if (d.zona === 'equipo') { const prev = p.equipo[d.r]; if (prev) guardarOSuelo(p, prev); p.equipo[d.r] = it; }
+  if (d.zona === 'equipo') { const prev = ponerEnRanura(p, d.r, it); if (prev) guardarOSuelo(p, prev); }
   else if (d.zona === 'mochila') meterEnMochila(p, it);
   else alCinturon(p, it);
 }
@@ -108,7 +119,7 @@ export function confirmarDosManos(p: Personaje, d: Destino, desde?: Lugar, it?: 
   if (queda && it && (deDosManos(it) || versatil(it))) return confirm(L(`«${it.nombre}» es ${deDosManos(it) ? 'a dos manos' : 'versátil'} y ya tienes «${queda.nombre}» equipado en la otra mano. ¿Seguro que quieres equiparlo?`, `«${it.nombre}» — ${deDosManos(it) ? 'двуручное' : 'универсальное'}, а в другой руке уже «${queda.nombre}». Точно надеть?`));
   return true;
 }
-const mochilaLlena = () => L(`La mochila está llena: como máximo ${MOCHILA_MAX} espacios. Saca, vende o tira algo antes.`, `Рюкзак полон: максимум ${MOCHILA_MAX} ячеек. Сначала вынь, продай или выброси что-нибудь.`);
+const mochilaLlena = (p: Personaje) => { const c = estadoCarga(p); return c.mochila ? L(`No cabe en la mochila (${c.usados}/${c.capacidad} huecos). Saca, vende o tira algo antes.`, `Не помещается в рюкзак (${c.usados}/${c.capacidad} ячеек). Сначала вынь, продай или выброси что-нибудь.`) : sinMochila(); };
 /** ¿Se puede hacer el movimiento sin pasar de 22 espacios en la mochila? Si no, avisa. */
 export function cabe(p: Personaje, it: Item, d: Destino, desde?: Lugar): boolean {
   if (d.zona === 'equipo' && !cabeEnRanura(d.r, it.tipo)) {
@@ -119,16 +130,21 @@ export function cabe(p: Personaje, it: Item, d: Destino, desde?: Lugar): boolean
   if (d.zona === 'cinturon' && desde?.zona !== 'cinturon') {
     const cap = capacidadCinturon(p);
     if (!cap) { alert(sinCinturon()); return false; }
-    if (espaciosUsados(p.cinturon.items) + espaciosItem(it) > cap) { alert(L(`No cabe en el cinturón (${espaciosUsados(p.cinturon.items)}/${cap} espacios).`, `Не помещается на пояс (${espaciosUsados(p.cinturon.items)}/${cap} ячеек).`)); return false; }
+    if (!cabeTamanoCinturon(it)) { alert(L('En el cinturón solo caben objetos hasta Grande (las armas, de cualquier tamaño).', 'На пояс помещаются предметы до Большого размера (оружие — любого).')); return false; }
+    const usadosC = espaciosCinturon(p.cinturon.items);
+    if (usadosC + huecosCinturon(it) > cap) { alert(L(`No cabe en el cinturón (${usadosC}/${cap} huecos; ocupa ${huecosCinturon(it)}).`, `Не помещается на пояс (${usadosC}/${cap} ячеек; нужно ${huecosCinturon(it)}).`)); return false; }
   }
   if (desde?.zona === 'mochila' && d.zona === 'mochila') return true;
+  // La mochila que se quita lleva su contenido: si no cabe en la nueva, se queda en el suelo.
+  if (d.zona === 'equipo' && d.r === 'mochila') return true;
+  if (d.zona === 'mochila' && !p.equipo.mochila) { alert(sinMochila()); return false; }
   let necesita: Item | null = null;
   if (d.zona === 'mochila') necesita = it;
   else if (d.zona === 'equipo' && p.equipo[d.r] && desde?.zona !== 'mochila') necesita = p.equipo[d.r];
   if (!necesita) return true;
   const libres = espaciosLibresMochila(p) + (desde?.zona === 'mochila' ? espaciosItem(it) : 0);
   if (espaciosNuevosMochila(p, necesita) <= libres) return true;
-  alert(mochilaLlena());
+  alert(mochilaLlena(p));
   return false;
 }
 
@@ -138,7 +154,7 @@ export function TabInventario() {
   const [anadir, setAnadir] = useState<Destino | null>(null);
   const carga = estadoCarga(p);
   const capCint = capacidadCinturon(p);
-  const usadosCint = espaciosUsados(p.cinturon.items);
+  const usadosCint = espaciosCinturon(p.cinturon.items);
 
   return (
     <div className="tab">
@@ -160,22 +176,29 @@ export function TabInventario() {
         </ul>
       </Seccion>
 
-      <Seccion titulo="Mochila" extra={<span className={`contador-limite ${carga.exceso ? 'malo' : ''}`}>{carga.usados}/{carga.libres} · {L('máx.', 'макс.')} {MOCHILA_MAX}</span>}>
-        <BarraCarga usados={carga.usados} libres={carga.libres} />
-        {carga.penalizacion < 0
-          ? <p className="aviso-carga">{L('Velocidad', 'Скорость')} {carga.penalizacion} {L('pies', 'фт')}. {carga.efecto}</p>
-          : <p className="nota">{MOCHILA_BASE} {L('espacios', 'ячеек')} + {espaciosPorFuerza(car(p, 'FUE'))} {L('por Fuerza', 'за Силу')} ({UMBRALES_FUERZA.map((u) => `${u}+`).join(', ')}).</p>}
-        {carga.sobreMaximo && <p className="error">{L(`Llevas ${carga.usados} espacios y el máximo es ${MOCHILA_MAX}. Toca una bolsa de monedas para eliminarla (o todas las de esa moneda) o saca cosas.`, `Занято ${carga.usados} ячеек, а максимум ${MOCHILA_MAX}. Нажми на кошель с монетами, чтобы удалить его (или все такие), или вынь вещи.`)}</p>}
-        <ListaItems items={p.mochila} libres={carga.libres} onAbrir={(i) => setAbierto({ zona: 'mochila', i })} mostrarTramos onMover={(de, a) => upd((x) => { const [y] = x.mochila.splice(de, 1); x.mochila.splice(a, 0, y); })} />
-        <BotonAnadir onClick={() => carga.usados >= MOCHILA_MAX ? alert(mochilaLlena()) : setAnadir({ zona: 'mochila' })}>Añadir a la mochila</BotonAnadir>
+      <Seccion titulo="Mochila" extra={carga.mochila && <span className={`contador-limite ${carga.sobreMaximo ? 'malo' : carga.nivel > 0 ? 'aviso' : ''}`}>{carga.usados}/{carga.capacidad}</span>}>
+        {!carga.mochila ? <>
+          <p className="nota">{sinMochila()}</p>
+          {p.mochila.length > 0 && <ListaItems items={p.mochila} limites={[0]} onAbrir={(i) => setAbierto({ zona: 'mochila', i })} />}
+        </> : <>
+          <p className="nota">{td(carga.mochila.nombre)} · {nombreCalidad(carga.mochila)}: {carga.capacidad - carga.huecosFue} {L('huecos', 'ячеек')} + {carga.huecosFue} {L('de FUE', 'за Силу')}{carga.tipo === 'morral' ? L(' (todos sin penalización)', ' (все без штрафа)') : ''}.</p>
+          <BarraCarga carga={carga} />
+          <p className={carga.nivel > 0 ? 'aviso-carga' : 'nota'}><strong>{L(NIVELES_CARGA[carga.nivel].es, NIVELES_CARGA[carga.nivel].ru)}</strong>
+            {carga.nivelEfectos !== carga.nivel || carga.nivelVelocidad !== carga.nivel ? L(' (tu mochila te lo rebaja)', ' (рюкзак снижает уровень)') : ''}
+            {carga.penalizacion < 0 ? ` · ${L('Velocidad', 'Скорость')} ${carga.penalizacion} ${L('pies', 'фт')}` : ''}{carga.efecto ? ` · ${carga.efecto}` : ''}</p>
+          {fijasMochila(carga) && <p className="nota pequena">{fijasMochila(carga)}</p>}
+          {carga.sobreMaximo && <p className="error">{L(`Llevas ${carga.usados} huecos y tu mochila da ${carga.capacidad}. Saca o deja algo.`, `Занято ${carga.usados} ячеек, а рюкзак даёт ${carga.capacidad}. Вынь или оставь что-нибудь.`)}</p>}
+          <ListaItems items={p.mochila} limites={carga.limites} capacidad={carga.capacidad} onAbrir={(i) => setAbierto({ zona: 'mochila', i })} mostrarTramos onMover={(de, a) => upd((x) => { const [y] = x.mochila.splice(de, 1); x.mochila.splice(a, 0, y); })} />
+          <BotonAnadir onClick={() => carga.usados >= carga.capacidad ? alert(mochilaLlena(p)) : setAnadir({ zona: 'mochila' })}>Añadir a la mochila</BotonAnadir>
+        </>}
       </Seccion>
 
       <Seccion titulo="Cinturón (acceso rápido)" extra={<span className={`contador-limite ${usadosCint > capCint ? 'malo' : ''}`}>{usadosCint}/{capCint}</span>}>
         {p.equipo.cinto
-          ? <p className="nota">{L(`Cinturón ${p.equipo.cinto.cinturon ?? 'pequeño'} (${td(p.equipo.cinto.nombre)}): ${capCint} espacios. Sirven para armas y escudos y no cuentan para la carga.`, `Пояс «${td(p.equipo.cinto.nombre)}»: ${capCint} ячеек. Для оружия и щитов, в груз не считаются.`)}</p>
+          ? <p className="nota">{L(`${td(p.equipo.cinto.nombre)} · ${nombreCalidad(p.equipo.cinto)}: ${capCint} huecos. Sacar algo cuesta una acción adicional. Nada se apila suelto (un objeto por hueco; los grandes ocupan 2) y no cuenta para la carga.`, `«${td(p.equipo.cinto.nombre)}» · ${nombreCalidad(p.equipo.cinto)}: ${capCint} ячеек. Достать — бонусное действие. Ничего не складывается в стопку (один предмет на ячейку; большие — 2), в груз не считается.`)}</p>
           : <p className="nota">{sinCinturon()}</p>}
         {usadosCint > capCint && <p className="error">{L('El cinturón está lleno: pasa algo a la mochila.', 'Пояс полон: переложи что-нибудь в рюкзак.')}</p>}
-        {(capCint > 0 || p.cinturon.items.length > 0) && <ListaItems items={p.cinturon.items} libres={capCint} onAbrir={(i) => setAbierto({ zona: 'cinturon', i })} onMover={(de, a) => upd((x) => { const [y] = x.cinturon.items.splice(de, 1); x.cinturon.items.splice(a, 0, y); })} />}
+        {(capCint > 0 || p.cinturon.items.length > 0) && <ListaItems items={p.cinturon.items} limites={[capCint]} capacidad={capCint} huecos={huecosCinturon} onAbrir={(i) => setAbierto({ zona: 'cinturon', i })} onMover={(de, a) => upd((x) => { const [y] = x.cinturon.items.splice(de, 1); x.cinturon.items.splice(a, 0, y); })} />}
         {capCint > 0 && <BotonAnadir onClick={() => usadosCint >= capCint ? alert(L('El cinturón está lleno.', 'Пояс полон.')) : setAnadir({ zona: 'cinturon' })}>Añadir al cinturón</BotonAnadir>}
       </Seccion>
 
@@ -211,19 +234,31 @@ const resumenItem = (it: Item) => <>
   {it.precio && <span className="precio">{it.precio}</span>}
 </>;
 
-function BarraCarga({ usados, libres }: { usados: number; libres: number }) {
-  const max = MOCHILA_MAX;
+const nombreCalidad = (it: Item) => { const i = indiceCalidad(it.calidad); return L(CALIDADES[i].es, CALIDADES[i].ru); };
+/** Penalizaciones fijas de la mochila puesta (no dependen de lo que lleve). */
+function fijasMochila(c: EstadoCarga): string {
+  const out: string[] = [];
+  if (c.tipo === 'viaje' || (c.tipo === 'explorador' && indiceCalidad(c.mochila?.calidad) < 2)) out.push(L('Desventaja en Sigilo siempre, aunque vaya vacía.', 'Помеха на Скрытность всегда, даже пустой.'));
+  if (c.tipo === 'armazon') out.push(L('Desventaja en Sigilo y Acrobacias siempre.', 'Помеха на Скрытность и Акробатику всегда.'));
+  if (c.tipo === 'contrabandista') out.push(L('Silenciosa: no sufres la desventaja en Sigilo del nivel Cargado.', 'Бесшумный: нет помехи на Скрытность от уровня «Нагружен».'));
+  if (c.tipo === 'morral') out.push(L('Ligero: nunca te penaliza.', 'Лёгкий: никогда не даёт штрафов.'));
+  return out.join(' ');
+}
+
+/** Barra de huecos: cada tramo de color es un nivel de carga, hasta lo que da la mochila. */
+function BarraCarga({ carga }: { carga: EstadoCarga }) {
+  const max = Math.max(1, carga.capacidad, carga.usados);
   const pct = (n: number) => `${(n / max) * 100}%`;
   return (
-    <div className="barra-carga" title={L(`${usados} espacios usados`, `Занято ячеек: ${usados}`)}>
-      <div className="zona libre" style={{ width: pct(libres) }} />
-      {TRAMOS_SOBRECARGA.map((t, i) => <div key={i} className={`zona t${i}`} style={{ width: pct(Math.max(0, Math.min(max, libres + t.hasta) - Math.min(max, libres + (i ? TRAMOS_SOBRECARGA[i - 1].hasta : 0)))) }} />)}
-      <div className="relleno" style={{ width: pct(Math.min(usados, max)) }} />
+    <div className="barra-carga" title={L(`${carga.usados} huecos usados`, `Занято ячеек: ${carga.usados}`)}>
+      {carga.limites.map((h, i) => { const desde = i ? carga.limites[i - 1] : 0; const w = Math.max(0, Math.min(h, carga.capacidad) - Math.min(desde, carga.capacidad)); return w > 0 && <div key={i} className={`zona ${i ? `t${i - 1}` : 'libre'}`} style={{ width: pct(w) }} />; })}
+      <div className="relleno" style={{ width: pct(Math.min(carga.usados, max)) }} />
     </div>
   );
 }
 
-function ListaItems({ items, libres, onAbrir, mostrarTramos, onMover }: { items: Item[]; libres: number; onAbrir: (i: number) => void; mostrarTramos?: boolean; onMover?: (de: number, a: number) => void }) {
+/** Lista de objetos con sus huecos. `limites`: hasta qué hueco llega cada nivel (en el cinturón, solo su capacidad). */
+function ListaItems({ items, limites, capacidad, huecos = espaciosItem, onAbrir, mostrarTramos, onMover }: { items: Item[]; limites: number[]; capacidad?: number; huecos?: (it: Item) => number; onAbrir: (i: number) => void; mostrarTramos?: boolean; onMover?: (de: number, a: number) => void }) {
   // Arrastrar para ordenar: se coge del asa ⠿ (funciona con el dedo y con el ratón).
   const [arrastre, setArrastre] = useState<{ de: number; a: number } | null>(null);
   const sobre = (x: number, y: number) => { const li = document.elementFromPoint(x, y)?.closest('li[data-i]'); return li ? Number(li.getAttribute('data-i')) : null; };
@@ -235,20 +270,21 @@ function ListaItems({ items, libres, onAbrir, mostrarTramos, onMover }: { items:
       onPointerCancel={() => setArrastre(null)}>⠿</span>
   );
   let pos = 0;
+  const cap = capacidad ?? limites[limites.length - 1];
   if (items.length === 0) return <p className="vacio">{L('Vacío.', 'Пусто.')}</p>;
   return (
     <ol className="lista-items">
       {items.map((it, i) => {
-        const n = espaciosItem(it);
+        const n = huecos(it);
         const desde = pos + 1; pos += n;
-        const exceso = pos - libres;
-        const tramo = mostrarTramos && exceso > 0 ? TRAMOS_SOBRECARGA.findIndex((t) => exceso <= t.hasta) : -1;
+        const nivel = mostrarTramos ? limites.findIndex((h) => pos <= h) : -1;
+        const fuera = pos > cap;
         return (
-          <li key={it.id} data-i={i} className={`${tramo >= 0 ? `sobre t${tramo}` : desde > libres ? 'sobre' : ''}${arrastre?.de === i ? ' arrastrando' : ''}${arrastre && arrastre.a === i && arrastre.de !== i ? (arrastre.de < i ? ' destino-abajo' : ' destino-arriba') : ''}`}>
+          <li key={it.id} data-i={i} className={`${fuera ? 'sobre t3' : nivel > 0 ? `sobre t${nivel - 1}` : ''}${arrastre?.de === i ? ' arrastrando' : ''}${arrastre && arrastre.a === i && arrastre.de !== i ? (arrastre.de < i ? ' destino-abajo' : ' destino-arriba') : ''}`}>
             {asa(i)}
             <span className="num">{n > 1 ? `${desde}-${pos}` : desde}</span>
             <button className="item-boton" onClick={() => onAbrir(i)}>{td(it.nombre)}{resumenItem(it)}</button>
-            {tramo >= 0 && <span className="etq-penal">{TRAMOS_SOBRECARGA[tramo].velocidad}p</span>}
+            {fuera ? <span className="etq-penal">{L('no cabe', 'не влезает')}</span> : nivel > 0 && <span className="etq-penal">{NIVELES_CARGA[nivel].velocidad}p</span>}
           </li>
         );
       })}
@@ -269,7 +305,7 @@ function alCinturon(x: Personaje, it: Item) {
   if (esContenedor(it)) recogerSueltas(x.cinturon.items, it);
 }
 /** Cabe en el cinturón (sin avisar). */
-const cabeCinturon = (x: Personaje, it: Item) => { const cap = capacidadCinturon(x); return cap > 0 && espaciosUsados(x.cinturon.items) + espaciosItem(it) <= cap; };
+const cabeCinturon = (x: Personaje, it: Item) => { const cap = capacidadCinturon(x); return cap > 0 && cabeTamanoCinturon(it) && espaciosCinturon(x.cinturon.items) + huecosCinturon(it) <= cap; };
 /** A la mochila si cabe; si no, al suelo. Devuelve dónde acabó. */
 function guardarOSuelo(x: Personaje, it: Item): 'mochila' | 'suelo' {
   if (cabeEnMochila(x, it)) { meterEnMochila(x, it); return 'mochila'; }
@@ -279,7 +315,7 @@ function guardarOSuelo(x: Personaje, it: Item): 'mochila' | 'suelo' {
 /** Lo que se reemplaza vuelve al sitio del que salió el otro (si cabe), si no a la mochila y, como último recurso, al suelo. */
 function devolver(x: Personaje, it: Item, origen: Lugar): 'origen' | 'mochila' | 'suelo' {
   if (origen.zona === 'cinturon' && cabeCinturon(x, it)) { alCinturon(x, it); return 'origen'; }
-  if (origen.zona === 'equipo' && !x.equipo[origen.r] && cabeEnRanura(origen.r, it.tipo)) { x.equipo[origen.r] = it; return 'origen'; }
+  if (origen.zona === 'equipo' && !x.equipo[origen.r] && cabeEnRanura(origen.r, it.tipo)) { ponerEnRanura(x, origen.r, it); return 'origen'; }
   return guardarOSuelo(x, it);
 }
 const avisoSuelo = (n: string) => alert(L(`«${n}» no cabía en la mochila: lo has dejado en el suelo.`, `«${n}» не поместился в рюкзак: он остался на земле.`));
@@ -321,7 +357,7 @@ export function ModalItem({ lugar, onClose, equiparYa, soloEquipar }: { lugar: L
       if (!cabeEnRanura(d.r, it.tipo)) { alert(L(`En «${nombreRanura(d.r)}» solo puedes equipar objetos de esa categoría.`, `В слот «${nombreRanura(d.r)}» можно надеть только предметы этой категории.`)); return; }
       if (!confirmarDosManos(p, d, lugar, it)) return;
       let fue: string = '';
-      upd((x) => { const y = sacarDe(lugar)(x, n); if (!y) return; const prev = x.equipo[d.r]; x.equipo[d.r] = y; if (prev && devolver(x, prev, lugar) === 'suelo') fue = prev.nombre; });
+      upd((x) => { const y = sacarDe(lugar)(x, n); if (!y) return; const prev = ponerEnRanura(x, d.r, y); if (prev && devolver(x, prev, lugar) === 'suelo') fue = prev.nombre; });
       if (fue) avisoSuelo(fue);
       onClose(); return;
     }
@@ -341,7 +377,7 @@ export function ModalItem({ lugar, onClose, equiparYa, soloEquipar }: { lugar: L
     }
     // A la mochila: si no cabe, pregunta si lo dejas en el suelo.
     if (!cabeEnMochila(p, pieza)) {
-      if (!confirm(L(`${mochilaLlena()}\n\n¿Dejar «${it.nombre}» en el suelo?`, `${mochilaLlena()}\n\nОставить «${it.nombre}» на земле?`))) return;
+      if (!confirm(L(`${mochilaLlena(p)}\n\n¿Dejar «${it.nombre}» en el suelo?`, `${mochilaLlena(p)}\n\nОставить «${it.nombre}» на земле?`))) return;
       upd((x) => { const y = sacarDe(lugar)(x, n); if (y) x.suelo = [...(x.suelo ?? []), y]; });
       onClose(); return;
     }
@@ -372,7 +408,7 @@ export function ModalItem({ lugar, onClose, equiparYa, soloEquipar }: { lugar: L
         <button className="btn" onClick={() => setDejar(true)}>🪨 {L('Tirar o dejar en alijo', 'Бросить или в тайник')}</button>
         {puedeRobar && <button className="btn robar" onClick={robar}>🫳 {L('Robar', 'Украсть')}</button>}
         <button className="btn vender" onClick={() => setVender(true)}>{L('Vender', 'Продать')}</button>
-        <button className="btn peligro" onClick={() => { if (confirm(L(`¿Tirar ${it.nombre}?`, `Выбросить «${it.nombre}»?`))) { upd((x) => { quitar(x, lugar); }); onClose(); } }}>{L('Tirar', 'Выбросить')}</button>
+        <button className="btn peligro" onClick={() => { if (confirm(L(`¿Tirar ${it.nombre}?${it.tipo === 'mochila' && (lugar.zona === 'equipo' ? p.mochila.length : it.contenido?.length) ? ' Se pierde también todo lo que lleva dentro.' : ''}`, `Выбросить «${it.nombre}»?${it.tipo === 'mochila' && (lugar.zona === 'equipo' ? p.mochila.length : it.contenido?.length) ? ' Всё содержимое тоже пропадёт.' : ''}`))) { upd((x) => { quitar(x, lugar); }); onClose(); } }}>{L('Tirar', 'Выбросить')}</button>
       </div>}>
       <ListaDatos datos={datosObjeto(it)} />
       {it.descripcion && <TextoLargo texto={it.descripcion} />}
@@ -380,12 +416,7 @@ export function ModalItem({ lugar, onClose, equiparYa, soloEquipar }: { lugar: L
         <Etiqueta texto="Nombre"><input className="campo" value={it.nombre} onChange={(e) => set((y) => { y.nombre = e.target.value; })} /></Etiqueta>
         <Etiqueta texto="Cantidad"><Numero valor={it.cantidad} min={1} max={maxEn(it, lugar.zona)} set={(n) => set((y) => { y.cantidad = Math.min(n, maxEn(y, lugar.zona)); })} /></Etiqueta>
         <Etiqueta texto="Precio (si lo sabes)"><input className="campo" value={it.precio} placeholder="p. ej. 25po" onChange={(e) => set((y) => { y.precio = e.target.value; })} /></Etiqueta>
-        <Etiqueta texto={L('Cantidad máxima (por pila)', 'Максимум в стопке')}>{bloqueado ? <span className="campo solo-lectura">{maxPila(it)}</span> : <Numero valor={maxPila(it)} min={1} max={999} set={(n) => upd((x) => {
-          // Si baja del montón que tienes, lo que sobra va a otras pilas de la mochila.
-          const y = leer(x, lugar); if (!y) return;
-          y.maxPorEspacio = n;
-          if (y.cantidad > n) { const sobra = y.cantidad - n; y.cantidad = n; if (lugar.zona === 'mochila') meterEnMochila(x, { ...structuredClone(y), id: uid(), cantidad: sobra }); else guardarOSuelo(x, { ...structuredClone(y), id: uid(), cantidad: sobra }); }
-        })} />}</Etiqueta>
+        {!it.tipoM && !it.bolsa && <SelectorTamano it={it} set={(t) => set((y) => { y.tamano = t; y.propio = true; })} />}
         {!it.bolsa && <SelectorTipo it={it} fija={lugar.zona === 'equipo' && !!TIPO_RANURA[lugar.r]} set={(n) => set((y) => { Object.assign(y, n); })} />}
       </div>
       {it.tipo === 'arma' && <AtributosArma it={it} />}
@@ -409,7 +440,8 @@ export function ModalItem({ lugar, onClose, equiparYa, soloEquipar }: { lugar: L
       {verMunicion && <ModalMunicionDentro lugar={lugar} onClose={() => setVerMunicion(false)} />}
       {rellenar && <ModalRellenar contId={it.id} onClose={() => setRellenar(false)} />}
       {vaciar && <ModalVaciar contId={it.id} onClose={() => setVaciar(false)} />}
-      <p className="nota">{L(`Ocupa ${espaciosItem(it)} espacio${espaciosItem(it) > 1 ? 's' : ''}${esContenedor(it) ? ', con su munición dentro' : ''}.`, `Занимает ячеек: ${espaciosItem(it)}${esContenedor(it) ? ', вместе с боеприпасами' : ''}.`)}</p>
+      {(() => { const h = lugar.zona === 'cinturon' ? huecosCinturon(it) : espaciosItem(it); return lugar.zona === 'equipo' ? <p className="nota">{L('Puesto: no cuenta para la carga.', 'Надето: в груз не считается.')}{it.tipo === 'mochila' ? L(` Lleva dentro ${p.mochila.length} objeto${p.mochila.length === 1 ? '' : 's'}: si te la quitas, van con ella.`, ` Внутри предметов: ${p.mochila.length}; если снять, они останутся в нём.`) : ''}</p>
+        : <p className="nota">{L(`Ocupa ${h} hueco${h > 1 ? 's' : ''}${esContenedor(it) ? ', con su munición dentro' : ''}.`, `Занимает ячеек: ${h}${esContenedor(it) ? ', вместе с боеприпасами' : ''}.`)}{it.contenido?.length ? L(` Lleva dentro ${it.contenido.length} objeto${it.contenido.length === 1 ? '' : 's'}.`, ` Внутри предметов: ${it.contenido.length}.`) : ''}</p>; })()}
       <Etiqueta texto="Descripción"><Texto multilinea filas={4} valor={it.descripcion} set={(v) => set((y) => { y.descripcion = v; })} /></Etiqueta>
       {vender && <ModalVender lugar={lugar} onClose={() => setVender(false)} onVendido={onClose} />}
       {equipar && (
@@ -422,8 +454,8 @@ export function ModalItem({ lugar, onClose, equiparYa, soloEquipar }: { lugar: L
       {reemplazar && (() => {
         const n = parte({ zona: 'cinturon' });
         const pieza = { ...it, cantidad: n };
-        const cap = capacidadCinturon(p), usados = espaciosUsados(p.cinturon.items);
-        const opciones = p.cinturon.items.map((b, j) => ({ b, j })).filter(({ b }) => usados - espaciosItem(b) + espaciosItem(pieza) <= cap);
+        const cap = capacidadCinturon(p), usados = espaciosCinturon(p.cinturon.items);
+        const opciones = p.cinturon.items.map((b, j) => ({ b, j })).filter(({ b }) => usados - huecosCinturon(b) + huecosCinturon(pieza) <= cap);
         const cambiar = (j: number) => {
           let fue = '';
           upd((x) => { const y = sacarDe(lugar)(x, n); if (!y) return; const [b] = x.cinturon.items.splice(j, 1); alCinturon(x, y); if (b && devolver(x, b, lugar) === 'suelo') fue = b.nombre; });
@@ -616,6 +648,8 @@ function ModalAnadir({ destino, onClose }: { destino: Destino; onClose: () => vo
   };
   const [base, setBase] = useState<ObjetoBase[] | null>(null);
   const [borrador, setBorrador] = useState<Item | null>(null);
+  /** Objeto de la base elegido (para cambiarle la calidad). */
+  const [elegido, setElegido] = useState<ObjetoBase | null>(null);
   /** Objeto creado ahora (no sale de la base): al añadirlo se guarda en la biblioteca de la partida. */
   const [nuevo, setNuevo] = useState(false);
   const { biblioteca } = useAlijos();
@@ -629,7 +663,7 @@ function ModalAnadir({ destino, onClose }: { destino: Destino; onClose: () => vo
   if (borrador) return (
     <Modal titulo={L(`Añadir a ${nombreDestino}`, `Добавить: ${nombreDestino}`)} onClose={onClose}
       pie={<button className="btn primario" disabled={!borrador.nombre.trim()} onClick={() => {
-        const b = { ...borrador, cantidad: Math.min(borrador.cantidad, destino.zona === 'mochila' ? maxPila(borrador) : 1) };
+        const b = { ...borrador, cantidad: destino.zona === 'mochila' ? borrador.cantidad : 1 };
         if (!cabe(p, b, destino)) return;
         // Los objetos creados (o editados) se marcan «propio» y van solos a la biblioteca de la partida.
         upd((x) => poner(x, nuevo || b.bonos?.length ? { ...b, propio: true } : b, destino));
@@ -638,11 +672,19 @@ function ModalAnadir({ destino, onClose }: { destino: Destino; onClose: () => vo
       <ListaDatos datos={['arma', 'armadura', 'escudo'].includes(borrador.tipo) ? datosCarga(borrador) : datosObjeto(borrador)} />
       <div className="rejilla-campos">
         <Etiqueta texto="Nombre"><input className="campo" value={borrador.nombre} onChange={(e) => setBorrador({ ...borrador, nombre: e.target.value })} /></Etiqueta>
-        <Etiqueta texto="Cantidad"><Numero valor={Math.min(borrador.cantidad, destino.zona === 'mochila' ? maxPila(borrador) : 1)} min={1} max={destino.zona === 'mochila' ? maxPila(borrador) : 1} set={(n) => setBorrador({ ...borrador, cantidad: n })} /></Etiqueta>
+        <Etiqueta texto="Cantidad"><Numero valor={destino.zona === 'mochila' ? borrador.cantidad : 1} min={1} max={destino.zona === 'mochila' ? 999 : 1} set={(n) => setBorrador({ ...borrador, cantidad: n })} /></Etiqueta>
         <Etiqueta texto="Precio (si lo sabes)"><input className="campo" value={borrador.precio} placeholder="p. ej. 25po" onChange={(e) => setBorrador({ ...borrador, precio: e.target.value })} /></Etiqueta>
-        <Etiqueta texto={L('Cantidad máxima (por pila)', 'Максимум в стопке')}><Numero valor={maxPila(borrador)} min={1} max={999} set={(n) => setBorrador({ ...borrador, maxPorEspacio: n, cantidad: Math.min(borrador.cantidad, n) })} /></Etiqueta>
         <SelectorTipo it={borrador} fija={!!tipoFijo} set={setBorrador} />
+        {!borrador.tipoM && <SelectorTamano it={borrador} set={(t) => setBorrador({ ...borrador, tamano: t })} />}
+        {!borrador.tipoM && <Etiqueta texto={L('Subtipo', 'Подтип')}><input className="campo" value={borrador.subtipo ?? ''} placeholder={L('p. ej. Daga, Gema, Poción', 'напр. Кинжал, Самоцвет')} onChange={(e) => setBorrador({ ...borrador, subtipo: e.target.value })} /></Etiqueta>}
       </div>
+      {elegido?.calidades && elegido.calidades.length > 1 && (
+        <Etiqueta texto={L('Calidad', 'Качество')}>
+          <div className="segmentado">
+            {elegido.calidades.map((c) => <button key={c.id} type="button" className={(borrador.calidad ?? elegido.calidad) === c.id ? 'activo' : ''} onClick={() => setBorrador({ ...itemDeBase({ ...elegido, calidad: c.id }, borrador.id, borrador.cantidad), nombre: borrador.nombre === elegido.nombre ? elegido.nombre : borrador.nombre, calidad: c.id })}>{c.nombre} · {c.precio}</button>)}
+          </div>
+        </Etiqueta>
+      )}
       {borrador.tipo === 'arma' && <AtributosArma it={borrador} />}
       {borrador.tipo === 'municion' && <SelectorRecuperable it={borrador} set={(f) => setBorrador((b) => { if (!b) return b; const y = structuredClone(b); f(y); return y; })} />}
       <EditorObjeto it={borrador} set={(f) => setBorrador((b) => { if (!b) return b; const y = structuredClone(b); f(y); return y; })} />
@@ -676,8 +718,8 @@ function ModalAnadir({ destino, onClose }: { destino: Destino; onClose: () => vo
           items={[...deBiblioteca, ...base]} texto={(o) => [o.nombre, o.subtipo].filter(Boolean).join(' · ')} placeholder="Busca el objeto…" crear={L('objeto', 'предмет')}
           filtro={(o) => !tipoFijo || o.tipo === tipoFijo}
           render={(o) => <span className="res-conjuro"><strong>{o.item ? '📚 ' : ''}{td(o.nombre)}</strong><small>{td(o.categoria)}{nombreTamano(o) ? ` · ${nombreTamano(o)}` : ''}{o.precio ? ` · ${o.precio}` : ''}{o.detalles?.['Daño'] ? ` · ${o.detalles['Daño']}` : ''}{o.detalles?.['Clase de armadura'] ? ` · ${L('CA', 'КД')} ${o.detalles['Clase de armadura']}` : ''}</small></span>}
-          onElegir={(o) => { setNuevo(typeof o === 'string'); setBorrador(typeof o === 'string'
-            ? conTipo({ id: uid(), nombre: o, descripcion: '', precio: '', cantidad: 1, tipo: 'otro' }, tipoFijo ?? 'otro')
+          onElegir={(o) => { setNuevo(typeof o === 'string'); setElegido(typeof o === 'string' || o.item ? null : o); setBorrador(typeof o === 'string'
+            ? conTipo({ id: uid(), nombre: o, descripcion: '', precio: '', cantidad: 1, tipo: 'otro', tamano: 'mediano' }, tipoFijo ?? 'otro')
             : o.item ? { ...structuredClone(o.item), id: uid(), cantidad: 1 }
             : itemDeBase(o, uid())); }}
         />
@@ -908,7 +950,7 @@ function ModalSumar({ m, signo, onClose }: { m: Moneda; signo: 1 | -1; onClose: 
       </form>
       <p className="formula-grande">{p.monedas[m]} {signo > 0 ? '+' : '−'} {isNaN(v) ? 0 : v} = <strong>{nuevo}</strong></p>
       {nuevo < 0 && <p className="error">{L('No tienes tantas.', 'Столько нет.')}</p>}
-      {noCabe && <p className="error">{L(`Harían falta ${bolsasNecesarias} bolsas de ${MAX_MONEDAS} y en la mochila solo quedan ${huecos} espacio${huecos === 1 ? '' : 's'} (máx. ${MOCHILA_MAX}).`, `Нужно кошелей по ${MAX_MONEDAS}: ${bolsasNecesarias}, а в рюкзаке свободно ячеек: ${huecos} (макс. ${MOCHILA_MAX}).`)}</p>}
+      {noCabe && <p className="error">{L(`Harían falta ${bolsasNecesarias} bolsas de ${MAX_MONEDAS} y en la mochila solo quedan ${huecos} hueco${huecos === 1 ? '' : 's'}.`, `Нужно кошелей по ${MAX_MONEDAS}: ${bolsasNecesarias}, а в рюкзаке свободно ячеек: ${huecos}.`)}</p>}
       {nuevo > MAX_MONEDAS && !noCabe && (idioma() === 'ru'
         ? <p className="nota">Больше {MAX_MONEDAS}: кошелей по {MAX_MONEDAS} {m} уйдёт в рюкзак — {Math.floor((nuevo - 1) / MAX_MONEDAS)}, в основном останется {nuevo - Math.floor((nuevo - 1) / MAX_MONEDAS) * MAX_MONEDAS}.</p>
         : <p className="nota">Pasas de {MAX_MONEDAS}: {Math.floor((nuevo - 1) / MAX_MONEDAS)} bolsa{nuevo > 2 * MAX_MONEDAS + 1 ? 's' : ''} de {MAX_MONEDAS} {m} irá{nuevo > 2 * MAX_MONEDAS + 1 ? 'n' : ''} a la mochila y te quedarán {nuevo - Math.floor((nuevo - 1) / MAX_MONEDAS) * MAX_MONEDAS} en la bolsa.</p>)}

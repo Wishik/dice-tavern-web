@@ -1,6 +1,6 @@
 import { itemDeBase, normalizarTexto, type ObjetoBase } from './data';
 import type { Item, Personaje, RanuraEquipo } from './types';
-import { meterEnMochila, uid, usaMunicion } from './rules';
+import { cabeEnMochila, meterEnMochila, ponerEnRanura, uid, usaMunicion } from './rules';
 import { llenarContenedores } from './municion';
 
 const NUMEROS: Record<string, number> = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10 };
@@ -56,8 +56,10 @@ export function meterEquipoInicial(p: Personaje, descripcion: string, base: Obje
   const ponerSi = (r: RanuraEquipo, f: (i: Item) => boolean) => {
     if (p.equipo[r]) return;
     const it = items.find(f);
-    if (it) { p.equipo[r] = it.cantidad > 1 ? { ...it, cantidad: 1 } : it; if (it.cantidad > 1) it.cantidad -= 1; else items.splice(items.indexOf(it), 1); }
+    if (it) { ponerEnRanura(p, r, it.cantidad > 1 ? { ...it, cantidad: 1 } : it); if (it.cantidad > 1) it.cantidad -= 1; else items.splice(items.indexOf(it), 1); }
   };
+  ponerSi('mochila', (i) => i.tipo === 'mochila');
+  ponerSi('cinto', (i) => i.tipo === 'cinturon');
   ponerSi('armadura', (i) => i.tipo === 'armadura');
   // El contenedor de munición se equipa y se llena con la munición que traigas (lo demás va a la mochila).
   ponerSi('carcaj', (i) => i.tipo === 'contenedorMunicion');
@@ -65,6 +67,7 @@ export function meterEquipoInicial(p: Personaje, descripcion: string, base: Obje
   ponerSi('manoHabil', (i) => i.tipo === 'arma' && !usaMunicion(i) && !/dos manos/i.test(i.detalles?.['Propiedades'] ?? ''));
   if (!p.equipo.manoHabil) ponerSi('manoHabil', (i) => i.tipo === 'arma');
   if (!/dos manos/i.test(p.equipo.manoHabil?.detalles?.['Propiedades'] ?? '')) ponerSi('manoTorpe', (i) => i.tipo === 'escudo');
-  for (const it of items) meterEnMochila(p, it);
+  // A la mochila lo que quepa; lo demás, al suelo (sin mochila puesta no hay huecos).
+  for (const it of items) { if (cabeEnMochila(p, it)) meterEnMochila(p, it); else p.suelo = [...(p.suelo ?? []), it]; }
   p.monedas.PO = (p.monedas.PO ?? 0) + po;
 }

@@ -39,23 +39,27 @@ describe('cinturón', () => {
   it('sin cinturón no hay espacios; lo que sobra va a la mochila y luego al suelo', () => {
     const p = nuevoPersonaje();
     expect(capacidadCinturon(p)).toBe(0);
-    p.equipo.cinto = item({ tipo: 'cinturon', cinturon: 'mediano' });
-    expect(capacidadCinturon(p)).toBe(6);
-    for (let i = 0; i < 6; i++) p.cinturon.items.push(item({ nombre: `C${i}` }));
-    for (let i = 0; i < 20; i++) p.mochila.push(item({ nombre: `M${i}` }));
+    p.equipo.cinto = item({ tipo: 'cinturon', calidad: 'buena' });
+    expect(capacidadCinturon(p)).toBe(5);
+    p.equipo.cinto = item({ tipo: 'cinturon', calidad: 'excelente' });
+    expect(capacidadCinturon(p)).toBe(7);
+    p.equipo.cinto = item({ tipo: 'cinturon', calidad: 'corriente' });
+    for (let i = 0; i < 4; i++) p.cinturon.items.push(item({ nombre: `C${i}` }));
+    p.equipo.mochila = item({ tipo: 'mochila', nombre: 'Morral', huecos: 7, calidad: 'tosca' });
+    for (let i = 0; i < 5; i++) p.mochila.push(item({ nombre: `M${i}` }));
     p.equipo.cinto = null;
     const r = ajustarCinturon(p)!;
     expect(p.cinturon.items).toHaveLength(0);
-    expect(r.mochila.length).toBe(2); // la mochila llega como mucho a 22
-    expect(r.suelo.length).toBe(4);
-    expect(p.suelo).toHaveLength(4);
+    expect(r.mochila.length).toBe(2); // el morral tosco con FUE 10 da 7 huecos
+    expect(r.suelo.length).toBe(2);
+    expect(p.suelo).toHaveLength(2);
   });
   it('migración: el antiguo tamaño se convierte en un cinturón equipado', () => {
     const viejo = nuevoPersonaje() as unknown as Record<string, unknown>;
     viejo.cinturon = { tamano: 'grande', items: [] };
     const p = normalizar(viejo);
     expect(p.equipo.cinto?.tipo).toBe('cinturon');
-    expect(capacidadCinturon(p)).toBe(9);
+    expect(capacidadCinturon(p)).toBe(3);
     expect(p.cinturon.tamano).toBeUndefined();
   });
   it('migración: pociones a consumible y objetos de yelmo a categoría yelmo', () => {

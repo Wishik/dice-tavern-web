@@ -72,11 +72,17 @@ describe('elecciones', () => {
   it('equipo inicial a la mochila', () => {
     expect(trocearEquipo('Lanza, 5 dagas, raciones para 9 días y 11po.')).toEqual({ objetos: [{ nombre: 'Lanza', cantidad: 1 }, { nombre: 'Dagas', cantidad: 5 }, { nombre: 'Raciones', cantidad: 9 }], po: 11 });
     const p = nuevoPersonaje();
-    meterEquipoInicial(p, '2 dagas, un instrumento musical y 19po', [{ nombre: 'Daga', descripcion: '', precio: '2po', tipo: 'arma', categoria: '' }], 'Laúd');
+    meterEquipoInicial(p, 'Mochila, 2 dagas, un instrumento musical y 19po', [{ nombre: 'Daga', descripcion: '', precio: '2po', tipo: 'arma', categoria: '', tamano: 'pequeno' }, { nombre: 'Morral', descripcion: '', precio: '2po', tipo: 'mochila', categoria: '', huecos: 7, calidad: 'tosca' }], 'Laúd');
     expect(p.equipo.manoHabil?.nombre).toBe('Daga');
+    expect(p.equipo.mochila?.nombre).toBe('Morral');
     expect(p.mochila.map((i) => `${i.cantidad} ${i.nombre} ${i.tipo}`)).toEqual(['1 Daga arma', '1 Laúd otro']);
+    // Sin mochila, lo que no va equipado se queda en el suelo.
+    const r = nuevoPersonaje();
+    meterEquipoInicial(r, '2 dagas', [{ nombre: 'Daga', descripcion: '', precio: '2po', tipo: 'arma', categoria: '', tamano: 'pequeno' }]);
+    expect(r.suelo?.map((i) => i.nombre)).toEqual(['Daga']);
     const q = nuevoPersonaje();
-    meterEquipoInicial(q, 'Armadura de cuero, arco corto, aljaba y 25 flechas', [
+    meterEquipoInicial(q, 'Mochila, armadura de cuero, arco corto, aljaba y 25 flechas', [
+      { nombre: 'Morral', descripcion: '', precio: '2po', tipo: 'mochila', categoria: '', huecos: 7, calidad: 'tosca' },
       { nombre: 'Aljaba', descripcion: '', precio: '', tipo: 'contenedorMunicion', categoria: '' },
       { nombre: 'Armadura de cuero', descripcion: '', precio: '', tipo: 'armadura', categoria: '' },
       { nombre: 'Arco corto', descripcion: '', precio: '', tipo: 'arma', categoria: '', detalles: { 'Propiedades': 'Munición (alcance 80/320), Dos manos' } },

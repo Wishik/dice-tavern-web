@@ -6,12 +6,13 @@ import type { Item } from '../types';
 const arma = (nombre: string, dano: string, props: string): Item => ({ id: nombre, nombre, descripcion: '', precio: '', cantidad: 1, tipo: 'arma', detalles: { 'Daño': dano, 'Propiedades': props, 'Categoría': 'Arma marcial cuerpo a cuerpo' } });
 const armadura = (nombre: string, ca: string, sigilo = '--'): Item => ({ id: nombre, nombre, descripcion: '', precio: '', cantidad: 1, tipo: 'armadura', detalles: { 'Clase de armadura': ca, 'Fuerza': '--', 'Sigilo': sigilo } });
 
-describe('mochila de 22 como máximo', () => {
-  it('las bolsas de monedas no pasan de 22 espacios', () => {
+describe('la mochila puesta marca el máximo', () => {
+  it('las bolsas de monedas no pasan de los huecos de la mochila (morral tosco, FUE 10: 7)', () => {
     const p = nuevoPersonaje('Mir');
+    p.equipo.mochila = { id: 'm', nombre: 'Morral', descripcion: '', precio: '', cantidad: 1, tipo: 'mochila', huecos: 7, calidad: 'tosca' };
     p.monedas.PM = 900000;
     embolsarExceso(p);
-    expect(espaciosUsados(p.mochila)).toBe(MOCHILA_MAX);
+    expect(espaciosUsados(p.mochila)).toBe(7);
   });
 });
 

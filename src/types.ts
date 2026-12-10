@@ -79,6 +79,8 @@ export interface Item {
   capacidadMunicion?: number;
   /** Mochilas: huecos. */
   huecos?: number;
+  /** Lo que lleva dentro una mochila que no está puesta (al quitártela, su contenido va con ella). */
+  contenido?: Item[];
 }
 
 export type Tamano = 'diminuto' | 'pequeno' | 'mediano' | 'grande' | 'enorme' | 'gargantuesco';
@@ -121,7 +123,7 @@ export interface BonoItem { donde: string; valor: number; dado?: string; /** PG/
 /** Conjuro que da un objeto: sale en «Otros conjuros» mientras tengas el objeto y solo se puede lanzar con él equipado. */
 export interface ConjuroDeObjeto { nombre: string; nivel: number; /** Conjuro propio: su texto. */ descripcion?: string; base?: string; cargas?: { max: number; recarga: RecargaCargas } }
 
-export type RanuraEquipo = 'yelmo' | 'amuleto' | 'armadura' | 'capa' | 'brazalete' | 'guantes' | 'anillo1' | 'anillo2' | 'cinto' | 'botas' | 'carcaj' | 'manoHabil' | 'manoTorpe';
+export type RanuraEquipo = 'yelmo' | 'amuleto' | 'armadura' | 'capa' | 'brazalete' | 'guantes' | 'anillo1' | 'anillo2' | 'cinto' | 'mochila' | 'botas' | 'carcaj' | 'manoHabil' | 'manoTorpe';
 export const RANURAS_EQUIPO: { id: RanuraEquipo; nombre: string; icono: string }[] = [
   { id: 'yelmo', nombre: 'Yelmo', icono: '⛑️' },
   { id: 'amuleto', nombre: 'Amuleto', icono: '📿' },
@@ -132,6 +134,7 @@ export const RANURAS_EQUIPO: { id: RanuraEquipo; nombre: string; icono: string }
   { id: 'anillo1', nombre: 'Anillo', icono: '💍' },
   { id: 'anillo2', nombre: 'Anillo', icono: '💍' },
   { id: 'cinto', nombre: 'Cinturón', icono: '🎗️' },
+  { id: 'mochila', nombre: 'Mochila', icono: '🎒' },
   { id: 'botas', nombre: 'Botas', icono: '🥾' },
   { id: 'carcaj', nombre: 'Contenedor de munición', icono: '🏹' },
   { id: 'manoHabil', nombre: 'Mano hábil', icono: '🗡️' },
@@ -142,7 +145,7 @@ export type TamanoCinturon = 'pequeño' | 'mediano' | 'grande';
 /** Qué categoría de objeto va en cada hueco del equipo (las manos aceptan cualquiera). */
 export const TIPO_RANURA: Partial<Record<RanuraEquipo, TipoItem>> = {
   yelmo: 'yelmo', amuleto: 'amuleto', armadura: 'armadura', capa: 'capa', brazalete: 'brazalete', guantes: 'guantes',
-  anillo1: 'anillo', anillo2: 'anillo', cinto: 'cinturon', botas: 'botas', carcaj: 'contenedorMunicion',
+  anillo1: 'anillo', anillo2: 'anillo', cinto: 'cinturon', mochila: 'mochila', botas: 'botas', carcaj: 'contenedorMunicion',
 };
 export const cabeEnRanura = (r: RanuraEquipo, t: TipoItem) => !TIPO_RANURA[r] || TIPO_RANURA[r] === t;
 

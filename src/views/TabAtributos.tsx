@@ -6,6 +6,7 @@ import { ChipsEstados } from '../estados';
 import { useState } from 'react';
 import { BotonAnadir, Etiqueta, Modal, Numero, Seccion, Texto } from '../ui';
 import { Contador, NumeroAlSoltar, useDados } from '../dice';
+import { NIVELES_CARGA } from '../huecos';
 import { car, carPermanente, CONJUNTO_ESTANDAR, aplicarConjuntoEstandar, avisosIniciativa, avisosTirada, pgExtra, bonoCompetencia, calcularCA, conDados, conSigno, textoMod, desgloseCar, uid, type LineaDesglose, estadoCarga, iniciativa, modificador, percepcionPasiva, pgPorDefecto, valorPrueba, cambiarPgMax, claseTemporal, temporalesCar, temporalesEn } from '../rules';
 import { bonoVelocidad, velocidadRasgo } from '../bonos';
 import { sumaEquipo } from '../bonosObjetos';
@@ -204,7 +205,7 @@ export function TabAtributos() {
                 {eq !== 0 && <span className="pies"><b className={eq < 0 ? 'penal' : 'extra'}> ({eq > 0 ? '+' : ''}{eq} 🎒) = {Math.max(0, base + eq)}</b></span>}</li>;
             })}
           </ul>
-          {pen < 0 && <p className="aviso-carga">{L('Mochila sobrecargada', 'Рюкзак перегружен')} ({carga.usados}/{carga.libres} {L('espacios', 'ячеек')}). {carga.efecto}</p>}
+          {(pen < 0 || carga.efecto) && <p className="aviso-carga">{L('Carga', 'Груз')}: {L(NIVELES_CARGA[carga.nivel].es, NIVELES_CARGA[carga.nivel].ru)} ({carga.usados}/{carga.capacidad} {L('huecos', 'ячеек')}). {carga.efecto}</p>}
         </Seccion>
         <div>
           <Seccion titulo="Percepción pasiva">

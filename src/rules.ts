@@ -1,13 +1,14 @@
 import { competenteConArma } from './competencias';
 import { ajustarMulticlase, asignarNivel, clasesDe, conSubclase, nivelEn, nivelTotal } from './multiclase';
-import type { Atributo, Item, Moneda, Personaje } from './types';
+import type { Atributo, Item, Moneda, Personaje, RanuraEquipo } from './types';
+import { calcularCarga, esApilable, huecosCinturon, huecosCinturonCalidad, huecosSuelto, porHuecoSuelto, UMBRALES_FUE, type Carga } from './huecos';
 import { ventajaIniciativa, ventajasRasgos, bonoAtaqueArma, bonoAtaqueConjuro, bonoCdConjuro, bonoFuerzaCarga, bonoHabilidad, bonoPrueba, bonoSalvacion, bonosCA, bonosActivos, lineasBonos, aplicaFiltro, type InfoConjuro } from './bonos';
 import { NOMBRE_ATRIBUTO } from './types';
 import { bonoPropioArma, bonosEquipoEn, compObjetoHab, compObjetoSalv, periciaObjetoHab, clavesArma, extraMaximo, sumaArmas, sumaEquipo } from './bonosObjetos';
 import { L, T, RU_NOMBRE_ATRIBUTO } from './i18n';
 import { tr } from './ru';
 import { aumentosDotes } from './mejoras';
-import { PILA_MUNICION, PILA_MUNICION_CINTURON, llenarContenedores, migrarMunicionArmas, recogerSueltas } from './municion';
+import { llenarContenedores, migrarMunicionArmas, recogerSueltas } from './municion';
 
 
 /** Valor de una característica con los efectos temporales del máster (entre 1 y 30). */
@@ -213,45 +214,24 @@ export function ataqueConjuros(p: Personaje): number | null {
   return bonoCompetencia(nivelTotal(p)) + modificador(car(p, a)) + bonoAtaqueConjuro(p);
 }
 
-// ---------------------------------------------------------------- Inventario
+// ---------------------------------------------------------------- Inventario (sistema de carga por huecos, src/huecos.ts)
+/** Antiguo: ahora los huecos los da la mochila puesta. */
 export const MOCHILA_BASE = 7;
-export const UMBRALES_FUERZA = [12, 14, 16, 18, 20];
+export const UMBRALES_FUERZA = UMBRALES_FUE;
+export const espaciosPorFuerza = (fue: number) => UMBRALES_FUE.filter((u) => fue >= u).length;
 
-/** Espacios extra de mochila por Fuerza: +1 por cada umbral alcanzado (12, 14, 16, 18, 20). */
-export const espaciosPorFuerza = (fue: number) => UMBRALES_FUERZA.filter((u) => fue >= u).length;
-
-/**
- * Tramos de sobrecarga, según la hoja de inventario: tras los 7 espacios base y los de Fuerza,
- * los espacios 8-13 dan -5 pies, 14-18 dan -10 pies y desventaja en TS/habilidades de FUE y DES,
- * y 19-22 dan -20 pies y desventaja en todas las tiradas de FUE y DES.
- */
-export const TRAMOS_SOBRECARGA = [
-  { hasta: 6, velocidad: -5, efecto: '' },
-  { hasta: 11, velocidad: -10, efecto: 'Desventaja en TS y habilidades de Fuerza y Destreza' },
-  { hasta: 15, velocidad: -20, efecto: 'Desventaja en todas las tiradas de Fuerza y Destreza' },
-];
-
-/**
- * Cuántas unidades caben en una pila (un espacio). De serie 1; la munición y los dardos 20.
- * Se cambia con «Cantidad máxima» (Item.maxPorEspacio). Solo se apila en la mochila.
- */
-export const maxPila = (it: Item): number => {
-  if (it.bolsa) return 1;
-  if (it.maxPorEspacio && it.maxPorEspacio > 0) return it.maxPorEspacio;
-  if (it.tipo === 'municion') return PILA_MUNICION;
-  if (it.tipo === 'arma' && /^dardos?\b/i.test(it.nombre.trim())) return 20;
-  return 1;
-};
-/** Máximo de unidades juntas según dónde esté: en la mochila la pila; en el cinturón 1 (munición 20); en el equipo 1. */
-export const maxEn = (it: Item, zona: 'mochila' | 'cinturon' | 'equipo') =>
-  zona === 'mochila' ? maxPila(it) : zona === 'cinturon' && it.tipo === 'municion' ? PILA_MUNICION_CINTURON : 1;
-export const espaciosItem = (it: Item) => Math.max(1, Math.ceil((it.cantidad || 1) / maxPila(it)));
+/** Cuántas unidades idénticas van juntas en un hueco suelto de la mochila (munición y diminutos 50, pequeños 2, el resto 1). */
+export const maxPila = (it: Item): number => it.bolsa ? 1 : porHuecoSuelto(it);
+/** Máximo de unidades juntas según dónde esté: en la mochila la pila; en el cinturón y en el equipo, 1 (nada se apila suelto). */
+export const maxEn = (it: Item, zona: 'mochila' | 'cinturon' | 'equipo') => zona === 'mochila' ? maxPila(it) : 1;
+/** Huecos que ocupa una pila suelta en la mochila. */
+export const espaciosItem = (it: Item) => huecosSuelto(it);
 /** Mismo objeto (para apilar): todo igual salvo id y cantidad. */
 const firmaPila = (it: Item) => it.tipo === 'municion' ? `municion:${it.nombre.trim().toLowerCase()}` : JSON.stringify({ ...it, id: '', cantidad: 0, propio: undefined, nombre: it.nombre.trim().toLowerCase() });
 const pilasCon = (lista: Item[], it: Item) => { const f = firmaPila(it); return lista.filter((y) => !y.bolsa && firmaPila(y) === f); };
-/** Espacios nuevos que ocuparía en la mochila (primero rellena las pilas que ya tienes de ese objeto). */
+/** Huecos nuevos que ocuparía en la mochila (primero rellena las pilas que ya tienes de ese objeto). */
 export function espaciosNuevosMochila(p: Personaje, it: Item): number {
-  if (it.bolsa) return 1;
+  if (it.bolsa || !esApilable(it) || it.envase || ['contenedor', 'contenedorMunicion', 'mochila'].includes(it.tipo)) return huecosSuelto(it);
   const max = maxPila(it);
   const hueco = pilasCon(p.mochila, it).reduce((s, y) => s + Math.max(0, max - y.cantidad), 0);
   const resto = Math.max(0, (it.cantidad || 1) - hueco);
@@ -262,6 +242,11 @@ export function meterEnMochila(p: Personaje, it: Item, excluir?: string) {
   if (it.bolsa) { p.mochila.push(it); return; }
   // Un contenedor de munición recoge la munición suelta que le sirva.
   if (it.tipo === 'contenedorMunicion') { p.mochila.push(it); recogerSueltas(p.mochila, it); return; }
+  // Lo que no se apila (o va en su envase) entra entero, tal cual.
+  if (!esApilable(it) || it.envase || ['contenedor', 'mochila'].includes(it.tipo)) {
+    if (!esApilable(it) && !['contenedor', 'mochila'].includes(it.tipo) && (it.cantidad || 1) > 1) { for (let k = 0; k < it.cantidad; k++) p.mochila.push({ ...structuredClone(it), id: k ? uid() : it.id, cantidad: 1 }); return; }
+    p.mochila.push(it); return;
+  }
   const max = maxPila(it);
   // La munición llena primero los contenedores (aljabas…) que haya en la mochila.
   let resto = it.tipo === 'municion' ? llenarContenedores(p.mochila, it, it.cantidad, excluir) : it.cantidad || 1;
@@ -282,47 +267,56 @@ export function repartirPilas(p: Personaje) {
 }
 
 export const espaciosUsados = (items: Item[]) => items.reduce((s, it) => s + espaciosItem(it), 0);
+export const espaciosCinturon = (items: Item[]) => items.reduce((s, it) => s + huecosCinturon(it), 0);
 
-export interface EstadoCarga {
-  usados: number;
-  libres: number; // capacidad sin penalización
-  capacidad: number; // capacidad máxima absoluta
+export interface EstadoCarga extends Carga {
+  /** Huecos sin penalización (hasta dónde llega Ligero). */
+  libres: number;
   exceso: number;
-  penalizacion: number; // pies (negativo o 0)
+  /** Pies de velocidad (negativo o 0). */
+  penalizacion: number;
   efecto: string;
-  sobreMaximo: boolean;
 }
-
+/** FUE para cargar (con sus bonos, p. ej. Constitución poderosa). */
+export const fuerzaCarga = (p: Personaje) => car(p, 'FUE') + bonoFuerzaCarga(p);
 export function estadoCarga(p: Personaje): EstadoCarga {
-  const libres = MOCHILA_BASE + espaciosPorFuerza(car(p, 'FUE') + bonoFuerzaCarga(p));
-  const usados = espaciosUsados(p.mochila);
-  const exceso = Math.max(0, usados - libres);
-  const max = TRAMOS_SOBRECARGA[TRAMOS_SOBRECARGA.length - 1].hasta;
-  let penalizacion = 0, efecto = '';
-  if (exceso > 0) {
-    const t = TRAMOS_SOBRECARGA.find((t) => exceso <= t.hasta) ?? TRAMOS_SOBRECARGA[TRAMOS_SOBRECARGA.length - 1];
-    penalizacion = t.velocidad; efecto = tr(t.efecto);
-  }
-  return { usados, libres, capacidad: Math.min(MOCHILA_MAX, libres + max), exceso, penalizacion, efecto, sobreMaximo: usados > MOCHILA_MAX };
+  const c = calcularCarga(p.equipo?.mochila ?? null, p.mochila, fuerzaCarga(p));
+  const efectos: string[] = [];
+  if (c.nivelEfectos >= 1 && c.tipo !== 'contrabandista') efectos.push(L('desventaja en Sigilo', 'помеха на Скрытность'));
+  if (c.nivelEfectos >= 2) efectos.push(L('desventaja en pruebas y TS de Destreza', 'помеха на проверки и спасброски Ловкости'));
+  if (c.nivelEfectos >= 3) efectos.push(L('no puedes Correr; máximo +2 de Destreza a la CA', 'нельзя Бежать; к КД не больше +2 Ловкости'));
+  if (c.nivelEfectos >= 4) efectos.push(L('desventaja en todas las tiradas de Fuerza y Destreza; sin Destreza a la CA; en viaje, TS de CON CD 10 por hora o 1 nivel de Cansancio', 'помеха на все броски Силы и Ловкости; без Ловкости в КД; в пути спасбросок ТЕЛ СЛ 10 каждый час или 1 уровень истощения'));
+  const e = efectos.join('; ');
+  return { ...c, libres: c.limites[0], exceso: Math.max(0, c.usados - c.limites[0]), penalizacion: c.velocidad, efecto: e ? e.charAt(0).toUpperCase() + e.slice(1) + '.' : '' };
 }
 
-export const CINTURON_ESPACIOS = { pequeño: 3, mediano: 6, grande: 9 } as const;
-/** Espacios del cinturón: los del cinturón que llevas equipado (sin cinturón, ninguno). */
-export const capacidadCinturon = (p: Personaje) => { const c = p.equipo?.cinto; return c ? CINTURON_ESPACIOS[c.cinturon ?? 'pequeño'] ?? 3 : 0; };
+/** Huecos del cinturón: los de la calidad del cinturón que llevas (sin cinturón, ninguno). */
+export const capacidadCinturon = (p: Personaje) => { const c = p.equipo?.cinto; return c ? huecosCinturonCalidad(c.calidad) : 0; };
 /**
- * Si el cinturón ya no da para lo que llevas en él (te pones uno más pequeño o lo pierdes),
+ * Si el cinturón ya no da para lo que llevas en él (te pones uno peor o lo pierdes),
  * lo que sobra (lo último) pasa a la mochila si cabe y, si no, al suelo. Devuelve qué movió.
  */
 export function ajustarCinturon(p: Personaje): { mochila: string[]; suelo: string[] } | null {
   const cap = capacidadCinturon(p);
-  if (espaciosUsados(p.cinturon.items) <= cap) return null;
+  if (espaciosCinturon(p.cinturon.items) <= cap) return null;
   const out = { mochila: [] as string[], suelo: [] as string[] };
-  while (p.cinturon.items.length && espaciosUsados(p.cinturon.items) > cap) {
+  while (p.cinturon.items.length && espaciosCinturon(p.cinturon.items) > cap) {
     const it = p.cinturon.items.pop()!;
     if (cabeEnMochila(p, it)) { meterEnMochila(p, it); out.mochila.push(it.nombre); }
     else { p.suelo = [...(p.suelo ?? []), it]; out.suelo.push(it.nombre); }
   }
   return out;
+}
+
+/** Pone un objeto en un hueco del equipo y devuelve lo que había. La mochila lleva su contenido: al quitarla va con ella. */
+export function ponerEnRanura(p: Personaje, r: RanuraEquipo, it: Item | null): Item | null {
+  const prev = p.equipo[r] ?? null;
+  if (r === 'mochila') {
+    if (prev) { prev.contenido = p.mochila; p.mochila = []; }
+    if (it) { p.mochila = [...p.mochila, ...(it.contenido ?? [])]; delete it.contenido; }
+  }
+  p.equipo[r] = it;
+  return prev;
 }
 
 // ---------------------------------------------------------------- Monedas
@@ -492,10 +486,11 @@ export function caracteristicasSinTocar(p: Personaje): boolean {
   return Object.values(CONJUNTO_ESTANDAR).some((c) => c.every((x, i) => x === v[i]));
 }
 
-// ---------------------------------------------------------------- Mochila: máximo absoluto
-/** La mochila nunca puede pasar de 22 espacios, haya la Fuerza que haya. */
+// ---------------------------------------------------------------- Mochila: huecos libres
+/** Antiguo máximo fijo (ya no se usa: el máximo lo da la mochila puesta). */
 export const MOCHILA_MAX = 22;
-export const espaciosLibresMochila = (p: Personaje) => Math.max(0, MOCHILA_MAX - espaciosUsados(p.mochila));
+/** Huecos libres en la mochila puesta (sin mochila, ninguno). */
+export const espaciosLibresMochila = (p: Personaje) => { const c = estadoCarga(p); return Math.max(0, c.capacidad - c.usados); };
 export const cabeEnMochila = (p: Personaje, it: Item) => espaciosNuevosMochila(p, it) <= espaciosLibresMochila(p);
 
 // ---------------------------------------------------------------- PG y CA automáticos
@@ -541,7 +536,9 @@ export function calcularCA(p: Personaje): DesgloseCA {
   let fuerzaMinima = 0;
   const arm = Object.values(p.equipo).find((it) => it && it.tipo === 'armadura' && /^\d+/.test(it.detalles?.['Clase de armadura'] ?? ''));
   const extra = bonosCA(p, !!arm);
-  const desEf = des > 0 ? Math.max(0, des - extra.menosDes) : des;
+  const topeCarga = estadoCarga(p).topeDesCA;
+  const desEf0 = des > 0 ? Math.max(0, des - extra.menosDes) : des;
+  const desEf = topeCarga !== null ? Math.min(desEf0, topeCarga) : desEf0;
   const escudo = [p.equipo.manoHabil, p.equipo.manoTorpe].some((it) => it?.tipo === 'escudo');
   const DES = L('Destreza', 'Ловкость');
   if (arm) {
@@ -629,10 +626,12 @@ export type TipoTirada = 'prueba' | 'salvacion' | 'habilidad' | 'ataque';
 export function avisosTirada(p: Personaje, tipo: TipoTirada, atr: Atributo | null, habilidad?: string): string[] {
   const out: string[] = [];
   const carga = estadoCarga(p);
-  const tramo = carga.exceso > 0 ? TRAMOS_SOBRECARGA.findIndex((t) => carga.exceso <= t.hasta) : -1;
   const fisica = atr === 'FUE' || atr === 'DES';
-  if (fisica && (tramo === 2 || carga.sobreMaximo)) out.push(L(`Desventaja: mochila muy sobrecargada (${carga.usados} espacios), todas las tiradas de Fuerza y Destreza.`, `Помеха: рюкзак сильно перегружен (${carga.usados} ячеек), все броски Силы и Ловкости.`));
-  else if (fisica && tramo === 1 && (tipo === 'salvacion' || tipo === 'habilidad')) out.push(L(`Desventaja: mochila sobrecargada (${carga.usados} espacios), TS y habilidades de Fuerza y Destreza.`, `Помеха: рюкзак перегружен (${carga.usados} ячеек), спасброски и навыки Силы и Ловкости.`));
+  const nivel = tr(['Ligero', 'Cargado', 'Muy cargado', 'Sobrecargado', 'Aplastado'][carga.nivelEfectos]);
+  if (fisica && carga.fisicaDesventaja) out.push(L(`Desventaja: carga ${nivel} (${carga.usados} huecos), todas las tiradas de Fuerza y Destreza.`, `Помеха: груз «${nivel}» (${carga.usados} ячеек), все броски Силы и Ловкости.`));
+  else if (atr === 'DES' && carga.desDesventaja && tipo !== 'ataque') out.push(L(`Desventaja: carga ${nivel} (${carga.usados} huecos), pruebas y TS de Destreza.`, `Помеха: груз «${nivel}» (${carga.usados} ячеек), проверки и спасброски Ловкости.`));
+  if (habilidad === 'sigilo' && carga.sigilo.length) out.push(L(`Desventaja en Sigilo por ${carga.sigilo.join(' y ')}.`, `Помеха на Скрытность: ${carga.sigilo.join(', ')}.`));
+  if (habilidad === 'acrobacias' && carga.acrobacias.length) out.push(L(`Desventaja en Acrobacias por ${carga.acrobacias.join(' y ')}.`, `Помеха на Акробатику: ${carga.acrobacias.join(', ')}.`));
   const ca = calcularCA(p);
   if (habilidad === 'sigilo' && ca.sigiloDesventaja.length) out.push(L(`Desventaja en Sigilo por ${ca.sigiloDesventaja.join(' y ')}.`, `Помеха на Скрытность из-за: ${ca.sigiloDesventaja.join(', ')}.`));
   if (tipo === 'salvacion' || tipo === 'habilidad') for (const o of ventajasRasgos(p, tipo, atr, habilidad)) out.push(L(`Ventaja por ${o}.`, `Преимущество: ${o}.`));

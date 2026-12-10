@@ -4,8 +4,9 @@ import { esRecuperable, recuperablePorDefecto } from '../municion';
 import { td } from '../datosRu';
 import { baseCargada, cargarObjetos, normalizarTexto, type ObjetoBase } from '../data';
 import { L } from '../i18n';
-import type { BonoItem, Item, TamanoCinturon } from '../types';
-import { CINTURON_ESPACIOS, HABILIDADES } from '../rules';
+import { CALIDADES, type BonoItem, type Item } from '../types';
+import { indiceCalidad } from '../huecos';
+import { HABILIDADES } from '../rules';
 import { SelectorMejora, iconoMejora } from './SelectorMejora';
 import { fijoBono, opcionesBono, porcBono, soloFijo } from '../bonosObjetos';
 import { CampoBono } from './CampoBono';
@@ -61,7 +62,7 @@ export function EditorObjeto({ it, set }: { it: Item; set: (f: (y: Item) => void
   if (it.tipo === 'arma') return <EditorArma it={it} set={set} />;
   if (it.tipo === 'armadura') return <EditorArmadura it={it} set={set} />;
   if (it.tipo === 'escudo') return <EditorEscudo it={it} set={set} />;
-  if (it.tipo === 'cinturon') return <EditorCinturon it={it} set={set} />;
+  if (it.tipo === 'cinturon' || it.tipo === 'mochila') return <EditorCinturon it={it} set={set} />;
   return null;
 }
 
@@ -83,18 +84,20 @@ export function SelectorRecuperable({ it, set }: { it: Item; set: (f: (y: Item) 
 }
 
 function EditorCinturon({ it, set }: { it: Item; set: (f: (y: Item) => void) => void }) {
-  const nombre = (t: TamanoCinturon) => (t === 'pequeño' ? L('Pequeño', 'Малый') : t === 'mediano' ? L('Mediano', 'Средний') : L('Grande', 'Большой'));
+  const mochila = it.tipo === 'mochila';
   return (
     <div className="editor-objeto">
-      <h4>🎗️ {L('Datos del cinturón', 'Параметры пояса')}</h4>
-      <Etiqueta texto={L('Tamaño (espacios de acceso rápido)', 'Размер (ячейки быстрого доступа)')}>
-        <div className="segmentado">
-          {(Object.keys(CINTURON_ESPACIOS) as TamanoCinturon[]).map((t) => (
-            <button key={t} type="button" className={(it.cinturon ?? 'pequeño') === t ? 'activo' : ''} onClick={() => set((y) => { y.cinturon = t; })}>{nombre(t)} ({CINTURON_ESPACIOS[t]})</button>
-          ))}
-        </div>
-      </Etiqueta>
-      <p className="nota pequena">{L('Póntelo en el hueco «Cinturón» del equipo para usar sus espacios.', 'Надень в слот «Пояс», чтобы пользоваться его ячейками.')}</p>
+      <h4>{mochila ? '🎒' : '🎗️'} {L('Calidad', 'Качество')}</h4>
+      <div className="segmentado">
+        {CALIDADES.map((c, i) => (
+          <button key={c.id} type="button" className={indiceCalidad(it.calidad) === i ? 'activo' : ''} onClick={() => set((y) => { y.calidad = c.id; })}>
+            {L(c.es, c.ru)} ({mochila ? `+${i + 1} FUE` : `${c.cinturon} ${L('huecos', 'яч.')}`})
+          </button>
+        ))}
+      </div>
+      <p className="nota pequena">{mochila
+        ? L('La calidad marca cuántos huecos de FUE puedes usar (si tu FUE llega: 12, 14, 16, 18, 20). Póntela en el hueco «Mochila» del equipo.', 'Качество задаёт, сколько ячеек Силы можно использовать (если хватает Силы: 12, 14, 16, 18, 20). Надень в слот «Рюкзак».')
+        : L('La calidad marca los huecos de acceso rápido. Póntelo en el hueco «Cinturón» del equipo.', 'Качество задаёт ячейки быстрого доступа. Надень в слот «Пояс».')}</p>
     </div>
   );
 }
