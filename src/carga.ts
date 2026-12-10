@@ -9,7 +9,7 @@ import { CALIDADES, TAMANOS, type Item } from './types';
 export const nombreTamano = (it: Pick<Item, 'tamano'>) => TAMANOS.find((t) => t.id === it.tamano)?.es;
 
 /** Datos de carga que se enseñan en la ficha del objeto (delante de sus detalles). */
-export function datosCarga(it: Partial<Item>): Record<string, string> {
+export function datosCarga(it: Partial<Omit<Item, 'liquido'>>): Record<string, string> {
   const d: Record<string, string> = {};
   if (it.tipoM) d['Tipo'] = it.tipoM;
   if (it.subtipo && it.subtipo !== it.nombre && it.tipo !== 'arma') d['Subtipo'] = it.subtipo;
@@ -22,4 +22,4 @@ export function datosCarga(it: Partial<Item>): Record<string, string> {
   return d;
 }
 /** Ficha completa: datos de carga y luego los detalles propios. */
-export const datosObjeto = (it: Partial<Item>): Record<string, string> => ({ ...datosCarga(it), ...(it.detalles ?? {}) });
+export const datosObjeto = (it: Partial<Omit<Item, 'liquido'>>): Record<string, string> => ({ ...datosCarga(it), ...(it.detalles ?? {}) });

@@ -85,6 +85,8 @@ export interface Item {
   atado?: Partial<Record<Enganche, Item[]>>;
   /** Ropa: sus 2 bolsillos (un objeto pequeño o diminuto en cada uno). */
   bolsillos?: Bolsillo[];
+  /** Recipientes: el líquido que llevan (un solo líquido) y sus dosis por unidad. */
+  liquido?: { item: Item; dosis: number };
   /** Ropa: forro acorazado (+350po). */
   acorazada?: boolean;
 }

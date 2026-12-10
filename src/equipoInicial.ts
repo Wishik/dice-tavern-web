@@ -1,3 +1,4 @@
+import { envasar, esLiquidoBase, recipienteHabitual } from './contenedores';
 import { itemDeBase, normalizarTexto, type ObjetoBase } from './data';
 import type { Item, Personaje, RanuraEquipo } from './types';
 import { cabeEnMochila, meterEnMochila, ponerEnRanura, uid, usaMunicion } from './rules';
@@ -50,6 +51,9 @@ export function meterEquipoInicial(p: Personaje, descripcion: string, base: Obje
   const items: Item[] = objetos.map((o) => {
     const nombre = instrumento && /instrumento musical/i.test(o.nombre) ? instrumento : /^mochila$/i.test(o.nombre.trim()) ? mochila : o.nombre;
     const b = buscarObjeto(base, nombre);
+    // Los líquidos van envasados en su recipiente habitual (aceite en frasco, ácido en vial…).
+    const r = b && esLiquidoBase(b) ? recipienteHabitual(b, base) : null;
+    if (b && r) return envasar(b, r, o.cantidad);
     return b
       ? { ...itemDeBase(b, uid(), o.cantidad), ...(CONSERVAR_NOMBRE.has(normalizarTexto(nombre)) ? { nombre } : {}) }
       : { id: uid(), nombre, descripcion: '', precio: '', cantidad: o.cantidad, tipo: 'otro' };

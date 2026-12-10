@@ -57,7 +57,7 @@ export const baseCargada = () => baseLista;
 /** Base de objetos: «Sistema de carga por huecos» (2026-12), sustituye a la del manual antiguo. */
 export function cargarObjetos(): Promise<ObjetoBase[]> {
   if (!baseObjetos) baseObjetos = cargar<ObjetoBase[]>('objetos').then((oo) => {
-    baseLista = oo.filter((o) => !o.liquido).map((o) => ({ ...o, descripcion: o.descripcion ?? '', precio: o.precio ?? '', categoria: (o.seccion ?? '').toLowerCase() }))
+    baseLista = oo.map((o) => ({ ...o, descripcion: o.descripcion ?? '', precio: o.precio ?? '', categoria: (o.seccion ?? '').toLowerCase() }))
       .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
     return baseLista;
   });
