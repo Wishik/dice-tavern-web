@@ -3,6 +3,7 @@ import { ModalDesglose } from './Desglose';
 import { bonosEquipoEn, sumaEquipo, bonoPropioArma, clavesArma, dadosArmas, dadosPropioArma, notasEquipo, partesDanoObjetos } from '../bonosObjetos';
 import { juntarSuelo, tirarAlSuelo } from '../alijos';
 import { ModalItem, textoBonos as textoBonosItem } from './TabInventario';
+import { duplicarDados } from '../usar';
 import { CAP_CONTENEDOR, contenedorElegido, contenedoresDeArma, municionDentro, nombreMunicion, porId, caeAlSuelo } from '../municion';
 import { ModalRellenar } from './Rellenar';
 import { SeccionAlijos } from './Alijos';
@@ -68,7 +69,8 @@ export function TabCombate() {
   const [rellenar, setRellenar] = useState<string | null>(null);
   const [equiparCint, setEquiparCint] = useState<number | null>(null);
   // Arrojar: tras el ataque, «¿Realizar tirada de daño?». No → el arma va al suelo; Sí → se tira el daño (aún equipada) y luego va al suelo.
-  const [preguntaDano, setPreguntaDano] = useState<{ nombre: string; si: () => void; no: () => void } | null>(null);
+  // Tras cada ataque: ¿Impacta, Falla o Crítico? (un 20 natural ya viene marcado como Crítico). Impacta/Crítico → daño; con arrojadizas, después cae al suelo.
+  const [resultadoAtaque, setResultadoAtaque] = useState<{ nombre: string; nat20: boolean; dano: ((crit: boolean) => void) | null; despues?: () => void } | null>(null);
   // Cada arma equipada se despliega para ver su ataque y daño (se recuerda en este dispositivo).
   const [abiertas, setAbiertasE] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem('dicetavern.armasAbiertas') || '[]'); } catch { return []; } });
   const alternarAbierta = (id: string) => setAbiertasE((l) => { const n = l.includes(id) ? l.filter((x) => x !== id) : [...l, id]; try { localStorage.setItem('dicetavern.armasAbiertas', JSON.stringify(n)); } catch { /* sin almacenamiento */ } return n; });
@@ -87,7 +89,9 @@ export function TabCombate() {
       for (const r of ['manoHabil', 'manoTorpe'] as const) { const y = x.equipo[r]; if (!fuera && y?.id === it.id) { fuera = { ...structuredClone(y), cantidad: 1 }; if (y.cantidad > 1) y.cantidad -= 1; else x.equipo[r] = null; } }
       if (!fuera) { const k = x.cinturon.items.findIndex((y) => y.id === it.id); if (k >= 0) { const y = x.cinturon.items[k]; fuera = { ...structuredClone(y), cantidad: 1 }; if (y.cantidad > 1) y.cantidad -= 1; else x.cinturon.items.splice(k, 1); } }
     });
-    const caida: Item = { ...structuredClone(it), id: uid(), cantidad: 1, tiradoPor: p.nombre || undefined };
+    // El pilum se rompe al lanzarlo: desaparece.
+    if (/pilum/i.test(`${it.nombre} ${it.subtipo ?? ''}`)) return;
+    const caida: Item = { ...structuredClone(it), id: uid(), cantidad: 1, untado: undefined, tiradoPor: p.nombre || undefined };
     tirarAlSuelo(p.id, [caida]).then((ok) => { if (!ok) upd((x) => { x.suelo = juntarSuelo(x.suelo ?? [], [caida]); }); }).catch(() => upd((x) => { x.suelo = juntarSuelo(x.suelo ?? [], [caida]); }));
   };
   const tarjeta = ({ it, donde, ref, extra, natural, cint, lanzada }: ArmaLlevada) => {
@@ -123,7 +127,9 @@ export function TabCombate() {
         const versatil = versatilArma && dadoMayor(versatilArma, artes) !== dado ? dadoMayor(versatilArma, artes) : undefined;
         const torpe = donde === 'Mano torpe';
         const modUso = torpe ? modTorpe(mod) : mod;
-        const formula = (d: string, m = modUso) => { const modD = m + numDano; return sumarDano(/d/.test(d) ? `${d}${modD ? conSigno(modD) : ''}` : `${Math.max(1, parseInt(d, 10) + modD)}`, [...(extra ? [extra] : []), ...(it.danoExtra ? [`+${it.danoExtra.split(' ')[0]}`] : []), ...dadosDano, ...extrasDano(act)]); };
+        // Veneno untado (en el arma, o en la munición del contenedor elegido) mientras dure.
+        const untado = (municion ? cont?.untado : it.untado) ?? null;
+        const formula = (d: string, m = modUso) => { const modD = m + numDano; return sumarDano(/d/.test(d) ? `${d}${modD ? conSigno(modD) : ''}` : `${Math.max(1, parseInt(d, 10) + modD)}`, [...(extra ? [extra] : []), ...(it.danoExtra ? [`+${it.danoExtra.split(' ')[0]}`] : []), ...dadosDano, ...extrasDano(act), ...(untado ? [`+${untado.dano}`] : [])]); };
         // Daño por tipo: el del arma (con sus bonus) y aparte lo que es de otro tipo (1d6 fuego del arma, Golpe radiante, bonus a mano «Fuego»…).
         const tipoArma = /\so\s/i.test(tipo) ? tipo.charAt(0).toUpperCase() + tipo.slice(1) : tipoDeTexto(tipo) || tipo.split(/[ ,]/)[0] || '';
         const partes = (d: string, m = modUso) => partesPorTipo(tipoArma, [
@@ -133,8 +139,13 @@ export function TabCombate() {
           ...extrasObj.map((x) => ({ formula: x.formula, tipo: x.tipo ? tipoDeTexto(x.tipo) || x.tipo : undefined })),
           ...partesBonosMano(bonosManoEn(p, kDa)),
           ...act.filter((x) => x.dano).map((x) => ({ formula: x.dano!, tipo: x.tipo })),
+          ...(untado ? [{ formula: untado.dano, tipo: untado.tipo }] : []),
         ]);
-        const tirarDano = (titulo: string, d: string, m = modUso) => { tirar(`${titulo}: ${td(it.nombre)}${nombres(act)}`, formula(d, m), 'normal', 'combate', partes(d, m)); upd((x) => { apagarDeUnGolpe(x, act); gastarUnUso(x, [kDa]); }); };
+        const tirarDano = (titulo: string, d: string, m = modUso, crit = false) => {
+          const dob = (f: string) => (crit ? duplicarDados(f) : f);
+          tirar(`${crit ? L('¡Crítico! ', 'Крит! ') : ''}${titulo}: ${td(it.nombre)}${nombres(act)}`, dob(formula(d, m)), 'normal', 'combate', partes(d, m).map((x) => ({ ...x, formula: dob(x.formula) })));
+          upd((x) => { apagarDeUnGolpe(x, act); gastarUnUso(x, [kDa]); });
+        };
         const manoArma = donde === 'Mano hábil' ? 'manoHabil' : donde === 'Mano torpe' ? 'manoTorpe' : null;
         const otraMano = manoArma ? p.equipo[manoArma === 'manoHabil' ? 'manoTorpe' : 'manoHabil'] : null;
         const abierta = !!lanzada || abiertas.includes(it.id);
@@ -146,6 +157,10 @@ export function TabCombate() {
         const aDos = conVersatil && (p.versatilDos ?? []).includes(it.id);
         const dadoUso = aDos ? versatil! : dado;
         const modDano = aDos ? mod : modUso;
+        function tirarDanoPrincipal(crit: boolean) {
+          if (aDos) { if (otraMano && !confirm(L(`Llevas «${td(otraMano.nombre)}» en la otra mano. ¿Seguro que puedes atacar a dos manos?`, `В другой руке «${td(otraMano.nombre)}». Точно можешь бить двумя руками?`))) return; tirarDano(L('Daño a dos manos', 'Урон двумя руками'), versatil!, mod, crit); return; }
+          tirarDano(natural ? L('Daño (mano hábil)', 'Урон (ведущая рука)') : L('Daño', 'Урон'), dado, modUso, crit);
+        }
         return (
           <li key={it.id} className={`ataque auto ${abierta ? 'abierta' : 'cerrada'}`}>
             <button type="button" className="ataque-titulo plegable" onClick={() => !lanzada && alternarAbierta(it.id)} aria-expanded={abierta}><span className="flecha-plegar">{abierta ? '▾' : '▸'}</span><strong>{natural ? it.nombre : td(it.nombre)}</strong><small>{lanzada ? L('🎯 Lanzada · está en el suelo', '🎯 Брошено · лежит на полу') : natural ? donde : tr(donde)}{tipo ? ` · ${tipo}` : ''}{it.danoExtra ? ` + ${it.danoExtra}` : ''}{it.magico ? ` · +${it.magico}` : ''}{!competente ? L(' · ⚠️ sin competencia', ' · ⚠️ без владения') : ''}</small></button>
@@ -165,24 +180,27 @@ export function TabCombate() {
                 <button className={`lt-valor ${colorMano(kAt, 'ataque')}`} onClick={() => {
                   if (arrojando) {
                     // Los bonus del arma solo cuentan mientras está equipada: ataque → (al cerrar el resultado) «¿Tirada de daño?» → después cae al suelo.
-                    tirarD20(`${L('Arrojar', 'Метнуть')}: ${td(it.nombre)}${nombres(act.filter((x) => x.ataque))}`, conDados(ataque, dadosAt), avisosTirada(p, 'ataque', atr), () => {
+                    tirarD20(`${L('Arrojar', 'Метнуть')}: ${td(it.nombre)}${nombres(act.filter((x) => x.ataque))}`, conDados(ataque, dadosAt), avisosTirada(p, 'ataque', atr), (_t, t) => {
                       upd((x) => gastarUnUso(x, [kAt]));
-                      trasCerrar(() => setPreguntaDano({
-                        nombre: td(it.nombre),
-                        si: () => { if (dado) { tirarDano(L('Daño', 'Урон'), dado); trasCerrar(() => lanzar(it)); } else lanzar(it); },
-                        no: () => lanzar(it),
+                      trasCerrar(() => setResultadoAtaque({
+                        nombre: td(it.nombre), nat20: t.critico === 'exito',
+                        dano: dado ? (crit) => { tirarDano(L('Daño', 'Урон'), dado, modUso, crit); trasCerrar(() => lanzar(it)); } : null,
+                        despues: () => lanzar(it),
                       }));
                     }, 'combate', limitePesada);
                     return;
                   }
                   if (sinMunicion && !confirm(L('No tienes munición. ¿Seguro que quieres atacar?', 'Нет боеприпасов. Точно атаковать?'))) return;
                   if (municion && cont && !sinMunicion && mun) {
-                    upd((x) => { const y = porId(x, cont.id); if (y) y.municion = Math.max(0, (y.municion ?? 0) - 1); });
+                    upd((x) => { const y = porId(x, cont.id); if (y) { y.municion = Math.max(0, (y.municion ?? 0) - 1); if (y.untado?.piezas) { y.untado.piezas -= 1; if (y.untado.piezas <= 0) delete y.untado; } } });
                     // Munición recuperable (flechas, virotes, dardos): con cierta probabilidad cae al suelo (de la partida, o al tuyo). La otra se destruye.
                     const caida: Item = { ...structuredClone(mun), id: uid(), cantidad: 1, tiradoPor: p.nombre || undefined };
                     if (caeAlSuelo(mun)) tirarAlSuelo(p.id, [caida]).then((ok) => { if (!ok) upd((x) => { x.suelo = juntarSuelo(x.suelo ?? [], [caida]); }); }).catch(() => upd((x) => { x.suelo = juntarSuelo(x.suelo ?? [], [caida]); }));
                   }
-                  tirarD20(`${L('Ataque', 'Атака')}: ${td(it.nombre)}${nombres(act.filter((x) => x.ataque))}`, conDados(ataque, dadosAt), avisosTirada(p, 'ataque', atr), () => upd((x) => gastarUnUso(x, [kAt])), 'combate', limitePesada);
+                  tirarD20(`${L('Ataque', 'Атака')}: ${td(it.nombre)}${nombres(act.filter((x) => x.ataque))}`, conDados(ataque, dadosAt), avisosTirada(p, 'ataque', atr), (_t, t) => {
+                    upd((x) => gastarUnUso(x, [kAt]));
+                    if (dado) trasCerrar(() => setResultadoAtaque({ nombre: td(it.nombre), nat20: t.critico === 'exito', dano: (crit) => tirarDanoPrincipal(crit) }));
+                  }, 'combate', limitePesada);
                 }}>{textoMod(conDados(ataque, dadosAt))}</button>
               </div>}
               {dado && <div className="tirada-arma">
@@ -192,10 +210,7 @@ export function TabCombate() {
                     </button>
                   : <span className="tirada-nombre">🎲 {natural ? L('Daño (mano hábil)', 'Урон (ведущая рука)') : torpe ? L('Daño (mano torpe)', 'Урон (вторая рука)') : L('Daño', 'Урон')}</span>}
                 <button type="button" className={`bonus-mano ${bonosManoEn(p, kDa).length ? 'con' : ''} ${colorMano(kDa, '_')}`} title={L('Bonus temporales al daño', 'Временные бонусы к урону')} onClick={() => setBonoArmaAbierto({ donde: kDa, titulo: `${L('Daño', 'Урон')} · ${natural ? it.nombre : td(it.nombre)}`, texto: (x) => { const m2 = modDano + manoNum(x, kDa); return textoMod(sumarDano(`${dadoUso}${m2 ? conSigno(m2) : ''}`, manoDados(x, kDa))) as string; } })}>{textoBono(kDa)}</button>
-                <button className={`lt-valor ${colorMano(kDa, 'dano')}`} onClick={() => {
-                  if (aDos) { if (otraMano && !confirm(L(`Llevas «${td(otraMano.nombre)}» en la otra mano. ¿Seguro que puedes atacar a dos manos?`, `В другой руке «${td(otraMano.nombre)}». Точно можешь бить двумя руками?`))) return; tirarDano(L('Daño a dos manos', 'Урон двумя руками'), versatil!, mod); return; }
-                  tirarDano(natural ? L('Daño (mano hábil)', 'Урон (ведущая рука)') : L('Daño', 'Урон'), dado);
-                }}>{textoMod(formula(dadoUso, modDano))}</button>
+                <button className={`lt-valor ${colorMano(kDa, 'dano')}`} onClick={() => tirarDanoPrincipal(false)}>{textoMod(formula(dadoUso, modDano))}</button>
               </div>}
               {dado && natural && <div className="tirada-arma">
                 <span className="tirada-nombre">🎲 {L('Daño (mano torpe)', 'Урон (вторая рука)')}</span>
@@ -204,6 +219,7 @@ export function TabCombate() {
               </div>}
             </div>
             {pots.length > 0 && chips(pots)}
+            {untado && <p className="nota pequena untado">🧪 {L(`${untado.nombre}: +${untado.dano} ${untado.tipo.toLowerCase()} en cada impacto${untado.piezas ? ` (quedan ${untado.piezas} piezas)` : ' (1 minuto)'}`, `${untado.nombre}: +${untado.dano}`)} <button className="btn enlace" onClick={() => upd((x) => { const y = porId(x, municion ? cont!.id : it.id) ?? (['manoHabil', 'manoTorpe'] as const).map((r) => x.equipo[r]).find((z) => z?.id === it.id) ?? x.cinturon.items.find((z) => z.id === it.id); if (y) delete y.untado; })}>✕ {L('Se ha acabado', 'Закончилось')}</button></p>}
             {municion && !arrojando && !lanzada && (
               <div className="ataque-fila">
                 {cont ? <span className={sinMunicion ? 'error' : 'nota'}>🏹 {conts.length > 1
@@ -301,11 +317,20 @@ export function TabCombate() {
       </Seccion>
 
       <SeccionAlijos soloSuelo />
-      {preguntaDano && <Modal titulo={`🎯 ${preguntaDano.nombre}`} onClose={() => { preguntaDano.no(); setPreguntaDano(null); }}
-        pie={<><button className="btn" onClick={() => { preguntaDano.no(); setPreguntaDano(null); }}>{L('No', 'Нет')}</button><button className="btn primario" onClick={() => { const f = preguntaDano.si; setPreguntaDano(null); f(); }}>{L('Sí', 'Да')}</button></>}>
-        <p>{L('¿Realizar tirada de daño?', 'Сделать бросок урона?')}</p>
-        <p className="nota pequena">{L('El arma sigue equipada hasta que acabe: con «No» cae ya al suelo; con «Sí» se tira el daño con sus mejoras y, al cerrar el resultado, cae al suelo.', 'Оружие считается надетым до конца: «Нет» — сразу падает на пол; «Да» — бросок урона с его бонусами, и после закрытия результата оно падает.')}</p>
-      </Modal>}
+      {resultadoAtaque && (() => {
+        const r = resultadoAtaque;
+        const cerrar = () => { setResultadoAtaque(null); r.despues?.(); };
+        const conDano = (crit: boolean) => { setResultadoAtaque(null); if (r.dano) r.dano(crit); else r.despues?.(); };
+        return <Modal titulo={`⚔️ ${r.nombre}`} onClose={cerrar}>
+          <p>{r.nat20 ? L('¡20 natural: es un crítico! Tira el daño doblando los dados.', 'Натуральная 20: крит! Урон с удвоенными костями.') : L('¿Cómo ha ido el ataque?', 'Чем закончилась атака?')}</p>
+          <div className="lista-opciones">
+            {!r.nat20 && <button className="btn primario" onClick={() => conDano(false)}>✅ {L('Impacta', 'Попадание')}</button>}
+            <button className={`btn ${r.nat20 ? 'primario' : ''}`} onClick={() => conDano(true)}>💥 {L('Crítico (dobla los dados de daño)', 'Крит (удвоить кости урона)')}</button>
+            <button className="btn" onClick={cerrar}>❌ {L('Falla', 'Промах')}</button>
+          </div>
+          {r.despues && <p className="nota pequena">{L('El arma sigue equipada hasta que acabe: con «Falla» cae ya al suelo; si impacta, se tira el daño con sus mejoras y, al cerrar el resultado, cae al suelo.', 'Оружие считается надетым до конца: при промахе сразу падает; при попадании — бросок урона и затем падает.')}</p>}
+        </Modal>;
+      })()}
     </div>
   );
 }

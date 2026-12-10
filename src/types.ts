@@ -63,6 +63,8 @@ export interface Item {
   gasto?: Gasto;
   /** Lo que queda de su gasto (usos, piezas o dosis); sin valor = lleno. */
   queda?: number;
+  /** Veneno (u otra sustancia) untado en el arma o en la munición: daño extra en cada impacto mientras dure. */
+  untado?: { nombre: string; dano: string; tipo: string; /** Munición: piezas untadas que quedan. */ piezas?: number };
   alAgotarse?: string;
   /** Recuperable: no, sí (tirada por pieza) o siempre (red, trampa). */
   recuperableM?: 'no' | 'si' | 'siempre';

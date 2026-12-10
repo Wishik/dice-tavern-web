@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useFicha } from './Ficha';
 import { BotonAnadir, Buscador, Etiqueta, ListaDatos, Modal, Numero, Seccion, Texto, TextoLargo } from '../ui';
-import { cargarObjetos, itemDeBase, type ObjetoBase } from '../data';
+import { cargarObjetos, itemDeBase, normalizarTexto, type ObjetoBase } from '../data';
 import { datosCarga, datosObjeto, nombreTamano } from '../carga';
 import {
   HABILIDADES, capacidadCinturon, MAX_MONEDAS, MAX_MUNICION, NOMBRE_MONEDA, VALOR_PC, espaciosCinturon, ponerEnRanura, type EstadoCarga,
@@ -25,10 +25,11 @@ import { ModalVaciar } from './Rellenar';
 import { MONEDAS_OBJ, bolsasMonedero, contarMonedas, convertirEn, esBolsaGrande, esBolsaMonedero, infoMoneda, pagar, recibir, textoPC, valorTotalPC } from '../monedero';
 import { ENGANCHES, ENGANCHE_FAROL, cabeEnEnganche, tieneFarol } from '../huecos';
 import { valorHabilidad } from '../rules';
-import { admiteObjetos, dosisLibres, envasar, esFragil, esLiquidoBase, esRecipiente, itemLiquido, listaDe, meterDentro, motivoNoCabe, porId, precioDosis, precioEnvasado, precioGranel, recipienteHabitual, recipientesBase, recipientesPara, separarUno, trasvasar, verter } from '../contenedores';
+import { admiteObjetos, dosisLibres, envasar, esFragil, esLiquidoBase, esRecipiente, itemLiquido, listaDe, meterDentro, motivoNoCabe, porId, precioDosis, precioEnvasado, precioGranel, recipienteHabitual, recipientesBase, recipientesPara, separarUno, trasvasar, verter, precioPC } from '../contenedores';
 import { ModalRellenar } from './Rellenar';
 import { ModalRecargar, ModalUsar } from './ModalUsar';
-import { tieneUsar, usaCombustible, type DondeUso } from '../usar';
+import { aplicarUso, estaDesafinado, estaRota, precioReparar, reparar, tieneUsar, usaCombustible, type DondeUso } from '../usar';
+import { costeMateriales, fabricables } from '../fabricar';
 
 /** Saca n unidades del objeto de la hoja (todo si n ≥ cantidad) y devuelve esa parte. */
 const sacarDe = (lugar: Lugar) => (x: Personaje, n: number): Item | null => {
@@ -421,12 +422,14 @@ export function ModalItem({ lugar: lugar0, onClose, equiparYa, soloEquipar }: { 
   };
   const [usar, setUsar] = useState(false);
   const [recargar, setRecargar] = useState(false);
+  const [fabricar, setFabricar] = useState(false);
   const [vender, setVender] = useState(false);
   const [dejar, setDejar] = useState(false);
   if (usar) return <ModalUsar id={idAbierto} donde={lugar.zona === 'equipo' ? (lugar.r === 'manoHabil' || lugar.r === 'manoTorpe' ? 'mano' : 'equipo') : lugar.zona} onClose={() => { setUsar(false); if (!porId(p, idAbierto)) onClose(); }} />;
   if (!it.id || it.id !== idAbierto) return null;
   if (it.bolsa) return <ModalBolsa lugar={lugar} onClose={onClose} />;
   if (recargar) return <ModalRecargar id={it.id} onClose={() => setRecargar(false)} />;
+  if (fabricar) return <ModalFabricar toolId={it.id} onClose={() => setFabricar(false)} />;
   if (soloEquipar) return (
     <Modal titulo={L(`¿Dónde equipas «${td(it.nombre)}»?`, `Куда надеть «${td(it.nombre)}»?`)} onClose={onClose}>
       <div className="lista-opciones">
@@ -438,6 +441,13 @@ export function ModalItem({ lugar: lugar0, onClose, equiparYa, soloEquipar }: { 
     <Modal titulo={td(it.nombre)} onClose={onClose}
       pie={<div className="acciones-item">
         {tieneUsar(it) && <button className="btn primario" onClick={() => setUsar(true)}>{L('Usar', 'Использовать')}</button>}
+        {it.detalles?.['Fabricar'] && <button className="btn" onClick={() => setFabricar(true)}>🔨 {L('Fabricar', 'Изготовить')}</button>}
+        {(estaRota(it) || estaDesafinado(it)) && <button className="btn" onClick={() => {
+          const pc = precioReparar(it);
+          if (!confirm(L(`${estaRota(it) ? 'Reparar' : 'Afinar'} «${it.nombre}» cuesta el 75 % de su precio: ${textoPC(pc)}. ¿Pagar?`, `Починить за ${textoPC(pc)}?`))) return;
+          if (!simular(p, (x) => pagar(x, pc))) { alert(L('No te llega el dinero.', 'Не хватает денег.')); return; }
+          upd((x) => { if (pagar(x, pc)) reparar(x, it.id); });
+        }}>🔧 {estaRota(it) ? L('Reparar', 'Починить') : L('Afinar', 'Настроить')} ({textoPC(precioReparar(it))})</button>}
         {usaCombustible(it) && <button className="btn" onClick={() => setRecargar(true)}>🛢️ {L(`Recargar aceite (${it.queda ?? 0}/6 h)`, `Заправить масло (${it.queda ?? 0}/6 ч)`)}</button>}
         {lugar.zona !== 'equipo' && <button className="btn" onClick={() => setEquipar(true)}>{L('Equipar', 'Надеть')}</button>}
         {lugar.zona === 'equipo' && (lugar.r === 'manoHabil' || lugar.r === 'manoTorpe') && <button className="btn" onClick={() => mover({ zona: 'equipo', r: lugar.r === 'manoHabil' ? 'manoTorpe' : 'manoHabil' })}>{lugar.r === 'manoHabil' ? L('✋ A la mano torpe', '✋ В другую руку') : L('✋ A la mano hábil', '✋ В ведущую руку')}{(() => { const o = p.equipo[lugar.r === 'manoHabil' ? 'manoTorpe' : 'manoHabil']; return o ? L(` (cambia ${o.nombre})`, ` (заменит «${o.nombre}»)`) : ''; })()}</button>}
@@ -1147,6 +1157,68 @@ function ModalComprarLiquido({ o, base, destino, onClose }: { o: ObjetoBase; bas
         </div>
       )}
       <label className="casilla"><input type="checkbox" checked={pagarYa} onChange={(e) => setPagarYa(e.target.checked)} /> {L(`Pagarlo ahora con tus monedas (llevas ${textoPC(valorTotalPC(p))})`, `Заплатить сейчас (у тебя ${textoPC(valorTotalPC(p))})`)}</label>
+    </Modal>
+  );
+}
+
+// ------------------------------------------------------------ Fabricar (herramientas de artesano)
+function ModalFabricar({ toolId, onClose }: { toolId: string; onClose: () => void }) {
+  const { p, upd } = useFicha();
+  const [base, setBase] = useState<ObjetoBase[]>([]);
+  useEffect(() => { cargarObjetos().then(setBase); }, []);
+  const [q, setQ] = useState('');
+  const [elegido, setElegido] = useState<ObjetoBase | null>(null);
+  const tool = porId(p, toolId);
+  if (!tool) return null;
+  const lista = fabricables(tool, base).filter((o) => normalizarTexto(o.nombre).includes(normalizarTexto(q)));
+  const rota = estaRota(tool);
+  const titulo = `🔨 ${L('Fabricar con', 'Изготовить:')} ${td(tool.nombre)}`;
+  if (!elegido) return (
+    <Modal titulo={titulo} onClose={onClose}>
+      <p className="nota">{L('Materiales: la mitad del precio del objeto (se pagan con tus monedas). Gasta 1 uso de la herramienta. El tiempo lo decide tu DM.', 'Материалы: половина цены (из твоих монет). Тратит 1 использование инструмента.')}</p>
+      {rota && <p className="aviso-rojo">⛔ {L('La herramienta está rota: repárala primero.', 'Инструмент сломан: сначала почини.')}</p>}
+      {tool.detalles?.['Fabricar'] && <small className="nota pequena">{tool.detalles['Fabricar']}</small>}
+      <input className="campo" placeholder={L('Buscar…', 'Поиск…')} value={q} onChange={(e) => setQ(e.target.value)} />
+      {base.length === 0 ? <p className="nota">{L('Cargando…', 'Загрузка…')}</p> : lista.length === 0 ? <p className="nota">{L('Nada que fabricar con este nombre.', 'Ничего не найдено.')}</p> :
+        <div className="lista-opciones">{lista.map((o) => <button key={o.nombre} className="btn" disabled={rota} onClick={() => setElegido(o)}>{td(o.nombre)} <small>· {L('materiales', 'материалы')} {textoPC(costeMateriales(o))}</small></button>)}</div>}
+    </Modal>
+  );
+  const o = elegido;
+  const liquido = esLiquidoBase(o);
+  const habitual = liquido ? recipienteHabitual(o, base) : null;
+  const dosis = habitual?.dosisMax ?? 1;
+  // Líquidos: en un recipiente vacío que ya lleves (ahorras el recipiente) o en uno nuevo (el habitual).
+  const propios = liquido ? recipientesPara(p, o.nombre).filter((c) => !c.liquido && dosisLibres(c) >= dosis && (c.cantidad || 1) >= 1) : [];
+  const ahorro = habitual ? precioPC(habitual.precio) : 0;
+  const hacer = (d: 'mochila' | 'cinturon' | 'suelo' | { recipiente: string }) => {
+    const enPropio = typeof d === 'object';
+    const coste = costeMateriales(o, enPropio ? ahorro : 0);
+    if (valorTotalPC(p) < coste) { alert(L(`No te llega el dinero: los materiales cuestan ${textoPC(coste)}.`, `Не хватает денег: ${textoPC(coste)}.`)); return; }
+    const nuevo: Item = liquido && habitual ? envasar(o, habitual) : itemDeBase(o, uid(), o.cantidad);
+    if (!enPropio && d !== 'suelo' && !cabe(p, nuevo, { zona: d })) return;
+    if (!confirm(L(`Fabricar «${o.nombre}»: materiales ${textoPC(coste)} y 1 uso de ${tool.nombre}. ¿Seguir?`, `Изготовить «${o.nombre}» за ${textoPC(coste)}?`))) return;
+    upd((x) => {
+      if (!pagar(x, coste)) return;
+      aplicarUso(x, toolId, { nombre: 'Fabricar', texto: '', lanzar: false, tiempo: null, gasta: true });
+      if (enPropio) {
+        const c = porId(x, d.recipiente); const l = listaDe(x, d.recipiente);
+        if (c && l) verter(separarUno(l, c), itemLiquido(o), dosis);
+      } else if (d === 'suelo') x.suelo = [...(x.suelo ?? []), nuevo];
+      else poner(x, nuevo, { zona: d });
+    });
+    onClose();
+  };
+  return (
+    <Modal titulo={titulo} onClose={onClose}>
+      <p><strong>{td(o.nombre)}</strong> · {L('materiales', 'материалы')} {textoPC(costeMateriales(o))}</p>
+      <p className="nota">{L('¿Dónde guardas lo fabricado?', 'Куда положить?')}</p>
+      <div className="lista-opciones">
+        {propios.map((c) => <button key={c.id} className="btn" onClick={() => hacer({ recipiente: c.id })}>💧 {L(`En tu ${c.nombre.toLowerCase()} vacío (ahorras el recipiente: ${textoPC(costeMateriales(o, ahorro))})`, `В твой пустой сосуд (${textoPC(costeMateriales(o, ahorro))})`)}</button>)}
+        <button className="btn" onClick={() => hacer('mochila')}>🎒 {L('A la mochila', 'В рюкзак')}{habitual ? L(` (en un ${habitual.nombre.toLowerCase()} nuevo)`, '') : ''}</button>
+        <button className="btn" onClick={() => hacer('cinturon')}>🎗️ {L('Al cinturón', 'На пояс')}</button>
+        <button className="btn" onClick={() => hacer('suelo')}>🪨 {L('Al suelo', 'На землю')}</button>
+      </div>
+      <button className="btn enlace" onClick={() => setElegido(null)}>← {L('Otro objeto', 'Другой предмет')}</button>
     </Modal>
   );
 }

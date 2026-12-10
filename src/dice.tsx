@@ -31,7 +31,7 @@ interface Ctx {
   /** Con `partes`, cada parte se tira por separado y el resultado enseña el daño por tipo (la fórmula es la suma). */
   tirar: (etiqueta: string, formula: string, modo?: Modo, tipo?: TipoTirada, partes?: ParteDano[]) => Tirada | null;
   /** `avisos`: motivos de ventaja/desventaja que se muestran antes de tirar. */
-  tirarD20: (etiqueta: string, mod: number | string, avisos?: string[], alTirar?: (total: number) => void, tipo?: TipoTirada, /** Motivo por el que no se puede tirar con ventaja (y la normal pide confirmación), p. ej. arma pesada sin FUE 13. */ limite?: string) => void;
+  tirarD20: (etiqueta: string, mod: number | string, avisos?: string[], alTirar?: (total: number, t: Tirada) => void, tipo?: TipoTirada, /** Motivo por el que no se puede tirar con ventaja (y la normal pide confirmación), p. ej. arma pesada sin FUE 13. */ limite?: string) => void;
   historial: Tirada[];
   limpiar: () => void;
   /** Hace `f` cuando se cierre el resultado de la tirada que se está viendo. */
@@ -48,7 +48,7 @@ export function DiceProvider({ children }: { children: ReactNode }) {
   const [actual, setActual] = useState<Tirada | null>(null);
   const alCerrar = useRef<(() => void) | null>(null);
   const trasCerrar = useCallback((f: () => void) => { alCerrar.current = f; }, []);
-  const [pendiente, setPendiente] = useState<{ etiqueta: string; mod: number | string; avisos: string[]; alTirar?: (total: number) => void; tipo?: TipoTirada; limite?: string } | null>(null);
+  const [pendiente, setPendiente] = useState<{ etiqueta: string; mod: number | string; avisos: string[]; alTirar?: (total: number, t: Tirada) => void; tipo?: TipoTirada; limite?: string } | null>(null);
 
   const tirar = useCallback((etiqueta: string, formula: string, modo: Modo = 'normal', tipo?: TipoTirada, partes?: ParteDano[]) => {
     const lista = partes?.length ? partes.map((x) => ({ ...x, f: parseFormula(x.formula) })) : [{ formula, tipo: '', f: parseFormula(formula) }];
@@ -84,7 +84,7 @@ export function DiceProvider({ children }: { children: ReactNode }) {
     return t;
   }, []);
 
-  const tirarD20 = useCallback((etiqueta: string, mod: number | string, avisos: string[] = [], alTirar?: (total: number) => void, tipo?: TipoTirada, limite?: string) => setPendiente({ etiqueta, mod, avisos, alTirar, tipo, limite }), []);
+  const tirarD20 = useCallback((etiqueta: string, mod: number | string, avisos: string[] = [], alTirar?: (total: number, t: Tirada) => void, tipo?: TipoTirada, limite?: string) => setPendiente({ etiqueta, mod, avisos, alTirar, tipo, limite }), []);
 
   return (
     <DiceCtx.Provider value={{ tirar, tirarD20, historial, limpiar: () => setHistorial([]), trasCerrar }}>
@@ -99,7 +99,7 @@ export function DiceProvider({ children }: { children: ReactNode }) {
             <div className="fila-botones">
               {(['desventaja', 'normal', 'ventaja'] as Modo[]).map((m) => (
                 <button key={m} disabled={m === 'ventaja' && !!pendiente.limite} className={`btn modo-${m}${m === 'normal' ? ' primario' : ''}${m !== 'normal' && pendiente.avisos.some((a) => (m === 'ventaja' ? /^(ventaja|преимущество)/i : /^(desventaja|помеха)/i).test(a)) ? ' sugerido' : ''}`}
-                  onClick={() => { if (m === 'normal' && pendiente.limite && !confirm(L(`¿Deseas atacar normalmente? ${pendiente.limite}`, `Атаковать обычно? ${pendiente.limite}`))) return; const t = tirar(pendiente.etiqueta, `1d20${typeof pendiente.mod === 'number' ? conSigno(pendiente.mod) : pendiente.mod}`, m, pendiente.tipo); if (t) pendiente.alTirar?.(t.total); setPendiente(null); }}>
+                  onClick={() => { if (m === 'normal' && pendiente.limite && !confirm(L(`¿Deseas atacar normalmente? ${pendiente.limite}`, `Атаковать обычно? ${pendiente.limite}`))) return; const t = tirar(pendiente.etiqueta, `1d20${typeof pendiente.mod === 'number' ? conSigno(pendiente.mod) : pendiente.mod}`, m, pendiente.tipo); if (t) pendiente.alTirar?.(t.total, t); setPendiente(null); }}>
                   {m === 'normal' ? L('Normal', 'Обычно') : m === 'ventaja' ? L('Ventaja', 'Преимущество') : L('Desventaja', 'Помеха')}
                 </button>
               ))}

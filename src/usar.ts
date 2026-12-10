@@ -1,6 +1,9 @@
-import type { Item, Personaje } from './types';
-import { bonoCompetencia, car, modificador, ponerEnRanura, uid } from './rules';
-import { esFragil, esRecipiente, listaDe, porId, separarUno } from './contenedores';
+import type { Atributo, Item, Personaje } from './types';
+import { HABILIDADES, bonoCompetencia, car, idHabilidad, modificador, ponerEnRanura, uid } from './rules';
+import { esFragil, esRecipiente, listaDe, porId, precioPC, separarUno } from './contenedores';
+import { competenciasAuto } from './competencias';
+import { normalizarTexto } from './data';
+import { textoPC } from './monedero';
 
 /**
  * Botón Usar (PDF v1.0, «Automatización: botones de cada objeto»).
@@ -24,6 +27,8 @@ export interface AccionUso {
   gasta: boolean;
   /** Gasta ¼ de uso (antorchas, velas, lámpara y linternas: 15 minutos). */
   cuarto?: boolean;
+  /** Herramientas: pruebas posibles («Atletismo», «Fuerza»…); el jugador elige una. */
+  pruebas?: string[];
 }
 
 /** Lo que se usa de verdad: el líquido si es un recipiente lleno, si no el propio objeto. */
@@ -51,6 +56,7 @@ const NO_ACCION = /^(combustible|cd de salvaci|al usarl|son demasiado|luz )/i;
 
 /** Acciones que da la ficha del objeto (o del líquido que lleva). Si no hay ninguna, una genérica. */
 export function accionesDe(it: Item): AccionUso[] {
+  if (it.tipo === 'herramienta') return accionesHerramienta(it);
   const o = objetoDeUso(it);
   const cuartos = porCuartos(o);
   const parrafos = (o.descripcion ?? '').split(/\n+/).map((s) => s.trim()).filter(Boolean);
@@ -71,6 +77,48 @@ export function accionesDe(it: Item): AccionUso[] {
   const nombre = liquido ? 'Beber' : comida ? 'Comer' : 'Usar';
   return [{ nombre, texto: ef && ef !== '—' ? ef : '', lanzar: false, tiempo: liquido && (it.dosisMax ?? 0) > 1 ? 'acción' : null, gasta: liquido || (o.gasto?.tipo ?? 'piezas') !== 'ninguno' }];
 }
+
+/** Herramientas: «Forzar una puerta (Atletismo); Sellar una puerta (Destreza)» → una acción por cada parte, con sus pruebas. */
+function accionesHerramienta(it: Item): AccionUso[] {
+  const partes = (it.descripcion ?? '').split(/;|\n+/).map((x) => x.trim()).filter(Boolean);
+  const res = partes.map((t) => {
+    const m = t.match(/^(.*?)\s*\(([^)]*)\)\s*\.?$/);
+    const nombre = (m ? m[1] : t).replace(/\.$/, '');
+    const pruebas = m ? m[2].split(/\s+o\s+|,\s*/).map((x) => x.trim()).filter((x) => atributoDePrueba(x)) : [];
+    return { nombre, texto: t, lanzar: false, tiempo: tiempoDe(t), gasta: true, pruebas } as AccionUso;
+  });
+  if (res.length) return res;
+  if (/instrumento/i.test(it.tipoM ?? '')) return [{ nombre: 'Tocar', texto: 'Tocar el instrumento.', lanzar: false, tiempo: null, gasta: true, pruebas: ['Interpretación'] }];
+  return [{ nombre: 'Usar', texto: '', lanzar: false, tiempo: null, gasta: true, pruebas: [] }];
+}
+const ATR: Record<string, Atributo> = { fuerza: 'FUE', destreza: 'DES', constitucion: 'CON', inteligencia: 'INT', sabiduria: 'SAB', carisma: 'CAR' };
+const sinTildes = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+/** Característica de una prueba («Atletismo» → FUE, «Destreza» → DES) y la habilidad si lo es. */
+export function atributoDePrueba(nombre: string): { atr: Atributo; habilidad?: string } | null {
+  const n = sinTildes(nombre);
+  if (ATR[n]) return { atr: ATR[n] };
+  const id = idHabilidad(nombre);
+  const h = HABILIDADES.find((x) => x.id === id);
+  return h ? { atr: h.atributo, habilidad: h.id } : null;
+}
+/** ¿Es competente con esta herramienta? (competencias automáticas y las puestas a mano). */
+export function competenteHerramienta(p: Personaje, it: Item): boolean {
+  const nombres = [it.nombre, it.subtipo ?? '', it.tipoM ?? ''].map(normalizarTexto).filter(Boolean);
+  const comps = [...competenciasAuto(p).filter((c) => c.tipo === 'herramientas').map((c) => c.es), ...(p.compPropias ?? []).filter((c) => c.tipo === 'herramientas').map((c) => c.nombre)].map(normalizarTexto);
+  return comps.some((c) => nombres.some((n) => n === c || n.startsWith(c) || c.startsWith(n)));
+}
+/** Prueba con una herramienta: característica + bonificador por competencia (en herramientas se suma siempre). */
+export function modPrueba(p: Personaje, prueba: string): number {
+  const a = atributoDePrueba(prueba);
+  return (a ? modificador(car(p, a.atr)) : 0) + bonoCompetencia(p.nivel);
+}
+/** Herramienta rota (o instrumento desafinado): usos a 0 y «Se rompe» / «Se desafina». */
+export const estaRota = (it: Item) => it.tipo === 'herramienta' && it.queda === 0 && /rompe/i.test(it.alAgotarse ?? '');
+export const estaDesafinado = (it: Item) => it.tipo === 'herramienta' && it.queda === 0 && /desafina/i.test(it.alAgotarse ?? '');
+/** Reparar o afinar: el 75 % de su precio, en piezas de cobre. */
+export const precioReparar = (it: Item) => Math.ceil(precioPC(it.precio) * 0.75);
+/** Deja la herramienta como nueva (tras pagar). */
+export function reparar(p: Personaje, id: string) { const it = porId(p, id); if (it) delete it.queda; }
 
 /** ¿Tiene sentido el botón Usar? Si gasta algo o la ficha dice qué se puede hacer con él. */
 export const tieneUsar = (it: Item) => {
@@ -117,7 +165,8 @@ export function comprobarUso(p: Personaje, it: Item, a: AccionUso): string | nul
   if (usaCombustible(it) && g.queda < 0.25) return `«${it.nombre}» no tiene aceite: recárgala con un frasco de aceite.`;
   if (g.tipo === 'dosis' && g.queda < g.n) return `No tienes ${o.nombre.toLowerCase()} suficiente: necesitas ${g.n} dosis y tienes ${g.queda}.`;
   if (g.tipo === 'piezas' && g.queda < g.n) return `No tienes ${o.nombre.toLowerCase()} suficientes: necesitas ${g.n} y tienes ${g.queda}.`;
-  if (g.tipo === 'usos' && g.queda <= 0) return `A «${it.nombre}» no le quedan usos.`;
+  if (estaRota(it)) return `«${it.nombre}» está rota: repárala primero (${textoPC(precioReparar(it))}).`;
+  if (g.tipo === 'usos' && g.queda <= 0 && !estaDesafinado(it)) return `A «${it.nombre}» no le quedan usos.`;
   const falta = faltaPara(p, it);
   if (falta.length) return `Para usar «${o.nombre}» necesitas: ${falta.join(' y ').toLowerCase()}.`;
   return null;
@@ -252,6 +301,7 @@ function gastarUsos(p: Personaje, it: Item, n: number, res: ResultadoUso) {
   const total = Math.max(1, it.gasto?.n ?? 1);
   const cuartos = porCuartos(it);
   const lleno = cuartos ? 1 : total;
+  if (it.queda === 0) { res.lineas.push(`«${it.nombre}» sigue desafinado: tiras con desventaja hasta afinarlo.`); return; }
   const queda = Math.round(((it.queda ?? lleno) - n) * 100) / 100;
   if (queda > 0) {
     it.queda = queda;
@@ -294,3 +344,19 @@ export function dejarRecipienteEnSuelo(p: Personaje, id: string, azar: () => num
   p.suelo = [...(p.suelo ?? []), u];
   return false;
 }
+
+/** Crítico: dobla los dados de daño («1d8+3+1d6» → «2d8+3+2d6»). */
+export const duplicarDados = (f: string) => f.replace(/(\d*)d(\d+)/gi, (_, n: string, c: string) => `${(parseInt(n || '1', 10)) * 2}d${c}`);
+
+/** Untar un veneno (o algo parecido) en un arma o en la munición: «1d4 de daño de veneno». */
+export function untarEn(p: Personaje, destinoId: string, a: AccionUso, nombre: string): boolean {
+  const d = porId(p, destinoId);
+  if (!d) return false;
+  const m = a.texto.match(/(\d+d\d+)\s+de daño de\s+([\p{L}]+)/u);
+  const tipo = m ? m[2].charAt(0).toUpperCase() + m[2].slice(1) : 'Veneno';
+  const piezas = d.tipo === 'contenedorMunicion' ? Math.min(3, d.municion ?? 3) : undefined;
+  d.untado = { nombre, dano: m?.[1] ?? '1d4', tipo, ...(piezas ? { piezas } : {}) };
+  return true;
+}
+/** ¿La acción unta algo en un arma? */
+export const esUntar = (a: AccionUso) => /^untar/i.test(a.texto) && /arma|munici/i.test(a.texto);
