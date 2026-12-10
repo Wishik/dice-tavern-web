@@ -81,7 +81,15 @@ export interface Item {
   huecos?: number;
   /** Lo que lleva dentro una mochila que no está puesta (al quitártela, su contenido va con ella). */
   contenido?: Item[];
+  /** Mochilas: lo atado por fuera (enganches) y el farol. Va siempre con la mochila. */
+  atado?: Partial<Record<Enganche, Item[]>>;
+  /** Ropa: sus 2 bolsillos (un objeto pequeño o diminuto en cada uno). */
+  bolsillos?: Bolsillo[];
+  /** Ropa: forro acorazado (+350po). */
+  acorazada?: boolean;
 }
+export type Enganche = 'antorchas' | 'cantimplora' | 'yesquero' | 'cuerda' | 'petate' | 'manta' | 'tienda' | 'farol';
+export interface Bolsillo { item: Item | null; oculto?: boolean; /** CD para encontrarlo (la fija o la tirada de Juego de manos, la más alta). */ cd?: number }
 
 export type Tamano = 'diminuto' | 'pequeno' | 'mediano' | 'grande' | 'enorme' | 'gargantuesco';
 export const TAMANOS: { id: Tamano; es: string; ru: string; huecos: number; unidades: number }[] = [
@@ -123,17 +131,20 @@ export interface BonoItem { donde: string; valor: number; dado?: string; /** PG/
 /** Conjuro que da un objeto: sale en «Otros conjuros» mientras tengas el objeto y solo se puede lanzar con él equipado. */
 export interface ConjuroDeObjeto { nombre: string; nivel: number; /** Conjuro propio: su texto. */ descripcion?: string; base?: string; cargas?: { max: number; recarga: RecargaCargas } }
 
-export type RanuraEquipo = 'yelmo' | 'amuleto' | 'armadura' | 'capa' | 'brazalete' | 'guantes' | 'anillo1' | 'anillo2' | 'cinto' | 'mochila' | 'botas' | 'carcaj' | 'manoHabil' | 'manoTorpe';
+export type RanuraEquipo = 'yelmo' | 'amuleto' | 'armadura' | 'capa' | 'brazalete' | 'guantes' | 'anillo1' | 'anillo2' | 'cinto' | 'monedero' | 'monedero2' | 'ropa' | 'mochila' | 'botas' | 'carcaj' | 'manoHabil' | 'manoTorpe';
 export const RANURAS_EQUIPO: { id: RanuraEquipo; nombre: string; icono: string }[] = [
   { id: 'yelmo', nombre: 'Yelmo', icono: '⛑️' },
   { id: 'amuleto', nombre: 'Amuleto', icono: '📿' },
   { id: 'armadura', nombre: 'Armadura', icono: '🛡️' },
   { id: 'capa', nombre: 'Capa', icono: '🧥' },
+  { id: 'ropa', nombre: 'Ropa', icono: '👕' },
   { id: 'brazalete', nombre: 'Brazalete', icono: '⭕' },
   { id: 'guantes', nombre: 'Guantes', icono: '🧤' },
   { id: 'anillo1', nombre: 'Anillo', icono: '💍' },
   { id: 'anillo2', nombre: 'Anillo', icono: '💍' },
   { id: 'cinto', nombre: 'Cinturón', icono: '🎗️' },
+  { id: 'monedero', nombre: 'Monedero', icono: '👛' },
+  { id: 'monedero2', nombre: 'Monedero (2.ª bolsa)', icono: '👛' },
   { id: 'mochila', nombre: 'Mochila', icono: '🎒' },
   { id: 'botas', nombre: 'Botas', icono: '🥾' },
   { id: 'carcaj', nombre: 'Contenedor de munición', icono: '🏹' },
@@ -145,7 +156,7 @@ export type TamanoCinturon = 'pequeño' | 'mediano' | 'grande';
 /** Qué categoría de objeto va en cada hueco del equipo (las manos aceptan cualquiera). */
 export const TIPO_RANURA: Partial<Record<RanuraEquipo, TipoItem>> = {
   yelmo: 'yelmo', amuleto: 'amuleto', armadura: 'armadura', capa: 'capa', brazalete: 'brazalete', guantes: 'guantes',
-  anillo1: 'anillo', anillo2: 'anillo', cinto: 'cinturon', mochila: 'mochila', botas: 'botas', carcaj: 'contenedorMunicion',
+  anillo1: 'anillo', anillo2: 'anillo', cinto: 'cinturon', mochila: 'mochila', ropa: 'ropa', monedero: 'contenedor', monedero2: 'contenedor', botas: 'botas', carcaj: 'contenedorMunicion',
 };
 export const cabeEnRanura = (r: RanuraEquipo, t: TipoItem) => !TIPO_RANURA[r] || TIPO_RANURA[r] === t;
 

@@ -1,3 +1,4 @@
+import { valorTotalPC } from '../monedero';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { nuevoPersonaje } from '../personaje';
@@ -75,7 +76,7 @@ describe('elecciones', () => {
     meterEquipoInicial(p, 'Mochila, 2 dagas, un instrumento musical y 19po', [{ nombre: 'Daga', descripcion: '', precio: '2po', tipo: 'arma', categoria: '', tamano: 'pequeno' }, { nombre: 'Morral', descripcion: '', precio: '2po', tipo: 'mochila', categoria: '', huecos: 7, calidad: 'tosca' }], 'Laúd');
     expect(p.equipo.manoHabil?.nombre).toBe('Daga');
     expect(p.equipo.mochila?.nombre).toBe('Morral');
-    expect(p.mochila.map((i) => `${i.cantidad} ${i.nombre} ${i.tipo}`)).toEqual(['1 Daga arma', '1 Laúd otro']);
+    expect(p.mochila.map((i) => `${i.cantidad} ${i.nombre} ${i.tipo}`)).toEqual(['1 Daga arma', '1 Laúd otro', '19 Oro joya']);
     // Sin mochila, lo que no va equipado se queda en el suelo.
     const r = nuevoPersonaje();
     meterEquipoInicial(r, '2 dagas', [{ nombre: 'Daga', descripcion: '', precio: '2po', tipo: 'arma', categoria: '', tamano: 'pequeno' }]);
@@ -91,7 +92,7 @@ describe('elecciones', () => {
     // La munición va a la aljaba equipada (20) y lo que sobra a la mochila.
     expect(q.equipo.carcaj?.municion).toBe(20);
     expect(q.mochila.map((i) => `${i.cantidad} ${i.nombre}`)).toEqual(['5 Flechas']);
-    expect(p.monedas.PO).toBe(19);
+    expect(valorTotalPC(p)).toBe(1900);
   });
 });
 

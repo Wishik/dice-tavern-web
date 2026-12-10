@@ -9,7 +9,7 @@ import {
   bonoArma,
 } from '../rules';
 import { NIVELES_CARGA, cabeTamanoCinturon, huecosCinturon, indiceCalidad, tamanoDe } from '../huecos';
-import { CALIDADES, CATEGORIAS_ITEM, TAMANOS, type Tamano, MONEDAS, RANURAS_EQUIPO, TIPO_RANURA, cabeEnRanura, ATRIBUTOS, type Atributo, type Item, type Moneda, type Personaje, type RanuraEquipo } from '../types';
+import { CALIDADES, CATEGORIAS_ITEM, TAMANOS, type Enganche, type Tamano, MONEDAS, RANURAS_EQUIPO, TIPO_RANURA, cabeEnRanura, ATRIBUTOS, type Atributo, type Item, type Moneda, type Personaje, type RanuraEquipo } from '../types';
 import { L, T, idioma, RU_MONEDAS, RU_ATRIBUTOS } from '../i18n';
 import { tr } from '../ru';
 import { td } from '../datosRu';
@@ -22,6 +22,9 @@ import { useSoyMaster } from '../useSoyMaster';
 import { visiblesBiblioteca } from '../bibliotecaObjetos';
 import { CAP_CONTENEDOR, PILA_MUNICION_CINTURON, esContenedor, huecoEnContenedores, meterMunicionCinturon, municionDentro, nombreMunicion, recogerSueltas } from '../municion';
 import { ModalVaciar } from './Rellenar';
+import { MONEDAS_OBJ, bolsasMonedero, contarMonedas, convertirEn, esBolsaGrande, esBolsaMonedero, infoMoneda, pagar, recibir, textoPC, valorTotalPC } from '../monedero';
+import { ENGANCHES, ENGANCHE_FAROL, cabeEnEnganche, tieneFarol } from '../huecos';
+import { valorHabilidad } from '../rules';
 import { ModalRellenar } from './Rellenar';
 
 /** Saca n unidades del objeto de la hoja (todo si n ≥ cantidad) y devuelve esa parte. */
@@ -126,6 +129,11 @@ export function cabe(p: Personaje, it: Item, d: Destino, desde?: Lugar): boolean
     alert(L(`En «${nombreRanura(d.r)}» solo puedes equipar objetos de esa categoría.`, `В слот «${nombreRanura(d.r)}» можно надеть только предметы этой категории.`));
     return false;
   }
+  if (d.zona === 'equipo' && (d.r === 'monedero' || d.r === 'monedero2')) {
+    if (!esBolsaMonedero(it)) { alert(L('En el Monedero solo va una bolsa o una bolsa grande, y solo con riquezas (monedas, gemas, joyas…).', 'В кошелёк — только мешочек или большой мешок, и только с ценностями.')); return false; }
+    if (d.r === 'monedero2' && (!p.equipo.monedero || esBolsaGrande(p.equipo.monedero) || esBolsaGrande(it))) { alert(L('El Monedero admite 1 bolsa grande, o 1 o 2 bolsas normales.', 'Кошелёк: 1 большой мешок или 1–2 обычных мешочка.')); return false; }
+    if (d.r === 'monedero' && esBolsaGrande(it) && p.equipo.monedero2) { alert(L('Con una bolsa grande en el Monedero no cabe una segunda bolsa: saca antes la otra.', 'С большим мешком вторая сумка не помещается: сначала убери другую.')); return false; }
+  }
   if (!confirmarDosManos(p, d, desde, it)) return false;
   if (d.zona === 'cinturon' && desde?.zona !== 'cinturon') {
     const cap = capacidadCinturon(p);
@@ -160,7 +168,7 @@ export function TabInventario() {
     <div className="tab">
       <Seccion titulo="Equipo">
         <ul className="ranuras">
-          {RANURAS_EQUIPO.map((r) => {
+          {RANURAS_EQUIPO.filter((r) => r.id !== 'monedero' && r.id !== 'monedero2').map((r) => {
             const it = p.equipo[r.id];
             return (
               <li key={r.id} className="ranura">
@@ -188,7 +196,7 @@ export function TabInventario() {
             {carga.penalizacion < 0 ? ` · ${L('Velocidad', 'Скорость')} ${carga.penalizacion} ${L('pies', 'фт')}` : ''}{carga.efecto ? ` · ${carga.efecto}` : ''}</p>
           {fijasMochila(carga) && <p className="nota pequena">{fijasMochila(carga)}</p>}
           {carga.sobreMaximo && <p className="error">{L(`Llevas ${carga.usados} huecos y tu mochila da ${carga.capacidad}. Saca o deja algo.`, `Занято ${carga.usados} ячеек, а рюкзак даёт ${carga.capacidad}. Вынь или оставь что-нибудь.`)}</p>}
-          <ListaItems items={p.mochila} limites={carga.limites} capacidad={carga.capacidad} onAbrir={(i) => setAbierto({ zona: 'mochila', i })} mostrarTramos onMover={(de, a) => upd((x) => { const [y] = x.mochila.splice(de, 1); x.mochila.splice(a, 0, y); })} />
+          <ListaItems items={p.mochila} limites={carga.limites} capacidad={carga.capacidad} bajaVel={carga.nivel - carga.nivelVelocidad} onAbrir={(i) => setAbierto({ zona: 'mochila', i })} mostrarTramos onMover={(de, a) => upd((x) => { const [y] = x.mochila.splice(de, 1); x.mochila.splice(a, 0, y); })} />
           <BotonAnadir onClick={() => carga.usados >= carga.capacidad ? alert(mochilaLlena(p)) : setAnadir({ zona: 'mochila' })}>Añadir a la mochila</BotonAnadir>
         </>}
       </Seccion>
@@ -202,8 +210,9 @@ export function TabInventario() {
         {capCint > 0 && <BotonAnadir onClick={() => usadosCint >= capCint ? alert(L('El cinturón está lleno.', 'Пояс полон.')) : setAnadir({ zona: 'cinturon' })}>Añadir al cinturón</BotonAnadir>}
       </Seccion>
 
-      <EquipoViaje />
-      <Monedas />
+      {p.equipo.ropa && <SeccionBolsillos />}
+      {p.equipo.mochila && <SeccionAtado />}
+      <SeccionMonedero onPonerBolsa={(r) => setAnadir({ zona: 'equipo', r })} onAbrir={(r) => setAbierto({ zona: 'equipo', r })} />
       <SeccionAlijos />
       <SeccionBiblioteca />
 
@@ -258,7 +267,7 @@ function BarraCarga({ carga }: { carga: EstadoCarga }) {
 }
 
 /** Lista de objetos con sus huecos. `limites`: hasta qué hueco llega cada nivel (en el cinturón, solo su capacidad). */
-function ListaItems({ items, limites, capacidad, huecos = espaciosItem, onAbrir, mostrarTramos, onMover }: { items: Item[]; limites: number[]; capacidad?: number; huecos?: (it: Item) => number; onAbrir: (i: number) => void; mostrarTramos?: boolean; onMover?: (de: number, a: number) => void }) {
+function ListaItems({ items, limites, capacidad, huecos = espaciosItem, onAbrir, mostrarTramos, onMover, bajaVel = 0 }: { items: Item[]; limites: number[]; capacidad?: number; bajaVel?: number; huecos?: (it: Item) => number; onAbrir: (i: number) => void; mostrarTramos?: boolean; onMover?: (de: number, a: number) => void }) {
   // Arrastrar para ordenar: se coge del asa ⠿ (funciona con el dedo y con el ratón).
   const [arrastre, setArrastre] = useState<{ de: number; a: number } | null>(null);
   const sobre = (x: number, y: number) => { const li = document.elementFromPoint(x, y)?.closest('li[data-i]'); return li ? Number(li.getAttribute('data-i')) : null; };
@@ -284,7 +293,7 @@ function ListaItems({ items, limites, capacidad, huecos = espaciosItem, onAbrir,
             {asa(i)}
             <span className="num">{n > 1 ? `${desde}-${pos}` : desde}</span>
             <button className="item-boton" onClick={() => onAbrir(i)}>{td(it.nombre)}{resumenItem(it)}</button>
-            {fuera ? <span className="etq-penal">{L('no cabe', 'не влезает')}</span> : nivel > 0 && <span className="etq-penal">{NIVELES_CARGA[nivel].velocidad}p</span>}
+            {fuera ? <span className="etq-penal">{L('no cabe', 'не влезает')}</span> : nivel > 0 && NIVELES_CARGA[Math.max(0, nivel - bajaVel)].velocidad < 0 && <span className="etq-penal">{NIVELES_CARGA[Math.max(0, nivel - bajaVel)].velocidad}p</span>}
           </li>
         );
       })}
@@ -542,12 +551,13 @@ function ModalVender({ lugar, onClose, onVendido }: { lugar: Lugar; onClose: () 
   const cambiarCant = (c: number) => { setCant(c); if (precio) setTxt(String(Math.floor(precio.cantidad * c))); };
   const vender = () => {
     if (!ok) return;
+    const donde = simular(p, (x) => { const y = leer(x, lugar); if (!y) return null; if (cant >= y.cantidad) quitar(x, lugar); else y.cantidad -= cant; return recibir(x, [{ m: moneda, n: total }]); });
     upd((x) => {
       const y = leer(x, lugar); if (!y) return;
       if (cant >= y.cantidad) quitar(x, lugar); else y.cantidad -= cant;
-      x.monedas[moneda] += total;
-      embolsarExceso(x);
+      recibir(x, [{ m: moneda, n: total }]);
     });
+    avisoMonedas(donde);
     onClose(); onVendido();
   };
   return (
@@ -559,8 +569,7 @@ function ModalVender({ lugar, onClose, onVendido }: { lugar: Lugar; onClose: () 
         <Etiqueta texto="Moneda"><select className="campo" value={moneda} onChange={(e) => setMoneda(e.target.value as Moneda)}>{MONEDAS.map((m) => <option key={m} value={m}>{m} · {T(RU_MONEDAS, NOMBRE_MONEDA[m])}</option>)}</select></Etiqueta>
       </div>
       <p className="nota">{precio ? L(`Precio de la ficha: ${it.precio}${cant > 1 ? ' cada uno' : ''}. Cambia la cifra si el mercader paga otra cosa.`, `Цена в листе: ${it.precio}${cant > 1 ? ' за штуку' : ''}. Измени сумму, если торговец платит иначе.`) : L('Este objeto no tiene precio: escribe lo que te paguen.', 'У предмета нет цены: впиши, сколько заплатили.')}</p>
-      {ok && <p className="formula-grande">{p.monedas[moneda]} + {total} = <strong>{p.monedas[moneda] + total} {moneda}</strong></p>}
-      {ok && p.monedas[moneda] + total > MAX_MONEDAS && <p className="nota">{L(`Lo que pase de ${MAX_MONEDAS} irá a la mochila en una bolsa de monedas.`, `Всё сверх ${MAX_MONEDAS} уйдёт в рюкзак отдельным кошелём.`)}</p>}
+      <p className="nota">{L('Las monedas van a tu Monedero; lo que no quepa, a la mochila y luego al suelo.', 'Монеты пойдут в кошелёк; что не влезет — в рюкзак, потом на землю.')}</p>
     </Modal>
   );
 }
@@ -716,7 +725,7 @@ function ModalAnadir({ destino, onClose }: { destino: Destino; onClose: () => vo
       {!base ? <p>{L('Cargando base de objetos…', 'Загружаю базу предметов…')}</p> : (
         <Buscador<ObjetoBase>
           items={[...deBiblioteca, ...base]} texto={(o) => [o.nombre, o.subtipo].filter(Boolean).join(' · ')} placeholder="Busca el objeto…" crear={L('objeto', 'предмет')}
-          filtro={(o) => !tipoFijo || o.tipo === tipoFijo}
+          filtro={(o) => (!tipoFijo || o.tipo === tipoFijo) && (destino.zona !== 'equipo' || (destino.r !== 'monedero' && destino.r !== 'monedero2') || /^bolsa( grande)?$/i.test(o.subtipo ?? o.nombre))}
           render={(o) => <span className="res-conjuro"><strong>{o.item ? '📚 ' : ''}{td(o.nombre)}</strong><small>{td(o.categoria)}{nombreTamano(o) ? ` · ${nombreTamano(o)}` : ''}{o.precio ? ` · ${o.precio}` : ''}{o.detalles?.['Daño'] ? ` · ${o.detalles['Daño']}` : ''}{o.detalles?.['Clase de armadura'] ? ` · ${L('CA', 'КД')} ${o.detalles['Clase de armadura']}` : ''}</small></span>}
           onElegir={(o) => { setNuevo(typeof o === 'string'); setElegido(typeof o === 'string' || o.item ? null : o); setBorrador(typeof o === 'string'
             ? conTipo({ id: uid(), nombre: o, descripcion: '', precio: '', cantidad: 1, tipo: 'otro', tamano: 'mediano' }, tipoFijo ?? 'otro')
@@ -728,255 +737,278 @@ function ModalAnadir({ destino, onClose }: { destino: Destino; onClose: () => vo
   );
 }
 
-// ------------------------------------------------------------ Equipo de viaje
-const CUERDAS = [
-  { id: 'cañamo', nombre: 'Cáñamo', precio: '1 po', info: 'Romper CD 10 · CA 5 · 1 PG' },
-  { id: 'seda', nombre: 'Seda', precio: '10 po', info: 'Romper CD 17 · CA 10 · 10 PG' },
-  { id: 'araña', nombre: 'Seda de araña', precio: '100 po', info: 'Romper CD 25 · CA 15 · 30 PG' },
-] as const;
-const ROPAS = [
-  { id: 'templado', nombre: 'Clima templado', precio: '155 pc' },
-  { id: 'frio', nombre: 'Clima frío', precio: '80 pp' },
-  { id: 'calido', nombre: 'Clima cálido', precio: '5 po' },
-] as const;
-const TIENDAS = [
-  ['P. clima templado', '6 po'], ['P. clima frío', '30 po'], ['P. clima cálido', '18 po'],
-  ['M. clima templado', '9 po'], ['M. clima frío', '45 po'], ['M. clima cálido', '27 po'],
-  ['G. clima templado', '14 po'], ['G. clima frío', '70 po'], ['G. clima cálido', '42 po'],
-];
-
-const nombreTienda = (n: string) => idioma() !== 'ru' ? n : n.replace(/^P\./, 'Мал.').replace(/^M\./, 'Ср.').replace(/^G\./, 'Бол.').replace('clima templado', 'умеренный').replace('clima frío', 'холодный').replace('clima cálido', 'жаркий');
-
-function Rombos({ n, max, set }: { n: number; max: number; set: (n: number) => void }) {
-  return <span className="rombos">{Array.from({ length: max }, (_, i) => <button key={i} className={i < n ? 'on' : ''} onClick={() => set(i < n && i === n - 1 ? i : i + 1)} aria-label={`${i + 1}`}>◆</button>)}</span>;
+// ------------------------------------------------------------ Monedero (monedas como objetos)
+/** Lo que pasaría (en una copia de la hoja): upd aplica el cambio más tarde y no devuelve nada. */
+const simular = <T,>(p: Personaje, f: (x: Personaje) => T): T => f(structuredClone(p));
+function avisoMonedas(d: { monedero: number; mochila: number; suelo: number } | null) {
+  if (!d || (!d.mochila && !d.suelo)) return;
+  alert(L(`No todo cabía en el Monedero: ${[d.monedero && `${d.monedero} en el Monedero`, d.mochila && `${d.mochila} sueltas en la mochila`, d.suelo && `${d.suelo} en el suelo`].filter(Boolean).join(', ')}.`,
+    `В кошелёк влезло не всё: ${[d.monedero && `${d.monedero} в кошельке`, d.mochila && `${d.mochila} в рюкзаке`, d.suelo && `${d.suelo} на земле`].filter(Boolean).join(', ')}.`));
 }
 
-type CampoViaje = 'cuerda' | 'ropa' | 'tienda';
-/** El objeto de inventario que corresponde a una opción marcada del equipo de viaje. */
-function itemViaje(campo: CampoViaje, id: string): Item {
-  const base = { id: uid(), cantidad: 1, tipo: 'otro' as const };
-  if (campo === 'cuerda') { const c = CUERDAS.find((x) => x.id === id)!; return { ...base, nombre: `Cuerda de ${c.nombre.toLowerCase()} (50 pies)`, precio: c.precio, descripcion: c.info }; }
-  if (campo === 'ropa') { const c = ROPAS.find((x) => x.id === id)!; return { ...base, nombre: `Ropa de viaje (${c.nombre.toLowerCase()})`, precio: c.precio, descripcion: '' }; }
-  const t = TIENDAS.find(([n]) => n === id)!;
-  return { ...base, nombre: `Tienda de campaña (${t[0]})`, precio: t[1], descripcion: 'P. = pequeña, M. = mediana, G. = grande.' };
-}
-/** ¿Dónde tienes ya ese objeto (mochila, cinturón o equipado)? */
-function buscarObjeto(p: Personaje, nombre: string): Lugar | null {
-  const igual = (it: Item | null | undefined) => !!it && it.nombre.trim().toLowerCase() === nombre.toLowerCase();
-  const m = p.mochila.findIndex(igual); if (m >= 0) return { zona: 'mochila', i: m };
-  const c = p.cinturon.items.findIndex(igual); if (c >= 0) return { zona: 'cinturon', i: c };
-  const r = RANURAS_EQUIPO.find((x) => igual(p.equipo[x.id])); return r ? { zona: 'equipo', r: r.id } : null;
-}
-const textoLugar = (l: Lugar) => l.zona !== 'equipo' ? (l.zona === 'mochila' ? L('en la mochila', 'в рюкзаке') : L('en el cinturón', 'на поясе')) : L(`equipado (${nombreRanura(l.r)})`, `надет (${nombreRanura(l.r)})`);
-
-function EquipoViaje() {
-  const { p, upd } = useFicha();
-  const v = p.viaje;
-  const s = (f: (v: Personaje['viaje']) => void) => upd((x) => f(x.viaje));
-  const [nota, setNota] = useState('');
-  // Solo uno marcado. Otro distinto: si ya lo tienes en el inventario se intercambian; si no, se crea y el antiguo va a la mochila (o donde digas).
-  const [pregunta, setPregunta] = useState<{ campo: CampoViaje; id: string; nuevo: Item; antiguo: Item; existe: Lugar | null; dondeAntiguo?: boolean } | null>(null);
-  const elegir = (campo: CampoViaje, id: string) => {
-    setNota('');
-    if (v[campo] === id) { s((x) => { x[campo] = '' as never; }); return; } // Volver a pulsar = quitarlo (como tirarlo).
-    if (!v[campo]) { s((x) => { x[campo] = id as never; }); return; }
-    const nuevo = itemViaje(campo, id);
-    setPregunta({ campo, id, nuevo, antiguo: itemViaje(campo, v[campo]), existe: buscarObjeto(p, nuevo.nombre) });
-  };
-  const marcar = (x: Personaje, q: NonNullable<typeof pregunta>) => { x.viaje[q.campo] = q.id as never; };
-  const intercambiar = () => {
-    const q = pregunta!; const l = q.existe!;
-    upd((x) => {
-      marcar(x, q);
-      const y = leer(x, l);
-      if (y && y.cantidad > 1) {
-        // Montón de varias: se marca solo una; las demás se quedan y el antiguo se guarda en el mismo sitio (o se apila con otro igual).
-        y.cantidad -= 1;
-        if (l.zona === 'mochila') meterEnMochila(x, q.antiguo); else guardarOSuelo(x, q.antiguo);
-      } else if (l.zona === 'equipo') x.equipo[l.r] = q.antiguo;
-      else (l.zona === 'mochila' ? x.mochila : x.cinturon.items).splice(l.i, 1, q.antiguo);
-    });
-    setNota(L(`«${q.nuevo.nombre}» marcado; «${q.antiguo.nombre}» queda ${textoLugar(l)}.`, `Отмечено «${q.nuevo.nombre}»; «${q.antiguo.nombre}» — ${textoLugar(l)}.`));
-    setPregunta(null);
-  };
-  const crear = () => {
-    const q = pregunta!;
-    if (!cabeEnMochila(p, q.antiguo)) { setPregunta({ ...q, dondeAntiguo: true }); return; }
-    upd((x) => { marcar(x, q); meterEnMochila(x, q.antiguo); });
-    setNota(L(`«${q.nuevo.nombre}» marcado; «${q.antiguo.nombre}» va a la mochila.`, `Отмечено «${q.nuevo.nombre}»; «${q.antiguo.nombre}» — в рюкзак.`));
-    setPregunta(null);
-  };
-  const dejarAntiguo = (d: 'cinturon' | 'suelo' | 'tirar' | RanuraEquipo) => {
-    const q = pregunta!;
-    upd((x) => {
-      marcar(x, q);
-      if (d === 'cinturon') alCinturon(x, q.antiguo);
-      else if (d === 'suelo') x.suelo = [...(x.suelo ?? []), q.antiguo];
-      else if (d !== 'tirar') x.equipo[d] = q.antiguo;
-    });
-    setPregunta(null);
-  };
-  const huecosLibres = RANURAS_EQUIPO.filter((r) => !p.equipo[r.id] && cabeEnRanura(r.id, 'otro'));
-  const modal = pregunta && (
-    <Modal titulo={pregunta.nuevo.nombre} onClose={() => setPregunta(null)}>
-      {pregunta.dondeAntiguo ? <>
-        <p>{L(`La mochila está llena. ¿Dónde quieres dejar «${pregunta.antiguo.nombre}»?`, `Рюкзак полон. Куда деть «${pregunta.antiguo.nombre}»?`)}</p>
-        <div className="lista-opciones">
-          {cabeCinturon(p, pregunta.antiguo) && <button className="btn" onClick={() => dejarAntiguo('cinturon')}>{L('Al cinturón', 'На пояс')}</button>}
-          {huecosLibres.map((r) => <button key={r.id} className="btn" onClick={() => dejarAntiguo(r.id)}>{r.icono} {tr(r.nombre)}</button>)}
-          <button className="btn" onClick={() => dejarAntiguo('suelo')}>🪨 {L('Dejarlo en el suelo', 'Оставить на земле')}</button>
-          <button className="btn peligro-suave" onClick={() => dejarAntiguo('tirar')}>🗑 {L('Tirarlo', 'Выбросить')}</button>
-        </div>
-      </> : pregunta.existe ? <>
-        <p>{L(`Ya posees «${pregunta.nuevo.nombre}» ${textoLugar(pregunta.existe)}. ¿Intercambiar? Se marcará el nuevo y «${pregunta.antiguo.nombre}» ocupará su sitio.`, `У тебя уже есть «${pregunta.nuevo.nombre}» ${textoLugar(pregunta.existe)}. Поменять? Новое будет отмечено, а «${pregunta.antiguo.nombre}» займёт его место.`)}</p>
-        <div className="lista-opciones">
-          <button className="btn primario" onClick={intercambiar}>{L('Sí, intercambiar', 'Да, поменять')}</button>
-          <button className="btn" onClick={() => setPregunta(null)}>{L('No', 'Нет')}</button>
-        </div>
-      </> : <>
-        <p>{L(`¿Crear y equipar «${pregunta.nuevo.nombre}»? «${pregunta.antiguo.nombre}» irá a la mochila.`, `Создать и отметить «${pregunta.nuevo.nombre}»? «${pregunta.antiguo.nombre}» пойдёт в рюкзак.`)}</p>
-        <div className="lista-opciones">
-          <button className="btn primario" onClick={crear}>{L('Sí, crear y equipar', 'Да, создать')}</button>
-          <button className="btn" onClick={() => setPregunta(null)}>{L('No', 'Нет')}</button>
-        </div>
-      </>}
-    </Modal>
+function SeccionMonedero({ onPonerBolsa, onAbrir }: { onPonerBolsa: (r: 'monedero' | 'monedero2') => void; onAbrir: (r: 'monedero' | 'monedero2') => void }) {
+  const { p } = useFicha();
+  const [modal, setModal] = useState<'recibir' | 'pagar' | 'convertir' | null>(null);
+  const total = valorTotalPC(p);
+  const cuenta = contarMonedas(p);
+  const bolsa1 = p.equipo.monedero, bolsa2 = p.equipo.monedero2;
+  const fila = (r: 'monedero' | 'monedero2', b: Item | null | undefined) => (
+    <li key={r} className="ranura">
+      <span className="ranura-icono">👛</span>
+      <div className="ranura-cuerpo">
+        <small>{r === 'monedero' ? L('Bolsa', 'Мешочек') : L('Segunda bolsa', 'Второй мешочек')}</small>
+        {b ? <>
+          <button className="item-boton" onClick={() => onAbrir(r)}>{td(b.nombre)}<span className="precio">{(b.contenido ?? []).reduce((s, y) => s + y.cantidad, 0)}/{(b.capacidad ?? 1) * 100}</span></button>
+          {(b.contenido ?? []).length > 0 && <small className="nota pequena">{b.contenido!.map((y) => `${y.cantidad} ${td(y.nombre).toLowerCase()}`).join(' · ')}</small>}
+        </> : <button className="btn enlace" onClick={() => onPonerBolsa(r)}>+ {L('Poner una bolsa', 'Положить мешочек')}</button>}
+      </div>
+    </li>
   );
   return (
-    <Seccion titulo="Equipo de viaje">
-      <ul className="viaje">
-        <li><span className="v-nombre">{L('Raciones', 'Пайки')} <small>(5 pp/u)</small></span><Rombos n={v.raciones} max={7} set={(n) => s((x) => { x.raciones = n; })} /></li>
-        <li><span className="v-nombre">{L('Odre 2L', 'Бурдюк 2 л')} <small>(1 po)</small></span><Rombos n={v.odre} max={2} set={(n) => s((x) => { x.odre = n; })} /></li>
-        <li><span className="v-nombre">{L('Pedernal', 'Огниво')} <small>(1 po · {L('10 usos', '10 раз')})</small></span><Rombos n={v.pedernal} max={10} set={(n) => s((x) => { x.pedernal = n; })} /></li>
-        <li><span className="v-nombre">{L('Antorchas', 'Факелы')} <small>(1 pc/u)</small></span><Rombos n={v.antorchas} max={10} set={(n) => s((x) => { x.antorchas = n; })} /></li>
-        <li className="bloque"><span className="v-nombre">{L('Cuerda de 50 pies', 'Верёвка 50 фт')} <small>({L('máx.', 'макс.')} 1)</small></span>
-          <div className="opciones-viaje">{CUERDAS.map((c) => <button key={c.id} className={`opc ${v.cuerda === c.id ? 'sel' : ''}`} onClick={() => elegir('cuerda', c.id)}><strong>{tr(c.nombre)}</strong> <small>({c.precio})</small><em>{idioma() === 'ru' ? c.info.replace('Romper CD', 'Разорвать Сл').replace('CA', 'КД').replace('PG', 'хитов') : c.info}</em></button>)}</div></li>
-        <li className="bloque"><span className="v-nombre">{L('Ropa de viaje', 'Дорожная одежда')} <small>({L('máx.', 'макс.')} 1)</small></span>
-          <div className="opciones-viaje">{ROPAS.map((c) => <button key={c.id} className={`opc ${v.ropa === c.id ? 'sel' : ''}`} onClick={() => elegir('ropa', c.id)}><strong>{tr(c.nombre)}</strong> <small>({c.precio})</small></button>)}</div></li>
-        <li><label className="v-nombre"><input type="checkbox" checked={v.sacoDormir} onChange={(e) => s((x) => { x.sacoDormir = e.target.checked; })} /> {L('Saco de dormir', 'Спальник')} <small>(1 pp)</small></label></li>
-        <li><label className="v-nombre"><input type="checkbox" checked={v.manta} onChange={(e) => s((x) => { x.manta = e.target.checked; })} /> {L('Manta invernal', 'Зимнее одеяло')} <small>(5 pp)</small></label></li>
-        <li className="bloque"><span className="v-nombre">{L('Tienda de campaña', 'Палатка')} <small>({L('máx.', 'макс.')} 1)</small></span>
-          <div className="opciones-viaje tiendas">{TIENDAS.map(([n, pr]) => <button key={n} className={`opc ${v.tienda === n ? 'sel' : ''}`} onClick={() => elegir('tienda', n)}>{nombreTienda(n)} <small>({pr})</small></button>)}</div></li>
+    <Seccion titulo="Monedero" extra={<span className="contador-limite">{textoPC(total)}</span>}>
+      <p className="nota">{L('Las monedas son objetos: van en el Monedero (1 bolsa grande, o 1 o 2 bolsas, solo con riquezas; no cuenta para la carga) o donde las guardes. En una bolsa caben 100; en la grande, 200.', 'Монеты — это предметы: лежат в кошельке (1 большой мешок или 1–2 мешочка, только ценности; в груз не считается) или там, куда их положишь. В мешочек влезает 100, в большой — 200.')}</p>
+      <ul className="ranuras">
+        {fila('monedero', bolsa1)}
+        {bolsa1 && !esBolsaGrande(bolsa1) && fila('monedero2', bolsa2)}
       </ul>
-      {nota && <p className="exito">🎒 {nota}</p>}
-      {modal}
-      <p className="nota pequena">{L('Cuerda, ropa y tienda: solo se marca una. Si eliges otra, te pregunta si intercambiarla o crearla; volver a pulsar la marcada la quita.', 'Верёвка, одежда и палатка: отмечается одна. При выборе другой спросит, поменять или создать; повторное нажатие снимает отметку.')}</p>
+      <p className="nota">{L('Total que llevas', 'Всего с собой')}: <strong>{textoPC(total)}</strong>{MONEDAS_OBJ.some((x) => cuenta[x.m]) ? ` (${MONEDAS_OBJ.filter((x) => cuenta[x.m]).map((x) => `${cuenta[x.m]} ${x.m}`).join(', ')})` : ''}</p>
+      <div className="fila-botones">
+        <button className="btn" onClick={() => setModal('recibir')}>💰 {L('Recibir monedas', 'Получить монеты')}</button>
+        <button className="btn" disabled={!total} onClick={() => setModal('pagar')}>🪙 {L('Pagar', 'Заплатить')}</button>
+        {bolsasMonedero(p).some((b) => (b.contenido ?? []).some((y) => infoMoneda(y))) && <button className="btn" onClick={() => setModal('convertir')}>⇄ {L('Convertir', 'Обменять')}</button>}
+      </div>
+      {modal === 'recibir' && <ModalRecibir onClose={() => setModal(null)} />}
+      {modal === 'pagar' && <ModalPagar onClose={() => setModal(null)} />}
+      {modal === 'convertir' && <ModalConvertirBolsa onClose={() => setModal(null)} />}
     </Seccion>
   );
 }
 
-// ------------------------------------------------------------ Monedas
-function Monedas() {
-  const { p, upd, ajeno } = useFicha();
-  const puedeRobar = useSoyMaster(p.id) || ajeno;
-  const [robar, setRobar] = useState(false);
-  const [sumar, setSumar] = useState<{ m: Moneda; signo: 1 | -1 } | null>(null);
-  const [conv, setConv] = useState(false);
-  const bolsas = [...p.mochila, ...p.cinturon.items].filter((it) => it.bolsa);
-  const totalPO = (MONEDAS.reduce((s, m) => s + p.monedas[m] * VALOR_PC[m], 0) + bolsas.reduce((s, it) => s + it.bolsa!.cantidad * VALOR_PC[it.bolsa!.moneda], 0)) / 100;
-  const [aviso, setAviso] = useState('');
-  // Si ya había más de 500 (personajes antiguos), lo pasamos a bolsas en la mochila.
-  useEffect(() => {
-    if (MONEDAS.some((m) => p.monedas[m] > MAX_MONEDAS) && espaciosLibresMochila(p) > 0) { upd((x) => { embolsarExceso(x); }); setAviso(L('Lo que pasaba de 500 se ha guardado en bolsas en la mochila.', 'Всё сверх 500 сложено в кошели в рюкзаке.')); }
-  }, [p.monedas, p.mochila, upd]);
+function ModalRecibir({ onClose }: { onClose: () => void }) {
+  const { p, upd } = useFicha();
+  const [n, setN] = useState<Record<string, string>>({});
+  const lista = MONEDAS_OBJ.map((x) => ({ m: x.m, n: parseInt(n[x.m] ?? '', 10) || 0 })).filter((x) => x.n > 0);
+  const guardar = () => { avisoMonedas(simular(p, (x) => recibir(x, lista))); upd((x) => { recibir(x, lista); }); onClose(); };
   return (
-    <Seccion titulo="Bolsas de monedas" extra={<button className="btn enlace pequeno" onClick={() => setConv(true)}>⇄ {L('Convertir', 'Обменять')}</button>}>
-      <ul className="monedas">
-        {MONEDAS.map((m) => {
-          const lleno = p.monedas[m] > MAX_MONEDAS;
+    <Modal titulo={L('Recibir monedas', 'Получить монеты')} onClose={onClose} pie={<button className="btn primario" disabled={!lista.length} onClick={guardar}>{L('Guardar', 'Сохранить')}</button>}>
+      <div className="rejilla-campos">
+        {[...MONEDAS_OBJ].reverse().map((x) => <Etiqueta key={x.m} texto={`${x.nombre} (${x.m} · ${x.precio})`}><input className="campo" inputMode="numeric" value={n[x.m] ?? ''} placeholder="0" onChange={(e) => setN({ ...n, [x.m]: e.target.value.replace(/\D/g, '') })} /></Etiqueta>)}
+      </div>
+      <p className="nota">{L('Van primero al Monedero; lo que no quepa, suelto a la mochila (50 por hueco) y, si tampoco, al suelo.', 'Сначала в кошелёк; что не влезет — в рюкзак (50 на ячейку), а если и там нет места — на землю.')}</p>
+    </Modal>
+  );
+}
+
+function ModalPagar({ onClose }: { onClose: () => void }) {
+  const { p, upd } = useFicha();
+  const [txt, setTxt] = useState('');
+  const [m, setM] = useState<Moneda>('PO');
+  const v = parseInt(txt, 10);
+  const pc = isNaN(v) ? 0 : v * (MONEDAS_OBJ.find((x) => x.m === m)!.pc);
+  const total = valorTotalPC(p);
+  const ok = pc > 0 && pc <= total;
+  const hacer = () => {
+    const r = simular(p, (x) => pagar(x, pc));
+    if (!r) { alert(L('No te llega.', 'Не хватает денег.')); return; }
+    upd((x) => { pagar(x, pc); });
+    if (r.cambio) alert(L(`Pagado. Te devuelven ${textoPC(r.cambio)} de cambio.`, `Оплачено. Сдача: ${textoPC(r.cambio)}.`));
+    avisoMonedas(r.donde); onClose();
+  };
+  return (
+    <Modal titulo={L('Pagar', 'Заплатить')} onClose={onClose} pie={<button className="btn primario" disabled={!ok} onClick={hacer}>{L('Pagar', 'Заплатить')}{ok ? ` ${textoPC(pc)}` : ''}</button>}>
+      <div className="rejilla-campos">
+        <Etiqueta texto={L('Cuánto', 'Сколько')}><input className="campo" autoFocus inputMode="numeric" value={txt} placeholder="0" onChange={(e) => setTxt(e.target.value.replace(/\D/g, ''))} /></Etiqueta>
+        <Etiqueta texto={L('Moneda', 'Монета')}><select className="campo" value={m} onChange={(e) => setM(e.target.value as Moneda)}>{MONEDAS_OBJ.map((x) => <option key={x.m} value={x.m}>{x.m} · {x.nombre}</option>)}</select></Etiqueta>
+      </div>
+      <p className="nota">{L(`Llevas ${textoPC(total)}. Se cogen primero las del Monedero y luego las de otros sitios, empezando por las de menos valor; el cambio vuelve al Monedero.`, `У тебя ${textoPC(total)}. Сначала берутся монеты из кошелька, потом из других мест, начиная с самых мелких; сдача — в кошелёк.`)}</p>
+      {pc > total && <p className="error">{L('No te llega.', 'Не хватает денег.')}</p>}
+    </Modal>
+  );
+}
+
+function ModalConvertirBolsa({ onClose }: { onClose: () => void }) {
+  const { p, upd } = useFicha();
+  const bolsas = bolsasMonedero(p);
+  const [bi, setBi] = useState(0);
+  const b = bolsas[bi] ?? bolsas[0];
+  const hay = MONEDAS_OBJ.filter((x) => (b?.contenido ?? []).some((y) => infoMoneda(y)?.m === x.m));
+  const [de, setDe] = useState<Moneda>(hay[0]?.m ?? 'PC');
+  const [a, setA] = useState<Moneda>('PO');
+  const [txt, setTxt] = useState('');
+  const n = parseInt(txt, 10) || 0;
+  const hacer = () => {
+    const err = simular(p, (x) => { const bb = bolsasMonedero(x)[bi]; return bb ? convertirEn(bb, de, a, n) : 'Sin bolsa.'; });
+    if (err) { alert(err); return; }
+    upd((x) => { const bb = bolsasMonedero(x)[bi]; if (bb) convertirEn(bb, de, a, n); });
+    onClose();
+  };
+  return (
+    <Modal titulo={L('Convertir monedas', 'Обменять монеты')} onClose={onClose} pie={<button className="btn primario" disabled={n <= 0 || de === a} onClick={hacer}>{L('Convertir', 'Обменять')}</button>}>
+      {bolsas.length > 1 && <Etiqueta texto={L('Bolsa', 'Мешочек')}><select className="campo" value={bi} onChange={(e) => setBi(+e.target.value)}>{bolsas.map((x, i) => <option key={x.id} value={i}>{i + 1}. {td(x.nombre)}</option>)}</select></Etiqueta>}
+      <div className="rejilla-campos">
+        <Etiqueta texto={L('De', 'Из')}><select className="campo" value={de} onChange={(e) => setDe(e.target.value as Moneda)}>{hay.map((x) => <option key={x.m} value={x.m}>{x.m} · {x.nombre} ({(b?.contenido ?? []).find((y) => infoMoneda(y)?.m === x.m)?.cantidad})</option>)}</select></Etiqueta>
+        <Etiqueta texto={L('A', 'В')}><select className="campo" value={a} onChange={(e) => setA(e.target.value as Moneda)}>{MONEDAS_OBJ.map((x) => <option key={x.m} value={x.m}>{x.m} · {x.nombre}</option>)}</select></Etiqueta>
+        <Etiqueta texto={L('Cuántas', 'Сколько')}><input className="campo" inputMode="numeric" value={txt} placeholder="0" onChange={(e) => setTxt(e.target.value.replace(/\D/g, ''))} /></Etiqueta>
+      </div>
+      <p className="nota">{L('Se cambian dentro de la misma bolsa, según su valor (100 PC = 1 PO). Si el resultado no cabe, te avisa.', 'Обмен внутри одного мешочка по стоимости (100 ММ = 1 ЗМ). Если не влезет — предупредит.')}</p>
+    </Modal>
+  );
+}
+
+// ------------------------------------------------------------ Elegir un objeto suelto (mochila o cinturón)
+type Suelto = { it: Item; l: { zona: 'mochila' | 'cinturon'; i: number } };
+function ModalElegirSuelto({ titulo, motivo, onElegir, onClose }: { titulo: string; motivo: (it: Item) => string | null; onElegir: (s: Suelto) => void; onClose: () => void }) {
+  const { p } = useFicha();
+  const todos: Suelto[] = [...p.mochila.map((it, i) => ({ it, l: { zona: 'mochila' as const, i } })), ...p.cinturon.items.map((it, i) => ({ it, l: { zona: 'cinturon' as const, i } }))];
+  const validos = todos.filter((s) => !s.it.bolsa && !motivo({ ...s.it, cantidad: 1 }));
+  return (
+    <Modal titulo={titulo} onClose={onClose}>
+      {validos.length === 0 ? <p className="nota">{L('No llevas en la mochila ni en el cinturón nada que quepa aquí.', 'В рюкзаке и на поясе нет ничего подходящего.')}</p>
+        : <div className="lista-opciones">{validos.map((s) => <button key={s.it.id} className="btn" onClick={() => onElegir(s)}>{td(s.it.nombre)}{s.it.cantidad > 1 ? ` ×${s.it.cantidad}` : ''} <small>({s.l.zona === 'mochila' ? L('mochila', 'рюкзак') : L('cinturón', 'пояс')})</small></button>)}</div>}
+    </Modal>
+  );
+}
+/** Saca n unidades de la mochila o del cinturón. */
+function sacarSuelto(x: Personaje, l: Suelto['l'], n: number): Item | null {
+  const arr = l.zona === 'mochila' ? x.mochila : x.cinturon.items;
+  const y = arr[l.i]; if (!y) return null;
+  if (n >= y.cantidad) return arr.splice(l.i, 1)[0];
+  y.cantidad -= n;
+  return { ...structuredClone(y), id: uid(), cantidad: n };
+}
+/** Lo que sale de un enganche o de un bolsillo: a la mochila, al cinturón o al suelo. */
+function ModalDevolver({ it, onSacar, onClose }: { it: Item; onSacar: (x: Personaje) => Item | null; onClose: () => void }) {
+  const { p, upd } = useFicha();
+  const ir = (d: 'mochila' | 'cinturon' | 'suelo') => {
+    if (d === 'mochila' && !cabeEnMochila(p, it)) { alert(mochilaLlena(p)); return; }
+    if (d === 'cinturon' && !cabeCinturon(p, it)) { alert(capacidadCinturon(p) ? L('No cabe en el cinturón.', 'Не помещается на пояс.') : sinCinturon()); return; }
+    upd((x) => { const y = onSacar(x); if (!y) return; if (d === 'mochila') meterEnMochila(x, y); else if (d === 'cinturon') alCinturon(x, y); else x.suelo = [...(x.suelo ?? []), y]; });
+    onClose();
+  };
+  return (
+    <Modal titulo={td(it.nombre)} onClose={onClose}>
+      <ListaDatos datos={datosObjeto(it)} />
+      {it.descripcion && <TextoLargo texto={it.descripcion} />}
+      <div className="lista-opciones">
+        <button className="btn" onClick={() => ir('mochila')}>🎒 {L('A la mochila', 'В рюкзак')}</button>
+        <button className="btn" onClick={() => ir('cinturon')}>🎗️ {L('Al cinturón', 'На пояс')}</button>
+        <button className="btn" onClick={() => ir('suelo')}>🪨 {L('Al suelo', 'На землю')}</button>
+      </div>
+    </Modal>
+  );
+}
+
+// ------------------------------------------------------------ Atado a la mochila
+function SeccionAtado() {
+  const { p, upd } = useFicha();
+  const m = p.equipo.mochila!;
+  const atado = m.atado ?? {};
+  const [atar, setAtar] = useState<Enganche | null>(null);
+  const [ver, setVer] = useState<{ e: Enganche; i: number } | null>(null);
+  const filas = [...ENGANCHES, ...(tieneFarol(m) || atado.farol?.length ? [ENGANCHE_FAROL] : [])];
+  return (
+    <Seccion titulo="Atado a la mochila">
+      <p className="nota">{L('Enganches por fuera de la mochila: no cuentan para la carga. Sacar algo cuesta una acción. Si sueltas o te quitas la mochila, lo atado se va con ella.', 'Крепления снаружи рюкзака: в груз не считаются. Достать — действие. Если снять или бросить рюкзак, привязанное уходит вместе с ним.')}</p>
+      <ul className="ranuras">
+        {filas.map((e) => {
+          const items = atado[e.id] ?? [];
+          const lleno = e.id === 'antorchas' ? items.some((y) => !/^antorcha/i.test(y.nombre)) || items.reduce((s, y) => s + y.cantidad, 0) >= 5 : items.length > 0;
           return (
-            <li key={m} className={`moneda m-${m} ${lleno ? 'llena' : ''}`}>
-              <span className="ficha-moneda">{m}</span>
-              <span className="m-nombre">{T(RU_MONEDAS, NOMBRE_MONEDA[m])}<small>{m === 'PO' ? '' : m === 'PC' ? '1 PO = 100 PC' : m === 'PP' ? '1 PO = 10 PP' : m === 'PE' ? '1 PO = 5 PE' : m === 'PL' ? '1 PL = 7 PO' : '1 PM = 100 PO'}</small></span>
-              <button className="btn redondo" onClick={() => setSumar({ m, signo: -1 })} aria-label={L('Restar', 'Отнять')}>−</button>
-              <span className="m-valor">{p.monedas[m]}<small>/{MAX_MONEDAS}</small></span>
-              <button className="btn redondo primario" onClick={() => setSumar({ m, signo: 1 })} aria-label={L('Añadir', 'Добавить')}>+</button>
+            <li key={e.id} className="ranura">
+              <span className="ranura-icono">{e.id === 'farol' ? '🏮' : '🪢'}</span>
+              <div className="ranura-cuerpo">
+                <small>{L(e.es, e.ru)}{e.id === 'farol' ? L(' (ilumina sin ocupar mano)', ' (светит без рук)') : ''}</small>
+                {items.map((y, i) => <button key={y.id} className="item-boton" onClick={() => setVer({ e: e.id, i })}>{td(y.nombre)}{y.cantidad > 1 && <span className="cant"> ×{y.cantidad}</span>}</button>)}
+                {!lleno && <button className="btn enlace" onClick={() => setAtar(e.id)}>+ {L('Atar', 'Привязать')}</button>}
+              </div>
             </li>
           );
         })}
       </ul>
-      {aviso && <p className="exito">💰 {aviso}</p>}
-      {bolsas.length > 0 && <p className="nota">{L(`Además llevas ${bolsas.length} bolsa${bolsas.length > 1 ? 's' : ''} llena${bolsas.length > 1 ? 's' : ''}:`, `Ещё полных кошелей: ${bolsas.length} —`)} {bolsas.map((it) => `${it.bolsa!.cantidad} ${it.bolsa!.moneda}`).join(', ')}. {L('Tócala en la mochila para sacar monedas.', 'Нажми на кошель в рюкзаке, чтобы достать монеты.')}</p>}
-      <p className="nota">{L('Valor total', 'Всего')}{bolsas.length ? L(' (con bolsas)', ' (с кошелями)') : ''}: {totalPO.toLocaleString(idioma(), { maximumFractionDigits: 2 })} po.</p>
-      {puedeRobar && <button className="btn robar" onClick={() => setRobar(true)}>🫳 {L('Robar monedas', 'Украсть монеты')}</button>}
-      {robar && <ModalRobarMonedas onClose={() => setRobar(false)} />}
-      {sumar && <ModalSumar m={sumar.m} signo={sumar.signo} onClose={() => setSumar(null)} />}
-      {conv && <ModalConvertir onClose={() => setConv(false)} />}
+      {atar && <ModalElegirSuelto titulo={L('Atar a la mochila', 'Привязать к рюкзаку')} motivo={(it) => cabeEnEnganche(atar, it, atado[atar] ?? [])}
+        onElegir={(s) => {
+          const ya = atado[atar] ?? [];
+          const n = atar === 'antorchas' && /^antorcha/i.test(s.it.nombre) ? Math.min(s.it.cantidad, 5 - ya.reduce((t, y) => t + y.cantidad, 0)) : 1;
+          upd((x) => {
+            const mm = x.equipo.mochila; if (!mm) return;
+            let y = sacarSuelto(x, s.l, n); if (!y) return;
+            // Las antorchas se cogen de todas las pilas iguales hasta llegar a 5.
+            if (atar === 'antorchas' && /^antorcha/i.test(y.nombre)) {
+              const hay = ya.reduce((t, w) => t + w.cantidad, 0);
+              for (const arr of [x.mochila, x.cinturon.items]) for (let k = arr.length - 1; k >= 0; k--) {
+                const z = arr[k]; const falta = 5 - hay - y.cantidad; if (falta <= 0) break;
+                if (z.nombre !== y.nombre) continue;
+                const q = Math.min(falta, z.cantidad); z.cantidad -= q; y = { ...y, cantidad: y.cantidad + q }; if (z.cantidad <= 0) arr.splice(k, 1);
+              }
+            }
+            mm.atado ??= {};
+            const lista = mm.atado[atar] ??= [];
+            const igual = lista.find((z) => z.nombre === y.nombre);
+            if (igual && atar === 'antorchas') igual.cantidad += y.cantidad; else lista.push(y);
+          });
+          setAtar(null);
+        }} onClose={() => setAtar(null)} />}
+      {ver && (atado[ver.e] ?? [])[ver.i] && <ModalDevolver it={(atado[ver.e] ?? [])[ver.i]} onClose={() => setVer(null)}
+        onSacar={(x) => { const l = x.equipo.mochila?.atado?.[ver.e]; if (!l) return null; const [y] = l.splice(ver.i, 1); return y ?? null; }} />}
     </Seccion>
   );
 }
 
-/** El máster roba monedas: salen de la bolsa del jugador y van a su botín como una bolsita. */
-function ModalRobarMonedas({ onClose }: { onClose: () => void }) {
+// ------------------------------------------------------------ Ropa: bolsillos
+function SeccionBolsillos() {
   const { p, upd } = useFicha();
-  const botin = useBotin(false);
-  const [m, setM] = useState<Moneda>(MONEDAS.find((x) => p.monedas[x] > 0) ?? 'PO');
-  const [txt, setTxt] = useState('');
-  const n = parseInt(txt, 10);
-  const ok = !isNaN(n) && n > 0 && n <= p.monedas[m];
-  const robar = async () => {
-    if (!ok) return;
-    if (!(await botin.cambiar((l) => [...l, { ...bolsaMonedas(m, n), robadoA: p.nombre || undefined }]))) return;
-    upd((x) => { x.monedas[m] = Math.max(0, x.monedas[m] - n); });
-    onClose();
+  const ropa = p.equipo.ropa!;
+  const q = CALIDADES[indiceCalidad(ropa.calidad)];
+  const bolsillos = [0, 1].map((i) => ropa.bolsillos?.[i] ?? { item: null });
+  const [guardar, setGuardar] = useState<number | null>(null);
+  const [ver, setVer] = useState<number | null>(null);
+  const [pendiente, setPendiente] = useState<{ s: Suelto; i: number } | null>(null);
+  const meter = (s: Suelto, i: number, cd?: number) => upd((x) => {
+    const r = x.equipo.ropa; if (!r) return;
+    const y = sacarSuelto(x, s.l, 1); if (!y) return;
+    r.bolsillos = [0, 1].map((k) => r.bolsillos?.[k] ?? { item: null });
+    r.bolsillos[i] = { ...r.bolsillos[i], item: y, ...(cd !== undefined ? { cd } : {}) };
+  });
+  const cobrar = (pc: number, hecho: (r: Item) => void, que: string) => {
+    if (!confirm(L(`${que}: ${textoPC(pc)}. ¿Pagar?`, `${que}: ${textoPC(pc)}. Заплатить?`))) return;
+    if (!simular(p, (x) => pagar(x, pc))) { alert(L('No te llega el dinero.', 'Не хватает денег.')); return; }
+    upd((x) => { if (!x.equipo.ropa) return; if (pagar(x, pc)) hecho(x.equipo.ropa); });
   };
   return (
-    <Modal titulo={L('Robar monedas', 'Украсть монеты')} onClose={onClose}
-      pie={<button className="btn primario" disabled={!ok} onClick={robar}>🫳 {L('Robar', 'Украсть')}{ok ? ` ${n} ${m}` : ''}</button>}>
-      <div className="segmentado">
-        {MONEDAS.map((x) => <button key={x} className={m === x ? 'activo' : ''} onClick={() => setM(x)}>{x} ({p.monedas[x]})</button>)}
-      </div>
-      <Etiqueta texto={L(`Cuántas (máx. ${p.monedas[m]})`, `Сколько (макс. ${p.monedas[m]})`)}><input className="campo" inputMode="numeric" value={txt} onChange={(e) => setTxt(e.target.value.replace(/\D/g, ''))} /></Etiqueta>
-      <p className="nota">{L('Irán a tu botín como una bolsita de monedas. Al dársela a un jugador, la abre desde su mochila.', 'Они попадут в твою добычу как мешочек с монетами. Игрок, которому его отдашь, откроет его из рюкзака.')}</p>
-    </Modal>
-  );
-}
-
-function ModalSumar({ m, signo, onClose }: { m: Moneda; signo: 1 | -1; onClose: () => void }) {
-  const { p, upd } = useFicha();
-  const [n, setN] = useState('');
-  const v = parseInt(n, 10);
-  const nuevo = isNaN(v) ? p.monedas[m] : p.monedas[m] + signo * v;
-  const bolsasNecesarias = nuevo > MAX_MONEDAS ? Math.ceil((nuevo - MAX_MONEDAS) / MAX_MONEDAS) : 0;
-  const huecos = espaciosLibresMochila(p);
-  const noCabe = bolsasNecesarias > huecos;
-  const ok = !isNaN(v) && v > 0 && nuevo >= 0 && !noCabe;
-  const aplicar = () => { if (!ok) return; upd((x) => { x.monedas[m] = nuevo; embolsarExceso(x); }); onClose(); };
-  return (
-    <Modal titulo={`${signo > 0 ? L('Añadir', 'Добавить') : L('Gastar', 'Потратить')} ${T(RU_MONEDAS, NOMBRE_MONEDA[m]).toLowerCase()} (${m})`} onClose={onClose}
-      pie={<button className="btn primario" disabled={!ok} onClick={aplicar}>{signo > 0 ? L('Añadir', 'Добавить') : L('Gastar', 'Потратить')}</button>}>
-      <form onSubmit={(e) => { e.preventDefault(); aplicar(); }}>
-        <input className="campo grande" autoFocus inputMode="numeric" value={n} onChange={(e) => setN(e.target.value.replace(/\D/g, ''))} placeholder="0" />
-      </form>
-      <p className="formula-grande">{p.monedas[m]} {signo > 0 ? '+' : '−'} {isNaN(v) ? 0 : v} = <strong>{nuevo}</strong></p>
-      {nuevo < 0 && <p className="error">{L('No tienes tantas.', 'Столько нет.')}</p>}
-      {noCabe && <p className="error">{L(`Harían falta ${bolsasNecesarias} bolsas de ${MAX_MONEDAS} y en la mochila solo quedan ${huecos} hueco${huecos === 1 ? '' : 's'}.`, `Нужно кошелей по ${MAX_MONEDAS}: ${bolsasNecesarias}, а в рюкзаке свободно ячеек: ${huecos}.`)}</p>}
-      {nuevo > MAX_MONEDAS && !noCabe && (idioma() === 'ru'
-        ? <p className="nota">Больше {MAX_MONEDAS}: кошелей по {MAX_MONEDAS} {m} уйдёт в рюкзак — {Math.floor((nuevo - 1) / MAX_MONEDAS)}, в основном останется {nuevo - Math.floor((nuevo - 1) / MAX_MONEDAS) * MAX_MONEDAS}.</p>
-        : <p className="nota">Pasas de {MAX_MONEDAS}: {Math.floor((nuevo - 1) / MAX_MONEDAS)} bolsa{nuevo > 2 * MAX_MONEDAS + 1 ? 's' : ''} de {MAX_MONEDAS} {m} irá{nuevo > 2 * MAX_MONEDAS + 1 ? 'n' : ''} a la mochila y te quedarán {nuevo - Math.floor((nuevo - 1) / MAX_MONEDAS) * MAX_MONEDAS} en la bolsa.</p>)}
-    </Modal>
-  );
-}
-
-function ModalConvertir({ onClose }: { onClose: () => void }) {
-  const { p, upd } = useFicha();
-  const [desde, setDesde] = useState<Moneda>('PC');
-  const [hacia, setHacia] = useState<Moneda>('PO');
-  const [n, setN] = useState('');
-  const r = convertir(p.monedas, desde, hacia, parseInt(n, 10));
-  return (
-    <Modal titulo="Convertir monedas" onClose={onClose}
-      pie={<button className="btn primario" disabled={!r.ok} onClick={() => { if (r.monedas) upd((x) => { x.monedas = r.monedas!; embolsarExceso(x); }); onClose(); }}>{L('Convertir', 'Обменять')}</button>}>
-      <div className="conversion">
-        <Etiqueta texto="De"><select className="campo" value={desde} onChange={(e) => setDesde(e.target.value as Moneda)}>{MONEDAS.map((m) => <option key={m} value={m}>{m} · {T(RU_MONEDAS, NOMBRE_MONEDA[m])} ({p.monedas[m]})</option>)}</select></Etiqueta>
-        <Etiqueta texto="Cantidad"><input className="campo" inputMode="numeric" value={n} onChange={(e) => setN(e.target.value.replace(/\D/g, ''))} placeholder="0" /></Etiqueta>
-        <button className="btn" onClick={() => setN(String(p.monedas[desde]))}>{L('Todas', 'Все')}</button>
-        <Etiqueta texto={L('A', 'В')}><select className="campo" value={hacia} onChange={(e) => setHacia(e.target.value as Moneda)}>{MONEDAS.map((m) => <option key={m} value={m}>{m} · {T(RU_MONEDAS, NOMBRE_MONEDA[m])}</option>)}</select></Etiqueta>
-      </div>
-      {n && (r.ok ? (
-        <p className="exito">{L('Recibes', 'Получишь')} <strong>{r.monedas![hacia] - p.monedas[hacia]} {hacia}</strong>{r.resto ? L(`; ${r.resto} ${desde} sobran y se quedan en la bolsa`, `; остаток ${r.resto} ${desde} останется в кошеле`) : ''}.</p>
-      ) : <p className="error">{r.error}</p>)}
-      {r.ok && r.monedas![hacia] > MAX_MONEDAS && <p className="nota">{L(`Lo que pase de ${MAX_MONEDAS} ${hacia} irá a la mochila en una bolsa de monedas.`, `Всё сверх ${MAX_MONEDAS} ${hacia} уйдёт в рюкзак отдельным кошелём.`)}</p>}
-    </Modal>
+    <Seccion titulo="Ropa y bolsillos">
+      <p className="nota">{td(ropa.nombre)} · {L(q.es, q.ru)} · {L('clase', 'класс')} {q.ropa.clase}{ropa.acorazada ? L(' · acorazada (−2 al daño contundente, perforante o cortante no mágico; −5 pies)', ' · бронированная (−2 к немагическому дробящему/колющему/рубящему урону; −5 фт)') : ''}</p>
+      <p className="nota pequena">{L('2 bolsillos, no cuentan para la carga: un objeto pequeño o diminuto en cada uno, sin apilar. Bolsillo normal: sacarlo cuesta una acción adicional. Oculto: una acción (adicional si superas Juego de manos contra su CD).', '2 кармана, в груз не считаются: по одному маленькому или крошечному предмету, без стопок. Обычный карман: достать — бонусное действие. Потайной: действие (бонусное, если пройдёшь Ловкость рук против его СЛ).')}</p>
+      <ul className="ranuras">
+        {bolsillos.map((b, i) => (
+          <li key={i} className="ranura">
+            <span className="ranura-icono">{b.oculto ? '🕵️' : '👖'}</span>
+            <div className="ranura-cuerpo">
+              <small>{L(`Bolsillo ${i + 1}`, `Карман ${i + 1}`)}{b.oculto ? L(` · oculto (CD ${b.cd ?? q.ropa.cd})`, ` · потайной (СЛ ${b.cd ?? q.ropa.cd})`) : ''}</small>
+              {b.item ? <button className="item-boton" onClick={() => setVer(i)}>{td(b.item.nombre)}</button> : <button className="btn enlace" onClick={() => setGuardar(i)}>+ {L('Guardar', 'Положить')}</button>}
+              {!b.oculto && <button className="btn enlace pequeno" onClick={() => cobrar(q.ropa.bolsillo * 100, (r) => { r.bolsillos = [0, 1].map((k) => r.bolsillos?.[k] ?? { item: null }); r.bolsillos[i].oculto = true; }, L('Hacer oculto este bolsillo', 'Сделать карман потайным'))}>{L(`Hacer oculto (${q.ropa.bolsillo} po)`, `Сделать потайным (${q.ropa.bolsillo} зм)`)}</button>}
+            </div>
+          </li>
+        ))}
+      </ul>
+      {!ropa.acorazada && <button className="btn pequeno" onClick={() => cobrar(35000, (r) => { r.acorazada = true; }, L('Forro acorazado', 'Бронированная подкладка'))}>🛡️ {L('Forro acorazado (350 po)', 'Бронированная подкладка (350 зм)')}</button>}
+      {guardar !== null && <ModalElegirSuelto titulo={L('Guardar en el bolsillo', 'Положить в карман')}
+        motivo={(it) => ['diminuto', 'pequeno'].includes(tamanoDe(it)) && !['contenedor', 'contenedorMunicion', 'mochila'].includes(it.tipo) ? null : L('Solo objetos pequeños o diminutos.', 'Только маленькие или крошечные предметы.')}
+        onElegir={(s) => { if (bolsillos[guardar].oculto) { setPendiente({ s, i: guardar }); setGuardar(null); } else { meter(s, guardar); setGuardar(null); } }} onClose={() => setGuardar(null)} />}
+      {pendiente && (
+        <Modal titulo={L('Esconder en el bolsillo oculto', 'Спрятать в потайной карман')} onClose={() => setPendiente(null)}>
+          <p className="nota">{L(`Puedes tirar Juego de manos: la CD para encontrarlo será la más alta entre ${q.ropa.cd} y tu tirada. Si no tiras, se queda en ${q.ropa.cd}.`, `Можно бросить Ловкость рук: СЛ поиска — большее из ${q.ropa.cd} и броска. Без броска — ${q.ropa.cd}.`)}</p>
+          <div className="lista-opciones">
+            <button className="btn primario" onClick={() => {
+              const d = 1 + Math.floor(Math.random() * 20), bono = valorHabilidad(p, 'juegoManos'), t = d + bono, cd = Math.max(q.ropa.cd, t);
+              meter(pendiente.s, pendiente.i, cd); setPendiente(null);
+              alert(L(`Juego de manos: ${d} ${bono >= 0 ? '+' : '−'} ${Math.abs(bono)} = ${t}. CD del bolsillo: ${cd}.`, `Ловкость рук: ${d} ${bono >= 0 ? '+' : '−'} ${Math.abs(bono)} = ${t}. СЛ кармана: ${cd}.`));
+            }}>🎲 {L('Tirar Juego de manos', 'Бросить Ловкость рук')}</button>
+            <button className="btn" onClick={() => { meter(pendiente.s, pendiente.i, q.ropa.cd); setPendiente(null); }}>{L(`No tirar (CD ${q.ropa.cd})`, `Не бросать (СЛ ${q.ropa.cd})`)}</button>
+          </div>
+        </Modal>
+      )}
+      {ver !== null && bolsillos[ver].item && <ModalDevolver it={bolsillos[ver].item!} onClose={() => setVer(null)}
+        onSacar={(x) => { const b = x.equipo.ropa?.bolsillos?.[ver]; if (!b?.item) return null; const y = b.item; b.item = null; delete b.cd; return y; }} />}
+    </Seccion>
   );
 }

@@ -286,8 +286,10 @@ export function estadoCarga(p: Personaje): EstadoCarga {
   if (c.nivelEfectos >= 2) efectos.push(L('desventaja en pruebas y TS de Destreza', 'помеха на проверки и спасброски Ловкости'));
   if (c.nivelEfectos >= 3) efectos.push(L('no puedes Correr; máximo +2 de Destreza a la CA', 'нельзя Бежать; к КД не больше +2 Ловкости'));
   if (c.nivelEfectos >= 4) efectos.push(L('desventaja en todas las tiradas de Fuerza y Destreza; sin Destreza a la CA; en viaje, TS de CON CD 10 por hora o 1 nivel de Cansancio', 'помеха на все броски Силы и Ловкости; без Ловкости в КД; в пути спасбросок ТЕЛ СЛ 10 каждый час или 1 уровень истощения'));
+  const acorazada = !!p.equipo?.ropa?.acorazada;
+  if (acorazada) efectos.push(L('ropa acorazada: −5 pies', 'бронированная одежда: −5 фт'));
   const e = efectos.join('; ');
-  return { ...c, libres: c.limites[0], exceso: Math.max(0, c.usados - c.limites[0]), penalizacion: c.velocidad, efecto: e ? e.charAt(0).toUpperCase() + e.slice(1) + '.' : '' };
+  return { ...c, libres: c.limites[0], exceso: Math.max(0, c.usados - c.limites[0]), penalizacion: c.velocidad - (acorazada ? 5 : 0), efecto: e ? e.charAt(0).toUpperCase() + e.slice(1) + '.' : '' };
 }
 
 /** Huecos del cinturón: los de la calidad del cinturón que llevas (sin cinturón, ninguno). */

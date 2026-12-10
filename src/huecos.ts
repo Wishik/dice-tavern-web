@@ -1,4 +1,4 @@
-import { CALIDADES, type Calidad, type Item, type Tamano } from './types';
+import { CALIDADES, type Calidad, type Enganche, type Item, type Tamano } from './types';
 
 /**
  * Sistema de carga por huecos (PDF de Катя, «Sistema de carga», v1.0): huecos de cada objeto,
@@ -29,7 +29,13 @@ export function porHuecoExclusivo(it: Pick<Item, 'tamano' | 'tipo'>): number {
 function huecosContenedor(it: Item): number | null {
   if (it.tipo === 'contenedorMunicion') return 1;
   if (it.tipo === 'contenedor' && it.clase === 'rigido') return it.ocupa ?? (it.capacidad ?? 0) + 1;
-  if (it.tipo === 'contenedor') return 1; // flexible vacío
+  if (it.tipo === 'contenedor') {
+    // Flexible: vacío 1; con algo, 1 + los huecos usados dentro (si solo lleva diminutos, solo los usados).
+    const dentro = it.contenido ?? [];
+    if (!dentro.length) return 1;
+    const usados = huecosDentro(dentro);
+    return dentro.every((y) => tamanoDe(y) === 'diminuto') ? Math.max(1, usados) : 1 + usados;
+  }
   if (it.tipo === 'mochila') return 1 + (it.contenido ?? []).reduce((s, y) => s + huecosSuelto(y), 0);
   return null;
 }
@@ -157,3 +163,60 @@ export function calcularCarga(mochila: Item | null, contenido: Item[], fue: numb
 // ---------------------------------------------------------------- Cinturón
 /** Huecos del cinturón según su calidad: Tosca 3, Corriente 4, Buena 5, Excelente 7, Obra maestra 9. */
 export const huecosCinturonCalidad = (calidad: Calidad | string | undefined) => CALIDADES[indiceCalidad(calidad)].cinturon;
+
+// ---------------------------------------------------------------- Dentro de un contenedor
+export const UNIDADES_TAMANO: Record<Tamano, number> = { diminuto: 1, pequeno: 20, mediano: 100, grande: 200, enorme: 300, gargantuesco: 400 };
+export const esRiqueza = (it: Item) => it.tipo === 'joya' || it.tipoM === 'Riqueza';
+/** Unidades que ocupa (diminuto 1, pequeño 20…; 100 unidades = 1 hueco). */
+export const unidades = (it: Item) => Math.max(1, it.cantidad || 1) * UNIDADES_TAMANO[tamanoDe(it)];
+const grupo = (it: Item) => esRiqueza(it) && esApilable(it) ? 'riqueza' : `${it.tipo}|${(it.subtipo ?? it.nombre).toLowerCase()}`;
+/**
+ * Huecos usados dentro de un contenedor. Exclusivo (todo del mismo tipo y subtipo, o solo riquezas):
+ * 5 pequeños o 100 diminutos por hueco, por unidades. Si mezcla, cada tipo y subtipo en sus huecos a 2 pequeños o 50 diminutos.
+ */
+export function huecosDentro(dentro: Item[]): number {
+  const grupos = new Map<string, Item[]>();
+  for (const it of dentro) grupos.set(grupo(it), [...(grupos.get(grupo(it)) ?? []), it]);
+  const exclusivo = grupos.size === 1;
+  let total = 0;
+  for (const [g, items] of grupos) {
+    const apil = items.filter((y) => esApilable(y) && !['contenedor', 'contenedorMunicion', 'mochila'].includes(y.tipo));
+    for (const y of items) if (!apil.includes(y)) total += huecosSuelto(y);
+    if (!apil.length) continue;
+    if (g === 'riqueza' || exclusivo) {
+      const mun = apil.every((y) => y.tipo === 'municion');
+      total += mun ? Math.ceil(apil.reduce((s, y) => s + y.cantidad, 0) / 100) : Math.ceil(apil.reduce((s, y) => s + unidades(y), 0) / 100);
+    } else total += Math.ceil(apil.reduce((s, y) => s + y.cantidad / porHuecoSuelto(y), 0));
+  }
+  return total;
+}
+/** Capacidad en unidades de un contenedor (100 por hueco). */
+export const unidadesCapacidad = (c: Item) => (c.capacidad ?? 1) * 100;
+
+// ---------------------------------------------------------------- Atado a la mochila
+const ORDEN_T: Tamano[] = ['diminuto', 'pequeno', 'mediano', 'grande', 'enorme', 'gargantuesco'];
+export const ENGANCHES: { id: Enganche; es: string; ru: string; pensado: RegExp; max: Tamano; cuantos: number }[] = [
+  { id: 'antorchas', es: 'Antorchas', ru: 'Факелы', pensado: /^antorcha/i, max: 'mediano', cuantos: 5 },
+  { id: 'cantimplora', es: 'Cantimplora u odre', ru: 'Фляга или бурдюк', pensado: /^(cantimplora|odre)/i, max: 'mediano', cuantos: 1 },
+  { id: 'yesquero', es: 'Yesquero o pedernal', ru: 'Огниво или кремень', pensado: /^(yesquero|pedernal)/i, max: 'pequeno', cuantos: 1 },
+  { id: 'cuerda', es: 'Cuerda', ru: 'Верёвка', pensado: /^cuerda/i, max: 'mediano', cuantos: 1 },
+  { id: 'petate', es: 'Petate', ru: 'Спальник', pensado: /^(petate|saco de dormir)/i, max: 'grande', cuantos: 1 },
+  { id: 'manta', es: 'Manta', ru: 'Одеяло', pensado: /^manta/i, max: 'mediano', cuantos: 1 },
+  { id: 'tienda', es: 'Tienda', ru: 'Палатка', pensado: /^tienda/i, max: 'grande', cuantos: 1 },
+];
+export const ENGANCHE_FAROL = { id: 'farol' as Enganche, es: 'Farol', ru: 'Фонарь', pensado: /^(l[aá]mpara|linterna)/i, max: 'mediano' as Tamano, cuantos: 1 };
+export const esContenedorAlgo = (it: Item) => ['contenedor', 'contenedorMunicion', 'mochila'].includes(it.tipo) || /^contenedor/i.test(it.tipoM ?? '');
+/** ¿Se puede atar en ese enganche? Lo pensado para él (las antorchas, hasta 5; la tienda, de cualquier tamaño) o 1 objeto hasta su tamaño, nunca un contenedor. */
+export function cabeEnEnganche(e: Enganche, it: Item, yaHay: Item[]): string | null {
+  const d = e === 'farol' ? ENGANCHE_FAROL : ENGANCHES.find((x) => x.id === e)!;
+  if (esContenedorAlgo(it)) return 'En un enganche no se puede colgar ningún contenedor.';
+  const pensado = d.pensado.test(it.subtipo ?? it.nombre) || d.pensado.test(it.nombre);
+  if (e === 'farol') return pensado ? (yaHay.length ? 'El farol ya lleva una luz.' : null) : 'En el farol solo va una lámpara o una linterna.';
+  if (pensado && e === 'antorchas') { const n = yaHay.reduce((s, y) => s + y.cantidad, 0); return yaHay.some((y) => !d.pensado.test(y.nombre)) ? 'Ese enganche ya está ocupado.' : n + it.cantidad > 5 ? 'Caben como mucho 5 antorchas.' : null; }
+  if (yaHay.length) return 'Ese enganche ya está ocupado: un objeto por enganche.';
+  if ((it.cantidad || 1) > 1) return 'Un objeto por enganche, sin apilar.';
+  if (pensado && e === 'tienda') return null;
+  return ORDEN_T.indexOf(tamanoDe(it)) <= ORDEN_T.indexOf(d.max) ? null : `En este enganche cabe como mucho un objeto ${d.max === 'pequeno' ? 'pequeño' : d.max}.`;
+}
+/** El hueco Farol: solo con mochila de explorador desde calidad Corriente. */
+export const tieneFarol = (m: Item | null | undefined) => !!m && tipoMochila(m) === 'explorador' && indiceCalidad(m.calidad) >= 1;

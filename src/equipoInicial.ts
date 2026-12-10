@@ -2,6 +2,7 @@ import { itemDeBase, normalizarTexto, type ObjetoBase } from './data';
 import type { Item, Personaje, RanuraEquipo } from './types';
 import { cabeEnMochila, meterEnMochila, ponerEnRanura, uid, usaMunicion } from './rules';
 import { llenarContenedores } from './municion';
+import { recibir } from './monedero';
 
 const NUMEROS: Record<string, number> = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10 };
 
@@ -60,6 +61,8 @@ export function meterEquipoInicial(p: Personaje, descripcion: string, base: Obje
   };
   ponerSi('mochila', (i) => i.tipo === 'mochila');
   ponerSi('cinto', (i) => i.tipo === 'cinturon');
+  ponerSi('ropa', (i) => i.tipo === 'ropa');
+  ponerSi('monedero', (i) => i.tipo === 'contenedor' && /^bolsa( grande)?$/i.test(i.subtipo ?? i.nombre));
   ponerSi('armadura', (i) => i.tipo === 'armadura');
   // El contenedor de munición se equipa y se llena con la munición que traigas (lo demás va a la mochila).
   ponerSi('carcaj', (i) => i.tipo === 'contenedorMunicion');
@@ -69,5 +72,6 @@ export function meterEquipoInicial(p: Personaje, descripcion: string, base: Obje
   if (!/dos manos/i.test(p.equipo.manoHabil?.detalles?.['Propiedades'] ?? '')) ponerSi('manoTorpe', (i) => i.tipo === 'escudo');
   // A la mochila lo que quepa; lo demás, al suelo (sin mochila puesta no hay huecos).
   for (const it of items) { if (cabeEnMochila(p, it)) meterEnMochila(p, it); else p.suelo = [...(p.suelo ?? []), it]; }
-  p.monedas.PO = (p.monedas.PO ?? 0) + po;
+  // Las monedas son objetos: al Monedero si hay bolsa, si no a la mochila o al suelo.
+  if (po > 0) recibir(p, [{ m: 'PO', n: po }]);
 }
