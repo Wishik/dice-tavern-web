@@ -27,6 +27,8 @@ import { ENGANCHES, ENGANCHE_FAROL, cabeEnEnganche, tieneFarol } from '../huecos
 import { valorHabilidad } from '../rules';
 import { admiteObjetos, dosisLibres, envasar, esFragil, esLiquidoBase, esRecipiente, itemLiquido, listaDe, meterDentro, motivoNoCabe, porId, precioDosis, precioEnvasado, precioGranel, recipienteHabitual, recipientesBase, recipientesPara, separarUno, trasvasar, verter } from '../contenedores';
 import { ModalRellenar } from './Rellenar';
+import { ModalRecargar, ModalUsar } from './ModalUsar';
+import { tieneUsar, usaCombustible, type DondeUso } from '../usar';
 
 /** Saca n unidades del objeto de la hoja (todo si n ≥ cantidad) y devuelve esa parte. */
 const sacarDe = (lugar: Lugar) => (x: Personaje, n: number): Item | null => {
@@ -417,11 +419,14 @@ export function ModalItem({ lugar: lugar0, onClose, equiparYa, soloEquipar }: { 
     upd((x) => { const y = sacarDe(lugar)(x, n); if (y) meterEnMochila(x, y); });
     onClose();
   };
-  const usable = it.tipo === 'pocion' || it.tipo === 'consumible';
+  const [usar, setUsar] = useState(false);
+  const [recargar, setRecargar] = useState(false);
   const [vender, setVender] = useState(false);
   const [dejar, setDejar] = useState(false);
+  if (usar) return <ModalUsar id={idAbierto} donde={lugar.zona === 'equipo' ? (lugar.r === 'manoHabil' || lugar.r === 'manoTorpe' ? 'mano' : 'equipo') : lugar.zona} onClose={() => { setUsar(false); if (!porId(p, idAbierto)) onClose(); }} />;
   if (!it.id || it.id !== idAbierto) return null;
   if (it.bolsa) return <ModalBolsa lugar={lugar} onClose={onClose} />;
+  if (recargar) return <ModalRecargar id={it.id} onClose={() => setRecargar(false)} />;
   if (soloEquipar) return (
     <Modal titulo={L(`¿Dónde equipas «${td(it.nombre)}»?`, `Куда надеть «${td(it.nombre)}»?`)} onClose={onClose}>
       <div className="lista-opciones">
@@ -432,9 +437,8 @@ export function ModalItem({ lugar: lugar0, onClose, equiparYa, soloEquipar }: { 
   return (
     <Modal titulo={td(it.nombre)} onClose={onClose}
       pie={<div className="acciones-item">
-        {usable && <button className="btn primario" onClick={() => {
-          if (it.cantidad <= 1) { upd((x) => { quitar(x, lugar); }); onClose(); } else set((y) => { y.cantidad -= 1; });
-        }}>{L('Usar', 'Использовать')}{it.cantidad > 1 ? L(` (quedan ${it.cantidad - 1})`, ` (останется ${it.cantidad - 1})`) : ''}</button>}
+        {tieneUsar(it) && <button className="btn primario" onClick={() => setUsar(true)}>{L('Usar', 'Использовать')}</button>}
+        {usaCombustible(it) && <button className="btn" onClick={() => setRecargar(true)}>🛢️ {L(`Recargar aceite (${it.queda ?? 0}/6 h)`, `Заправить масло (${it.queda ?? 0}/6 ч)`)}</button>}
         {lugar.zona !== 'equipo' && <button className="btn" onClick={() => setEquipar(true)}>{L('Equipar', 'Надеть')}</button>}
         {lugar.zona === 'equipo' && (lugar.r === 'manoHabil' || lugar.r === 'manoTorpe') && <button className="btn" onClick={() => mover({ zona: 'equipo', r: lugar.r === 'manoHabil' ? 'manoTorpe' : 'manoHabil' })}>{lugar.r === 'manoHabil' ? L('✋ A la mano torpe', '✋ В другую руку') : L('✋ A la mano hábil', '✋ В ведущую руку')}{(() => { const o = p.equipo[lugar.r === 'manoHabil' ? 'manoTorpe' : 'manoHabil']; return o ? L(` (cambia ${o.nombre})`, ` (заменит «${o.nombre}»)`) : ''; })()}</button>}
         {lugar.zona !== 'cinturon' && !(lugar.zona === 'equipo' && lugar.r === 'cinto') && <button className="btn" onClick={() => mover({ zona: 'cinturon' })}>{L('Al cinturón', 'На пояс')}</button>}
@@ -905,8 +909,10 @@ function sacarSuelto(x: Personaje, l: Suelto['l'], n: number): Item | null {
   return { ...structuredClone(y), id: uid(), cantidad: n };
 }
 /** Lo que sale de un enganche o de un bolsillo: a la mochila, al cinturón o al suelo. */
-function ModalDevolver({ it, onSacar, onClose }: { it: Item; onSacar: (x: Personaje) => Item | null; onClose: () => void }) {
+function ModalDevolver({ it, onSacar, onClose, donde }: { it: Item; onSacar: (x: Personaje) => Item | null; onClose: () => void; /** Para el botón Usar: de dónde se saca. */ donde?: DondeUso }) {
   const { p, upd } = useFicha();
+  const [usar, setUsar] = useState(false);
+  if (usar && donde) return <ModalUsar id={it.id} donde={donde} onClose={() => { setUsar(false); onClose(); }} />;
   const ir = (d: 'mochila' | 'cinturon' | 'suelo') => {
     if (d === 'mochila' && !cabeEnMochila(p, it)) { alert(mochilaLlena(p)); return; }
     if (d === 'cinturon' && !cabeCinturon(p, it)) { alert(capacidadCinturon(p) ? L('No cabe en el cinturón.', 'Не помещается на пояс.') : sinCinturon()); return; }
@@ -918,6 +924,7 @@ function ModalDevolver({ it, onSacar, onClose }: { it: Item; onSacar: (x: Person
       <ListaDatos datos={datosObjeto(it)} />
       {it.descripcion && <TextoLargo texto={it.descripcion} />}
       <div className="lista-opciones">
+        {donde && tieneUsar(it) && <button className="btn primario" onClick={() => setUsar(true)}>{L('Usar', 'Использовать')}</button>}
         <button className="btn" onClick={() => ir('mochila')}>🎒 {L('A la mochila', 'В рюкзак')}</button>
         <button className="btn" onClick={() => ir('cinturon')}>🎗️ {L('Al cinturón', 'На пояс')}</button>
         <button className="btn" onClick={() => ir('suelo')}>🪨 {L('Al suelo', 'На землю')}</button>
@@ -976,7 +983,7 @@ function SeccionAtado() {
           });
           setAtar(null);
         }} onClose={() => setAtar(null)} />}
-      {ver && (atado[ver.e] ?? [])[ver.i] && <ModalDevolver it={(atado[ver.e] ?? [])[ver.i]} onClose={() => setVer(null)}
+      {ver && (atado[ver.e] ?? [])[ver.i] && <ModalDevolver donde={ver.e === 'farol' ? 'farol' : 'atado'} it={(atado[ver.e] ?? [])[ver.i]} onClose={() => setVer(null)}
         onSacar={(x) => { const l = x.equipo.mochila?.atado?.[ver.e]; if (!l) return null; const [y] = l.splice(ver.i, 1); return y ?? null; }} />}
     </Seccion>
   );
@@ -1035,7 +1042,7 @@ function SeccionBolsillos() {
           </div>
         </Modal>
       )}
-      {ver !== null && bolsillos[ver].item && <ModalDevolver it={bolsillos[ver].item!} onClose={() => setVer(null)}
+      {ver !== null && bolsillos[ver].item && <ModalDevolver donde={bolsillos[ver].oculto ? 'bolsilloOculto' : 'bolsillo'} it={bolsillos[ver].item!} onClose={() => setVer(null)}
         onSacar={(x) => { const b = x.equipo.ropa?.bolsillos?.[ver]; if (!b?.item) return null; const y = b.item; b.item = null; delete b.cd; return y; }} />}
     </Seccion>
   );
@@ -1073,7 +1080,7 @@ function BloqueContenido({ it, monedero }: { it: Item; monedero: boolean }) {
           upd((x) => { const c = porId(x, it.id); if (!c) return; const y = sacarSuelto(x, s.l, n); if (y) meterDentro(c, y); });
           setMeter(false);
         }} onClose={() => setMeter(false)} />}
-      {ver && <ModalDevolver it={ver} onClose={() => setVer(null)} onSacar={(x) => { const c = porId(x, it.id); if (!c?.contenido) return null; const i = c.contenido.findIndex((y) => y.id === ver.id); return i >= 0 ? c.contenido.splice(i, 1)[0] : null; }} />}
+      {ver && <ModalDevolver donde="contenedor" it={ver} onClose={() => setVer(null)} onSacar={(x) => { const c = porId(x, it.id); if (!c?.contenido) return null; const i = c.contenido.findIndex((y) => y.id === ver.id); return i >= 0 ? c.contenido.splice(i, 1)[0] : null; }} />}
       {pasar && (
         <Modal titulo={L('Trasvasar (lleva 1 minuto)', 'Перелить (1 минута)')} onClose={() => setPasar(false)}>
           {destinos.length === 0 ? <p className="nota">{L('No tienes otro recipiente vacío o con este mismo líquido y con sitio.', 'Нет другого пустого сосуда или с той же жидкостью и местом.')}</p>

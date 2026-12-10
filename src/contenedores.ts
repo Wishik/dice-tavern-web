@@ -58,7 +58,7 @@ export function meterDentro(c: Item, it: Item) {
 /** Busca un objeto por id en la mochila, el cinturón, el equipo y dentro de sus contenedores. */
 export function porId(p: Personaje, id: string): Item | null {
   const ver = (l: (Item | null | undefined)[]): Item | null => {
-    for (const it of l) { if (!it) continue; if (it.id === id) return it; const d = it.contenido ? ver(it.contenido) : null; if (d) return d; }
+    for (const it of l) { if (!it) continue; if (it.id === id) return it; const d = (it.contenido ? ver(it.contenido) : null) ?? (it.bolsillos ? ver(it.bolsillos.map((b) => b.item)) : null); if (d) return d; }
     return null;
   };
   return ver(p.mochila) ?? ver(p.cinturon.items) ?? ver(Object.values(p.equipo)) ?? ver(Object.values(p.equipo.mochila?.atado ?? {}).flat());
