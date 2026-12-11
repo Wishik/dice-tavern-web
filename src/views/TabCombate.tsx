@@ -70,7 +70,10 @@ export function TabCombate() {
   const [equiparCint, setEquiparCint] = useState<number | null>(null);
   // Arrojar: tras el ataque, «¿Realizar tirada de daño?». No → el arma va al suelo; Sí → se tira el daño (aún equipada) y luego va al suelo.
   // Tras cada ataque: ¿Impacta, Falla o Crítico? (un 20 natural ya viene marcado como Crítico). Impacta/Crítico → daño; con arrojadizas, después cae al suelo.
-  const [resultadoAtaque, setResultadoAtaque] = useState<{ nombre: string; nat20: boolean; dano: ((crit: boolean) => void) | null; despues?: () => void } | null>(null);
+  type VenenoImpacto = { nombre: string; cd?: number; efecto: string; dano?: string; quitar: () => void };
+  const [resultadoAtaque, setResultadoAtaque] = useState<{ nombre: string; nat20: boolean; dano: ((crit: boolean) => void) | null; despues?: () => void; veneno?: VenenoImpacto } | null>(null);
+  // Veneno con TS que actúa en el primer impacto: se enseña su CD y efecto (y su daño si falla) y se quita del arma.
+  const [venenoActua, setVenenoActua] = useState<VenenoImpacto | null>(null);
   // Cada arma equipada se despliega para ver su ataque y daño (se recuerda en este dispositivo).
   const [abiertas, setAbiertasE] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem('dicetavern.armasAbiertas') || '[]'); } catch { return []; } });
   const alternarAbierta = (id: string) => setAbiertasE((l) => { const n = l.includes(id) ? l.filter((x) => x !== id) : [...l, id]; try { localStorage.setItem('dicetavern.armasAbiertas', JSON.stringify(n)); } catch { /* sin almacenamiento */ } return n; });
@@ -129,7 +132,11 @@ export function TabCombate() {
         const modUso = torpe ? modTorpe(mod) : mod;
         // Veneno untado (en el arma, o en la munición del contenedor elegido) mientras dure.
         const untado = (municion ? cont?.untado : it.untado) ?? null;
-        const formula = (d: string, m = modUso) => { const modD = m + numDano; return sumarDano(/d/.test(d) ? `${d}${modD ? conSigno(modD) : ''}` : `${Math.max(1, parseInt(d, 10) + modD)}`, [...(extra ? [extra] : []), ...(it.danoExtra ? [`+${it.danoExtra.split(' ')[0]}`] : []), ...dadosDano, ...extrasDano(act), ...(untado ? [`+${untado.dano}`] : [])]); };
+        // Solo el Veneno básico suma daño en cada impacto; los demás piden su TS en el primer impacto.
+        const untadoDano = untado && !untado.unaVez && untado.dano ? untado.dano : null;
+        const quitarUntado = () => upd((x) => { const y = porId(x, municion ? cont!.id : it.id) ?? (['manoHabil', 'manoTorpe'] as const).map((r) => x.equipo[r]).find((z) => z?.id === it.id) ?? x.cinturon.items.find((z) => z.id === it.id); if (y) delete y.untado; });
+        const venenoAlImpactar = untado?.unaVez ? { nombre: untado.nombre, cd: untado.cd, efecto: untado.efecto ?? '', dano: untado.dano, quitar: quitarUntado } : undefined;
+        const formula = (d: string, m = modUso) => { const modD = m + numDano; return sumarDano(/d/.test(d) ? `${d}${modD ? conSigno(modD) : ''}` : `${Math.max(1, parseInt(d, 10) + modD)}`, [...(extra ? [extra] : []), ...(it.danoExtra ? [`+${it.danoExtra.split(' ')[0]}`] : []), ...dadosDano, ...extrasDano(act), ...(untadoDano ? [`+${untadoDano}`] : [])]); };
         // Daño por tipo: el del arma (con sus bonus) y aparte lo que es de otro tipo (1d6 fuego del arma, Golpe radiante, bonus a mano «Fuego»…).
         const tipoArma = /\so\s/i.test(tipo) ? tipo.charAt(0).toUpperCase() + tipo.slice(1) : tipoDeTexto(tipo) || tipo.split(/[ ,]/)[0] || '';
         const partes = (d: string, m = modUso) => partesPorTipo(tipoArma, [
@@ -139,7 +146,7 @@ export function TabCombate() {
           ...extrasObj.map((x) => ({ formula: x.formula, tipo: x.tipo ? tipoDeTexto(x.tipo) || x.tipo : undefined })),
           ...partesBonosMano(bonosManoEn(p, kDa)),
           ...act.filter((x) => x.dano).map((x) => ({ formula: x.dano!, tipo: x.tipo })),
-          ...(untado ? [{ formula: untado.dano, tipo: untado.tipo }] : []),
+          ...(untadoDano ? [{ formula: untadoDano, tipo: untado!.tipo }] : []),
         ]);
         const tirarDano = (titulo: string, d: string, m = modUso, crit = false) => {
           const dob = (f: string) => (crit ? duplicarDados(f) : f);
@@ -184,7 +191,7 @@ export function TabCombate() {
                       upd((x) => gastarUnUso(x, [kAt]));
                       trasCerrar(() => setResultadoAtaque({
                         nombre: td(it.nombre), nat20: t.critico === 'exito',
-                        dano: dado ? (crit) => { tirarDano(L('Daño', 'Урон'), dado, modUso, crit); trasCerrar(() => lanzar(it)); } : null,
+                        dano: dado ? (crit) => { tirarDano(L('Daño', 'Урон'), dado, modUso, crit); trasCerrar(() => lanzar(it)); } : null, veneno: venenoAlImpactar,
                         despues: () => lanzar(it),
                       }));
                     }, 'combate', limitePesada);
@@ -199,7 +206,7 @@ export function TabCombate() {
                   }
                   tirarD20(`${L('Ataque', 'Атака')}: ${td(it.nombre)}${nombres(act.filter((x) => x.ataque))}`, conDados(ataque, dadosAt), avisosTirada(p, 'ataque', atr), (_t, t) => {
                     upd((x) => gastarUnUso(x, [kAt]));
-                    if (dado) trasCerrar(() => setResultadoAtaque({ nombre: td(it.nombre), nat20: t.critico === 'exito', dano: (crit) => tirarDanoPrincipal(crit) }));
+                    if (dado) trasCerrar(() => setResultadoAtaque({ nombre: td(it.nombre), nat20: t.critico === 'exito', dano: (crit) => tirarDanoPrincipal(crit), veneno: venenoAlImpactar }));
                   }, 'combate', limitePesada);
                 }}>{textoMod(conDados(ataque, dadosAt))}</button>
               </div>}
@@ -219,7 +226,9 @@ export function TabCombate() {
               </div>}
             </div>
             {pots.length > 0 && chips(pots)}
-            {untado && <p className="nota pequena untado">🧪 {L(`${untado.nombre}: +${untado.dano} ${untado.tipo.toLowerCase()} en cada impacto${untado.piezas ? ` (quedan ${untado.piezas} piezas)` : ' (1 minuto)'}`, `${untado.nombre}: +${untado.dano}`)} <button className="btn enlace" onClick={() => upd((x) => { const y = porId(x, municion ? cont!.id : it.id) ?? (['manoHabil', 'manoTorpe'] as const).map((r) => x.equipo[r]).find((z) => z?.id === it.id) ?? x.cinturon.items.find((z) => z.id === it.id); if (y) delete y.untado; })}>✕ {L('Se ha acabado', 'Закончилось')}</button></p>}
+            {untado && <p className="nota pequena untado">🧪 {untado.unaVez
+              ? L(`${untado.nombre}: en el primer impacto, TS de Constitución CD ${untado.cd ?? '?'}${untado.efecto ? ` (si falla: ${untado.efecto})` : ''}${untado.piezas ? ` · ${untado.piezas} piezas untadas` : ' · 1 minuto'}`, `${untado.nombre}: при первом попадании спасбросок Тел СЛ ${untado.cd ?? '?'}`)
+              : L(`${untado.nombre}: +${untado.dano} ${untado.tipo.toLowerCase()} en cada impacto${untado.piezas ? ` (quedan ${untado.piezas} piezas)` : ' (1 minuto)'}`, `${untado.nombre}: +${untado.dano}`)} <button className="btn enlace" onClick={quitarUntado}>✕ {L('Se ha acabado', 'Закончилось')}</button></p>}
             {municion && !arrojando && !lanzada && (
               <div className="ataque-fila">
                 {cont ? <span className={sinMunicion ? 'error' : 'nota'}>🏹 {conts.length > 1
@@ -317,10 +326,15 @@ export function TabCombate() {
       </Seccion>
 
       <SeccionAlijos soloSuelo />
+      {venenoActua && <Modal titulo={`🧪 ${td(venenoActua.nombre)}`} onClose={() => setVenenoActua(null)} pie={<button className="btn primario" onClick={() => setVenenoActua(null)}>{L('Hecho', 'Готово')}</button>}>
+        <p>{L(`El veneno actúa en este impacto y se quita del arma. El objetivo hace una TS de Constitución CD ${venenoActua.cd ?? '?'} (la antitoxina le da ventaja).`, `Яд срабатывает: спасбросок Телосложения СЛ ${venenoActua.cd ?? '?'}.`)}</p>
+        {venenoActua.efecto && <p><strong>{L('Si falla', 'При провале')}:</strong> {venenoActua.efecto}</p>}
+        {venenoActua.dano && <button className="btn" onClick={() => tirar(`${venenoActua.nombre}: ${L('daño de veneno', 'урон ядом')}`, venenoActua.dano!, 'normal', 'combate', [{ formula: venenoActua.dano!, tipo: 'Veneno' }])}>🎲 {L(`Daño de veneno: ${venenoActua.dano}`, `Урон ядом: ${venenoActua.dano}`)}</button>}
+      </Modal>}
       {resultadoAtaque && (() => {
         const r = resultadoAtaque;
         const cerrar = () => { setResultadoAtaque(null); r.despues?.(); };
-        const conDano = (crit: boolean) => { setResultadoAtaque(null); if (r.dano) r.dano(crit); else r.despues?.(); };
+        const conDano = (crit: boolean) => { setResultadoAtaque(null); if (r.veneno) { r.veneno.quitar(); setVenenoActua(r.veneno); } if (r.dano) r.dano(crit); else r.despues?.(); };
         return <Modal titulo={`⚔️ ${r.nombre}`} onClose={cerrar}>
           <p>{r.nat20 ? L('¡20 natural: es un crítico! Tira el daño doblando los dados.', 'Натуральная 20: крит! Урон с удвоенными костями.') : L('¿Cómo ha ido el ataque?', 'Чем закончилась атака?')}</p>
           <div className="lista-opciones">

@@ -458,6 +458,12 @@ export function ModalItem({ lugar: lugar0, onClose, equiparYa, soloEquipar }: { 
         <button className="btn vender" onClick={() => setVender(true)}>{L('Vender', 'Продать')}</button>
         <button className="btn peligro" onClick={() => { if (confirm(L(`¿Tirar ${it.nombre}?${it.tipo === 'mochila' && (lugar.zona === 'equipo' ? p.mochila.length : it.contenido?.length) ? ' Se pierde también todo lo que lleva dentro.' : ''}`, `Выбросить «${it.nombre}»?${it.tipo === 'mochila' && (lugar.zona === 'equipo' ? p.mochila.length : it.contenido?.length) ? ' Всё содержимое тоже пропадёт.' : ''}`))) { upd((x) => { quitar(x, lugar); }); onClose(); } }}>{L('Tirar', 'Выбросить')}</button>
       </div>}>
+      {it.liquido && <>
+        <p className="nota"><strong>💧 {td(it.liquido.item.nombre)}</strong> · {it.liquido.dosis}/{it.dosisMax} {L('dosis', 'доз')}</p>
+        <ListaDatos datos={datosObjeto(it.liquido.item)} />
+        {it.liquido.item.descripcion && <TextoLargo texto={it.liquido.item.descripcion} />}
+        <p className="nota pequena">{L('Recipiente', 'Сосуд')}: {td(it.nombre)}</p>
+      </>}
       <ListaDatos datos={datosObjeto(it)} />
       {it.descripcion && <TextoLargo texto={it.descripcion} />}
       <div className="rejilla-campos">
@@ -766,7 +772,7 @@ function ModalAnadir({ destino, onClose }: { destino: Destino; onClose: () => vo
       )}
       {!base ? <p>{L('Cargando base de objetos…', 'Загружаю базу предметов…')}</p> : (
         <Buscador<ObjetoBase>
-          items={[...deBiblioteca, ...base]} texto={(o) => [o.nombre, o.subtipo].filter(Boolean).join(' · ')} placeholder="Busca el objeto…" crear={L('objeto', 'предмет')}
+          items={[...deBiblioteca, ...base]} texto={(o) => [o.nombre, o.subtipo, o.detalles?.['Peligro']?.split(' ')[0]].filter(Boolean).join(' · ')} placeholder="Busca el objeto…" crear={L('objeto', 'предмет')}
           filtro={(o) => (!tipoFijo || o.tipo === tipoFijo) && (destino.zona !== 'equipo' || (destino.r !== 'monedero' && destino.r !== 'monedero2') || /^bolsa( grande)?$/i.test(o.subtipo ?? o.nombre))}
           render={(o) => <span className="res-conjuro"><strong>{o.item ? '📚 ' : ''}{td(o.nombre)}</strong><small>{td(o.categoria)}{nombreTamano(o) ? ` · ${nombreTamano(o)}` : ''}{o.precio ? ` · ${o.precio}` : ''}{o.detalles?.['Daño'] ? ` · ${o.detalles['Daño']}` : ''}{o.detalles?.['Clase de armadura'] ? ` · ${L('CA', 'КД')} ${o.detalles['Clase de armadura']}` : ''}</small></span>}
           onElegir={(o) => { if (typeof o !== 'string' && !o.item && esLiquidoBase(o)) { setLiquido(o); return; } setNuevo(typeof o === 'string'); setElegido(typeof o === 'string' || o.item ? null : o); setBorrador(typeof o === 'string'

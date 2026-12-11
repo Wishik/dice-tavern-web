@@ -352,10 +352,19 @@ export const duplicarDados = (f: string) => f.replace(/(\d*)d(\d+)/gi, (_, n: st
 export function untarEn(p: Personaje, destinoId: string, a: AccionUso, nombre: string): boolean {
   const d = porId(p, destinoId);
   if (!d) return false;
-  const m = a.texto.match(/(\d+d\d+)\s+de daño de\s+([\p{L}]+)/u);
-  const tipo = m ? m[2].charAt(0).toUpperCase() + m[2].slice(1) : 'Veneno';
   const piezas = d.tipo === 'contenedorMunicion' ? Math.min(3, d.municion ?? 3) : undefined;
-  d.untado = { nombre, dano: m?.[1] ?? '1d4', tipo, ...(piezas ? { piezas } : {}) };
+  // Veneno básico: daño extra en cada impacto durante 1 minuto.
+  if (/cada impacto/i.test(a.texto)) {
+    const m = a.texto.match(/(\d+d\d+)\s+de daño de\s+([\p{L}]+)/u);
+    const tipo = m ? m[2].charAt(0).toUpperCase() + m[2].slice(1) : 'Veneno';
+    d.untado = { nombre, dano: m?.[1] ?? '1d4', tipo, ...(piezas ? { piezas } : {}) };
+    return true;
+  }
+  // Los demás: en el primer impacto, TS de Constitución con su CD y su efecto; luego se quitan.
+  const cd = +(a.texto.match(/CD\s*(\d+)/)?.[1] ?? 0) || undefined;
+  const efecto = a.texto.match(/si falla:\s*(.*?)\.?$/)?.[1];
+  const dano = efecto?.match(/(\d+d\d+)\s+de daño de veneno/)?.[1];
+  d.untado = { nombre, tipo: 'Veneno', unaVez: true, cd, efecto, ...(dano ? { dano } : {}), ...(piezas ? { piezas } : {}) };
   return true;
 }
 /** ¿La acción unta algo en un arma? */

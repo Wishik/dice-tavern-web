@@ -1993,9 +1993,144 @@
   }
  },
  {
+  "nombre": "Polvo irritante",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía (si se lanza, el recipiente se rompe)",
+  "recipiente": "Vial (se rompe al lanzarlo)",
+  "precio": "50po",
+  "precioTexto": "50po con su vial; sin recipiente (a granel, 1 dosis), 49po",
+  "descripcion": "Lanzarlo a 20 pies, en lugar de un ataque. El vial se rompe y afecta a todas las criaturas de un cubo de 5 pies centrado en el punto de impacto: cada una hace una TS de Constitución CD 11; si falla: Cegado hasta el final de su siguiente turno.\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se rompe al lanzarlo)",
+   "Peligro": "Leve (niveles 1–4)",
+   "Forma": "Inhalado",
+   "Efecto": "CD 11: Cegado hasta el final de su siguiente turno",
+   "Recuperable": "No"
+  },
+  "precioGranel": "49po"
+ },
+ {
+  "nombre": "Jugo de ortiga negra",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "50po",
+  "precioTexto": "50po con su vial; sin recipiente (a granel, 1 dosis), 49po",
+  "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 11; si falla: 2d6 de daño de veneno (mitad si supera).\nNecesita sangre: untado en un objeto no hace nada.\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Peligro": "Leve (niveles 1–4)",
+   "Forma": "Herida",
+   "Efecto": "CD 11: 2d6 de daño de veneno (mitad si supera)",
+   "Recuperable": "No"
+  },
+  "precioGranel": "49po"
+ },
+ {
+  "nombre": "Ponzoña lenta",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "75po",
+  "precioTexto": "75po con su vial; sin recipiente (a granel, 1 dosis), 74po",
+  "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 11; si falla: 1d6 de daño de veneno al inicio de cada uno de sus turnos durante 1 minuto; repite.\nNecesita sangre: untado en un objeto no hace nada.\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Peligro": "Leve (niveles 1–4)",
+   "Forma": "Herida",
+   "Efecto": "CD 11: 1d6 de daño de veneno al inicio de cada uno de sus turnos durante 1 minuto; repite",
+   "Recuperable": "No"
+  },
+  "precioGranel": "74po"
+ },
+ {
+  "nombre": "Savia urticante",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "75po",
+  "precioTexto": "75po con su vial; sin recipiente (a granel, 1 dosis), 74po",
+  "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 11; si falla: 2d4 de daño de veneno y Envenenado 10 minutos (mitad y sin estado si supera).\nUntarlo en un objeto (acción). Dura hasta que alguien lo toque sin protección o 24 horas, lo que pase antes: quien lo toque hace una TS de Constitución CD 11; si falla: 2d4 de daño de veneno y Envenenado 10 minutos (mitad y sin estado si supera).\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Peligro": "Leve (niveles 1–4)",
+   "Forma": "Contacto",
+   "Efecto": "CD 11: 2d4 de daño de veneno y Envenenado 10 minutos (mitad y sin estado si supera)",
+   "Recuperable": "No"
+  },
+  "precioGranel": "74po"
+ },
+ {
+  "nombre": "Adormidera",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "75po",
+  "precioTexto": "75po con su vial; sin recipiente (a granel, 1 dosis), 74po",
+  "descripcion": "Echarlo en comida o bebida (acción). Hace efecto al tomarlo: el objetivo hace una TS de Constitución CD 11; si falla: Inconsciente 1 hora; despierta si recibe daño o si otra criatura lo sacude con una acción.\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Peligro": "Leve (niveles 1–4)",
+   "Forma": "Ingerido",
+   "Efecto": "CD 11: Inconsciente 1 hora; despierta si recibe daño o si otra criatura lo sacude con una acción",
+   "Recuperable": "No"
+  },
+  "precioGranel": "74po"
+ },
+ {
   "nombre": "Veneno básico",
   "tipoM": "Consumible",
-  "subtipo": "Veneno básico",
+  "subtipo": "Veneno",
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
@@ -2011,9 +2146,742 @@
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
-   "Recipiente": "Vial (se recupera)"
+   "Recipiente": "Vial (se recupera)",
+   "Peligro": "Leve (niveles 1–4)",
+   "Forma": "Herida",
+   "Efecto": "Sin TS: durante 1 minuto, cada impacto causa 1d4 de daño de veneno adicional",
+   "Recuperable": "No"
   },
   "precioGranel": "99po"
+ },
+ {
+  "nombre": "Veneno debilitante",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "125po",
+  "precioTexto": "125po con su vial; sin recipiente (a granel, 1 dosis), 124po",
+  "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 11; si falla: Envenenado 1 minuto; repite.\nNecesita sangre: untado en un objeto no hace nada.\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Peligro": "Leve (niveles 1–4)",
+   "Forma": "Herida",
+   "Efecto": "CD 11: Envenenado 1 minuto; repite",
+   "Recuperable": "No"
+  },
+  "precioGranel": "124po"
+ },
+ {
+  "nombre": "Sangre de asesino",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "150po",
+  "precioTexto": "150po con su vial; sin recipiente (a granel, 1 dosis), 149po",
+  "descripcion": "Echarlo en comida o bebida (acción). Hace efecto al tomarlo: el objetivo hace una TS de Constitución CD 11; si falla: 3d6 de daño de veneno y Envenenado 24 horas (mitad y sin estado si supera).\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Peligro": "Leve (niveles 1–4)",
+   "Forma": "Ingerido",
+   "Efecto": "CD 11: 3d6 de daño de veneno y Envenenado 24 horas (mitad y sin estado si supera)",
+   "Recuperable": "No"
+  },
+  "precioGranel": "149po"
+ },
+ {
+  "nombre": "Suero de la verdad",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "150po",
+  "precioTexto": "150po con su vial; sin recipiente (a granel, 1 dosis), 149po",
+  "descripcion": "Echarlo en comida o bebida (acción). Hace efecto al tomarlo: el objetivo hace una TS de Constitución CD 11; si falla: durante 1 hora no puede mentir a sabiendas.\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Peligro": "Leve (niveles 1–4)",
+   "Forma": "Ingerido",
+   "Efecto": "CD 11: durante 1 hora no puede mentir a sabiendas",
+   "Recuperable": "No"
+  },
+  "precioGranel": "149po"
+ },
+ {
+  "nombre": "Veneno de serpiente",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "250po",
+  "precioTexto": "250po con su vial; sin recipiente (a granel, 1 dosis), 249po",
+  "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 13; si falla: 6d6 de daño de veneno (mitad si supera).\nNecesita sangre: untado en un objeto no hace nada.\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Peligro": "Moderado (niveles 5–10)",
+   "Forma": "Herida",
+   "Efecto": "CD 13: 6d6 de daño de veneno (mitad si supera)",
+   "Recuperable": "No"
+  },
+  "precioGranel": "249po"
+ },
+ {
+  "nombre": "Sangre negra",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "300po",
+  "precioTexto": "300po con su vial; sin recipiente (a granel, 1 dosis), 299po",
+  "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 13; si falla: 2d6 de daño de veneno al inicio de cada uno de sus turnos durante 1 minuto; repite.\nNecesita sangre: untado en un objeto no hace nada.\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Peligro": "Moderado (niveles 5–10)",
+   "Forma": "Herida",
+   "Efecto": "CD 13: 2d6 de daño de veneno al inicio de cada uno de sus turnos durante 1 minuto; repite",
+   "Recuperable": "No"
+  },
+  "precioGranel": "299po"
+ },
+ {
+  "nombre": "Veneno drow",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "300po",
+  "precioTexto": "300po con su vial; sin recipiente (a granel, 1 dosis), 299po",
+  "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 13; si falla: Envenenado 1 hora; si falla por 5 o más, además Inconsciente (despierta si recibe daño o si otra criatura lo sacude con una acción).\nNecesita sangre: untado en un objeto no hace nada.\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Peligro": "Moderado (niveles 5–10)",
+   "Forma": "Herida",
+   "Efecto": "CD 13: Envenenado 1 hora; si falla por 5 o más, además Inconsciente (despierta si recibe daño o si otra criatura lo sacude con una acción)",
+   "Recuperable": "No"
+  },
+  "precioGranel": "299po"
+ },
+ {
+  "nombre": "Malicia",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía (si se lanza, el recipiente se rompe)",
+  "recipiente": "Vial (se rompe al lanzarlo)",
+  "precio": "350po",
+  "precioTexto": "350po con su vial; sin recipiente (a granel, 1 dosis), 349po",
+  "descripcion": "Lanzarlo a 20 pies, en lugar de un ataque. El vial se rompe y afecta a todas las criaturas de un cubo de 5 pies centrado en el punto de impacto: cada una hace una TS de Constitución CD 14; si falla: Envenenado y Cegado 1 minuto; repite.\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se rompe al lanzarlo)",
+   "Peligro": "Moderado (niveles 5–10)",
+   "Forma": "Inhalado",
+   "Efecto": "CD 14: Envenenado y Cegado 1 minuto; repite",
+   "Recuperable": "No"
+  },
+  "precioGranel": "349po"
+ },
+ {
+  "nombre": "Tintura pálida",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "350po",
+  "precioTexto": "350po con su vial; sin recipiente (a granel, 1 dosis), 349po",
+  "descripcion": "Echarlo en comida o bebida (acción). Hace efecto al tomarlo: el objetivo hace una TS de Constitución CD 14; si falla: 2d6 de daño de veneno cada 24 horas y Envenenado; esos PG no se curan hasta superar 3 TS (una al día).\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Peligro": "Moderado (niveles 5–10)",
+   "Forma": "Ingerido",
+   "Efecto": "CD 14: 2d6 de daño de veneno cada 24 horas y Envenenado; esos PG no se curan hasta superar 3 TS (una al día)",
+   "Recuperable": "No"
+  },
+  "precioGranel": "349po"
+ },
+ {
+  "nombre": "Cicuta de pantano",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "400po",
+  "precioTexto": "400po con su vial; sin recipiente (a granel, 1 dosis), 399po",
+  "descripcion": "Echarlo en comida o bebida (acción). Hace efecto al tomarlo: el objetivo hace una TS de Constitución CD 14; si falla: 6d6 de daño de veneno y Envenenado 24 horas (mitad y sin estado si supera).\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Peligro": "Moderado (niveles 5–10)",
+   "Forma": "Ingerido",
+   "Efecto": "CD 14: 6d6 de daño de veneno y Envenenado 24 horas (mitad y sin estado si supera)",
+   "Recuperable": "No"
+  },
+  "precioGranel": "399po"
+ },
+ {
+  "nombre": "Mucosidad de reptador",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "500po",
+  "precioTexto": "500po con su vial; sin recipiente (a granel, 1 dosis), 499po",
+  "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 13; si falla: Envenenado y Restringido 1 minuto; repite.\nUntarlo en un objeto (acción). Dura hasta que alguien lo toque sin protección o 24 horas, lo que pase antes: quien lo toque hace una TS de Constitución CD 13; si falla: Envenenado y Restringido 1 minuto; repite.\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Peligro": "Moderado (niveles 5–10)",
+   "Forma": "Contacto",
+   "Efecto": "CD 13: Envenenado y Restringido 1 minuto; repite",
+   "Recuperable": "No"
+  },
+  "precioGranel": "499po"
+ },
+ {
+  "nombre": "Raíz del olvido",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "500po",
+  "precioTexto": "500po con su vial; sin recipiente (a granel, 1 dosis), 499po",
+  "descripcion": "Echarlo en comida o bebida (acción). Hace efecto al tomarlo: el objetivo hace una TS de Constitución CD 14; si falla: olvida todo lo ocurrido en la última hora.\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Peligro": "Moderado (niveles 5–10)",
+   "Forma": "Ingerido",
+   "Efecto": "CD 14: olvida todo lo ocurrido en la última hora",
+   "Recuperable": "No"
+  },
+  "precioGranel": "499po"
+ },
+ {
+  "nombre": "Torpor",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "600po",
+  "precioTexto": "600po con su vial; sin recipiente (a granel, 1 dosis), 599po",
+  "descripcion": "Echarlo en comida o bebida (acción). Hace efecto al tomarlo: el objetivo hace una TS de Constitución CD 14; si falla: Envenenado e Incapacitado durante 4d6 horas.\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Peligro": "Moderado (niveles 5–10)",
+   "Forma": "Ingerido",
+   "Efecto": "CD 14: Envenenado e Incapacitado durante 4d6 horas",
+   "Recuperable": "No"
+  },
+  "precioGranel": "599po"
+ },
+ {
+  "nombre": "Veneno de guiverno",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "1500po",
+  "precioTexto": "1500po con su vial; sin recipiente (a granel, 1 dosis), 1499po",
+  "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 16; si falla: 10d6 de daño de veneno (mitad si supera).\nNecesita sangre: untado en un objeto no hace nada.\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Peligro": "Grave (niveles 11–16)",
+   "Forma": "Herida",
+   "Efecto": "CD 16: 10d6 de daño de veneno (mitad si supera)",
+   "Recuperable": "No"
+  },
+  "precioGranel": "1499po"
+ },
+ {
+  "nombre": "Polvo de tumba",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "1500po",
+  "precioTexto": "1500po con su vial; sin recipiente (a granel, 1 dosis), 1499po",
+  "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 16; si falla: 6d6 de daño de veneno y sus PG máximos bajan esa cantidad hasta un descanso largo (mitad y sin reducción si supera).\nUntarlo en un objeto (acción). Dura hasta que alguien lo toque sin protección o 24 horas, lo que pase antes: quien lo toque hace una TS de Constitución CD 16; si falla: 6d6 de daño de veneno y sus PG máximos bajan esa cantidad hasta un descanso largo (mitad y sin reducción si supera).\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Peligro": "Grave (niveles 11–16)",
+   "Forma": "Contacto",
+   "Efecto": "CD 16: 6d6 de daño de veneno y sus PG máximos bajan esa cantidad hasta un descanso largo (mitad y sin reducción si supera)",
+   "Recuperable": "No"
+  },
+  "precioGranel": "1499po"
+ },
+ {
+  "nombre": "Fuego verde",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "2000po",
+  "precioTexto": "2000po con su vial; sin recipiente (a granel, 1 dosis), 1999po",
+  "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 16; si falla: 4d6 de daño de veneno al inicio de cada uno de sus turnos durante 1 minuto; repite.\nNecesita sangre: untado en un objeto no hace nada.\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Peligro": "Grave (niveles 11–16)",
+   "Forma": "Herida",
+   "Efecto": "CD 16: 4d6 de daño de veneno al inicio de cada uno de sus turnos durante 1 minuto; repite",
+   "Recuperable": "No"
+  },
+  "precioGranel": "1999po"
+ },
+ {
+  "nombre": "Niebla de lamento",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía (si se lanza, el recipiente se rompe)",
+  "recipiente": "Vial (se rompe al lanzarlo)",
+  "precio": "2000po",
+  "precioTexto": "2000po con su vial; sin recipiente (a granel, 1 dosis), 1999po",
+  "descripcion": "Lanzarlo a 20 pies, en lugar de un ataque. El vial se rompe y afecta a todas las criaturas de un cubo de 10 pies centrado en el punto de impacto: cada una hace una TS de Constitución CD 16; si falla: 6d6 de daño de veneno y Envenenado 1 minuto (mitad y sin estado si supera).\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se rompe al lanzarlo)",
+   "Peligro": "Grave (niveles 11–16)",
+   "Forma": "Inhalado",
+   "Efecto": "CD 16: 6d6 de daño de veneno y Envenenado 1 minuto (mitad y sin estado si supera)",
+   "Recuperable": "No"
+  },
+  "precioGranel": "1999po"
+ },
+ {
+  "nombre": "Hiel de basilisco",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "2500po",
+  "precioTexto": "2500po con su vial; sin recipiente (a granel, 1 dosis), 2499po",
+  "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 16; si falla: Paralizado 1 minuto; repite.\nNecesita sangre: untado en un objeto no hace nada.\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Peligro": "Grave (niveles 11–16)",
+   "Forma": "Herida",
+   "Efecto": "CD 16: Paralizado 1 minuto; repite",
+   "Recuperable": "No"
+  },
+  "precioGranel": "2499po"
+ },
+ {
+  "nombre": "Lágrimas de medianoche",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "2500po",
+  "precioTexto": "2500po con su vial; sin recipiente (a granel, 1 dosis), 2499po",
+  "descripcion": "Echarlo en comida o bebida (acción). Hace efecto al tomarlo: el objetivo hace una TS de Constitución CD 17; si falla: sin efecto hasta la siguiente medianoche; entonces, 12d6 de daño de veneno (mitad si supera).\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Peligro": "Grave (niveles 11–16)",
+   "Forma": "Ingerido",
+   "Efecto": "CD 17: sin efecto hasta la siguiente medianoche; entonces, 12d6 de daño de veneno (mitad si supera)",
+   "Recuperable": "No"
+  },
+  "precioGranel": "2499po"
+ },
+ {
+  "nombre": "Néctar de sumisión",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "3000po",
+  "precioTexto": "3000po con su vial; sin recipiente (a granel, 1 dosis), 2999po",
+  "descripcion": "Echarlo en comida o bebida (acción). Hace efecto al tomarlo: el objetivo hace una TS de Constitución CD 16; si falla: Hechizado 1 hora por quien se lo dio; termina si este o sus aliados le causan daño.\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Peligro": "Grave (niveles 11–16)",
+   "Forma": "Ingerido",
+   "Efecto": "CD 16: Hechizado 1 hora por quien se lo dio; termina si este o sus aliados le causan daño",
+   "Recuperable": "No"
+  },
+  "precioGranel": "2999po"
+ },
+ {
+  "nombre": "Veneno de gusano púrpura",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "6000po",
+  "precioTexto": "6000po con su vial; sin recipiente (a granel, 1 dosis), 5999po",
+  "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 19; si falla: 16d6 de daño de veneno (mitad si supera).\nNecesita sangre: untado en un objeto no hace nada.\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Peligro": "Letal (niveles 17–20)",
+   "Forma": "Herida",
+   "Efecto": "CD 19: 16d6 de daño de veneno (mitad si supera)",
+   "Recuperable": "No"
+  },
+  "precioGranel": "5999po"
+ },
+ {
+  "nombre": "Sueño eterno",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "8000po",
+  "precioTexto": "8000po con su vial; sin recipiente (a granel, 1 dosis), 7999po",
+  "descripcion": "Echarlo en comida o bebida (acción). Hace efecto al tomarlo: el objetivo hace una TS de Constitución CD 20; si falla: Inconsciente hasta que lo curen con Restablecimiento menor o una antitoxina.\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Peligro": "Letal (niveles 17–20)",
+   "Forma": "Ingerido",
+   "Efecto": "CD 20: Inconsciente hasta que lo curen con Restablecimiento menor o una antitoxina",
+   "Recuperable": "No"
+  },
+  "precioGranel": "7999po"
+ },
+ {
+  "nombre": "Plaga negra",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "10000po",
+  "precioTexto": "10000po con su vial; sin recipiente (a granel, 1 dosis), 9999po",
+  "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 19; si falla: 6d6 de daño de veneno al inicio de cada uno de sus turnos durante 1 minuto; repite. Esos PG no se curan con magia hasta un descanso largo.\nNecesita sangre: untado en un objeto no hace nada.\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Peligro": "Letal (niveles 17–20)",
+   "Forma": "Herida",
+   "Efecto": "CD 19: 6d6 de daño de veneno al inicio de cada uno de sus turnos durante 1 minuto; repite. Esos PG no se curan con magia hasta un descanso largo",
+   "Recuperable": "No"
+  },
+  "precioGranel": "9999po"
+ },
+ {
+  "nombre": "Toque de la viuda",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "10000po",
+  "precioTexto": "10000po con su vial; sin recipiente (a granel, 1 dosis), 9999po",
+  "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 19; si falla: Paralizado 1 minuto; repite con desventaja.\nUntarlo en un objeto (acción). Dura hasta que alguien lo toque sin protección o 24 horas, lo que pase antes: quien lo toque hace una TS de Constitución CD 19; si falla: Paralizado 1 minuto; repite con desventaja.\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Peligro": "Letal (niveles 17–20)",
+   "Forma": "Contacto",
+   "Efecto": "CD 19: Paralizado 1 minuto; repite con desventaja",
+   "Recuperable": "No"
+  },
+  "precioGranel": "9999po"
+ },
+ {
+  "nombre": "Sangre de gorgona",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "12000po",
+  "precioTexto": "12000po con su vial; sin recipiente (a granel, 1 dosis), 11999po",
+  "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 19; si falla: Restringido; al final de su siguiente turno repite la TS: si falla, Petrificado 1 hora; si la supera, el efecto termina.\nNecesita sangre: untado en un objeto no hace nada.\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Peligro": "Letal (niveles 17–20)",
+   "Forma": "Herida",
+   "Efecto": "CD 19: Restringido; al final de su siguiente turno repite la TS: si falla, Petrificado 1 hora; si la supera, el efecto termina",
+   "Recuperable": "No"
+  },
+  "precioGranel": "11999po"
+ },
+ {
+  "nombre": "Aliento de la reina",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía (si se lanza, el recipiente se rompe)",
+  "recipiente": "Vial (se rompe al lanzarlo)",
+  "precio": "15000po",
+  "precioTexto": "15000po con su vial; sin recipiente (a granel, 1 dosis), 14999po",
+  "descripcion": "Lanzarlo a 20 pies, en lugar de un ataque. El vial se rompe y afecta a todas las criaturas de un cubo de 20 pies centrado en el punto de impacto: cada una hace una TS de Constitución CD 19; si falla: 12d6 de daño de veneno y Envenenado 1 hora (mitad y sin estado si supera).\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se rompe al lanzarlo)",
+   "Peligro": "Letal (niveles 17–20)",
+   "Forma": "Inhalado",
+   "Efecto": "CD 19: 12d6 de daño de veneno y Envenenado 1 hora (mitad y sin estado si supera)",
+   "Recuperable": "No"
+  },
+  "precioGranel": "14999po"
+ },
+ {
+  "nombre": "Agua del Leteo",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "15000po",
+  "precioTexto": "15000po con su vial; sin recipiente (a granel, 1 dosis), 14999po",
+  "descripcion": "Echarlo en comida o bebida (acción). Hace efecto al tomarlo: el objetivo hace una TS de Constitución CD 20; si falla: olvida para siempre a una persona o un hecho concreto que elige quien se lo dio (lo cura Restablecimiento mayor).\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Peligro": "Letal (niveles 17–20)",
+   "Forma": "Ingerido",
+   "Efecto": "CD 20: olvida para siempre a una persona o un hecho concreto que elige quien se lo dio (lo cura Restablecimiento mayor)",
+   "Recuperable": "No"
+  },
+  "precioGranel": "14999po"
+ },
+ {
+  "nombre": "Silencio del rey",
+  "tipoM": "Consumible",
+  "subtipo": "Veneno",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "dosis",
+   "n": 1,
+   "texto": "Dosis: 1 por uso"
+  },
+  "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
+  "recipiente": "Vial (se recupera)",
+  "precio": "20000po",
+  "precioTexto": "20000po con su vial; sin recipiente (a granel, 1 dosis), 19999po",
+  "descripcion": "Echarlo en comida o bebida (acción). Hace efecto al tomarlo: el objetivo hace una TS de Constitución CD 20; si falla: sin efecto durante 24 horas; entonces, 20d6 de daño de veneno y Envenenado hasta un descanso largo (mitad y sin estado si supera).\nLa antitoxina da ventaja en esta TS.",
+  "seccion": "Consumibles",
+  "detalles": {
+   "Tamaño": "Pequeño",
+   "Recipiente": "Vial (se recupera)",
+   "Peligro": "Letal (niveles 17–20)",
+   "Forma": "Ingerido",
+   "Efecto": "CD 20: sin efecto durante 24 horas; entonces, 20d6 de daño de veneno y Envenenado hasta un descanso largo (mitad y sin estado si supera)",
+   "Recuperable": "No"
+  },
+  "precioGranel": "19999po"
  },
  {
   "nombre": "Bolsa",
@@ -6168,7 +7036,7 @@
   "descripcion": "Detectar un objeto envenenado (Investigación); Identificar un veneno y sus síntomas (Medicina o Naturaleza)",
   "alAgotarse": "Se rompe",
   "detalles": {
-   "Fabricar": "Veneno básico"
+   "Fabricar": "Todos los venenos (los 33 de la tabla Venenos)"
   },
   "seccion": "Herramientas de artesano"
  },

@@ -54,3 +54,26 @@ describe('ataques', () => {
     expect(p.equipo.manoHabil?.untado).toEqual({ nombre: 'Veneno básico', dano: '1d4', tipo: 'Veneno' });
   });
 });
+
+describe('venenos (v1.1)', () => {
+  const venenos = base.filter((o) => o.subtipo === 'Veneno');
+  it('33 venenos con Peligro; los Útiles de envenenador los fabrican todos', () => {
+    expect(venenos.length).toBe(33);
+    expect(venenos.every((o) => /^(Leve|Moderado|Grave|Letal)/.test(o.detalles?.['Peligro'] ?? ''))).toBe(true);
+    expect(fabricables(b('Útiles de envenenador'), base).length).toBe(33);
+  });
+  it('de herida: en el primer impacto, TS con su CD; el inhalado se lanza y rompe el vial', () => {
+    const p = pj();
+    const espada = b('Espada larga'); ponerEnRanura(p, 'manoHabil', espada);
+    const v = envasar(ob('Veneno de serpiente'), ob('Vial'));
+    const a = accionesDe(v)[0];
+    expect(esUntar(a)).toBe(true);
+    untarEn(p, espada.id, a, 'Veneno de serpiente');
+    expect(p.equipo.manoHabil?.untado).toMatchObject({ unaVez: true, cd: 13, dano: '6d6' });
+    const m = envasar(ob('Malicia'), ob('Vial')); meterEnMochila(p, m);
+    const l = accionesDe(m)[0];
+    expect(l.lanzar).toBe(true);
+    aplicarUso(p, m.id, l);
+    expect(p.mochila.some((y) => y.id === m.id)).toBe(false);
+  });
+});

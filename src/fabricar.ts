@@ -42,6 +42,10 @@ export function fabricables(tool: Item, base: ObjetoBase[]): ObjetoBase[] {
     (cuadros.length ? cuadros : arte).forEach(add);
     texto = texto.replace(/cuadros y retratos \(obras de arte\)/i, '');
   }
+  if (/todos los venenos/i.test(texto)) {
+    base.filter((o) => /^veneno$/i.test(o.subtipo ?? '')).forEach(add);
+    texto = texto.replace(/todos los venenos( \([^)]*\))?/i, '');
+  }
   if (/pergamino de conjuro/i.test(texto)) {
     base.filter((o) => /^pergamino de conjuro/i.test(o.nombre)).forEach(add);
     texto = texto.replace(/pergamino de conjuro \([^)]*\)/i, '');
