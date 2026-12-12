@@ -34,7 +34,7 @@ function CuerpoDesplazable({ children }: { children: ReactNode }) {
     <div className={`modal-cuerpo-marco ${mas.arriba ? 'mas-arriba' : ''} ${mas.abajo ? 'mas-abajo' : ''}`}>
       <div className="modal-cuerpo" ref={ref}><div>{children}</div></div>
       {mas.arriba && <button type="button" className="flecha-scroll arriba" aria-label={tr('Subir')} onClick={() => mover(-1)}>▲</button>}
-      {mas.abajo && <button type="button" className="flecha-scroll abajo" aria-label={tr('Ver más abajo')} onClick={() => mover(1)}>▼ {tr('Más')}</button>}
+      {mas.abajo && <button type="button" className="flecha-scroll abajo" aria-label={tr('Ver más abajo')} onClick={() => mover(1)}>▼ {L('Hay más información abajo', 'Ниже есть ещё')}</button>}
     </div>
   );
 }
@@ -204,8 +204,8 @@ export function ListaDatos({ datos }: { datos: Record<string, string> }) {
  */
 type Bloque = { t: 'p' | 'h' | 'li' | 'sub'; s: string };
 export function estructurarTexto(texto: string): Bloque[] | null {
-  if (texto.includes('\n') || !/(^|\s)- (?=[A-ZÁÉÍÓÚÑ0-9¿“"(])/.test(texto)) return null;
-  const partes = texto.split(/(?:^|\s)- (?=[A-ZÁÉÍÓÚÑ0-9¿“"(])/).map((x) => x.trim()).filter(Boolean);
+  if (texto.includes('\n') || !/(^|\s)- (?=[A-ZÁÉÍÓÚÑ0-9¿“"(+])/.test(texto)) return null;
+  const partes = texto.split(/(?:^|\s)- (?=[A-ZÁÉÍÓÚÑ0-9¿“"(+])/).map((x) => x.trim()).filter(Boolean);
   const intro = /^- /.test(texto.trim()) ? null : partes.shift();
   const out: Bloque[] = intro ? [{ t: 'p', s: intro }] : [];
   let dentro = false;
@@ -217,8 +217,14 @@ export function estructurarTexto(texto: string): Bloque[] | null {
   return out;
 }
 
+/** Texto con saltos de línea (sin perfil «■»): cada línea se estructura por separado (listas « - »). */
+function estructurarLineas(texto: string): Bloque[] | null {
+  if (!texto.includes('\n') || texto.includes('■ ') || !/(^|\s)- (?=[A-ZÁÉÍÓÚÑ0-9¿“"(+])/.test(texto)) return null;
+  return texto.split('\n').map((l) => l.trim()).filter(Boolean).flatMap((l) => estructurarTexto(l) ?? [{ t: 'p' as const, s: l }]);
+}
+
 export function TextoLargo({ texto }: { texto: string }) {
-  const b = estructurarTexto(td(texto));
+  const b = estructurarTexto(td(texto)) ?? estructurarLineas(td(texto));
   if (b) return <div className="texto-largo estructurado">{b.map((x, i) => x.t === 'p' ? <p key={i}>{x.s}</p> : x.t === 'h' ? <h5 key={i} className="apartado-texto">{x.s}</h5>
     : <p key={i} className={x.t === 'sub' ? 'punto sub' : 'punto'}>{x.s}</p>)}</div>;
   let perfil = false;

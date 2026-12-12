@@ -40,7 +40,7 @@ const oyentes = new Set<(l: Flotante[]) => void>();
 const avisar = () => oyentes.forEach((f) => f(pila));
 export const abrirFlotante = (x: Flotante) => { pila = [...pila, x]; avisar(); };
 const cerrarFlotante = () => { pila = pila.slice(0, -1); avisar(); };
-function Flotantes() {
+export function Flotantes() {
   const [l, setL] = useState<Flotante[]>(pila);
   useEffect(() => { oyentes.add(setL); return () => { oyentes.delete(setL); pila = []; }; }, []);
   const x = l[l.length - 1];
@@ -103,28 +103,22 @@ const verTexto = (texto?: string) => (texto ? () => <TextoLargo texto={texto} />
 /** Lista de rasgos como palabras que se tocan (sin todo el texto en la página). */
 const chipsRasgos = (l: { nombre: string; texto: string; nivel?: number }[]) => <Chips>{l.map((r, i) => <Ver key={i} titulo={td(r.nombre)} ver={verTexto(r.texto)}>{r.nivel ? <small>{r.nivel} · </small> : null}{td(r.nombre)}</Ver>)}</Chips>;
 
-/** Carga y prepara las entradas de una categoría. */
-async function entradas(cat: string): Promise<Entrada[]> {
-  switch (cat) {
-    case 'razas': {
-      const r = await cargar<Razas>('razas');
-      return r.razas.map((x) => ({ id: x.nombre, nombre: td(x.nombre), sub: [td(x.tamano), td(x.velocidad)].filter(Boolean).join(' · '), ver: () => <>
-        {imagenRaza(x.nombre) && <img className="imagen-raza" src={imagenRaza(x.nombre)} alt="" loading="lazy" />}
-        <TextoLargo texto={x.descripcion} />
-        <ListaDatos datos={{ 'Características': x.caracteristicas, 'Tamaño': x.tamano, 'Velocidad': x.velocidad, 'Idiomas': x.idiomas }} />
-        <h4 className="con-sub">{L('Rasgos', 'Черты')}</h4>{chipsRasgos(x.rasgosFijos)}
-        {x.rasgosUnicos?.length > 0 && <><h4 className="con-sub">{L('Rasgos propios a elegir', 'Свои черты на выбор')}</h4>{chipsRasgos(x.rasgosUnicos)}</>}
-        {x.rasgosAdicionales && <p className="nota">{td(x.rasgosAdicionales)}</p>}
-      </> }));
-    }
-    case 'rasgosRaza': {
-      const r = await cargar<Razas>('razas');
-      const de = (l: RasgoDef[], sub: string) => l.map((x) => ({ id: `${sub}:${x.nombre}`, nombre: td(x.nombre), sub, ver: () => <TextoLargo texto={x.texto} /> }));
-      return [...de(r.rasgosGenericos.excluyentes, L('Excluyente', 'Исключающая')), ...de(r.rasgosGenericos.noExcluyentes, L('No excluyente', 'Не исключающая'))];
-    }
-    case 'clases': {
-      const c = await cargar<Clase[]>('clases');
-      return c.map((x) => ({ id: x.nombre, nombre: td(x.nombre), sub: `${L('Dado de golpe', 'Кость хитов')} ${x.atributos.dadoGolpe}`, ver: () => {
+type Raza1 = Razas['razas'][number];
+/** Ficha completa de una raza. `enteros`: los rasgos fijos con todo su texto (no como palabras que se tocan). */
+export function FichaRaza({ x, enteros }: { x: Raza1; enteros?: boolean }) {
+  return <>
+    {imagenRaza(x.nombre) && <img className="imagen-raza" src={imagenRaza(x.nombre)} alt="" loading="lazy" />}
+    <TextoLargo texto={x.descripcion} />
+    <ListaDatos datos={{ 'Características': x.caracteristicas, 'Tamaño': x.tamano, 'Velocidad': x.velocidad, 'Idiomas': x.idiomas }} />
+    <h4 className="con-sub">{L('Rasgos', 'Черты')}</h4>
+    {enteros ? x.rasgosFijos.map((r) => <div key={r.nombre} className="rasgo-entero"><h5 className="apartado-texto">{td(r.nombre)}</h5><TextoLargo texto={r.texto} /></div>) : chipsRasgos(x.rasgosFijos)}
+    {x.rasgosUnicos?.length > 0 && <><h4 className="con-sub">{L('Rasgos propios a elegir', 'Свои черты на выбор')}</h4>{chipsRasgos(x.rasgosUnicos)}</>}
+    {x.rasgosAdicionales && <p className="nota">{td(x.rasgosAdicionales)}</p>}
+  </>;
+}
+
+/** Ficha completa de una clase, con su tabla de evolución (los rasgos se tocan para leerlos). */
+export function FichaClase({ x }: { x: Clase }) {
         const verRasgo = (n: string) => { const r = buscarRasgo(x.rasgos, n) ?? buscarRasgo(x.subclases.flatMap((s) => s.rasgos), n); return r ? verTexto(r.texto) : null; };
         // «Rasgo de subclase»: lo que da cada subclase a ese nivel.
         const verSubNivel = (n: number) => () => <>{x.subclases.map((s) => { const l = s.rasgos.filter((r) => r.nivel === n); return l.length ? <div key={s.nombre}><h4 className="con-sub">{td(s.nombre)}</h4>{chipsRasgos(l)}</div> : null; })}</>;
@@ -149,7 +143,33 @@ async function entradas(cat: string): Promise<Entrada[]> {
           </table></div>
           {x.subclases.length > 0 && <><h4 className="con-sub">{L('Subclases', 'Подклассы')}</h4><Chips>{x.subclases.map((s) => <Ver key={s.nombre} titulo={td(s.nombre)} ver={subclase(s)} />)}</Chips></>}
         </>;
-      } }));
+      }
+
+/** Ficha completa de un trasfondo. */
+export function FichaTrasfondo({ x, dotes: d }: { x: Trasfondo; dotes: Dote[] }) {
+  const verDote = (n: string) => { const y = buscarRasgo(d, n); return y ? verTexto(y.descripcion) : null; };
+  return <>
+    <TextoLargo texto={x.descripcion} />
+    <h4 className="con-sub">{L('Habilidades', 'Навыки')}</h4><Chips>{x.habilidades.map((h) => <Ver key={h} titulo={h} ver={verHabilidad(h)} />)}</Chips>
+    <h4 className="con-sub">{L('Dotes', 'Черты')}</h4><Chips>{x.dotes.map((n) => <Ver key={n} titulo={td(n)} ver={verDote(n)} />)}</Chips>
+  </>;
+}
+
+/** Carga y prepara las entradas de una categoría. */
+async function entradas(cat: string): Promise<Entrada[]> {
+  switch (cat) {
+    case 'razas': {
+      const r = await cargar<Razas>('razas');
+      return r.razas.map((x) => ({ id: x.nombre, nombre: td(x.nombre), sub: [td(x.tamano), td(x.velocidad)].filter(Boolean).join(' · '), ver: () => <FichaRaza x={x} /> }));
+    }
+    case 'rasgosRaza': {
+      const r = await cargar<Razas>('razas');
+      const de = (l: RasgoDef[], sub: string) => l.map((x) => ({ id: `${sub}:${x.nombre}`, nombre: td(x.nombre), sub, ver: () => <TextoLargo texto={x.texto} /> }));
+      return [...de(r.rasgosGenericos.excluyentes, L('Excluyente', 'Исключающая')), ...de(r.rasgosGenericos.noExcluyentes, L('No excluyente', 'Не исключающая'))];
+    }
+    case 'clases': {
+      const c = await cargar<Clase[]>('clases');
+      return c.map((x) => ({ id: x.nombre, nombre: td(x.nombre), sub: `${L('Dado de golpe', 'Кость хитов')} ${x.atributos.dadoGolpe}`, ver: () => <FichaClase x={x} /> }));
     }
     case 'subclases': {
       const c = await cargar<Clase[]>('clases');
@@ -157,12 +177,7 @@ async function entradas(cat: string): Promise<Entrada[]> {
     }
     case 'trasfondos': {
       const [t, d] = await Promise.all([cargar<Trasfondo[]>('trasfondos'), cargar<Dote[]>('dotes')]);
-      const verDote = (n: string) => { const x = buscarRasgo(d, n); return x ? verTexto(x.descripcion) : null; };
-      return t.map((x) => ({ id: x.nombre, nombre: td(x.nombre), sub: x.habilidades.join(', '), ver: () => <>
-        <TextoLargo texto={x.descripcion} />
-        <h4 className="con-sub">{L('Habilidades', 'Навыки')}</h4><Chips>{x.habilidades.map((h) => <Ver key={h} titulo={h} ver={verHabilidad(h)} />)}</Chips>
-        <h4 className="con-sub">{L('Dotes', 'Черты')}</h4><Chips>{x.dotes.map((n) => <Ver key={n} titulo={td(n)} ver={verDote(n)} />)}</Chips>
-      </> }));
+      return t.map((x) => ({ id: x.nombre, nombre: td(x.nombre), sub: x.habilidades.join(', '), ver: () => <FichaTrasfondo x={x} dotes={d} /> }));
     }
     case 'dotes': {
       const d = await cargar<Dote[]>('dotes');

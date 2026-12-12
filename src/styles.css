@@ -944,7 +944,12 @@ fieldset.bloq:disabled .car-valor { color: var(--tinta, #2a1d12); -webkit-text-f
 .pasos-barra span.hecho { background: var(--oro); }
 .pasos-barra span.actual { background: var(--oro-claro); box-shadow: 0 0 6px var(--oro); }
 .ayuda-asistente { background: rgba(240,201,106,.12); border-left: 3px solid var(--oro); padding: 8px 12px; border-radius: 6px; color: var(--pergamino); }
-.asistente-pie { display: flex; justify-content: space-between; gap: 10px; margin: 18px 0 6px; position: sticky; bottom: 8px; z-index: 5; }
+.asistente-pie-marco { position: sticky; bottom: 8px; z-index: 5; margin: 18px 0 6px; }
+.asistente-pie { display: flex; justify-content: space-between; gap: 10px; }
+.hay-mas-abajo { display: block; width: calc(100% + 24px); margin: 0 -12px 6px; padding: 26px 12px 6px; border: 0; background: linear-gradient(180deg, transparent, var(--fondo, #1b120b) 70%); color: var(--oro-claro); font-weight: 600; text-align: center; animation: botar-mas 1.6s ease-in-out infinite; }
+@keyframes botar-mas { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+.rasgo-entero { margin: 8px 0; }
+.rasgo-entero > h5 { margin: 14px 0 4px; font-family: var(--fuente-titulo); font-size: 17px; color: #4a2a0c; border-bottom: 2px solid #b8913f; padding-bottom: 2px; }
 .asistente-pie .btn { flex: 1; }
 .lista-pasos { color: var(--pergamino); line-height: 1.6; }
 .rejilla-razas { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }

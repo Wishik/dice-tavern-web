@@ -5,7 +5,7 @@ import { normalizar } from './personaje';
 import { L } from './i18n';
 
 export interface Usuario { id: string; email: string; alias: string }
-export interface Resumen { id: string; nombre: string; raza: string; clase: string; nivel: number; foto: string; actualizado: string; bloqueado?: boolean }
+export interface Resumen { id: string; nombre: string; raza: string; clase: string; nivel: number; foto: string; actualizado: string; bloqueado?: boolean; /** A medio crear (sigue en el asistente). */ enCreacion?: boolean }
 
 export interface Backend {
   modo: 'local' | 'nube';
@@ -34,7 +34,7 @@ const claseResumen = (r: Record<string, unknown>) => {
   const total = (r.nivel as number) ?? 1;
   return [`${clase} ${total - multi.reduce((s, m) => s + (m.nivel || 0), 0)}`, ...multi.map((m) => `${m.clase} ${m.nivel}`)].join(' / ');
 };
-const resumen = (p: Personaje): Resumen => ({ id: p.id, nombre: p.nombre, raza: p.raza, clase: textoClasesBreve(p), nivel: p.nivel, foto: p.foto, actualizado: p.actualizado, bloqueado: !!p.bloqueado });
+const resumen = (p: Personaje): Resumen => ({ id: p.id, nombre: p.nombre, raza: p.raza, clase: textoClasesBreve(p), nivel: p.nivel, foto: p.foto, actualizado: p.actualizado, bloqueado: !!p.bloqueado, enCreacion: p.asistente != null });
 
 /** Campos de la hoja que el máster puede cambiar (igual que la lista de la función master_guardar en schema.sql). */
 export const CAMPOS_MASTER = ['pg', 'pm', 'equipo', 'mochila', 'cinturon', 'viaje', 'monedas', 'estados', 'estadosDetalle', 'agotamiento', 'iniciativaActual', 'efectosCar', 'actualizado'] as const;
@@ -94,9 +94,9 @@ function backendNube(sb: SupabaseClient): Backend {
     async listar() {
       // Solo los míos: con las partidas también se ven los personajes de los compañeros.
       const { data: s } = await sb.auth.getSession();
-      const { data, error } = await sb.from('personajes').select('id, datos->nombre, datos->raza, datos->clase, datos->multiclase, datos->nivel, datos->foto, datos->bloqueado, actualizado').eq('propietario', s.session?.user.id ?? '').order('actualizado', { ascending: false });
+      const { data, error } = await sb.from('personajes').select('id, datos->nombre, datos->raza, datos->clase, datos->multiclase, datos->nivel, datos->foto, datos->bloqueado, datos->asistente, actualizado').eq('propietario', s.session?.user.id ?? '').order('actualizado', { ascending: false });
       if (error) throw new Error(error.message);
-      return (data ?? []).map((r: Record<string, unknown>) => ({ id: r.id as string, nombre: (r.nombre as string) ?? '', raza: (r.raza as string) ?? '', clase: claseResumen(r), nivel: (r.nivel as number) ?? 1, foto: (r.foto as string) ?? '', actualizado: r.actualizado as string, bloqueado: !!r.bloqueado }));
+      return (data ?? []).map((r: Record<string, unknown>) => ({ id: r.id as string, nombre: (r.nombre as string) ?? '', raza: (r.raza as string) ?? '', clase: claseResumen(r), nivel: (r.nivel as number) ?? 1, foto: (r.foto as string) ?? '', actualizado: r.actualizado as string, bloqueado: !!r.bloqueado, enCreacion: r.asistente != null }));
     },
     async cargar(id) {
       const { data, error } = await sb.from('personajes').select('datos').eq('id', id).maybeSingle();

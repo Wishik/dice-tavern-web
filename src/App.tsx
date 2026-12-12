@@ -275,7 +275,7 @@ function Lista({ usuario, onUsuario, onAbrir, onPartida, onSalir }: { usuario: U
             <div key={r.id} className="tarjeta-personaje miembro">
               <button className="miembro-cuerpo" onClick={() => onAbrir(r.id)}>
                 <div className="retrato">{r.foto ? <img src={r.foto} alt="" /> : <span>{(r.nombre || '?')[0]}</span>}</div>
-                <div className="tp-texto"><strong>{r.nombre || L('Sin nombre', 'Без имени')}</strong><span>{[T(RU_RAZAS, r.raza), trClases(r.clase)].filter(Boolean).join(' · ') || L('Sin raza ni clase', 'Без расы и класса')}</span><span className="nivel">{L('Nivel', 'Уровень')} {r.nivel}</span>
+                <div className="tp-texto"><strong>{r.enCreacion ? L('Nuevo personaje (en creación)', 'Новый персонаж (создаётся)') : r.nombre || L('Sin nombre', 'Без имени')}</strong><span>{[T(RU_RAZAS, r.raza), trClases(r.clase)].filter(Boolean).join(' · ') || L('Sin raza ni clase', 'Без расы и класса')}</span><span className="nivel">{L('Nivel', 'Уровень')} {r.nivel}</span>
                   {backend.modo === 'nube' && <span className="en-campanas">{(enPartidas[r.id] ?? []).length
                     ? <>🎲 {L('Activo en', 'Играет в')}: {(enPartidas[r.id] ?? []).map((g) => partidas?.find((x) => x.id === g)?.nombre ?? '…').join(', ')}</>
                     : <span className="nota">{L('En ninguna campaña', 'Ни в одной кампании')}</span>}</span>}</div>

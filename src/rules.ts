@@ -349,13 +349,13 @@ export function convertir(m: Record<Moneda, number>, desde: Moneda, hacia: Moned
 }
 
 // ---------------------------------------------------------------- Idiomas, oficios, profesiones
-// Los huecos por característica se aprenden jugando (no son obligatorios al crear el personaje): sin punto rojo.
+// Huecos por característica (con el valor final, bono de raza incluido): se pueden llenar ya al crear el personaje. No son obligatorios: sin punto rojo.
 export const HUECOS_IDIOMAS = [
-  { id: 'INT5', etiqueta: 'INT 5+ (aprendido)', atr: 'INT', min: 5, aprendido: true },
-  { id: 'INT10', etiqueta: 'INT 10+ (aprendido)', atr: 'INT', min: 10, aprendido: true },
-  { id: 'INT14', etiqueta: 'INT 14+ (aprendido)', atr: 'INT', min: 14, aprendido: true },
-  { id: 'INT17', etiqueta: 'INT 17+ (aprendido)', atr: 'INT', min: 17, aprendido: true },
-  { id: 'INT19', etiqueta: 'INT 19+ (aprendido)', atr: 'INT', min: 19, aprendido: true },
+  { id: 'INT5', etiqueta: 'INT 5+', atr: 'INT', min: 5, aprendido: true },
+  { id: 'INT10', etiqueta: 'INT 10+', atr: 'INT', min: 10, aprendido: true },
+  { id: 'INT14', etiqueta: 'INT 14+', atr: 'INT', min: 14, aprendido: true },
+  { id: 'INT17', etiqueta: 'INT 17+', atr: 'INT', min: 17, aprendido: true },
+  { id: 'INT19', etiqueta: 'INT 19+', atr: 'INT', min: 19, aprendido: true },
 ] as const;
 /** Huecos de idioma «Trasfondo» de antes: solo se enseñan si ya tenían algo escrito. */
 export const HUECOS_IDIOMAS_ANTIGUOS = [
@@ -364,19 +364,19 @@ export const HUECOS_IDIOMAS_ANTIGUOS = [
 ] as const;
 export const HUECOS_OFICIOS = [
   { id: 'trasfondo', etiqueta: 'Trasfondo', atr: null, min: 0 },
-  { id: 'SAB5', etiqueta: 'SAB 5+ (aprendido)', atr: 'SAB', min: 5, aprendido: true },
-  { id: 'SAB12', etiqueta: 'SAB 12+ (aprendido)', atr: 'SAB', min: 12, aprendido: true },
-  { id: 'SAB18', etiqueta: 'SAB 18+ (aprendido)', atr: 'SAB', min: 18, aprendido: true },
+  { id: 'SAB5', etiqueta: 'SAB 5+', atr: 'SAB', min: 5, aprendido: true },
+  { id: 'SAB12', etiqueta: 'SAB 12+', atr: 'SAB', min: 12, aprendido: true },
+  { id: 'SAB18', etiqueta: 'SAB 18+', atr: 'SAB', min: 18, aprendido: true },
 ] as const;
 export const HUECOS_PROFESIONES = [
   { id: 'trasfondo', etiqueta: 'Trasfondo', atr: null, min: 0 },
-  { id: 'INT5', etiqueta: 'INT 5+ (aprendida)', atr: 'INT', min: 5, aprendido: true },
-  { id: 'INT12', etiqueta: 'INT 12+ (aprendida)', atr: 'INT', min: 12, aprendido: true },
-  { id: 'INT18', etiqueta: 'INT 18+ (aprendida)', atr: 'INT', min: 18, aprendido: true },
+  { id: 'INT5', etiqueta: 'INT 5+', atr: 'INT', min: 5, aprendido: true },
+  { id: 'INT12', etiqueta: 'INT 12+', atr: 'INT', min: 12, aprendido: true },
+  { id: 'INT18', etiqueta: 'INT 18+', atr: 'INT', min: 18, aprendido: true },
 ] as const;
 
 export type Hueco = { id: string; etiqueta: string; atr: null | 'INT' | 'SAB'; min: number; aprendido?: boolean };
-export const huecoDisponible = (p: Personaje, h: Hueco) => !h.atr || p.caracteristicas[h.atr] >= h.min;
+export const huecoDisponible = (p: Personaje, h: Hueco) => !h.atr || car(p, h.atr) >= h.min;
 export const huecosVacios = (p: Personaje, huecos: readonly Hueco[], valores: Record<string, string>) =>
   huecos.filter((h) => h.atr && !h.aprendido && huecoDisponible(p, h) && !(valores[h.id] ?? '').trim()).length;
 
@@ -701,6 +701,21 @@ export const RASGOS_RECOMENDADOS: Record<string, string[]> = {
 export const RASGOS_IDIOMA: Record<string, string> = { 'Druídico': 'Druídico', 'Jerga de ladrones': 'Jerga de ladrones' };
 /** «Élfico, Silvano y Común» → ['Élfico', 'Silvano', 'Común'] (sin «Otro a tu elección»). */
 export const idiomasDeTexto = (t: string) => t.split(/,|\s+y\s+|\s+e\s+/).map((x) => x.trim()).filter((x) => x && !/elecci[oó]n/i.test(x));
+/**
+ * Los 2 idiomas de raza con los que empieza el personaje (huecos raza-0 y raza-1).
+ * Si la raza tiene más de 2, el jugador elige 2 de su lista (def vacío, `opciones` = la lista).
+ * Si solo tiene 1 (y no trae «a tu elección»), el segundo es libre.
+ */
+export function huecosIdiomaRaza(textoIdiomas: string): { id: string; def: string; opciones?: string[] }[] {
+  const l = idiomasDeTexto(textoIdiomas);
+  if (l.length > 2) return [0, 1].map((i) => ({ id: `raza-${i}`, def: '', opciones: l }));
+  const out = l.map((n, i) => ({ id: `raza-${i}`, def: n }));
+  if (out.length === 1 && !/elecci[oó]n/i.test(textoIdiomas)) out.push({ id: 'raza-1', def: '' });
+  return out;
+}
+/** Huecos de idioma de raza aún sin elegir (los 2 con los que se empieza). */
+export const idiomasRazaVacios = (p: Personaje, raza: { idiomas: string } | null | undefined) =>
+  raza ? huecosIdiomaRaza(raza.idiomas).filter((h) => !(p.idiomas[h.id] ?? h.def).trim()).length : 0;
 /** Todos los idiomas que salen en las razas (para elegir de una lista), Común primero. */
 export const listaIdiomas = (razas: { razas: { idiomas: string }[] } | null) =>
   [...new Set((razas?.razas ?? []).flatMap((r) => idiomasDeTexto(r.idiomas)))].sort((a, b) => (a === 'Común' ? -1 : b === 'Común' ? 1 : a.localeCompare(b, 'es')));

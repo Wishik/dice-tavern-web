@@ -95,7 +95,7 @@ function FilaEleccion({ e }: { e: Eleccion }) {
   };
 
   let cuerpo: React.ReactNode = null;
-  if (e.equipo && hecho) cuerpo = <p className="nota pequena">{valores[0] === 'Ya lo tengo' ? L('Marcado como ya puesto a mano.', 'Отмечено: уже добавлено вручную.') : L('Ya está en tu mochila y en tus monedas.', 'Уже в рюкзаке и в кошельке.')}</p>;
+  if (e.equipo && hecho) cuerpo = <p className="nota pequena">{valores[0] === 'Ya lo tengo' ? L('Personalizado: añade tú el equipo en el inventario.', 'Своё: добавь снаряжение в инвентарь сам.') : L('Ya está en tu mochila y en tus monedas.', 'Уже в рюкзаке и в кошельке.')}</p>;
   else if (hecho && !abierta) cuerpo = (
     <div className="resumen-eleccion">
       <ul className="elegidos">

@@ -108,12 +108,14 @@ export function opcionesEquipo(texto: string): Opcion[] {
   const partes: Record<string, string> = {};
   for (const m of texto.matchAll(/(?:^|\s)([A-D]):\s*(.*?)(?=\s+[A-D]:\s|\s*\(Elige|$)/g)) partes[m[1]] = m[2].trim().replace(/\.$/, '');
   const combos = /A \+ B/.test(texto) ? [['A', 'B'], ['A', 'C'], ['D']] : Object.keys(partes).map((k) => [k]);
-  const out: Opcion[] = combos.filter((c) => c.every((k) => partes[k])).map((c) => {
+  const out: Opcion[] = combos.filter((c) => c.every((k) => partes[k])).map((c, i) => {
     const nombre = c.join(' + ');
+    const letra = 'ABCDEFGH'[i];
     const desc = c.map((k) => partes[k]).join('. ');
-    return { valor: nombre, es: `Opción ${nombre}`, ru: `Вариант ${nombre}`, nota_es: desc, nota_ru: desc };
+    return { valor: nombre, es: `Opción ${letra}`, ru: `Вариант ${letra}`, nota_es: desc, nota_ru: desc };
   });
-  out.push(o('Ya lo tengo', 'Уже есть', 'No añade nada al inventario.', 'Ничего не добавляет в инвентарь.'));
+  // «Personalizado»: valor interno 'Ya lo tengo' (compatibilidad); no añade nada.
+  out.push({ valor: 'Ya lo tengo', es: 'Personalizado', ru: 'Своё', nota_es: 'No añade nada al inventario: lo añadirás tú luego.', nota_ru: 'Ничего не добавляет в инвентарь: добавишь сам позже.' });
   return out;
 }
 

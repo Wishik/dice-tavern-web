@@ -5,7 +5,7 @@ import { Bloq, useFicha } from './Ficha';
 import { useDados } from '../dice';
 import { Etiqueta, Modal, Numero, PuntoRojo, Seccion, Texto, TextoLargo, comprimirFoto } from '../ui';
 import { listaIdiomas, HUECOS_IDIOMAS_ANTIGUOS, type Hueco } from '../rules';
-import { car, HUECOS_IDIOMAS, HUECOS_OFICIOS, HUECOS_PROFESIONES, aplicarConjuntoEstandar, aplicarExperiencia, caracteristicasSinTocar, huecoDisponible, idHabilidad, cambiarNivel, nivelObjetivo, idiomasDeTexto, pgPorDefecto, pxParaSubir, RASGOS_IDIOMA } from '../rules';
+import { car, HUECOS_IDIOMAS, HUECOS_OFICIOS, HUECOS_PROFESIONES, aplicarConjuntoEstandar, aplicarExperiencia, caracteristicasSinTocar, huecoDisponible, idHabilidad, cambiarNivel, nivelObjetivo, huecosIdiomaRaza, pgPorDefecto, pxParaSubir, RASGOS_IDIOMA } from '../rules';
 import { ATRIBUTOS, type Atributo, type Personaje } from '../types';
 import { buscarClase, buscarRaza } from '../avisos';
 import { L, T, idioma, RU_ATRIBUTOS, RU_CLASES, RU_RAZAS } from '../i18n';
@@ -59,7 +59,6 @@ export function TabPersonaje() {
           {p.foto && <button className="btn enlace pequeno" onClick={() => upd((x) => { x.foto = ''; })}>{L('Quitar foto', 'Убрать фото')}</button>}
           {retratoRaza(p.raza) && p.foto !== retratoRaza(p.raza) && <button className="btn enlace pequeno" onClick={() => upd((x) => { x.foto = retratoRaza(x.raza); })}>🖼 {L(`Usar el retrato de ${p.raza}`, `Портрет расы: ${T(RU_RAZAS, p.raza)}`)}</button>}
         </div>
-        {p.nivel === 1 && !bloqueado && <p className="nota pequena"><button className="btn enlace pequeno" onClick={() => upd((x) => { x.asistente = 1; })}>🧭 {L('Crear paso a paso con el asistente', 'Создать по шагам с помощником')}</button></p>}
         {errFoto && <p className="error">{errFoto}</p>}
         <div className="rejilla-campos">
           <Etiqueta texto="Raza">
@@ -226,7 +225,7 @@ export function IdiomasEditor({ soloCreacion }: { soloCreacion?: boolean }) {
   const clase = buscarClase(clases, p.clase);
   const raza = buscarRaza(razas, p.raza);
   const nivelPrincipal = clasesDe(p)[0]?.nivel ?? p.nivel;
-  const huecosRaza = raza ? idiomasDeTexto(raza.idiomas).map((n, i) => ({ id: `raza-${i}`, def: n })) : [];
+  const huecosRaza = raza ? huecosIdiomaRaza(raza.idiomas) : [];
   const deRaza = huecosRaza.map((h) => p.idiomas[h.id] ?? h.def).filter((n) => n.trim());
   const fijos = [
     ...(clase?.rasgos ?? []).filter((r) => r.nivel <= nivelPrincipal && RASGOS_IDIOMA[r.nombre]).map((r) => ({ nombre: RASGOS_IDIOMA[r.nombre], origen: clase!.nombre })),
@@ -241,15 +240,15 @@ export function IdiomasEditor({ soloCreacion }: { soloCreacion?: boolean }) {
           const v = p.idiomas[h.id] ?? h.def;
           return (
             <li key={h.id}>
-              <span className="hueco-etq">{T(RU_RAZAS, raza!.nombre)}{v !== h.def && <button className="btn enlace pequeno" title={L('Volver al de la raza', 'Вернуть расовый')} onClick={() => upd((x) => { delete x.idiomas[h.id]; })}>↺</button>}</span>
+              <span className="hueco-etq">{T(RU_RAZAS, raza!.nombre)}{!v.trim() && <PuntoRojo />}{h.def && v !== h.def && <button className="btn enlace pequeno" title={L('Volver al de la raza', 'Вернуть расовый')} onClick={() => upd((x) => { delete x.idiomas[h.id]; })}>↺</button>}</span>
               <select className="campo" value={v} onChange={(e) => {
                 let n = e.target.value;
                 if (n === '__otro') { n = window.prompt(L('Escribe el idioma', 'Впиши язык'), '')?.trim() ?? ''; if (!n) return; }
                 upd((x) => { if (n === h.def) delete x.idiomas[h.id]; else x.idiomas[h.id] = n; });
               }}>
-                <option value="">{L('— Ninguno —', '— Нет —')}</option>
-                {[...new Set([...(v ? [v] : []), h.def, ...todos.filter((o) => !ocupados.has(o))])].map((o) => <option key={o} value={o}>{td(o)}</option>)}
-                <option value="__otro">{L('Otro (escribir)…', 'Другой (вписать)…')}</option>
+                <option value="">{h.opciones ? L('— Elige uno de tu raza —', '— Выбери из расовых —') : L('— Ninguno —', '— Нет —')}</option>
+                {[...new Set([...(v ? [v] : []), ...(h.def ? [h.def] : []), ...(h.opciones ?? todos).filter((o) => !ocupados.has(o))])].map((o) => <option key={o} value={o}>{td(o)}</option>)}
+                {!h.opciones && <option value="__otro">{L('Otro (escribir)…', 'Другой (вписать)…')}</option>}
               </select>
             </li>
           );
@@ -261,7 +260,9 @@ export function IdiomasEditor({ soloCreacion }: { soloCreacion?: boolean }) {
         {fijos.map((i) => <li key={i.nombre}><span className="hueco-etq">{T(RU_CLASES, i.origen)}</span><div className="campo campo-fijo" title={L('Viene dado, no se cambia', 'Дано, не меняется')}>{td(i.nombre)}</div></li>)}
       </ul>
     )}
-    {!soloCreacion && <Huecos huecos={[...HUECOS_IDIOMAS_ANTIGUOS.filter((h) => (p.idiomas[h.id] ?? '').trim()), ...HUECOS_IDIOMAS]} valores={Object.fromEntries(Object.entries(p.idiomas).filter(([k]) => !k.startsWith('raza-')))} set={(k, v) => upd((x) => { x.idiomas[k] = v; })} p={p} opciones={todos.filter((n) => !deRaza.includes(n) && !fijos.some((i) => i.nombre === n))} />}
+    {huecosRaza.some((h) => h.opciones) && <p className="nota pequena">{L(`Tu raza habla ${huecosRaza[0].opciones!.length} idiomas: elige 2 de ellos.`, `Раса знает ${huecosRaza[0].opciones!.length} языка: выбери 2.`)}</p>}
+    {soloCreacion && <h4>{L('Idiomas por tu Inteligencia', 'Языки по Интеллекту')}</h4>}
+    {<Huecos huecos={[...HUECOS_IDIOMAS_ANTIGUOS.filter((h) => (p.idiomas[h.id] ?? '').trim()), ...HUECOS_IDIOMAS]} valores={Object.fromEntries(Object.entries(p.idiomas).filter(([k]) => !k.startsWith('raza-')))} set={(k, v) => upd((x) => { x.idiomas[k] = v; })} p={p} opciones={todos.filter((n) => !deRaza.includes(n) && !fijos.some((i) => i.nombre === n))} />}
     {raza && /elecci[oó]n/i.test(raza.idiomas) && !p.elecciones?.['raza:idioma']?.[0]?.trim() && <p className="nota">{L('Tu raza te da además un idioma a tu elección: escríbelo en «Por elegir».', 'Раса даёт ещё один язык на выбор: впиши его в «Нужно выбрать».')}</p>}
   </>;
 }

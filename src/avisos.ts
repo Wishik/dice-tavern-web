@@ -4,7 +4,7 @@ import { eleccionesDe, eleccionesPendientes, esDoteDeEstilo, trucoExtraOrden } f
 import { limitesHabilidades } from './limitesHabilidades';
 import type { Clase, Raza, Razas, Trasfondo } from './data';
 import type { Personaje } from './types';
-import { HUECOS_IDIOMAS, HUECOS_OFICIOS, HUECOS_PROFESIONES, huecosVacios } from './rules';
+import { HUECOS_IDIOMAS, HUECOS_OFICIOS, HUECOS_PROFESIONES, huecosVacios, idiomasRazaVacios } from './rules';
 import { PESO_LANZADOR, clasesDe, dotesDeClases, nivelLanzador } from './multiclase';
 
 /** Avisos "puedes añadir": cuántas cosas te faltan según las reglas. Nunca bloquean añadir más. */
@@ -92,7 +92,7 @@ export function calcularAvisos(p: Personaje, clases: Clase[] | null, razas: Raza
   const nComp = Object.values(p.habilidades).filter((h) => h.comp).length;
   const habilidades = Math.max(0, habilidadesEsperadas - nComp);
 
-  const idiomas = huecosVacios(p, HUECOS_IDIOMAS, p.idiomas);
+  const idiomas = huecosVacios(p, HUECOS_IDIOMAS, p.idiomas) + idiomasRazaVacios(p, raza);
   const oficios = huecosVacios(p, HUECOS_OFICIOS, p.oficios);
   const profesiones = huecosVacios(p, HUECOS_PROFESIONES, p.profesiones);
   const elecciones = eleccionesPendientes(p, eleccionesDe(p, clases, raza));

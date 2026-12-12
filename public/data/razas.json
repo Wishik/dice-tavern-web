@@ -316,7 +316,7 @@
     },
     {
      "nombre": "Armas Naturales",
-     "texto": "- Mordisco (x1): Puedes realizar un ataque cuerpo a cuerpo que si impacta inflige 1d6pg de daño perforante. (puede usarse tanto con Fuerza como con Destreza para las tiradas de ataque y daño). - Garras (x2): Puedes realizar hasta dos ataques cuerpo a cuerpo con tus garras, cada una de ellas inflige 2d4pg de daño cortante o perforante si impactan. (puede usarse tanto con Fuerza como con Destreza para las tiradas de ataque y daño). - Cola (x1): Puedes realizar un ataque cuerpo a cuerpo que si impacta inflige 1d8pg de daño contundente. (puede usarse tanto con Fuerza como con Destreza para las tiradas de ataque y daño).\nElfos Los elfos valoran su intimidad y sus tradiciones y, si bien a menudo son lentos en hacer amigos tanto a nivel personal como nacional, una vez un extraño es aceptado como camarada, tales alianzas pueden durar generaciones.\nLos elfos tienen un curioso apego a su entorno, quizá como resultado de su increíblemente larga vida, o quizá por razones más profundas y místicas.\nLos elfos que permanecen mucho tiempo en una región se adaptan físicamente para ajustarse a su entorno, y lo más notable de ello es que adoptan una coloración que refleja el entorno local."
+     "texto": "- Mordisco (x1): Puedes realizar un ataque cuerpo a cuerpo que si impacta inflige 1d6pg de daño perforante. (puede usarse tanto con Fuerza como con Destreza para las tiradas de ataque y daño). - Garras (x2): Puedes realizar hasta dos ataques cuerpo a cuerpo con tus garras, cada una de ellas inflige 2d4pg de daño cortante o perforante si impactan. (puede usarse tanto con Fuerza como con Destreza para las tiradas de ataque y daño). - Cola (x1): Puedes realizar un ataque cuerpo a cuerpo que si impacta inflige 1d8pg de daño contundente. (puede usarse tanto con Fuerza como con Destreza para las tiradas de ataque y daño)."
     }
    ]
   },
@@ -461,7 +461,7 @@
     },
     {
      "nombre": "Embaucador",
-     "texto": "Los Drow son competentes con la habilidad de Engañar, si ya lo eres por Clase, obtienes un bonificador +2\nEnanos Los enanos son una raza estoica y adusta, que residen en altas montañas y en peligrosos reinos bajo tierra, constantemente en guerra contra los gigantes, los goblin y otros horrores. Más que cualquier otra raza, los enanos han adquirido la reputación de ser artesanos de la tierra, adustos y desprovistos de humo, aunque se les satiriza a menudo como orgullosos, a los enanos les guía el honor y la tradición y tienen un fuerte sentido de la amistad y la justicia. Aquellos que se ganan su confianza saben que, si bien trabajan duro, también saben disfrutar a lo grande, en especial si hay cerveza de por medio."
+     "texto": "Los Drow son competentes con la habilidad de Engañar, si ya lo eres por Clase, obtienes un bonificador +2"
     }
    ]
   },
@@ -703,7 +703,7 @@
     },
     {
      "nombre": "Poder Psiónico Gith",
-     "texto": "Los Githyanki conocen el truco “Mano de mago”, no cuenta para el límite de conjuros conocidos y cuando lo usas la mano siempre es invisible. A nivel 3 los Githyanki aprenden el conjuro “Salto” o “Escudo” a tu elección, no cuenta para el límite de conjuros conocidos y pueden lanzarlo 1vez/descanso largo sin consumir recursos. A nivel 5 los Githyanki aprenden el conjuro “Paso Brumoso” o “Detectar Pensamientos”, no cuenta para el límite de conjuros conocidos y pueden lanzarlo 1vez/descanso largo sin consumir recursos. Si no eres lanzador de conjuros, la inteligencia es tu característica para los conjuros Githyanki (si es negativa no se aplica).\nGnomos Los gnomos remontan su linaje hasta el misterioso reino de las hadas, un lugar donde los colores son más brillantes, las tierras salvajes son aún más salvajes, y las emociones son más primitivas. Fuerzas desconocidas empujaron a los antiguos gnomos hasta sacarles de dicho reino, obligándoles a buscar refugio en este mundo; a pesar de ello, ni abandonaron del todo sus raíces feéricas, ni se adaptaron completamente a la cultura mortal."
+     "texto": "Los Githyanki conocen el truco “Mano de mago”, no cuenta para el límite de conjuros conocidos y cuando lo usas la mano siempre es invisible. A nivel 3 los Githyanki aprenden el conjuro “Salto” o “Escudo” a tu elección, no cuenta para el límite de conjuros conocidos y pueden lanzarlo 1vez/descanso largo sin consumir recursos. A nivel 5 los Githyanki aprenden el conjuro “Paso Brumoso” o “Detectar Pensamientos”, no cuenta para el límite de conjuros conocidos y pueden lanzarlo 1vez/descanso largo sin consumir recursos. Si no eres lanzador de conjuros, la inteligencia es tu característica para los conjuros Githyanki (si es negativa no se aplica)."
     }
    ]
   },
