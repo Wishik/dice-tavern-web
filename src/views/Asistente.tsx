@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useFicha } from './Ficha';
-import { Etiqueta, Modal, Texto } from '../ui';
+import { Etiqueta, Texto } from '../ui';
 import { L, T, RU_CLASES, RU_RAZAS, RU_NOMBRE_ATRIBUTO } from '../i18n';
 import { td } from '../datosRu';
 import { ATRIBUTOS, NOMBRE_ATRIBUTO, type Atributo } from '../types';
@@ -14,7 +14,7 @@ import { Alineamiento, Huecos, IdiomasEditor } from './TabPersonaje';
 import { HUECOS_OFICIOS, HUECOS_PROFESIONES } from '../rules';
 import { eleccionesDe, eleccionesPendientes } from '../elecciones';
 import { FichaClase, FichaRaza, FichaTrasfondo, Flotantes } from './Conocimientos';
-import { huecoDisponible, idiomasRazaVacios } from '../rules';
+import { huecoDisponible, huecosIdiomaRaza, idiomasRazaVacios } from '../rules';
 import type { Personaje } from '../types';
 
 /**
@@ -23,44 +23,83 @@ import type { Personaje } from '../types';
  */
 const PASOS = ['bienvenida', 'raza', 'rasgos', 'clase', 'trasfondo', 'dote', 'caracteristicas', 'habilidades', 'elecciones', 'idiomas', 'alineamiento', 'detalles', 'fin'] as const;
 type Paso = (typeof PASOS)[number];
+/** Número de paso (de 10) y nombre de cada pantalla. */
+const NUMERO: Partial<Record<Paso, number>> = { raza: 1, rasgos: 2, clase: 3, trasfondo: 4, dote: 4, caracteristicas: 5, habilidades: 6, elecciones: 7, idiomas: 8, alineamiento: 9, detalles: 10 };
 const TITULOS: Record<Paso, [string, string]> = {
-  bienvenida: ['Crear tu personaje', 'Создание персонажа'], raza: ['1. Raza', '1. Раса'], rasgos: ['2. Rasgos de tu raza', '2. Особенности расы'],
-  clase: ['3. Clase', '3. Класс'], trasfondo: ['4. Trasfondo', '4. Предыстория'], dote: ['4. Trasfondo: dote de origen', '4. Предыстория: черта происхождения'], caracteristicas: ['5. Características', '5. Характеристики'],
-  habilidades: ['6. Habilidades', '6. Навыки'], elecciones: ['7. Equipo y elecciones', '7. Снаряжение и выборы'], idiomas: ['8. Idiomas, oficios y profesiones', '8. Языки, ремёсла и профессии'], alineamiento: ['9. Alineamiento', '9. Мировоззрение'], detalles: ['10. Nombre y detalles', '10. Имя и детали'], fin: ['¡Listo!', 'Готово!'],
+  bienvenida: ['Crear tu personaje', 'Создание персонажа'], raza: ['Raza', 'Раса'], rasgos: ['Rasgos de tu raza', 'Особенности расы'],
+  clase: ['Clase', 'Класс'], trasfondo: ['Trasfondo', 'Предыстория'], dote: ['Trasfondo · dote de origen', 'Предыстория · черта происхождения'], caracteristicas: ['Características', 'Характеристики'],
+  habilidades: ['Habilidades', 'Навыки'], elecciones: ['Equipo y elecciones', 'Снаряжение и выборы'], idiomas: ['Idiomas, oficios y profesiones', 'Языки, ремёсла и профессии'], alineamiento: ['Alineamiento', 'Мировоззрение'], detalles: ['Nombre y detalles', 'Имя и детали'], fin: ['¡Listo!', 'Готово!'],
 };
+const pasoDe = (p: Personaje): Paso => PASOS[Math.max(0, Math.min(PASOS.length - 1, p.asistente ?? 0))];
+
+/** Barra fija de arriba (va en la cabecera de la ficha): en qué paso estás y lo que llevas elegido en él. */
+export function BarraAsistente() {
+  const { p, trasfondos, clases, razas } = useFicha();
+  const paso = pasoDe(p);
+  const i = PASOS.indexOf(paso);
+  const n = NUMERO[paso];
+  const elegido = resumenPaso(p, paso, { trasfondos, clases, razas });
+  return <div className="barra-asistente">
+    {i > 0 && <div className="pasos-barra">{PASOS.slice(1).map((s, k) => <span key={s} className={k + 1 < i ? 'hecho' : k + 1 === i ? 'actual' : ''} />)}</div>}
+    <strong>{n ? L(`Paso ${n} de 10 · ${TITULOS[paso][0]}`, `Шаг ${n} из 10 · ${TITULOS[paso][1]}`) : L(...TITULOS[paso])}</strong>
+    {n && <span className={elegido ? 'elegido' : 'sin-elegir'}>{elegido ?? L('Sin elegir', 'Не выбрано')}</span>}
+  </div>;
+}
+
+/** «Clase: Guerrero», «Rasgos: 2 de 3 (…)»… o null si aún no hay nada elegido en ese paso. */
+function resumenPaso(p: Personaje, paso: Paso, d: { trasfondos: ReturnType<typeof useFicha>['trasfondos']; clases: ReturnType<typeof useFicha>['clases']; razas: ReturnType<typeof useFicha>['razas'] }): string | null {
+  const r = buscarRaza(d.razas, p.raza);
+  switch (paso) {
+    case 'raza': return p.raza ? L(`Raza: ${p.raza}`, `Раса: ${T(RU_RAZAS, p.raza)}`) : null;
+    case 'rasgos': return p.rasgosRaza.length ? L(`Rasgos (${p.rasgosRaza.length} de ${r?.rasgosAElegir ?? '?'}): `, `Особенности (${p.rasgosRaza.length} из ${r?.rasgosAElegir ?? '?'}): `) + p.rasgosRaza.map(td).join(', ') : (r && !r.rasgosAElegir ? L('Nada que elegir', 'Выбирать нечего') : null);
+    case 'clase': return p.clase ? L(`Clase: ${p.clase}`, `Класс: ${T(RU_CLASES, p.clase)}`) : null;
+    case 'trasfondo': return p.trasfondoEstilo ? L(`Trasfondo: ${p.trasfondoEstilo}`, `Предыстория: ${td(p.trasfondoEstilo)}`) : null;
+    case 'dote': { const t = d.trasfondos?.find((x) => x.nombre === p.trasfondoEstilo); const dt = p.dotes.find((x) => x.origen === 'origen' || t?.dotes.includes(x.nombre)); return dt ? L(`Dote de origen: ${dt.nombre}`, `Черта: ${td(dt.nombre)}`) : null; }
+    case 'caracteristicas': return ATRIBUTOS.map((a) => `${a} ${car(p, a)}`).join(' · ');
+    case 'habilidades': { const l = HABILIDADES.filter((h) => p.habilidades[h.id]?.comp).map((h) => td(h.nombre)); return l.length ? L('Habilidades: ', 'Навыки: ') + l.join(', ') : null; }
+    case 'elecciones': { const l = eleccionesDe(p, d.clases, r); if (!l.length) return L('Nada que elegir', 'Выбирать нечего'); const f = eleccionesPendientes(p, l); return L(`Hechas ${l.length - f} de ${l.length}`, `Сделано ${l.length - f} из ${l.length}`); }
+    case 'idiomas': { const l = Object.entries(p.idiomas).filter(([, v]) => v?.trim()).length + (r ? huecosIdiomaRaza(r.idiomas).filter((h) => !(h.id in p.idiomas) && h.def).length : 0); return l ? L(`Idiomas: ${l}`, `Языков: ${l}`) : null; }
+    case 'alineamiento': return p.alineamiento.orden && p.alineamiento.moral ? L(`Alineamiento: ${p.alineamiento.orden} ${p.alineamiento.moral}`, `Мировоззрение: ${td(p.alineamiento.orden)} ${td(p.alineamiento.moral)}`) : null;
+    case 'detalles': return nombrePuesto(p) ? L(`Nombre: ${p.nombre}`, `Имя: ${p.nombre}`) + (p.edad?.trim() ? L(` · Edad: ${p.edad}`, ` · Возраст: ${p.edad}`) : '') : null;
+  }
+  return null;
+}
+const nombrePuesto = (p: Personaje) => !!p.nombre.trim() && p.nombre !== 'Nuevo personaje' && p.nombre !== 'Новый персонаж';
+
 const nombreAtr = (a: Atributo) => T(RU_NOMBRE_ATRIBUTO, NOMBRE_ATRIBUTO[a]);
 
-/** Pasa al paso siguiente (aplicando antes lo que haga falta) y sube arriba del todo. */
-type Avanzar = (f?: (x: Personaje) => void) => void;
+/** Raza, clase o trasfondo abierto en grande (y elegido) dentro de su paso: «Atrás» lo cierra y quita la elección. */
+type Vista = { nombre: string; cerrar: () => void } | null;
+type Abrir = (nombre: string, elegir: (x: Personaje) => void, quitar: (x: Personaje) => void) => void;
 
 export function Asistente() {
   const { p, upd } = useFicha();
-  const i = Math.max(0, Math.min(PASOS.length - 1, p.asistente ?? 0));
+  const i = PASOS.indexOf(pasoDe(p));
   const paso = PASOS[i];
-  const ir = (n: number, f?: (x: Personaje) => void) => { upd((x) => { f?.(x); x.asistente = Math.max(0, Math.min(PASOS.length - 1, n)); }); window.scrollTo({ top: 0 }); };
-  const avanzar: Avanzar = (f) => ir(i + 1, f);
+  const [vista, setVista] = useState<Vista>(null);
+  const ir = (n: number) => { setVista(null); upd((x) => { x.asistente = Math.max(0, Math.min(PASOS.length - 1, n)); }); window.scrollTo({ top: 0 }); };
+  const abrir: Abrir = (nombre, elegir, quitar) => {
+    upd(elegir);
+    setVista({ nombre, cerrar: () => { upd(quitar); setVista(null); window.scrollTo({ top: 0 }); } });
+    window.scrollTo({ top: 0 });
+  };
+  const atras = () => (vista ? vista.cerrar() : ir(i - 1));
   const salir = () => upd((x) => { delete x.asistente; });
   const listo = usePuedeSeguir(paso);
-  const abajo = useAlFinal(paso);
-  const mas = useHayMasAbajo(paso);
+  const mas = useHayMasAbajo(`${paso}:${vista?.nombre ?? ''}`);
   return (
     <div className="tab asistente">
-      <div className="asistente-cabecera">
-        {i > 0 && <div className="pasos-barra">{PASOS.slice(1).map((s, k) => <span key={s} className={k + 1 < i ? 'hecho' : k + 1 === i ? 'actual' : ''} />)}</div>}
-        <h2>{L(...TITULOS[paso])}</h2>
-      </div>
-      <PasoActual paso={paso} avanzar={avanzar} />
-      <div className="asistente-pie-marco">
-        {mas && <button type="button" className="hay-mas-abajo" onClick={() => window.scrollBy({ top: window.innerHeight * 0.7, behavior: 'smooth' })}>{L('Hay más información abajo', 'Ниже есть ещё информация')} ↓</button>}
+      <PasoActual paso={paso} vista={vista?.nombre ?? null} abrir={abrir} />
+      {!listo.ok && listo.falta && <p className="nota centro falta-asistente">⚠ {listo.falta}</p>}
+      <div className="asistente-pie-fijo">
+        {mas && <button type="button" className="hay-mas-abajo" onClick={() => window.scrollBy({ top: window.innerHeight * 0.6, behavior: 'smooth' })}>{L('Hay más información abajo', 'Ниже есть ещё информация')} ↓</button>}
         <div className="asistente-pie">
-          {i > 0 && <button className="btn" onClick={() => ir(i - 1)}>← {L('Atrás', 'Назад')}</button>}
+          {i > 0 && <button className="btn" onClick={atras}>← {L('Atrás', 'Назад')}</button>}
           {paso === 'fin'
             ? <button className="btn primario" onClick={salir}>📜 {L('Ver mi hoja de personaje', 'Открыть лист персонажа')}</button>
-            // Con todo lo obligatorio elegido se puede seguir sin bajar; si falta algo, primero hay que bajar hasta el final.
-            : <button className="btn primario" disabled={!listo.ok} onClick={() => avanzar()}>{!listo.ok && !abajo ? '↓ ' + L('Baja hasta el final', 'Пролистай до конца') : <>{paso === 'bienvenida' ? L('Empezar', 'Начать') : L('Siguiente', 'Далее')} →</>}</button>}
+            : <button className="btn primario" disabled={!listo.ok} onClick={() => ir(i + 1)}>{paso === 'bienvenida' ? L('Empezar', 'Начать') : L('Siguiente', 'Далее')} →</button>}
         </div>
       </div>
-      {!listo.ok && listo.falta && <p className="nota centro falta-asistente">⚠ {listo.falta}</p>}
       <Flotantes />
     </div>
   );
@@ -119,6 +158,7 @@ function usePuedeSeguir(paso: Paso): { ok: boolean; falta?: string } {
     case 'caracteristicas':
       if (p.metodoCar === 'aleatorio' && !p.tiradasCar?.length) return no('Tira los dados de tus características.', 'Брось кости характеристик.');
       if (p.metodoCar === 'puntos' && puntosGastados(p) > PUNTOS_TOTAL) return no('Te has pasado de los 27 puntos.', 'Больше 27 очков.');
+      if (p.metodoCar === 'puntos' && puntosGastados(p) < PUNTOS_TOTAL) { const q = PUNTOS_TOTAL - puntosGastados(p); return no(`Te quedan ${q} puntos por repartir.`, `Осталось распределить очков: ${q}.`); }
       if (r && !(p.bonoRaza?.[0] && p.bonoRaza?.[1])) return no('Elige a qué características van el +2 y el +1.', 'Выбери, куда идут +2 и +1.'); break;
     case 'habilidades': {
       const t = trasfondos?.find((x) => x.nombre === p.trasfondoEstilo);
@@ -135,20 +175,23 @@ function usePuedeSeguir(paso: Paso): { ok: boolean; falta?: string } {
     case 'elecciones': { const n = eleccionesPendientes(p, eleccionesDe(p, clases, r)); if (n) return no(`Te quedan ${n} cosas por elegir.`, `Осталось выбрать: ${n}.`); break; }
     case 'idiomas': if (idiomasRazaVacios(p, r)) return no('Elige los 2 idiomas de tu raza.', 'Выбери 2 расовых языка.'); break;
     case 'alineamiento': if (!p.alineamiento.orden || !p.alineamiento.moral) return no('Toca una casilla para elegir tu alineamiento.', 'Нажми на клетку, чтобы выбрать мировоззрение.'); break;
-    case 'detalles': if (!p.nombre.trim() || p.nombre === L('Nuevo personaje', 'Новый персонаж')) return no('Ponle nombre a tu personaje.', 'Дай персонажу имя.'); break;
+    case 'detalles':
+      if (!nombrePuesto(p)) return no('Ponle nombre a tu personaje.', 'Дай персонажу имя.');
+      if (!p.edad?.trim()) return no('Pon la edad de tu personaje.', 'Укажи возраст персонажа.');
+      break;
   }
   return { ok: true };
 }
 
 export function Ayuda({ children }: { children: ReactNode }) { return <p className="ayuda-asistente">💡 {children}</p>; }
 
-function PasoActual({ paso, avanzar }: { paso: Paso; avanzar: Avanzar }) {
+function PasoActual({ paso, vista, abrir }: { paso: Paso; vista: string | null; abrir: Abrir }) {
   switch (paso) {
     case 'bienvenida': return <PasoBienvenida />;
-    case 'raza': return <PasoRaza avanzar={avanzar} />;
+    case 'raza': return <PasoRaza vista={vista} abrir={abrir} />;
     case 'rasgos': return <PasoRasgos />;
-    case 'clase': return <PasoClase avanzar={avanzar} />;
-    case 'trasfondo': return <PasoTrasfondo avanzar={avanzar} />;
+    case 'clase': return <PasoClase vista={vista} abrir={abrir} />;
+    case 'trasfondo': return <PasoTrasfondo vista={vista} abrir={abrir} />;
     case 'dote': return <PasoDote />;
     case 'caracteristicas': return <PasoCaracteristicas />;
     case 'habilidades': return <PasoHabilidades />;
@@ -178,30 +221,20 @@ function PasoBienvenida() {
   </>;
 }
 
-/** Botones de la ventana de una raza, clase o trasfondo: «Atrás» cierra; «Siguiente» la da por elegida y pasa de paso. */
-const PieVentana = ({ cerrar, siguiente }: { cerrar: () => void; siguiente: () => void }) => <>
-  <button className="btn" onClick={cerrar}>← {L('Atrás', 'Назад')}</button>
-  <button className="btn primario" onClick={siguiente}>{L('Siguiente', 'Далее')} →</button>
-</>;
-
-function PasoRaza({ avanzar }: { avanzar: Avanzar }) {
+function PasoRaza({ vista, abrir }: { vista: string | null; abrir: Abrir }) {
   const { p, razas, clases } = useFicha();
-  const [ver, setVer] = useState('');
-  const r = buscarRaza(razas, ver);
+  const r = buscarRaza(razas, vista ?? '');
+  if (r) return <div className="detalle-asistente vista-asistente"><h3>{T(RU_RAZAS, r.nombre)}</h3><FichaRaza x={r} enteros /></div>;
   return <>
-    <Ayuda>{L('La raza te da tamaño, velocidad, idiomas y algunos rasgos especiales. Toca una para leer cómo es.', 'Раса даёт размер, скорость, языки и особые черты. Нажми, чтобы прочитать.')}</Ayuda>
+    <Ayuda>{L('La raza te da tamaño, velocidad, idiomas y algunos rasgos especiales. Toca una para leer cómo es: quedará elegida.', 'Раса даёт размер, скорость, языки и особые черты. Нажми, чтобы прочитать: она будет выбрана.')}</Ayuda>
     <div className="rejilla-razas">
       {(razas?.razas ?? []).map((x) => (
-        <button key={x.nombre} className={`ficha-raza ${p.raza === x.nombre ? 'elegida' : ''}`} onClick={() => setVer(x.nombre)}>
+        <button key={x.nombre} className={`ficha-raza ${p.raza === x.nombre ? 'elegida' : ''}`} onClick={() => abrir(x.nombre, (y) => { if (y.raza !== x.nombre) aplicarRaza(y, x.nombre, razas, clases); }, (y) => { y.raza = ''; y.rasgosRaza = []; })}>
           {retratoRaza(x.nombre) ? <img src={retratoRaza(x.nombre)} alt="" loading="lazy" /> : <span className="sin-img">?</span>}
           <span>{T(RU_RAZAS, x.nombre)}</span>
         </button>
       ))}
     </div>
-    {r && <Modal titulo={T(RU_RAZAS, r.nombre)} onClose={() => setVer('')}
-      pie={<PieVentana cerrar={() => setVer('')} siguiente={() => { setVer(''); avanzar((x) => { if (x.raza !== r.nombre) aplicarRaza(x, r.nombre, razas, clases); }); }} />}>
-      <FichaRaza x={r} enteros />
-    </Modal>}
   </>;
 }
 
@@ -213,9 +246,9 @@ function PasoRasgos() {
   const excl = razas?.rasgosGenericos.excluyentes ?? [];
   const recom = new Set(RASGOS_RECOMENDADOS[p.clase] ?? []);
   const grupos: [string, { nombre: string; texto: string }[], boolean][] = [
-    [L(`Únicos de ${r.nombre}`, `Уникальные: ${T(RU_RAZAS, r.nombre)}`), r.rasgosUnicos, false],
+    [L('Únicos de raza', 'Уникальные расовые'), r.rasgosUnicos, false],
     [L('Genéricos', 'Общие'), razas?.rasgosGenericos.noExcluyentes ?? [], false],
-    [L('Genéricos excluyentes (solo uno)', 'Взаимоисключающие (только одна)'), excl, true],
+    [L('Genéricos excluyentes', 'Общие взаимоисключающие'), excl, true],
   ];
   const tieneExcl = p.rasgosRaza.some((n) => excl.some((e) => e.nombre === n));
   const lleno = p.rasgosRaza.length >= r.rasgosAElegir;
@@ -229,8 +262,8 @@ function PasoRasgos() {
     <Ayuda>{L(`Elige ${r.rasgosAElegir} rasgos. Los de tu raza (★) suelen ser los más típicos.`, `Выбери ${r.rasgosAElegir} особенности. Расовые (★) — самые типичные.`)} {p.clase && recom.size > 0 && L('👍 = recomendado para tu clase (si ya la tienes pensada).', '👍 = рекомендуется для класса.')}</Ayuda>
     <p className="contador-eleccion">{p.rasgosRaza.length} / {r.rasgosAElegir}</p>
     {grupos.map(([titulo, lista, esExcl], g) => lista.length > 0 && (
-      <div key={titulo}>
-        <h4>{titulo}</h4>
+      <details key={titulo} className="grupo-asistente">
+        <summary>{titulo} <small>({lista.filter((x) => p.rasgosRaza.includes(x.nombre)).length} {L('elegidos', 'выбрано')})</small></summary>
         <ul className="lista-opciones-asistente">
           {lista.map((x) => {
             const sel = p.rasgosRaza.includes(x.nombre);
@@ -244,49 +277,41 @@ function PasoRasgos() {
             </li>;
           })}
         </ul>
-      </div>
+      </details>
     ))}
   </>;
 }
 
-function PasoClase({ avanzar }: { avanzar: Avanzar }) {
+function PasoClase({ vista, abrir }: { vista: string | null; abrir: Abrir }) {
   const { p, clases } = useFicha();
-  const [ver, setVer] = useState('');
-  const c = buscarClase(clases, ver);
+  const c = buscarClase(clases, vista ?? '');
+  if (c) return <div className="detalle-asistente vista-asistente"><h3>{T(RU_CLASES, c.nombre)}</h3><FichaClase x={c} /></div>;
   return <>
-    <Ayuda>{L('La clase es lo más importante: decide cómo luchas, qué magia usas y cómo subes de nivel. Toca una para ver toda su información.', 'Класс — главное: как сражаешься, какая магия и как растёшь. Нажми, чтобы увидеть всё о нём.')}</Ayuda>
+    <Ayuda>{L('La clase es lo más importante: decide cómo luchas, qué magia usas y cómo subes de nivel. Toca una para ver toda su información: quedará elegida.', 'Класс — главное: как сражаешься, какая магия и как растёшь. Нажми, чтобы увидеть всё о нём: он будет выбран.')}</Ayuda>
     <div className="lista-clases-asistente">
       {(clases ?? []).map((x) => (
-        <button key={x.nombre} className={`opcion-clase ${p.clase === x.nombre ? 'elegida' : ''}`} onClick={() => setVer(x.nombre)}>
+        <button key={x.nombre} className={`opcion-clase ${p.clase === x.nombre ? 'elegida' : ''}`} onClick={() => abrir(x.nombre, (y) => { if (y.clase !== x.nombre) aplicarClase(y, x.nombre, clases); }, (y) => { y.clase = ''; y.subclase = ''; })}>
           <strong>{T(RU_CLASES, x.nombre)}</strong><small>{td(x.atributos.caracteristicaPrincipal)} · {x.atributos.dadoGolpe}</small>
         </button>
       ))}
     </div>
-    {c && <Modal titulo={T(RU_CLASES, c.nombre)} onClose={() => setVer('')}
-      pie={<PieVentana cerrar={() => setVer('')} siguiente={() => { setVer(''); avanzar((x) => { if (x.clase !== c.nombre) aplicarClase(x, c.nombre, clases); }); }} />}>
-      <FichaClase x={c} />
-    </Modal>}
   </>;
 }
 
-function PasoTrasfondo({ avanzar }: { avanzar: Avanzar }) {
+function PasoTrasfondo({ vista, abrir }: { vista: string | null; abrir: Abrir }) {
   const { p, trasfondos, dotes } = useFicha();
-  const [ver, setVer] = useState('');
-  const t = trasfondos?.find((x) => x.nombre === ver);
+  const t = trasfondos?.find((x) => x.nombre === vista);
+  if (t) return <div className="detalle-asistente vista-asistente"><h3>{td(t.nombre)}</h3><FichaTrasfondo x={t} dotes={dotes ?? []} /></div>;
   return <>
-    <Ayuda>{L('El trasfondo es tu vida antes de la aventura. Te da dos habilidades y una dote de origen (la eliges en la parte siguiente). Toca uno para ver toda su información.', 'Предыстория — жизнь до приключений. Даёт два навыка и черту происхождения (её выберешь дальше). Нажми, чтобы увидеть всё.')}</Ayuda>
+    <Ayuda>{L('El trasfondo es tu vida antes de la aventura. Te da dos habilidades y una dote de origen (la eliges en la parte siguiente). Toca uno para ver toda su información: quedará elegido.', 'Предыстория — жизнь до приключений. Даёт два навыка и черту происхождения (её выберешь дальше). Нажми, чтобы увидеть всё: она будет выбрана.')}</Ayuda>
     <ul className="lista-opciones-asistente">
       {(trasfondos ?? []).map((x) => <li key={x.nombre} className={p.trasfondoEstilo === x.nombre ? 'sel' : ''}>
-        <button className="texto-opcion" onClick={() => setVer(x.nombre)}>
+        <button className="texto-opcion" onClick={() => abrir(x.nombre, (y) => { if (y.trasfondoEstilo !== x.nombre) aplicarTrasfondo(y, x.nombre, trasfondos); }, (y) => { aplicarTrasfondo(y, '', trasfondos); })}>
           <strong>{p.trasfondoEstilo === x.nombre ? '✓ ' : ''}{td(x.nombre)}</strong>
           <small>{L('Habilidades', 'Навыки')}: {x.habilidades.map(td).join(', ')} · {L('Dote', 'Черта')}: {x.dotes.map(td).join(' / ')}</small>
         </button>
       </li>)}
     </ul>
-    {t && <Modal titulo={td(t.nombre)} onClose={() => setVer('')}
-      pie={<PieVentana cerrar={() => setVer('')} siguiente={() => { setVer(''); avanzar((x) => { if (x.trasfondoEstilo !== t.nombre) aplicarTrasfondo(x, t.nombre, trasfondos); }); }} />}>
-      <FichaTrasfondo x={t} dotes={dotes ?? []} />
-    </Modal>}
   </>;
 }
 
@@ -467,9 +492,9 @@ function PasoIdiomas() {
     <div className="detalle-asistente"><h4>{L('Idiomas', 'Языки')}</h4><IdiomasEditor soloCreacion /></div>
     <div className="detalle-asistente">
       <h4>{L('Oficios', 'Ремёсла')} <small className="nota">({L(`SAB: puedes tener ${hay(HUECOS_OFICIOS)} extra`, `МДР: можно ${hay(HUECOS_OFICIOS)} дополнительно`)})</small></h4>
-      <Huecos huecos={HUECOS_OFICIOS} valores={p.oficios} set={(k, v) => upd((x) => { x.oficios[k] = v; })} p={p} />
+      <Huecos huecos={HUECOS_OFICIOS.filter((h) => huecoDisponible(p, h))} valores={p.oficios} set={(k, v) => upd((x) => { x.oficios[k] = v; })} p={p} />
       <h4>{L('Profesiones', 'Профессии')} <small className="nota">({L(`INT: puedes tener ${hay(HUECOS_PROFESIONES)} extra`, `ИНТ: можно ${hay(HUECOS_PROFESIONES)} дополнительно`)})</small></h4>
-      <Huecos huecos={HUECOS_PROFESIONES} valores={p.profesiones} set={(k, v) => upd((x) => { x.profesiones[k] = v; })} p={p} />
+      <Huecos huecos={HUECOS_PROFESIONES.filter((h) => huecoDisponible(p, h))} valores={p.profesiones} set={(k, v) => upd((x) => { x.profesiones[k] = v; })} p={p} />
     </div>
   </>;
 }
@@ -485,7 +510,7 @@ function PasoAlineamiento() {
 function PasoDetalles() {
   const { p, upd } = useFicha();
   return <>
-    <Ayuda>{L('Ponle nombre a tu personaje. Lo demás es opcional y puedes cambiarlo cuando quieras.', 'Дай персонажу имя. Остальное — по желанию.')}</Ayuda>
+    <Ayuda>{L('Ponle nombre y edad a tu personaje. Lo demás es opcional y puedes cambiarlo cuando quieras.', 'Укажи имя и возраст персонажа. Остальное — по желанию.')}</Ayuda>
     <div className="detalle-asistente detalles-asistente">
       {p.foto && <img className="retrato-asistente" src={p.foto} alt="" />}
       <Etiqueta texto="Nombre"><Texto valor={p.nombre === L('Nuevo personaje', 'Новый персонаж') ? '' : p.nombre} placeholder={L('Nombre de tu personaje', 'Имя персонажа')} set={(s) => upd((x) => { x.nombre = s; })} /></Etiqueta>

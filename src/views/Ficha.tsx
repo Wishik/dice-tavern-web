@@ -6,7 +6,7 @@ import { backend } from '../store';
 import { useDatos, type Clase, type Conjuro, type Dote, type Razas, type Trasfondo } from '../data';
 import { calcularAvisos, manaMaximo, type Avisos } from '../avisos';
 import { DadoIcono, PanelDados, useDados } from '../dice';
-import { Asistente } from './Asistente';
+import { Asistente, BarraAsistente } from './Asistente';
 import { SubidaPasos } from './SubidaPasos';
 import { ModalMejoraNivel, mejorasPendientes } from './MejoraNivel';
 import { subirUnNivel, ajustarCinturon, capacidadCinturon, car, conSigno, espaciosUsados, modificador, pgExtra, pgPorDefecto, cambiarPgMax } from '../rules';
@@ -180,6 +180,7 @@ export function Ficha({ id, onVolver, volverTexto, ajeno }: { id: string; onVolv
             {p.iniciativaActual !== null && <span className="chip-estado iniciativa">⚔️ {L('Iniciativa', 'Инициатива')} {p.iniciativaActual}</span>}
           </div>
         )}
+        {enAsistente && !enSubida && <BarraAsistente />}
         {!enAsistente && <nav className="pestanas">
           {tabs.map((t) => {
             const n = t.aviso(avisos);

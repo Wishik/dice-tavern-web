@@ -75,13 +75,13 @@ export function SubidaPasos() {
       {paso === 'elecciones' && <><Ayuda>{L('Lo que te toca elegir con este nivel.', 'Что нужно выбрать на этом уровне.')}</Ayuda><Elecciones /></>}
       {paso === 'conjuros' && <><Ayuda>{L('Elige los trucos y conjuros nuevos que te tocan (los que salen con punto rojo).', 'Выбери новые заговоры и заклинания (с красной точкой).')}</Ayuda><TabMagia /></>}
       {paso === 'fin' && <p>{L('Ya está todo. ¡A jugar!', 'Всё готово. Играем!')}</p>}
-      <div className="asistente-pie">
+      {n > 0 && <p className="nota centro falta-asistente">⚠ {L(`Te quedan ${n} cosas por elegir en este paso.`, `Осталось выбрать: ${n}.`)}</p>}
+      <div className="asistente-pie-fijo"><div className="asistente-pie">
         {i > 0 && <button className="btn" onClick={() => ir(i - 1)}>← {L('Atrás', 'Назад')}</button>}
         {paso === 'fin'
           ? <button className="btn primario" onClick={() => upd((x) => { delete x.subida; })}>📜 {L('Ver mi hoja', 'Открыть лист')}</button>
           : <button className="btn primario" disabled={n > 0 || !abajo} onClick={() => ir(i + 1)}>{!abajo ? '↓ ' + L('Baja hasta el final', 'Пролистай до конца') : <>{L('Siguiente', 'Далее')} →</>}</button>}
-      </div>
-      {n > 0 && <p className="nota centro falta-asistente">⚠ {L(`Te quedan ${n} cosas por elegir en este paso.`, `Осталось выбрать: ${n}.`)}</p>}
+      </div></div>
     </div>
   );
 }

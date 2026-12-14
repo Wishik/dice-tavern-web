@@ -703,15 +703,13 @@ export const RASGOS_IDIOMA: Record<string, string> = { 'Druídico': 'Druídico',
 export const idiomasDeTexto = (t: string) => t.split(/,|\s+y\s+|\s+e\s+/).map((x) => x.trim()).filter((x) => x && !/elecci[oó]n/i.test(x));
 /**
  * Los 2 idiomas de raza con los que empieza el personaje (huecos raza-0 y raza-1).
- * Si la raza tiene más de 2, el jugador elige 2 de su lista (def vacío, `opciones` = la lista).
- * Si solo tiene 1 (y no trae «a tu elección»), el segundo es libre.
+ * Si la raza tiene más de 2, el jugador elige 2 (def vacío; `opciones` = los de su raza, que salen marcados, pero puede elegir cualquiera).
+ * Si solo tiene 1, empieza solo con ese.
  */
 export function huecosIdiomaRaza(textoIdiomas: string): { id: string; def: string; opciones?: string[] }[] {
   const l = idiomasDeTexto(textoIdiomas);
   if (l.length > 2) return [0, 1].map((i) => ({ id: `raza-${i}`, def: '', opciones: l }));
-  const out = l.map((n, i) => ({ id: `raza-${i}`, def: n }));
-  if (out.length === 1 && !/elecci[oó]n/i.test(textoIdiomas)) out.push({ id: 'raza-1', def: '' });
-  return out;
+  return l.map((n, i) => ({ id: `raza-${i}`, def: n }));
 }
 /** Huecos de idioma de raza aún sin elegir (los 2 con los que se empieza). */
 export const idiomasRazaVacios = (p: Personaje, raza: { idiomas: string } | null | undefined) =>
