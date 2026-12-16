@@ -1306,4 +1306,5 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .aviso-suave { color: #c9a66b; }
 .hab-grupo h5 { margin: 10px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .8; }
 .hab-grupo .chip small { font-size: 11px; opacity: .75; }
-.chip.activo.fijo:disabled { opacity: 1; cursor: default; }
+.chip.activo.fijo:disabled { opacity: 1; cursor: default; background: var(--pergamino-2); border-color: #c9ad7a; color: var(--tinta); }
+.chip.activo.fijo small { color: var(--tinta-suave); opacity: 1; }
