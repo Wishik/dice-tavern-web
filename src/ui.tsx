@@ -122,7 +122,8 @@ export const anadirFrase = (texto: string, frase: string, multilinea: boolean) =
   return texto.replace(/\s+$/, '') + (multilinea ? '\n' : ' ') + f;
 };
 
-export function Texto({ valor, set, placeholder, multilinea, filas = 3, className = '', voz }: { valor: string; set: (s: string) => void; placeholder?: string; multilinea?: boolean; filas?: number; className?: string; voz?: boolean }) {
+export function Texto({ valor, set, placeholder, multilinea, filas = 3, className = '', voz, numerico }: { valor: string; set: (s: string) => void; placeholder?: string; multilinea?: boolean; filas?: number; className?: string; voz?: boolean; /** Solo cifras (teclado numérico en el móvil). */ numerico?: boolean }) {
+  if (numerico) return <input className={`campo ${className}`} value={valor} placeholder={placeholder && tr(placeholder)} inputMode="numeric" pattern="[0-9]*" onChange={(e) => set(e.target.value.replace(/\D/g, ''))} />;
   const actual = useRef(valor); actual.current = valor;
   const conVoz = (voz ?? multilinea) && dictadoDisponible;
   const campo = multilinea

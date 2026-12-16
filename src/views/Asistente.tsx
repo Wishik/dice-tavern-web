@@ -548,7 +548,7 @@ function PasoDetalles() {
     <div className="detalle-asistente detalles-asistente">
       {p.foto && <img className="retrato-asistente" src={p.foto} alt="" />}
       <Etiqueta texto="Nombre"><Texto valor={p.nombre === L('Nuevo personaje', 'Новый персонаж') ? '' : p.nombre} placeholder={L('Nombre de tu personaje', 'Имя персонажа')} set={(s) => upd((x) => { x.nombre = s; })} /></Etiqueta>
-      <Etiqueta texto="Edad"><Texto valor={p.edad} set={(s) => upd((x) => { x.edad = s; })} /></Etiqueta>
+      <Etiqueta texto="Edad"><Texto numerico valor={p.edad} set={(s) => upd((x) => { x.edad = s; })} /></Etiqueta>
       <Etiqueta texto="Rasgos de personalidad"><Texto multilinea valor={p.personalidad} placeholder={L('¿Cómo es? ¿Qué le importa?', 'Какой он? Что для него важно?')} set={(s) => upd((x) => { x.personalidad = s; })} /></Etiqueta>
     </div>
     <p className="nota pequena">{L('La foto: se ha puesto el retrato de tu raza. Puedes subir la tuya en la hoja, pestaña Personaje.', 'Фото: поставлен портрет расы. Своё можно загрузить во вкладке «Персонаж».')}</p>

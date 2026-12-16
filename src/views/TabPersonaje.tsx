@@ -93,7 +93,7 @@ export function TabPersonaje() {
           )}
           {clase && <Multiclase abrir={nuevaClase} setAbrir={setNuevaClase} />}
           <Etiqueta texto="Tamaño"><Bloq><Texto valor={p.tamano} set={(s) => upd((x) => { x.tamano = s; })} /></Bloq></Etiqueta>
-          <Etiqueta texto="Edad"><Texto valor={p.edad} set={(s) => upd((x) => { x.edad = s; })} /></Etiqueta>
+          <Etiqueta texto="Edad"><Texto numerico valor={p.edad} set={(s) => upd((x) => { x.edad = s; })} /></Etiqueta>
         </div>
       </Seccion>
 
@@ -266,30 +266,35 @@ export function IdiomasEditor({ soloCreacion }: { soloCreacion?: boolean }) {
     {huecosRaza.some((h) => h.opciones) && <p className="nota pequena">{L(`Tu raza recomienda ${huecosRaza[0].opciones!.map(td).join(', ')}: elige 2 (o cualquier otro).`, `Раса рекомендует: ${huecosRaza[0].opciones!.map(td).join(', ')}. Выбери 2 (или любые другие).`)}</p>}
     {soloCreacion && <h4>{L('Idiomas por tu Inteligencia', 'Языки по Интеллекту')}</h4>}
     {soloCreacion && !HUECOS_IDIOMAS.some((h) => huecoDisponible(p, h)) && <p className="nota pequena">{L('Tu Inteligencia no te da idiomas extra.', 'Интеллект не даёт дополнительных языков.')}</p>}
-    {<Huecos huecos={[...HUECOS_IDIOMAS_ANTIGUOS.filter((h) => (p.idiomas[h.id] ?? '').trim()), ...HUECOS_IDIOMAS.filter((h) => !soloCreacion || huecoDisponible(p, h))]} valores={Object.fromEntries(Object.entries(p.idiomas).filter(([k]) => !k.startsWith('raza-')))} set={(k, v) => upd((x) => { x.idiomas[k] = v; })} p={p} opciones={todos.filter((n) => !deRaza.includes(n) && !fijos.some((i) => i.nombre === n))} />}
+    {<Huecos huecos={[...HUECOS_IDIOMAS_ANTIGUOS.filter((h) => (p.idiomas[h.id] ?? '').trim()), ...HUECOS_IDIOMAS]} recomendados={listaRaza.filter((n) => !deRaza.includes(n))} valores={Object.fromEntries(Object.entries(p.idiomas).filter(([k]) => !k.startsWith('raza-')))} set={(k, v) => upd((x) => { x.idiomas[k] = v; })} p={p} opciones={todos.filter((n) => !deRaza.includes(n) && !fijos.some((i) => i.nombre === n))} />}
   </>;
 }
 
-export function Huecos({ huecos, valores, set, p, opciones }: { huecos: readonly Hueco[]; valores: Record<string, string>; set: (k: string, v: string) => void; p: Personaje; opciones?: string[] }) {
+/**
+ * Huecos de idiomas, oficios y profesiones. Los de INT/SAB solo salen si la característica llega (o si ya tienen algo escrito);
+ * todos son opcionales: salen vacíos, sin «Elige». `recomendados`: idiomas de la raza que no cupieron en los 2 de trasfondo.
+ */
+export function Huecos({ huecos, valores, set, p, opciones, recomendados = [] }: { huecos: readonly Hueco[]; valores: Record<string, string>; set: (k: string, v: string) => void; p: Personaje; opciones?: string[]; recomendados?: string[] }) {
+  const visibles = huecos.filter((h) => huecoDisponible(p, h) || (valores[h.id] ?? '').trim());
+  const rec = recomendados.filter((o) => !Object.values(valores).includes(o));
   return (
     <ul className="huecos">
-      {huecos.map((h) => {
-        const disp = huecoDisponible(p, h);
+      {visibles.map((h) => {
         const vacio = !(valores[h.id] ?? '').trim();
         return (
-          <li key={h.id} className={disp ? '' : 'bloqueado'}>
-            <span className="hueco-etq">{tr(h.etiqueta)}{disp && vacio && h.atr && !h.aprendido && <PuntoRojo />}</span>
-            {opciones && disp ? (
+          <li key={h.id}>
+            <span className="hueco-etq">{tr(h.etiqueta)}{vacio && h.atr && !h.aprendido && <PuntoRojo />}</span>
+            {opciones ? (
               <select className="campo" value={valores[h.id] ?? ''} onChange={(e) => {
                 if (e.target.value !== '__otro') { set(h.id, e.target.value); return; }
                 const v = window.prompt(L('Escribe el idioma', 'Впиши язык'), '');
                 if (v?.trim()) set(h.id, v.trim());
               }}>
-                <option value="">{L('— Elige —', '— Выбери —')}</option>
-                {[...new Set([...(valores[h.id] ? [valores[h.id]] : []), ...opciones.filter((o) => o === valores[h.id] || !Object.values(valores).includes(o))])].map((o) => <option key={o} value={o}>{td(o)}</option>)}
+                <option value=""></option>
+                {[...new Set([...(valores[h.id] ? [valores[h.id]] : []), ...rec, ...opciones.filter((o) => o === valores[h.id] || !Object.values(valores).includes(o))])].map((o) => <option key={o} value={o}>{td(o)}{recomendados.includes(o) ? ` · ${L('Recomendado por tu raza', 'Рекомендован расой')}` : ''}</option>)}
                 <option value="__otro">{L('Otro (escribir)…', 'Другой (вписать)…')}</option>
               </select>
-            ) : <input className="campo" value={valores[h.id] ?? ''} disabled={!disp && !!opciones} placeholder={disp ? '' : L(`Necesitas ${h.atr} ${h.min}`, `Нужно ${T(RU_ATRIBUTOS, h.atr ?? '')} ${h.min}`)} onChange={(e) => set(h.id, e.target.value)} />}
+            ) : <input className="campo" value={valores[h.id] ?? ''} onChange={(e) => set(h.id, e.target.value)} />}
           </li>
         );
       })}
