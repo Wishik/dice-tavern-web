@@ -296,7 +296,7 @@
    "rasgosFijos": [
     {
      "nombre": "Linaje Dracónido",
-     "texto": "Como Dracónido obtienes Resitencia a un tipo de daño deribado de su Linaje, y 1 vez/descanso puedes usar tu acción para exhalar energía destructiva en un cono de 15pies, o en una líena recta de 5x30pies, que inflige a cada criatura dentro del área de efecto 2d6pg del tipo de daño derivado de su linaje (3d6 a nivel 5 / 4d6 a nivel 11 y 5d6 a nivel 17) o la mitas si supera una TS CD = 8 + Mod.Con + Bonif.Comp. Elige que tipo de Resistencia, daño y TS te concede tu Linaje Dracónido al crear tu PJ. No puede cambiarse tras escogerse. Rojo, de Oro, y de Oropel = Fuego - TS de Destreza / Blanco, y de Plata = Frío - TS de Constitución / Azul, y de Bronce = Eléctrico - TS de Destreza / Cobre, y Negro = Ácido - TS de Destreza / Verde = Veneno - TS de Constitución."
+     "texto": "Como Dracónido obtienes Resitencia a un tipo de daño deribado de su Linaje, y 1 vez/descanso puedes usar tu acción para exhalar energía destructiva en un cono de 15pies, o en una líena recta de 5x30pies, que inflige a cada criatura dentro del área de efecto 2d6pg del tipo de daño derivado de su linaje (3d6 a nivel 5 / 4d6 a nivel 11 y 5d6 a nivel 17) o la mitas si supera una TS CD = 8 + Mod.Con + Bonif.Comp. Elige que tipo de Resistencia, daño y TS te concede tu Linaje Dracónido al crear tu PJ. No puede cambiarse tras escogerse. Rojo, de Oro, y de Oropel = Fuego - TS de Destreza / Blanco, y de Plata = Frío - TS de Constitución / Azul, y de Bronce = Relámpago - TS de Destreza / Cobre, y Negro = Ácido - TS de Destreza / Verde = Veneno - TS de Constitución."
     }
    ],
    "rasgosAdicionales": "Elige 3 rasgos de entre la lista de Rasgos Únicos de los Dracónidos y la lista de Rasgos Genéricos.",

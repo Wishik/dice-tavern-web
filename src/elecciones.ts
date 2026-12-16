@@ -90,8 +90,8 @@ export const textoMaestria = (m: string) => m.split(/\s+o\s+/).filter((x) => MAE
 const LINAJES: Opcion[] = [
   ['Rojo', 'Красный', 'Fuego · TS de Destreza', 'Огонь · спасбросок Ловкости'], ['Oro', 'Золотой', 'Fuego · TS de Destreza', 'Огонь · спасбросок Ловкости'],
   ['Oropel', 'Латунный', 'Fuego · TS de Destreza', 'Огонь · спасбросок Ловкости'], ['Blanco', 'Белый', 'Frío · TS de Constitución', 'Холод · спасбросок Телосложения'],
-  ['Plata', 'Серебряный', 'Frío · TS de Constitución', 'Холод · спасбросок Телосложения'], ['Azul', 'Синий', 'Eléctrico · TS de Destreza', 'Электричество · спасбросок Ловкости'],
-  ['Bronce', 'Бронзовый', 'Eléctrico · TS de Destreza', 'Электричество · спасбросок Ловкости'], ['Cobre', 'Медный', 'Ácido · TS de Destreza', 'Кислота · спасбросок Ловкости'],
+  ['Plata', 'Серебряный', 'Frío · TS de Constitución', 'Холод · спасбросок Телосложения'], ['Azul', 'Синий', 'Relámpago · TS de Destreza', 'Молния · спасбросок Ловкости'],
+  ['Bronce', 'Бронзовый', 'Relámpago · TS de Destreza', 'Молния · спасбросок Ловкости'], ['Cobre', 'Медный', 'Ácido · TS de Destreza', 'Кислота · спасбросок Ловкости'],
   ['Negro', 'Чёрный', 'Ácido · TS de Destreza', 'Кислота · спасбросок Ловкости'], ['Verde', 'Зелёный', 'Veneno · TS de Constitución', 'Яд · спасбросок Телосложения'],
 ].map(([es, ru, ne, nr]) => o(es, ru, ne, nr));
 
