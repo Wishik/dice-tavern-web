@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useFicha } from './Ficha';
 import { Etiqueta, Texto } from '../ui';
-import { L, T, RU_CLASES, RU_RAZAS, RU_NOMBRE_ATRIBUTO } from '../i18n';
+import { L, T, RU_ATRIBUTOS, RU_CLASES, RU_RAZAS, RU_NOMBRE_ATRIBUTO } from '../i18n';
 import { td } from '../datosRu';
 import { ATRIBUTOS, NOMBRE_ATRIBUTO, type Atributo } from '../types';
 import { buscarClase, buscarRaza } from '../avisos';
@@ -436,6 +436,23 @@ function PasoCaracteristicas() {
   </>;
 }
 
+/** Orden y títulos de los grupos de habilidades (división del manual). */
+const GRUPOS_HAB = [['fisicas', 'Físicas', 'Физические'], ['cognitivas', 'Cognitivas', 'Умственные'], ['sociales', 'Sociales', 'Социальные']] as const;
+
+/** Chips de habilidades agrupadas por categoría, cada una con la característica con la que se tira: «Atletismo (FUE)». */
+function ChipsHabilidades({ ids, chip }: { ids: string[]; chip: (id: string, texto: ReactNode) => ReactNode }) {
+  return <div className="hab-grupos">
+    {GRUPOS_HAB.map(([g, es, ru]) => {
+      const l = HABILIDADES.filter((h) => h.grupo === g && ids.includes(h.id));
+      if (!l.length) return null;
+      return <div key={g} className="hab-grupo">
+        <h5>{L(es, ru)}</h5>
+        <div className="chips">{l.map((h) => chip(h.id, <>{td(h.nombre)} <small>({T(RU_ATRIBUTOS, h.atributo)})</small></>))}</div>
+      </div>;
+    })}
+  </div>;
+}
+
 function PasoHabilidades() {
   const { p, upd, clases, trasfondos } = useFicha();
   const c = buscarClase(clases, p.clase);
@@ -475,21 +492,20 @@ function PasoHabilidades() {
     <Ayuda>{L('Ser competente en una habilidad suma tu bonificador de competencia (+2 a nivel 1) a esas tiradas.', 'Владение навыком добавляет бонус мастерства (+2 на 1 уровне) к этим броскам.')}</Ayuda>
     {t?.personalizado ? <div className="detalle-asistente">
       <h4>{L('Habilidades del trasfondo personalizado: elige 2', 'Навыки своей предыстории: выбери 2')} <span className="contador-eleccion">{deTras.size} / 2</span></h4>
-      <div className="chips">{HABILIDADES.map((h) => {
-        const sel = deTras.has(h.id);
-        const deClase = !sel && !!p.habilidades[h.id]?.comp;
-        return <button key={h.id} className={`chip ${sel ? 'activo' : ''}`} disabled={deClase || (!sel && deTras.size >= 2)} onClick={() => ponerTras(h.id)}>{td(h.nombre)}</button>;
-      })}</div>
+      <ChipsHabilidades ids={HABILIDADES.map((h) => h.id)} chip={(id, texto) => {
+        const sel = deTras.has(id);
+        const deClase = !sel && !!p.habilidades[id]?.comp;
+        return <button key={id} className={`chip ${sel ? 'activo' : ''}`} disabled={deClase || (!sel && deTras.size >= 2)} onClick={() => ponerTras(id)}>{texto}</button>;
+      }} />
     </div>
       : deTras.size > 0 && <p>{L('Por tu trasfondo ya tienes', 'От предыстории уже есть')}: <strong>{[...deTras].map(nombre).join(', ')}</strong>.</p>}
     {c && <>
       <p>{L(`Tu clase te deja elegir ${n} de estas`, `Класс даёт выбрать ${n} из этих`)}: <span className="contador-eleccion">{elegidas.length} / {n}</span></p>
-      <div className="chips">
-        {opciones.filter((id) => !deTras.has(id)).map((id) => {
-          const sel = !!p.habilidades[id]?.comp;
-          return <button key={id} className={`chip ${sel ? 'activo' : ''}`} disabled={!sel && elegidas.length >= n} onClick={() => poner(id)}>{td(nombre(id))}</button>;
-        })}
-      </div>
+      <ChipsHabilidades ids={[...new Set([...opciones, ...(t?.personalizado ? [] : deTras)])]} chip={(id, texto) => {
+        if (deTras.has(id)) return <button key={id} className="chip activo fijo" disabled title={L('Ya la tienes por tu trasfondo', 'Уже есть от предыстории')}>{texto} <small>· {L('Trasfondo', 'Предыстория')}</small></button>;
+        const sel = !!p.habilidades[id]?.comp;
+        return <button key={id} className={`chip ${sel ? 'activo' : ''}`} disabled={!sel && elegidas.length >= n} onClick={() => poner(id)}>{texto}</button>;
+      }} />
     </>}
     {nPer > 0 && <>
       <h4>{L('Pericia', 'Компетентность')}</h4>
@@ -497,12 +513,10 @@ function PasoHabilidades() {
       <p>{L(`Elige ${nPer}`, `Выбери ${nPer}`)}: <span className="contador-eleccion">{pericias.length} / {nPer}</span></p>
       {competentes.length === 0
         ? <p className="nota">{L('Primero elige arriba tus habilidades.', 'Сначала выбери навыки выше.')}</p>
-        : <div className="chips">
-          {competentes.map((id) => {
+        : <ChipsHabilidades ids={competentes} chip={(id, texto) => {
             const sel = !!p.habilidades[id]?.pericia;
-            return <button key={id} className={`chip ${sel ? 'activo' : ''}`} disabled={!sel && pericias.length >= nPer} onClick={() => ponerPericia(id)}>{td(nombre(id))}</button>;
-          })}
-        </div>}
+            return <button key={id} className={`chip ${sel ? 'activo' : ''}`} disabled={!sel && pericias.length >= nPer} onClick={() => ponerPericia(id)}>{texto}</button>;
+          }} />}
     </>}
   </>;
 }

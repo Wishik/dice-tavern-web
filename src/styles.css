@@ -1304,3 +1304,6 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .huecos li.olvidado .campo { opacity: .5; filter: grayscale(1); text-decoration: line-through; }
 .etq-olvidado { margin-left: 6px; padding: 1px 6px; border-radius: 8px; background: #6b5a48; color: #f1e6d2; font-size: 11px; text-transform: none; }
 .aviso-suave { color: #c9a66b; }
+.hab-grupo h5 { margin: 10px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .8; }
+.hab-grupo .chip small { font-size: 11px; opacity: .75; }
+.chip.activo.fijo:disabled { opacity: 1; cursor: default; }
