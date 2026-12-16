@@ -159,7 +159,6 @@ function usePuedeSeguir(paso: Paso): { ok: boolean; falta?: string } {
     case 'caracteristicas':
       if (p.metodoCar === 'aleatorio' && !p.tiradasCar?.length) return no('Tira los dados de tus características.', 'Брось кости характеристик.');
       if (p.metodoCar === 'puntos' && puntosGastados(p) > PUNTOS_TOTAL) return no('Te has pasado de los 27 puntos.', 'Больше 27 очков.');
-      if (p.metodoCar === 'puntos' && puntosGastados(p) < PUNTOS_TOTAL) { const q = PUNTOS_TOTAL - puntosGastados(p); return no(`Te quedan ${q} puntos por repartir.`, `Осталось распределить очков: ${q}.`); }
       if (r && !(p.bonoRaza?.[0] && p.bonoRaza?.[1])) return no('Elige a qué características van el +2 y el +1.', 'Выбери, куда идут +2 и +1.'); break;
     case 'habilidades': {
       const t = trasfondos?.find((x) => x.nombre === p.trasfondoEstilo);
@@ -404,6 +403,7 @@ function PasoCaracteristicas() {
       : <p className="nota">{L('Tus tiradas', 'Броски')}: {p.tiradasCar.map((t, i) => <span key={i} className="tirada-car">{sumaTres(t)} <small>({t.join(', ')})</small></span>)}. {L('Toca dos para intercambiarlas.', 'Нажми две, чтобы поменять.')}</p>)}
     {metodo === 'puntos' && <p className={`nota ${gastados > PUNTOS_TOTAL ? 'falta-asistente' : ''}`}>{L(`Tienes ${PUNTOS_TOTAL} puntos. Todo empieza en 10 (ya gasta 12). Cada característica va de 8 a 15 antes del bonificador de raza; bajar a 8 te devuelve puntos.`, `${PUNTOS_TOTAL} очков. Всё начинается с 10 (уже 12 очков). Каждая от 8 до 15 до расового бонуса; понижение до 8 возвращает очки.`)}
       <br /><strong>{L(`Gastados: ${gastados} · Te quedan: ${PUNTOS_TOTAL - gastados}`, `Потрачено: ${gastados} · Осталось: ${PUNTOS_TOTAL - gastados}`)}</strong>
+      {gastados < PUNTOS_TOTAL && <><br /><small className="aviso-suave">{L(`Te quedan ${PUNTOS_TOTAL - gastados} puntos sin repartir (si sigues, se pierden).`, `Осталось нераспределённых очков: ${PUNTOS_TOTAL - gastados} (если пойдёшь дальше, они пропадут).`)}</small></>}
       <br /><small>{L('Coste', 'Цена')}: {Object.entries(COSTE_PUNTOS).map(([v, c]) => `${v}=${c}`).join(' · ')}</small></p>}
     {(metodo !== 'aleatorio' || !!p.tiradasCar?.length) && <div className="rejilla-car-asistente">
       {ATRIBUTOS.map((a) => metodo === 'puntos' ? (

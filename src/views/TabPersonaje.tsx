@@ -281,11 +281,13 @@ export function Huecos({ huecos, valores, set, p, opciones, recomendados = [] }:
     <ul className="huecos">
       {visibles.map((h) => {
         const vacio = !(valores[h.id] ?? '').trim();
+        // Relleno pero la característica ya no llega: se conserva, en gris y «Olvidado», hasta que vuelva a llegar.
+        const olvidado = !vacio && !huecoDisponible(p, h);
         return (
-          <li key={h.id}>
-            <span className="hueco-etq">{tr(h.etiqueta)}{vacio && h.atr && !h.aprendido && <PuntoRojo />}</span>
+          <li key={h.id} className={olvidado ? 'olvidado' : ''}>
+            <span className="hueco-etq">{tr(h.etiqueta)}{olvidado && <span className="etq-olvidado">{L('Olvidado', 'Забыто')}</span>}{vacio && h.atr && !h.aprendido && <PuntoRojo />}</span>
             {opciones ? (
-              <select className="campo" value={valores[h.id] ?? ''} onChange={(e) => {
+              <select className="campo" disabled={olvidado} value={valores[h.id] ?? ''} onChange={(e) => {
                 if (e.target.value !== '__otro') { set(h.id, e.target.value); return; }
                 const v = window.prompt(L('Escribe el idioma', 'Впиши язык'), '');
                 if (v?.trim()) set(h.id, v.trim());
@@ -294,7 +296,7 @@ export function Huecos({ huecos, valores, set, p, opciones, recomendados = [] }:
                 {[...new Set([...(valores[h.id] ? [valores[h.id]] : []), ...rec, ...opciones.filter((o) => o === valores[h.id] || !Object.values(valores).includes(o))])].map((o) => <option key={o} value={o}>{td(o)}{recomendados.includes(o) ? ` · ${L('Recomendado por tu raza', 'Рекомендован расой')}` : ''}</option>)}
                 <option value="__otro">{L('Otro (escribir)…', 'Другой (вписать)…')}</option>
               </select>
-            ) : <input className="campo" value={valores[h.id] ?? ''} onChange={(e) => set(h.id, e.target.value)} />}
+            ) : <input className="campo" disabled={olvidado} value={valores[h.id] ?? ''} onChange={(e) => set(h.id, e.target.value)} />}
           </li>
         );
       })}

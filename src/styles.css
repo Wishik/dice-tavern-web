@@ -1299,3 +1299,8 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .filtros-conjuro { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 10px; }
 .filtros-conjuro select { width: 100%; }
 .btn.crear-nuevo { width: 100%; margin-bottom: 10px; }
+
+/* Idioma, oficio o profesión extra que ya no se cumple (bajó la INT/SAB): se conserva en gris. */
+.huecos li.olvidado .campo { opacity: .5; filter: grayscale(1); text-decoration: line-through; }
+.etq-olvidado { margin-left: 6px; padding: 1px 6px; border-radius: 8px; background: #6b5a48; color: #f1e6d2; font-size: 11px; text-transform: none; }
+.aviso-suave { color: #c9a66b; }
