@@ -12,9 +12,10 @@ import { anotarOrden, limitesHabilidades } from '../limitesHabilidades';
 import { Elecciones } from './Elecciones';
 import { Alineamiento, Huecos, IdiomasEditor } from './TabPersonaje';
 import { HUECOS_OFICIOS, HUECOS_PROFESIONES } from '../rules';
-import { eleccionesDe, eleccionesPendientes } from '../elecciones';
+import { eleccionesDe, eleccionesPendientes, faltan } from '../elecciones';
 import { FichaClase, FichaRaza, FichaTrasfondo, Flotantes } from './Conocimientos';
 import { huecoDisponible, huecosIdiomaRaza, idiomasRazaVacios } from '../rules';
+import { habilidadesTrasfondo } from '../limitesHabilidades';
 import type { Personaje } from '../types';
 
 /**
@@ -57,7 +58,7 @@ function resumenPaso(p: Personaje, paso: Paso, d: { trasfondos: ReturnType<typeo
     case 'dote': { const t = d.trasfondos?.find((x) => x.nombre === p.trasfondoEstilo); const dt = p.dotes.find((x) => x.origen === 'origen' || t?.dotes.includes(x.nombre)); return dt ? L(`Dote de origen: ${dt.nombre}`, `Черта: ${td(dt.nombre)}`) : null; }
     case 'caracteristicas': return ATRIBUTOS.map((a) => `${a} ${car(p, a)}`).join(' · ');
     case 'habilidades': { const l = HABILIDADES.filter((h) => p.habilidades[h.id]?.comp).map((h) => td(h.nombre)); return l.length ? L('Habilidades: ', 'Навыки: ') + l.join(', ') : null; }
-    case 'elecciones': { const l = eleccionesDe(p, d.clases, r); if (!l.length) return L('Nada que elegir', 'Выбирать нечего'); const f = eleccionesPendientes(p, l); return L(`Hechas ${l.length - f} de ${l.length}`, `Сделано ${l.length - f} из ${l.length}`); }
+    case 'elecciones': { const l = eleccionesDe(p, d.clases, r); if (!l.length) return L('Nada que elegir', 'Выбирать нечего'); const h = l.filter((e) => faltan(p, e) === 0).length; return L(`Hechas ${h} de ${l.length}`, `Сделано ${h} из ${l.length}`); }
     case 'idiomas': { const l = Object.entries(p.idiomas).filter(([, v]) => v?.trim()).length + (r ? huecosIdiomaRaza(r.idiomas).filter((h) => !(h.id in p.idiomas) && h.def).length : 0); return l ? L(`Idiomas: ${l}`, `Языков: ${l}`) : null; }
     case 'alineamiento': return p.alineamiento.orden && p.alineamiento.moral ? L(`Alineamiento: ${p.alineamiento.orden} ${p.alineamiento.moral}`, `Мировоззрение: ${td(p.alineamiento.orden)} ${td(p.alineamiento.moral)}`) : null;
     case 'detalles': return nombrePuesto(p) ? L(`Nombre: ${p.nombre}`, `Имя: ${p.nombre}`) + (p.edad?.trim() ? L(` · Edad: ${p.edad}`, ` · Возраст: ${p.edad}`) : '') : null;
@@ -77,7 +78,7 @@ export function Asistente() {
   const i = PASOS.indexOf(pasoDe(p));
   const paso = PASOS[i];
   const [vista, setVista] = useState<Vista>(null);
-  const ir = (n: number) => { setVista(null); upd((x) => { x.asistente = Math.max(0, Math.min(PASOS.length - 1, n)); }); window.scrollTo({ top: 0 }); };
+  const ir = (n: number) => { setVista(null); upd((x) => { x.asistente = Math.max(0, Math.min(PASOS.length - 1, n)); delete x.equipoInicialAntes; }); window.scrollTo({ top: 0 }); };
   const abrir: Abrir = (nombre, elegir, quitar) => {
     upd(elegir);
     setVista({ nombre, cerrar: () => { upd(quitar); setVista(null); window.scrollTo({ top: 0 }); } });
@@ -152,7 +153,7 @@ function usePuedeSeguir(paso: Paso): { ok: boolean; falta?: string } {
     case 'dote': {
       const t = trasfondos?.find((x) => x.nombre === p.trasfondoEstilo);
       if (!t) return no('Vuelve atrás y elige un trasfondo.', 'Вернись и выбери предысторию.');
-      if (t.dotes.length && !p.dotes.some((d) => d.origen === 'origen' || t.dotes.includes(d.nombre))) return no('Elige tu dote de origen.', 'Выбери черту происхождения.');
+      if ((t.dotes.length || t.personalizado) && !p.dotes.some((d) => d.origen === 'origen' || t.dotes.includes(d.nombre))) return no('Elige tu dote de origen.', 'Выбери черту происхождения.');
       break;
     }
     case 'caracteristicas':
@@ -162,7 +163,8 @@ function usePuedeSeguir(paso: Paso): { ok: boolean; falta?: string } {
       if (r && !(p.bonoRaza?.[0] && p.bonoRaza?.[1])) return no('Elige a qué características van el +2 y el +1.', 'Выбери, куда идут +2 и +1.'); break;
     case 'habilidades': {
       const t = trasfondos?.find((x) => x.nombre === p.trasfondoEstilo);
-      const deTras = new Set((t?.habilidades ?? []).map(idHabilidad).filter(Boolean) as string[]);
+      const deTras = new Set(habilidadesTrasfondo(p, trasfondos));
+      if (t?.personalizado && deTras.size < 2) { const q = 2 - deTras.size; return no(`Te faltan ${q} habilidades del trasfondo personalizado.`, `Осталось выбрать навыков предыстории: ${q}.`); }
       const opciones = !c || c.atributos.habilidades.includes('*') ? HABILIDADES.map((h) => h.id) : c.atributos.habilidades.map(idHabilidad).filter(Boolean) as string[];
       const n = Math.min(c?.atributos.habilidadesN ?? 0, opciones.filter((id) => !deTras.has(id)).length);
       const elegidas = HABILIDADES.filter((h) => p.habilidades[h.id]?.comp && !deTras.has(h.id)).length;
@@ -308,7 +310,7 @@ function PasoTrasfondo({ vista, abrir }: { vista: string | null; abrir: Abrir })
       {(trasfondos ?? []).map((x) => <li key={x.nombre} className={p.trasfondoEstilo === x.nombre ? 'sel' : ''}>
         <button className="texto-opcion" onClick={() => abrir(x.nombre, (y) => { if (y.trasfondoEstilo !== x.nombre) aplicarTrasfondo(y, x.nombre, trasfondos); }, (y) => { aplicarTrasfondo(y, '', trasfondos); })}>
           <strong>{p.trasfondoEstilo === x.nombre ? '✓ ' : ''}{td(x.nombre)}</strong>
-          <small>{L('Habilidades', 'Навыки')}: {x.habilidades.map(td).join(', ')} · {L('Dote', 'Черта')}: {x.dotes.map(td).join(' / ')}</small>
+          <small>{x.personalizado ? L('Hecho a medida: 2 habilidades y una dote a tu elección', 'На заказ: 2 навыка и черта на выбор') : <>{L('Habilidades', 'Навыки')}: {x.habilidades.map(td).join(', ')} · {L('Dote', 'Черта')}: {x.dotes.map(td).join(' / ')}</>}</small>
         </button>
       </li>)}
     </ul>
@@ -326,6 +328,24 @@ function PasoDote() {
     const d = dotes?.find((y) => y.nombre === n);
     x.dotes.unshift({ nombre: n, texto: d?.descripcion ?? '', origen: 'origen', fuente: `Trasfondo ${x.trasfondoEstilo}` });
   });
+  if (t.personalizado) {
+    const CATS: [string, string, string][] = [['origen', 'De origen', 'Происхождения'], ['general', 'Generales', 'Общие'], ['estilo de combate', 'Estilos de combate', 'Боевые стили'], ['don épico', 'Dones épicos', 'Эпические дары']];
+    const fila = (n: string, desc: string) => {
+      const sel = doteOrigen?.nombre === n;
+      return <li key={n} className={sel ? 'sel' : ''}><button className="texto-opcion" onClick={() => elegirDote(n)}><strong>{sel ? '✓ ' : ''}{td(n)}</strong><small>{sel || desc.length <= 160 ? td(desc) : td(desc).slice(0, 150) + '…'}</small></button></li>;
+    };
+    return <>
+      <Ayuda>{L('Con un trasfondo personalizado puedes elegir cualquier dote como dote de origen. Consulta con tu Dungeon Master.', 'Со своей предысторией можно выбрать любую черту. Посоветуйся с Мастером.')}</Ayuda>
+      {CATS.map(([cat, es, ru]) => {
+        const l = (dotes ?? []).filter((d) => d.categoria === cat);
+        if (!l.length) return null;
+        return <details key={cat} className="grupo-asistente">
+          <summary>{L(es, ru)} <small>({l.length}){l.some((d) => d.nombre === doteOrigen?.nombre) ? ' ✓' : ''}</small></summary>
+          <ul className="lista-opciones-asistente">{l.map((d) => fila(d.nombre, d.descripcion))}</ul>
+        </details>;
+      })}
+    </>;
+  }
   return <>
     <Ayuda>{L(`Tu trasfondo (${t.nombre}) te da una dote de origen. Elige una de estas:`, `Предыстория (${td(t.nombre)}) даёт черту происхождения. Выбери одну:`)}</Ayuda>
     <ul className="lista-opciones-asistente">
@@ -421,7 +441,14 @@ function PasoHabilidades() {
   const { p, upd, clases, trasfondos } = useFicha();
   const c = buscarClase(clases, p.clase);
   const t = trasfondos?.find((x) => x.nombre === p.trasfondoEstilo);
-  const deTras = new Set((t?.habilidades ?? []).map(idHabilidad).filter(Boolean) as string[]);
+  const deTras = new Set(habilidadesTrasfondo(p, trasfondos));
+  /** Trasfondo personalizado: 2 habilidades cualesquiera (las que los demás trasfondos dan hechas). */
+  const ponerTras = (id: string) => upd((x) => {
+    const l = x.habTrasfondo ?? [];
+    if (l.includes(id)) { x.habTrasfondo = l.filter((y) => y !== id); x.habilidades[id].comp = false; x.habilidades[id].pericia = false; return; }
+    if (l.length >= 2 || x.habilidades[id].comp) return;
+    x.habTrasfondo = [...l, id]; x.habilidades[id].comp = true;
+  });
   const opciones = !c || c.atributos.habilidades.includes('*') ? HABILIDADES.map((h) => h.id) : c.atributos.habilidades.map(idHabilidad).filter(Boolean) as string[];
   const n = c?.atributos.habilidadesN ?? 0;
   const elegidas = HABILIDADES.filter((h) => p.habilidades[h.id]?.comp && !deTras.has(h.id)).map((h) => h.id);
@@ -447,7 +474,15 @@ function PasoHabilidades() {
   });
   return <>
     <Ayuda>{L('Ser competente en una habilidad suma tu bonificador de competencia (+2 a nivel 1) a esas tiradas.', 'Владение навыком добавляет бонус мастерства (+2 на 1 уровне) к этим броскам.')}</Ayuda>
-    {deTras.size > 0 && <p>{L('Por tu trasfondo ya tienes', 'От предыстории уже есть')}: <strong>{[...deTras].map(nombre).join(', ')}</strong>.</p>}
+    {t?.personalizado ? <div className="detalle-asistente">
+      <h4>{L('Habilidades del trasfondo personalizado: elige 2', 'Навыки своей предыстории: выбери 2')} <span className="contador-eleccion">{deTras.size} / 2</span></h4>
+      <div className="chips">{HABILIDADES.map((h) => {
+        const sel = deTras.has(h.id);
+        const deClase = !sel && !!p.habilidades[h.id]?.comp;
+        return <button key={h.id} className={`chip ${sel ? 'activo' : ''}`} disabled={deClase || (!sel && deTras.size >= 2)} onClick={() => ponerTras(h.id)}>{td(h.nombre)}</button>;
+      })}</div>
+    </div>
+      : deTras.size > 0 && <p>{L('Por tu trasfondo ya tienes', 'От предыстории уже есть')}: <strong>{[...deTras].map(nombre).join(', ')}</strong>.</p>}
     {c && <>
       <p>{L(`Tu clase te deja elegir ${n} de estas`, `Класс даёт выбрать ${n} из этих`)}: <span className="contador-eleccion">{elegidas.length} / {n}</span></p>
       <div className="chips">

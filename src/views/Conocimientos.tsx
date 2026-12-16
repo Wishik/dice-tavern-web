@@ -150,8 +150,8 @@ export function FichaTrasfondo({ x, dotes: d }: { x: Trasfondo; dotes: Dote[] })
   const verDote = (n: string) => { const y = buscarRasgo(d, n); return y ? verTexto(y.descripcion) : null; };
   return <>
     <TextoLargo texto={x.descripcion} />
-    <h4 className="con-sub">{L('Habilidades', 'Навыки')}</h4><Chips>{x.habilidades.map((h) => <Ver key={h} titulo={h} ver={verHabilidad(h)} />)}</Chips>
-    <h4 className="con-sub">{L('Dotes', 'Черты')}</h4><Chips>{x.dotes.map((n) => <Ver key={n} titulo={td(n)} ver={verDote(n)} />)}</Chips>
+    {x.habilidades.length > 0 && <><h4 className="con-sub">{L('Habilidades', 'Навыки')}</h4><Chips>{x.habilidades.map((h) => <Ver key={h} titulo={h} ver={verHabilidad(h)} />)}</Chips></>}
+    {x.dotes.length > 0 && <><h4 className="con-sub">{L('Dotes', 'Черты')}</h4><Chips>{x.dotes.map((n) => <Ver key={n} titulo={td(n)} ver={verDote(n)} />)}</Chips></>}
   </>;
 }
 

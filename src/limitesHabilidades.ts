@@ -45,7 +45,9 @@ const PERICIAS: Record<string, [number, number, string][]> = {
 };
 
 export function habilidadesTrasfondo(p: Personaje, trasfondos: Trasfondo[] | null): string[] {
-  return (trasfondos?.find((t) => t.nombre === p.trasfondoEstilo)?.habilidades ?? []).map((h) => idHabilidad(h)).filter(Boolean) as string[];
+  const t = trasfondos?.find((x) => x.nombre === p.trasfondoEstilo);
+  if (t?.personalizado) return p.habTrasfondo ?? [];
+  return (t?.habilidades ?? []).map((h) => idHabilidad(h)).filter(Boolean) as string[];
 }
 
 /** Cuántas competencias y pericias en habilidades le tocan al personaje, y de dónde salen. */
@@ -53,7 +55,8 @@ export function limitesHabilidades(p: Personaje, clase: Clase | null | undefined
   const f: FuenteHabilidad[] = [];
   if (clase) f.push({ es: p.clase, ru: p.clase, comp: clase.atributos.habilidadesN, pericia: 0 });
   const tras = habilidadesTrasfondo(p, trasfondos);
-  if (tras.length) f.push({ es: 'Trasfondo', ru: 'Предыстория', comp: tras.length, pericia: 0 });
+  const personalizado = !!trasfondos?.find((x) => x.nombre === p.trasfondoEstilo)?.personalizado;
+  if (tras.length || personalizado) f.push({ es: 'Trasfondo', ru: 'Предыстория', comp: personalizado ? 2 : tras.length, pericia: 0 });
   clasesDe(p).forEach((c, i) => {
     // Las otras clases (multiclase) solo dan las habilidades que marca la regla de multiclase.
     if (i > 0 && HABILIDADES_MULTICLASE[c.clase]) f.push({ es: `${c.clase} (multiclase)`, ru: `${c.clase} (мультикласс)`, comp: HABILIDADES_MULTICLASE[c.clase], pericia: 0 });

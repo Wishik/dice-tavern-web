@@ -8,6 +8,7 @@ import { cargarObjetos, useDatos, type Arma } from '../data';
 import { FUENTES } from '../conjurosRasgos';
 import { ESTILOS, textoMaestria, type Eleccion, eleccionesDe, eleccionesPendientes, elegido, faltan, fijarEleccion } from '../elecciones';
 import { meterEquipoInicial } from '../equipoInicial';
+import type { Personaje } from '../types';
 import { idiomasDeTexto, listaIdiomas } from '../rules';
 
 /** «Por elegir»: lo que la raza, la clase o una dote mandan escoger. Lo pendiente sale con punto rojo. */
@@ -18,7 +19,9 @@ export function Elecciones({ soloPendientes }: { soloPendientes?: boolean }) {
   if (!lista.length) return null;
   const pendientes = eleccionesPendientes(p, lista);
   if (soloPendientes && !pendientes) return null;
-  const orden = [...lista.filter((e) => faltan(p, e) > 0), ...(soloPendientes ? [] : lista.filter((e) => faltan(p, e) === 0 && !e.equipo))];
+  // En el asistente, todas en su sitio (el equipo inicial también, plegado y con ✎ para cambiarlo).
+  const orden = p.asistente !== undefined && !soloPendientes ? lista
+    : [...lista.filter((e) => faltan(p, e) > 0), ...(soloPendientes ? [] : lista.filter((e) => faltan(p, e) === 0 && !e.equipo))];
   return (
     <Seccion titulo={L('Por elegir', 'Нужно выбрать')} aviso={pendientes}>
       <p className="nota pequena">{pendientes > 0
@@ -44,14 +47,25 @@ function FilaEleccion({ e }: { e: Eleccion }) {
 
   /** Equipo inicial con «mochila» a secas: el jugador elige Morral tosco o Mochila de viaje tosca. */
   const [pedirMochila, setPedirMochila] = useState<string | null>(null);
+  /**
+   * En el asistente el equipo inicial se puede cambiar mientras no se pase de paso: antes de meterlo se guarda
+   * cómo estaba el inventario (p.equipoInicialAntes) y, al cambiar de opción, se vuelve a eso antes de meter la nueva.
+   */
+  const volverAntes = (x: Personaje) => {
+    if (x.asistente === undefined) return;
+    const a = x.equipoInicialAntes;
+    if (a) { x.equipo = structuredClone(a.equipo); x.mochila = structuredClone(a.mochila); x.suelo = structuredClone(a.suelo); }
+    else x.equipoInicialAntes = structuredClone({ equipo: x.equipo, mochila: x.mochila, suelo: x.suelo });
+  };
   const elegirEquipo = async (valor: string, mochila?: string) => {
     const op = e.opciones.find((o) => o.valor === valor);
     if (valor !== 'Ya lo tengo' && op?.nota_es) {
       if (!mochila && /\bmochila\b/i.test(op.nota_es)) { setPedirMochila(valor); return; }
       const base = await cargarObjetos();
       const instrumento = elegido(p, 'Bardo:instrumentos')[0] ?? elegido(p, 'Monje:herramienta')[0];
-      upd((x) => { meterEquipoInicial(x, op.nota_es!, base, instrumento, mochila); fijarEleccion(x, e, [valor]); });
-    } else fijar([valor]);
+      upd((x) => { volverAntes(x); meterEquipoInicial(x, op.nota_es!, base, instrumento, mochila); fijarEleccion(x, e, [valor]); });
+    } else upd((x) => { volverAntes(x); fijarEleccion(x, e, [valor], (n) => dotes?.find((d) => d.nombre === n)?.descripcion ?? ''); });
+    setAbierta(false);
   };
   const modalMochila = pedirMochila && (
     <Modal titulo={L('¿Qué mochila llevas?', 'Какой рюкзак?')} onClose={() => setPedirMochila(null)}>
@@ -95,7 +109,7 @@ function FilaEleccion({ e }: { e: Eleccion }) {
   };
 
   let cuerpo: React.ReactNode = null;
-  if (e.equipo && hecho) cuerpo = <p className="nota pequena">{valores[0] === 'Ya lo tengo' ? L('Personalizado: añade tú el equipo en el inventario.', 'Своё: добавь снаряжение в инвентарь сам.') : L('Ya está en tu mochila y en tus monedas.', 'Уже в рюкзаке и в кошельке.')}</p>;
+  if (e.equipo && hecho && p.asistente === undefined) cuerpo = <p className="nota pequena">{valores[0] === 'Ya lo tengo' ? L('Personalizado: añade tú el equipo en el inventario.', 'Своё: добавь снаряжение в инвентарь сам.') : L('Ya está en tu mochila y en tus monedas.', 'Уже в рюкзаке и в кошельке.')}</p>;
   else if (hecho && !abierta) cuerpo = (
     <div className="resumen-eleccion">
       <ul className="elegidos">

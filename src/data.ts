@@ -13,7 +13,7 @@ export interface Clase {
   rasgos: RasgoClase[]; subclases: { nombre: string; descripcion: string; rasgos: RasgoClase[] }[];
 }
 export interface Dote { nombre: string; categoria: string; descripcion: string }
-export interface Trasfondo { nombre: string; descripcion: string; habilidades: string[]; dotes: string[] }
+export interface Trasfondo { nombre: string; descripcion: string; habilidades: string[]; dotes: string[]; /** «Personalizado»: el jugador elige 2 habilidades cualesquiera y cualquier dote. */ personalizado?: boolean }
 export interface Arma { nombre: string; dano: string; propiedades: string; maestria: string; precio: string; categoria: string; nota?: string }
 export interface Armadura { nombre: string; ca: string; fuerza: string; sigilo: string; precio: string; categoria: string; nota?: string }
 export interface Equipo { nombre: string; precio: string; descripcion: string; categoria: string }

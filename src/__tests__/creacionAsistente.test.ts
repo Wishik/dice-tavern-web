@@ -9,7 +9,7 @@ describe('creación con el asistente', () => {
     const g = huecosIdiomaRaza('Común, Goblin, Orco y Enano');
     expect(g).toHaveLength(2); expect(g[0].def).toBe(''); expect(g[0].opciones).toHaveLength(4);
     expect(huecosIdiomaRaza('Común').map((h) => h.def)).toEqual(['Común']);
-    expect(huecosIdiomaRaza('Común y Otro a tu elección')).toHaveLength(1);
+    expect(huecosIdiomaRaza('Común y Otro a tu elección').map((h) => [h.def, !!h.libre])).toEqual([['Común', false], ['', true]]);
   });
   it('coste por puntos: todo a 10 gasta 12; 15,15,15,8,8,8 gasta los 27', () => {
     expect(6 * COSTE_PUNTOS[10]).toBe(12);

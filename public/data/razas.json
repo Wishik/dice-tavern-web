@@ -248,7 +248,7 @@
    "caracteristicas": "+2 a una característica y +1 a otra característica.",
    "tamano": "Pequeño",
    "velocidad": "25pies",
-   "idiomas": "Infernal, Goblin y Común",
+   "idiomas": "Infernal y Común",
    "otros": {},
    "rasgosFijos": [
     {
@@ -326,7 +326,7 @@
    "caracteristicas": "+2 a una característica y +1 a otra característica.",
    "tamano": "Mediano",
    "velocidad": "30pies",
-   "idiomas": "Élfico y Común",
+   "idiomas": "Élfico, Silvano y Común",
    "otros": {},
    "rasgosFijos": [
     {
@@ -631,7 +631,7 @@
    "caracteristicas": "+2 a una característica y +1 a otra característica.",
    "tamano": "Mediano",
    "velocidad": "30pies",
-   "idiomas": "Silvano e Infracomún",
+   "idiomas": "Silvano y Común",
    "otros": {},
    "rasgosFijos": [
     {
@@ -811,7 +811,7 @@
    "caracteristicas": "+2 a una característica y +1 a otra característica.",
    "tamano": "Pequeño",
    "velocidad": "25pies",
-   "idiomas": "Goblin, Dracónido, Orco y Común",
+   "idiomas": "Goblin y Común",
    "otros": {},
    "rasgosFijos": [
     {
@@ -858,7 +858,7 @@
    "caracteristicas": "+2 a una característica y +1 a otra característica.",
    "tamano": "Mediano",
    "velocidad": "30pies",
-   "idiomas": "Común",
+   "idiomas": "Común y Otro a tu elección",
    "otros": {},
    "rasgosFijos": [
     {
@@ -940,7 +940,7 @@
    "caracteristicas": "+2 a una característica y +1 a otra característica.",
    "tamano": "Mediano",
    "velocidad": "30pies",
-   "idiomas": "Silvano y Común",
+   "idiomas": "Común y Otro a tu elección",
    "otros": {},
    "rasgosFijos": [
     {
@@ -1147,7 +1147,7 @@
    "caracteristicas": "+2 a una característica y +1 a otra característica.",
    "tamano": "Pequeño",
    "velocidad": "25pies",
-   "idiomas": "Común y Otro a tu elección",
+   "idiomas": "Roendo y Común",
    "otros": {},
    "rasgosFijos": [
     {

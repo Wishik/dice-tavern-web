@@ -141,5 +141,12 @@
    "Afortunado",
    "Alerta"
   ]
+ },
+ {
+  "nombre": "Personalizado",
+  "descripcion": "Para crear un personaje con un trasfondo hecho a medida. Consulta con tu Dungeon Master qué obtiene tu personaje según su trasfondo.",
+  "habilidades": [],
+  "dotes": [],
+  "personalizado": true
  }
 ]

@@ -5,7 +5,7 @@ import { Bloq, useFicha } from './Ficha';
 import { useDados } from '../dice';
 import { Etiqueta, Modal, Numero, PuntoRojo, Seccion, Texto, TextoLargo, comprimirFoto } from '../ui';
 import { listaIdiomas, HUECOS_IDIOMAS_ANTIGUOS, type Hueco } from '../rules';
-import { car, HUECOS_IDIOMAS, HUECOS_OFICIOS, HUECOS_PROFESIONES, aplicarConjuntoEstandar, aplicarExperiencia, caracteristicasSinTocar, huecoDisponible, idHabilidad, cambiarNivel, nivelObjetivo, huecosIdiomaRaza, idiomasDeTexto, pgPorDefecto, pxParaSubir, RASGOS_IDIOMA } from '../rules';
+import { car, HABILIDADES, HUECOS_IDIOMAS, HUECOS_OFICIOS, HUECOS_PROFESIONES, aplicarConjuntoEstandar, aplicarExperiencia, caracteristicasSinTocar, huecoDisponible, idHabilidad, cambiarNivel, nivelObjetivo, huecosIdiomaRaza, idiomaRaza, idiomasDeTexto, pgPorDefecto, pxParaSubir, RASGOS_IDIOMA } from '../rules';
 import { ATRIBUTOS, type Atributo, type Personaje } from '../types';
 import { buscarClase, buscarRaza } from '../avisos';
 import { L, T, idioma, RU_ATRIBUTOS, RU_CLASES, RU_RAZAS } from '../i18n';
@@ -109,7 +109,8 @@ export function TabPersonaje() {
             {tras && <button className="btn icono" onClick={() => setInfo('trasfondo')}>ⓘ</button>}
           </div>
         </Etiqueta>
-        {tras && <p className="nota">{L('Competencia en', 'Владение:')} {tras.habilidades.map(td).join(L(' y ', ' и '))}. {L('Dote de origen a elegir:', 'Черта происхождения на выбор:')} {tras.dotes.map(td).join(', ')}.</p>}
+        {tras?.personalizado && <p className="nota">{L('Trasfondo hecho a medida: 2 habilidades y una dote de origen cualquiera (consulta con tu Dungeon Master).', 'Предыстория на заказ: 2 любых навыка и любая черта (посоветуйся с Мастером).')}{(p.habTrasfondo ?? []).length > 0 && <> {L('Habilidades', 'Навыки')}: {(p.habTrasfondo ?? []).map((id) => td(HABILIDADES.find((h) => h.id === id)?.nombre ?? id)).join(', ')}.</>}</p>}
+        {tras && !tras.personalizado && <p className="nota">{L('Competencia en', 'Владение:')} {tras.habilidades.map(td).join(L(' y ', ' и '))}. {L('Dote de origen a elegir:', 'Черта происхождения на выбор:')} {tras.dotes.map(td).join(', ')}.</p>}
         <Etiqueta texto="Resumen"><Texto multilinea filas={5} valor={p.trasfondo} set={(s) => upd((x) => { x.trasfondo = s; })} placeholder="¿Quién te crió? ¿Qué te llevó a la aventura?" /></Etiqueta>
       </Seccion>
 
@@ -163,8 +164,8 @@ export function TabPersonaje() {
       {info === 'trasfondo' && tras && (
         <Modal titulo={td(tras.nombre)} onClose={() => setInfo(null)}>
           <TextoLargo texto={tras.descripcion} />
-          <p>{L('Competencia en', 'Владение:')} <strong>{tras.habilidades.map(td).join(L(' y ', ' и '))}</strong>.</p>
-          <p>{L('Dote de origen a elegir:', 'Черта происхождения на выбор:')} {tras.dotes.map(td).join(', ')}.</p>
+          {!tras.personalizado && <><p>{L('Competencia en', 'Владение:')} <strong>{tras.habilidades.map(td).join(L(' y ', ' и '))}</strong>.</p>
+          <p>{L('Dote de origen a elegir:', 'Черта происхождения на выбор:')} {tras.dotes.map(td).join(', ')}.</p></>}
         </Modal>
       )}
     </div>
@@ -227,7 +228,7 @@ export function IdiomasEditor({ soloCreacion }: { soloCreacion?: boolean }) {
   const nivelPrincipal = clasesDe(p)[0]?.nivel ?? p.nivel;
   const huecosRaza = raza ? huecosIdiomaRaza(raza.idiomas) : [];
   const listaRaza = raza ? idiomasDeTexto(raza.idiomas) : [];
-  const deRaza = huecosRaza.map((h) => p.idiomas[h.id] ?? h.def).filter((n) => n.trim());
+  const deRaza = huecosRaza.map((h) => idiomaRaza(p, h)).filter((n) => n.trim());
   const fijos = [
     ...(clase?.rasgos ?? []).filter((r) => r.nivel <= nivelPrincipal && RASGOS_IDIOMA[r.nombre]).map((r) => ({ nombre: RASGOS_IDIOMA[r.nombre], origen: clase!.nombre })),
     ...idiomasElegidos(p, eleccionesDe(p, clases, raza)),
@@ -238,7 +239,7 @@ export function IdiomasEditor({ soloCreacion }: { soloCreacion?: boolean }) {
     {huecosRaza.length > 0 && (
       <ul className="huecos">
         {huecosRaza.map((h) => {
-          const v = p.idiomas[h.id] ?? h.def;
+          const v = idiomaRaza(p, h);
           return (
             <li key={h.id}>
               <span className="hueco-etq">{T(RU_RAZAS, raza!.nombre)}{!v.trim() && <PuntoRojo />}{h.def && v !== h.def && <button className="btn enlace pequeno" title={L('Volver al de la raza', 'Вернуть расовый')} onClick={() => upd((x) => { delete x.idiomas[h.id]; })}>↺</button>}</span>
@@ -266,7 +267,6 @@ export function IdiomasEditor({ soloCreacion }: { soloCreacion?: boolean }) {
     {soloCreacion && <h4>{L('Idiomas por tu Inteligencia', 'Языки по Интеллекту')}</h4>}
     {soloCreacion && !HUECOS_IDIOMAS.some((h) => huecoDisponible(p, h)) && <p className="nota pequena">{L('Tu Inteligencia no te da idiomas extra.', 'Интеллект не даёт дополнительных языков.')}</p>}
     {<Huecos huecos={[...HUECOS_IDIOMAS_ANTIGUOS.filter((h) => (p.idiomas[h.id] ?? '').trim()), ...HUECOS_IDIOMAS.filter((h) => !soloCreacion || huecoDisponible(p, h))]} valores={Object.fromEntries(Object.entries(p.idiomas).filter(([k]) => !k.startsWith('raza-')))} set={(k, v) => upd((x) => { x.idiomas[k] = v; })} p={p} opciones={todos.filter((n) => !deRaza.includes(n) && !fijos.some((i) => i.nombre === n))} />}
-    {raza && /elecci[oó]n/i.test(raza.idiomas) && !p.elecciones?.['raza:idioma']?.[0]?.trim() && <p className="nota">{L('Tu raza te da además un idioma a tu elección: escríbelo en «Por elegir».', 'Раса даёт ещё один язык на выбор: впиши его в «Нужно выбрать».')}</p>}
   </>;
 }
 

@@ -243,6 +243,10 @@ export interface Personaje {
   /** PX acumulados hacia el siguiente nivel (al subir se resta lo gastado). */
   exp: number;
   trasfondoEstilo: string;
+  /** Con el trasfondo «Personalizado»: las 2 habilidades elegidas (ids). */
+  habTrasfondo?: string[];
+  /** Asistente: inventario antes de meter el equipo inicial (para poder cambiar de opción mientras no se pase de paso). */
+  equipoInicialAntes?: { equipo: Record<RanuraEquipo, Item | null>; mochila: Item[]; suelo?: Item[] };
   trasfondo: string;
   personalidad: string;
   // Hoja 2

@@ -706,14 +706,20 @@ export const idiomasDeTexto = (t: string) => t.split(/,|\s+y\s+|\s+e\s+/).map((x
  * Si la raza tiene más de 2, el jugador elige 2 (def vacío; `opciones` = los de su raza, que salen marcados, pero puede elegir cualquiera).
  * Si solo tiene 1, empieza solo con ese.
  */
-export function huecosIdiomaRaza(textoIdiomas: string): { id: string; def: string; opciones?: string[] }[] {
+export function huecosIdiomaRaza(textoIdiomas: string): { id: string; def: string; opciones?: string[]; libre?: boolean }[] {
   const l = idiomasDeTexto(textoIdiomas);
   if (l.length > 2) return [0, 1].map((i) => ({ id: `raza-${i}`, def: '', opciones: l }));
-  return l.map((n, i) => ({ id: `raza-${i}`, def: n }));
+  const out: { id: string; def: string; libre?: boolean }[] = l.map((n, i) => ({ id: `raza-${i}`, def: n }));
+  // «Común y otro a tu elección» (Humano, Kitsune): el segundo es un idioma libre.
+  if (/elecci[oó]n/i.test(textoIdiomas)) out.push({ id: `raza-${out.length}`, def: '', libre: true });
+  return out;
 }
+/** Idioma puesto en un hueco de raza (antes, el libre se elegía en «Por elegir» como raza:idioma). */
+export const idiomaRaza = (p: Personaje, h: { id: string; def: string; libre?: boolean }) =>
+  p.idiomas[h.id] ?? (h.libre ? p.elecciones?.['raza:idioma']?.[0] : undefined) ?? h.def;
 /** Huecos de idioma de raza aún sin elegir (los 2 con los que se empieza). */
 export const idiomasRazaVacios = (p: Personaje, raza: { idiomas: string } | null | undefined) =>
-  raza ? huecosIdiomaRaza(raza.idiomas).filter((h) => !(p.idiomas[h.id] ?? h.def).trim()).length : 0;
+  raza ? huecosIdiomaRaza(raza.idiomas).filter((h) => !idiomaRaza(p, h).trim()).length : 0;
 /** Todos los idiomas que salen en las razas (para elegir de una lista), Común primero. */
 export const listaIdiomas = (razas: { razas: { idiomas: string }[] } | null) =>
   [...new Set((razas?.razas ?? []).flatMap((r) => idiomasDeTexto(r.idiomas)))].sort((a, b) => (a === 'Común' ? -1 : b === 'Común' ? 1 : a.localeCompare(b, 'es')));

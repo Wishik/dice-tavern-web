@@ -4,6 +4,7 @@ import { buscarClase, buscarRaza } from './avisos';
 import { aplicarConjuntoEstandar, caracteristicasSinTocar, idHabilidad, pgPorDefecto } from './rules';
 import { esRetratoRaza, retratoRaza } from './imagenesRazas';
 import { clasesDe } from './multiclase';
+import { habilidadesTrasfondo } from './limitesHabilidades';
 
 /** Lo que pasa al elegir raza, clase o trasfondo (lo usan la hoja y el asistente de creación). */
 export function aplicarRaza(x: Personaje, nombre: string, razas: Razas | null, clases: Clase[] | null) {
@@ -67,8 +68,8 @@ export function aplicarSubclase(x: Personaje, clase: string, nombre: string) {
 }
 
 export function aplicarTrasfondo(x: Personaje, nombre: string, trasfondos: Trasfondo[] | null) {
-  const viejo = trasfondos?.find((t) => t.nombre === x.trasfondoEstilo);
-  viejo?.habilidades.forEach((h) => { const id = idHabilidad(h); if (id) x.habilidades[id].comp = false; });
+  habilidadesTrasfondo(x, trasfondos).forEach((id) => { if (x.habilidades[id]) x.habilidades[id].comp = false; });
+  delete x.habTrasfondo;
   x.trasfondoEstilo = nombre;
   const t = trasfondos?.find((t) => t.nombre === nombre);
   t?.habilidades.forEach((h) => { const id = idHabilidad(h); if (id) x.habilidades[id].comp = true; });
