@@ -110,10 +110,13 @@ export function FichaRaza({ x, enteros }: { x: Raza1; enteros?: boolean }) {
     {imagenRaza(x.nombre) && <img className="imagen-raza" src={imagenRaza(x.nombre)} alt="" loading="lazy" />}
     <TextoLargo texto={x.descripcion} />
     <ListaDatos datos={{ 'Características': x.caracteristicas, 'Tamaño': x.tamano, 'Velocidad': x.velocidad, 'Idiomas': x.idiomas }} />
-    <h4 className="con-sub">{L('Rasgos', 'Черты')}</h4>
+    <h4 className="con-sub">{L('Rasgos fijos', 'Постоянные черты')}</h4>
     {enteros ? x.rasgosFijos.map((r) => <div key={r.nombre} className="rasgo-entero"><h5 className="apartado-texto">{td(r.nombre)}</h5><TextoLargo texto={r.texto} /></div>) : chipsRasgos(x.rasgosFijos)}
-    {x.rasgosUnicos?.length > 0 && <><h4 className="con-sub">{L('Rasgos propios a elegir', 'Свои черты на выбор')}</h4>{chipsRasgos(x.rasgosUnicos)}</>}
-    {x.rasgosAdicionales && <p className="nota">{td(x.rasgosAdicionales)}</p>}
+    {(x.rasgosAElegir > 0 || x.rasgosUnicos?.length > 0 || x.rasgosAdicionales) && <>
+      <h4 className="con-sub">{L('Rasgos seleccionables', 'Черты на выбор')}</h4>
+      <p className="nota">{x.rasgosAdicionales ? td(x.rasgosAdicionales) : L(`Elige ${x.rasgosAElegir} rasgos de entre la lista de Rasgos Únicos de la raza y la lista de Rasgos Genéricos.`, `Выбери ${x.rasgosAElegir} черты из списка уникальных черт расы и списка общих черт.`)}</p>
+      {x.rasgosUnicos?.length > 0 && <><h5 className="con-sub-2">{L('Rasgos únicos', 'Уникальные черты')}</h5>{chipsRasgos(x.rasgosUnicos)}</>}
+    </>}
   </>;
 }
 
