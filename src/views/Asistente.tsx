@@ -14,7 +14,7 @@ import { Alineamiento, Huecos, IdiomasEditor } from './TabPersonaje';
 import { HUECOS_OFICIOS, HUECOS_PROFESIONES } from '../rules';
 import { eleccionesDe, eleccionesPendientes, faltan } from '../elecciones';
 import { FichaClase, FichaRaza, FichaTrasfondo, Flotantes } from './Conocimientos';
-import { huecoDisponible, huecosIdiomaRaza, idiomasRazaVacios } from '../rules';
+import { huecoDisponible, huecosIdiomaRaza } from '../rules';
 import { habilidadesTrasfondo } from '../limitesHabilidades';
 import type { Personaje } from '../types';
 
@@ -175,7 +175,6 @@ function usePuedeSeguir(paso: Paso): { ok: boolean; falta?: string } {
       break;
     }
     case 'elecciones': { const n = eleccionesPendientes(p, eleccionesDe(p, clases, r)); if (n) return no(`Te quedan ${n} cosas por elegir.`, `Осталось выбрать: ${n}.`); break; }
-    case 'idiomas': if (idiomasRazaVacios(p, r)) return no('Elige los 2 idiomas de tu raza.', 'Выбери 2 расовых языка.'); break;
     case 'alineamiento': if (!p.alineamiento.orden || !p.alineamiento.moral) return no('Toca una casilla para elegir tu alineamiento.', 'Нажми на клетку, чтобы выбрать мировоззрение.'); break;
     case 'detalles':
       if (!nombrePuesto(p)) return no('Ponle nombre a tu personaje.', 'Дай персонажу имя.');
@@ -523,7 +522,7 @@ function PasoIdiomas() {
   const { p, upd } = useFicha();
   const hay = (l: readonly { atr: null | 'INT' | 'SAB'; min: number }[]) => l.filter((h) => h.atr && huecoDisponible(p, h as never)).length;
   return <>
-    <Ayuda>{L('Empiezas con 2 idiomas de tu raza (si tu raza tiene más, elige 2). Además, según tu Inteligencia y tu Sabiduría puedes saber ya otros idiomas, oficios y profesiones (tabla de abajo). Los extra no son obligatorios.', 'Начинаешь с 2 расовых языков (если их больше — выбери 2). По Интеллекту и Мудрости можно сразу знать и другие языки, ремёсла и профессии. Дополнительные не обязательны.')}</Ayuda>
+    <Ayuda>{L('Tienes 2 huecos de idioma: puedes poner cualquier idioma. Los de tu raza salen recomendados. Debajo, los extra que te da tu Inteligencia, y los oficios y profesiones. Nada de esto es obligatorio.', 'У тебя 2 ячейки языков: можно выбрать любой. Расовые — рекомендованы. Ниже — дополнительные по Интеллекту, ремёсла и профессии. Ничего не обязательно.')}</Ayuda>
     <div className="detalle-asistente"><h4>{L('Idiomas', 'Языки')}</h4><IdiomasEditor soloCreacion /></div>
     <div className="detalle-asistente">
       <h4>{L('Oficios', 'Ремёсла')} <small className="nota">({L(`SAB: puedes tener ${hay(HUECOS_OFICIOS)} extra`, `МДР: можно ${hay(HUECOS_OFICIOS)} дополнительно`)})</small></h4>

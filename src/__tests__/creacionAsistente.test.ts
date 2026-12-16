@@ -4,11 +4,11 @@ import { opcionesEquipo } from '../elecciones';
 import { estructurarTexto } from '../ui';
 
 describe('creación con el asistente', () => {
-  it('idiomas de raza: 2; si hay más se eligen 2; si hay 1, solo ese', () => {
+  it('siempre 2 huecos de idioma; con más de 2 en la raza, vacíos y recomendados; con 1, el segundo libre', () => {
     expect(huecosIdiomaRaza('Común y Élfico').map((h) => h.def)).toEqual(['Común', 'Élfico']);
     const g = huecosIdiomaRaza('Común, Goblin, Orco y Enano');
     expect(g).toHaveLength(2); expect(g[0].def).toBe(''); expect(g[0].opciones).toHaveLength(4);
-    expect(huecosIdiomaRaza('Común').map((h) => h.def)).toEqual(['Común']);
+    expect(huecosIdiomaRaza('Común').map((h) => h.def)).toEqual(['Común', '']);
     expect(huecosIdiomaRaza('Común y Otro a tu elección').map((h) => [h.def, !!h.libre])).toEqual([['Común', false], ['', true]]);
   });
   it('coste por puntos: todo a 10 gasta 12; 15,15,15,8,8,8 gasta los 27', () => {

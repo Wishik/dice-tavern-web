@@ -242,15 +242,15 @@ export function IdiomasEditor({ soloCreacion }: { soloCreacion?: boolean }) {
           const v = idiomaRaza(p, h);
           return (
             <li key={h.id}>
-              <span className="hueco-etq">{T(RU_RAZAS, raza!.nombre)}{!v.trim() && <PuntoRojo />}{h.def && v !== h.def && <button className="btn enlace pequeno" title={L('Volver al de la raza', 'Вернуть расовый')} onClick={() => upd((x) => { delete x.idiomas[h.id]; })}>↺</button>}</span>
+              <span className="hueco-etq">{L('Idioma de trasfondo', 'Язык предыстории')}{h.def && v !== h.def && <button className="btn enlace pequeno" title={L('Volver al recomendado', 'Вернуть рекомендованный')} onClick={() => upd((x) => { delete x.idiomas[h.id]; })}>↺</button>}</span>
               <select className="campo" value={v} onChange={(e) => {
                 let n = e.target.value;
                 if (n === '__otro') { n = window.prompt(L('Escribe el idioma', 'Впиши язык'), '')?.trim() ?? ''; if (!n) return; }
                 upd((x) => { if (n === h.def) delete x.idiomas[h.id]; else x.idiomas[h.id] = n; });
               }}>
-                <option value="">{h.opciones ? L('— Elige —', '— Выбери —') : L('— Ninguno —', '— Нет —')}</option>
+                <option value="">{L('— Ninguno —', '— Нет —')}</option>
                 {/* Todos los idiomas; los de la raza primero y marcados (cambiarlos es personalización). */}
-                {[...new Set([...(v ? [v] : []), ...(h.def ? [h.def] : []), ...listaRaza.filter((o) => !ocupados.has(o)), ...todos.filter((o) => !ocupados.has(o))])].map((o) => <option key={o} value={o}>{td(o)}{listaRaza.includes(o) ? ` · ${L('Idioma de raza', 'Расовый язык')}` : ''}</option>)}
+                {[...new Set([...(v ? [v] : []), ...(h.def ? [h.def] : []), ...listaRaza.filter((o) => !ocupados.has(o)), ...todos.filter((o) => !ocupados.has(o))])].map((o) => <option key={o} value={o}>{td(o)}{listaRaza.includes(o) ? ` · ${L('Recomendado por tu raza', 'Рекомендован расой')}` : ''}</option>)}
                 <option value="__otro">{L('Otro (escribir)…', 'Другой (вписать)…')}</option>
               </select>
             </li>
@@ -263,7 +263,7 @@ export function IdiomasEditor({ soloCreacion }: { soloCreacion?: boolean }) {
         {fijos.map((i) => <li key={i.nombre}><span className="hueco-etq">{T(RU_CLASES, i.origen)}</span><div className="campo campo-fijo" title={L('Viene dado, no se cambia', 'Дано, не меняется')}>{td(i.nombre)}</div></li>)}
       </ul>
     )}
-    {huecosRaza.some((h) => h.opciones) && <p className="nota pequena">{L(`Tu raza habla ${huecosRaza[0].opciones!.length} idiomas y empiezas con 2: elígelos (los de tu raza salen marcados, pero puedes escoger otros).`, `Раса знает ${huecosRaza[0].opciones!.length} языка, а начинаешь с 2: выбери (расовые отмечены, но можно другие).`)}</p>}
+    {huecosRaza.some((h) => h.opciones) && <p className="nota pequena">{L(`Tu raza recomienda ${huecosRaza[0].opciones!.map(td).join(', ')}: elige 2 (o cualquier otro).`, `Раса рекомендует: ${huecosRaza[0].opciones!.map(td).join(', ')}. Выбери 2 (или любые другие).`)}</p>}
     {soloCreacion && <h4>{L('Idiomas por tu Inteligencia', 'Языки по Интеллекту')}</h4>}
     {soloCreacion && !HUECOS_IDIOMAS.some((h) => huecoDisponible(p, h)) && <p className="nota pequena">{L('Tu Inteligencia no te da idiomas extra.', 'Интеллект не даёт дополнительных языков.')}</p>}
     {<Huecos huecos={[...HUECOS_IDIOMAS_ANTIGUOS.filter((h) => (p.idiomas[h.id] ?? '').trim()), ...HUECOS_IDIOMAS.filter((h) => !soloCreacion || huecoDisponible(p, h))]} valores={Object.fromEntries(Object.entries(p.idiomas).filter(([k]) => !k.startsWith('raza-')))} set={(k, v) => upd((x) => { x.idiomas[k] = v; })} p={p} opciones={todos.filter((n) => !deRaza.includes(n) && !fijos.some((i) => i.nombre === n))} />}

@@ -702,16 +702,17 @@ export const RASGOS_IDIOMA: Record<string, string> = { 'Druídico': 'Druídico',
 /** «Élfico, Silvano y Común» → ['Élfico', 'Silvano', 'Común'] (sin «Otro a tu elección»). */
 export const idiomasDeTexto = (t: string) => t.split(/,|\s+y\s+|\s+e\s+/).map((x) => x.trim()).filter((x) => x && !/elecci[oó]n/i.test(x));
 /**
- * Los 2 idiomas de raza con los que empieza el personaje (huecos raza-0 y raza-1).
+ * Los 2 huecos de idioma con los que empieza el personaje (raza-0 y raza-1). Ninguno es obligatorio:
+ * los de la raza solo se recomiendan (van puestos o marcados «Recomendado por tu raza»).
  * Si la raza tiene más de 2, el jugador elige 2 (def vacío; `opciones` = los de su raza, que salen marcados, pero puede elegir cualquiera).
  * Si solo tiene 1, empieza solo con ese.
  */
 export function huecosIdiomaRaza(textoIdiomas: string): { id: string; def: string; opciones?: string[]; libre?: boolean }[] {
   const l = idiomasDeTexto(textoIdiomas);
   if (l.length > 2) return [0, 1].map((i) => ({ id: `raza-${i}`, def: '', opciones: l }));
+  // Siempre 2 huecos (opcionales): los idiomas de la raza van puestos como recomendación; el resto queda libre.
   const out: { id: string; def: string; libre?: boolean }[] = l.map((n, i) => ({ id: `raza-${i}`, def: n }));
-  // «Común y otro a tu elección» (Humano, Kitsune): el segundo es un idioma libre.
-  if (/elecci[oó]n/i.test(textoIdiomas)) out.push({ id: `raza-${out.length}`, def: '', libre: true });
+  while (out.length < 2) out.push({ id: `raza-${out.length}`, def: '', libre: true });
   return out;
 }
 /** Idioma puesto en un hueco de raza (antes, el libre se elegía en «Por elegir» como raza:idioma). */
