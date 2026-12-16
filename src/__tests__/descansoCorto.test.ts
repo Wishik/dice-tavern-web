@@ -48,7 +48,7 @@ describe('recursos añadidos a mano', () => {
 
 describe('límites de habilidades', () => {
   it('suma rasgos y dotes y marca de más las últimas', () => {
-    const p = nuevoPersonaje(); p.raza = 'Semiorco'; p.clase = 'Pícaro'; p.nivel = 1;
+    const p = nuevoPersonaje(); p.raza = 'Semiorcos'; p.clase = 'Pícaro'; p.nivel = 1;
     p.dotes = [{ nombre: 'Experto en habilidades' } as never];
     const clase = { atributos: { habilidadesN: 4 }, tabla: [] } as never;
     const l = limitesHabilidades(p, clase, null);

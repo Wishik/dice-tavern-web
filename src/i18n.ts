@@ -30,13 +30,13 @@ export const RU_CLASES: Record<string, string> = {
 };
 export const RU_RAZAS: Record<string, string> = {
   'Aasimar': 'Аасимар', 'Anuro': 'Ануро', 'Araina': 'Араина', 'Asura': 'Асура', 'Avianthar': 'Авиантар', 'Charr': 'Чарр',
-  'Diablillo': 'Бесёнок', 'Dracónido': 'Драконорождённый', 'Altos Elfos': 'Высшие эльфы', 'Elfos de los Bosques': 'Лесные эльфы',
-  'Elfo Oscuro (Drow)': 'Тёмный эльф (дроу)', 'Enanos de las Montañas': 'Горные дварфы', 'Enanos de las Colinas': 'Холмовые дварфы',
-  'Enanos Grises (Duergar)': 'Серые дварфы (дуэргары)', 'Félidos': 'Фелиды', 'Fúngicos': 'Грибовики', 'Githyanki': 'Гитъянки',
-  'Gnomo': 'Гном', 'Gnomos Grises (Svirfneblin)': 'Глубинные гномы (свирфнеблины)', 'Goblin': 'Гоблин', 'Humano': 'Человек',
-  'Insectoide': 'Инсектоид', 'Kitsune': 'Кицунэ', 'Kobold': 'Кобольд', 'Medianos': 'Полурослики', 'Norn': 'Норн', 'Orco': 'Орк',
-  'Rátidos': 'Крысолюды', 'Reptilianos': 'Рептилоиды', 'Semi-Alto elfo': 'Полуэльф (высший)', 'Semi-Elfo del Bosque': 'Полуэльф (лесной)',
-  'Semi-Elfo Oscuro (Ni’Ssilin)': 'Полуэльф (тёмный, Ни’Сcилин)', 'Semiorco': 'Полуорк', 'Sylvari': 'Сильвари', 'Taratuga': 'Таратуга',
+  'Diablillo': 'Бесёнок', 'Dracónido': 'Драконорождённый', 'Elfos lunares (Altos elfos)': 'Высшие эльфы', 'Elfos del bosque': 'Лесные эльфы',
+  'Elfos oscuros (drow)': 'Тёмный эльф (дроу)', 'Enanos de las montañas': 'Горные дварфы', 'Enanos de las colinas': 'Холмовые дварфы',
+  'Enanos grises (Duergar)': 'Серые дварфы (дуэргары)', 'Félidos': 'Фелиды', 'Fúngicos': 'Грибовики', 'Githyanki': 'Гитъянки',
+  'Gnomos': 'Гном', 'Gnomos grises (Svirfneblin)': 'Глубинные гномы (свирфнеблины)', 'Goblins': 'Гоблин', 'Humanos': 'Человек',
+  'Insectoides': 'Инсектоид', 'Kitsune': 'Кицунэ', 'Kóbolds': 'Кобольд', 'Medianos': 'Полурослики', 'Norn': 'Норн', 'Orcos': 'Орк',
+  'Rátidos': 'Крысолюды', 'Reptilianos': 'Рептилоиды', 'Semielfos lunares (Semi Altos Elfos)': 'Полуэльф (высший)', 'Semielfos de los bosques': 'Полуэльф (лесной)',
+  'Semielfos oscuros (Ni’Ssilin)': 'Полуэльф (тёмный, Ни’Сcилин)', 'Semiorcos': 'Полуорк', 'Sylvari': 'Сильвари', 'Taratuga': 'Таратуга',
   'Tiefling': 'Тифлинг', 'Trol de hielo (Drakkari)': 'Ледяной тролль (Драккари)', 'Trol de la jungla (Gurubashi)': 'Тролль джунглей (Гурубаши)',
   'Trol del bosque (Amani)': 'Лесной тролль (Амани)', 'Trol lanza-negra': 'Тролль Черного Копья', 'Trol zandalari': 'Зандаларский тролль',
 };

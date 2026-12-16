@@ -13,7 +13,7 @@ import { concesionesActivas } from '../conjurosRasgos';
 const C = clasesJson as unknown as Clase[];
 fijarClases(C);
 const pj = (clase: string, sub: string, nivel: number) => {
-  const p = nuevoPersonaje(); p.raza = 'Humano'; p.clase = clase; p.subclase = sub; p.nivel = nivel;
+  const p = nuevoPersonaje(); p.raza = 'Humanos'; p.clase = clase; p.subclase = sub; p.nivel = nivel;
   p.caracteristicas = { FUE: 14, DES: 16, CON: 14, INT: 14, SAB: 14, CAR: 14 };
   return p;
 };

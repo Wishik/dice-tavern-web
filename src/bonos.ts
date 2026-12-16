@@ -80,47 +80,47 @@ export const BONOS: Record<string, Bono> = {
   'Escamas reforzadas': { ca: 1 },
   'Piel escamosa': { ca: 1 },
   'Piel escamada': { ca: 1 },
-  'Cuerpo Quitonoso': { ca: 1 },
-  'Corteza Gruesa': { ca: 1 },
+  'Cuerpo quitinoso': { ca: 1 },
+  'Anatomía silvana': { ca: 1 },
   'Caparazón': { ca: 2, caMenosDes: 1 },
   'Camuflaje': { competencia: ['sigilo'] },
   'Sentidos arácnidos': { competencia: ['percepcion'] },
-  'Vista de Halcón': { competencia: ['percepcion'] },
+  'Vista de halcón': { competencia: ['percepcion'] },
   'Presencia aterradora': { competencia: ['intimidacion'], habilidad: { intimidacion: 2 } },
-  'Sentidos Élficos': { competencia: ['percepcion'], competenciaO2: true },
+  'Sentidos élficos': { competencia: ['percepcion'], competenciaO2: true },
   'Arcanistas': { competencia: ['arcano'], competenciaO2: true },
-  'Conocimientos Naturales': { competencia: ['animales', 'naturaleza'], competenciaO2: true },
+  'Conocimientos naturales': { competencia: ['animales', 'naturaleza'], competenciaO2: true },
   'Elfo Oscuro (Drow):Embaucador': { competencia: ['engano'], competenciaO2: true },
-  'Cazador Natural': { competencia: ['sigilo', 'percepcion', 'supervivencia'], competenciaO2: true },
+  'Cazador natural': { competencia: ['sigilo', 'percepcion', 'supervivencia'], competenciaO2: true },
   'Emboscador': { competencia: ['sigilo'], competenciaO2: true },
-  'Comerciantes': { competencia: ['persuasion'], competenciaO2: true },
-  'Naturaleza Engañosa': { competencia: ['persuasion', 'engano'], competenciaO2: true },
-  'Cazador Invernal': { competencia: ['sigilo'], competenciaO2: true },
+  'Naturaleza engañosa': { competencia: ['persuasion', 'engano'], competenciaO2: true },
+  'Cazador invernal': { competencia: ['sigilo'], competenciaO2: true },
   'Taratuga:Instinto de Supervivencia': { competencia: ['supervivencia'], competenciaO2: true },
-  'Embaucadores de bajos fondos': { competencia: ['engano', 'sigilo'], competenciaO2: true },
+  'Embaucadores de los bajos fondos': { competencia: ['engano', 'sigilo'], competenciaO2: true },
   'Altos Elfos:Alta Magia': { ataqueConjuro: 2 },
   'Semi-Alto elfo:Alta Magia': { ataqueConjuro: 1 },
   'Maestros conjuradores': { cdConjuro: 2 },
-  'Afinidad Mágica': { ataqueConjuro: 1, cdConjuro: 1 },
+  'Afinidad mágica': { ataqueConjuro: 1, cdConjuro: 1 },
   'Charr:Poderoso': { prueba: { FUE: 2 }, salvacion: { FUE: 2 } },
   'Norn:Poderoso': { prueba: { FUE: 2 } },
   'Orco:Poderoso': { prueba: { FUE: 2 } },
   'Semiorco:Poderoso': { prueba: { FUE: 2 } },
   // Rasgos genéricos
-  'Asaltante Ágil': { ataqueCaC: 1 },
-  'Pies Ligeros': { velocidad: 5 },
-  'Curiosidad Incansable': { competencia: ['investigacion'], nota: { investigacion: '+1d4 si ya eras competente (Curiosidad Incansable)' } },
-  'Ojos de Halcón': { competencia: ['percepcion'] },
-  'Estudios Avanzados': { competencia: ['arcano', 'historia', 'investigacion', 'naturaleza', 'religion'], competenciaO2: true },
-  'Paso Boscoso': { competencia: ['sigilo'] },
+  'Asaltante ágil': { ataqueCaC: 1 },
+  'Piernas veloces': { velocidad: 5 },
+  'Curiosidad incansable': { competencia: ['investigacion'], nota: { investigacion: '+1d4 si ya eras competente (Curiosidad Incansable)' } },
+  'Ojos de halcón': { competencia: ['percepcion'] },
+  'Estudios avanzados': { competencia: ['arcano', 'historia', 'investigacion', 'naturaleza', 'religion'], competenciaO2: true },
+  'Paso boscoso': { competencia: ['sigilo'] },
   'Kitsune:Sentidos Agudos': { competencia: ['percepcion'] },
-  'Aguante Sobrehumano': { fuerzaCarga: 2 },
-  'Agilidad Mental': { ventaja: { salv: ['SAB'] } },
-  'Reflejos Felinos': { ventaja: { salv: ['DES'], hab: ['acrobacias'] } },
+  'Aguante sobrehumano': { fuerzaCarga: 2 },
+  'Agilidad mental': { ventaja: { salv: ['SAB'] } },
+  'Reflejos felinos': { ventaja: { salv: ['DES'], hab: ['acrobacias'] } },
   'Orco:Presencia Aterradora': { ventaja: { hab: ['intimidacion'] } },
   'Semiorco:Presencia Aterradora': { ventaja: { hab: ['intimidacion'] } },
   'Intuición salvaje': { dados: { 'hab:perspicacia': '1d4', 'hab:percepcion': '1d4' } },
   'Trepadores': { trepar: 30 },
+  'Trepador': { trepar: 30 },
   'Reptilianos:Anfibio': { nadar: 30 },
   'Taratuga:Anfibio': { nadar: 30 },
   'Avianthar:Alas': { volar: 30 },
@@ -133,13 +133,16 @@ export const BONOS: Record<string, Bono> = {
   'Atleta': { trepar: IGUAL_VELOCIDAD },
 };
 
+/** Búsqueda sin distinguir mayúsculas (los nombres del manual van en minúscula: «Ojos de halcón»). */
+const BONOS_MIN: Record<string, Bono> = Object.fromEntries(Object.entries(BONOS).map(([k, v]) => [k.toLowerCase(), v]));
+
 export interface BonoActivo { origen: string; b: Bono }
 /** Bonos de los rasgos fijos de la raza, de los rasgos elegidos y de las dotes del personaje. */
 export function bonosActivos(p: Personaje): BonoActivo[] {
   const nombres = [...(fijosRaza(p)), ...p.rasgosRaza, ...p.dotes.map((d) => d.nombre)];
   const out: BonoActivo[] = [];
   for (const n of new Set(nombres)) {
-    const b = BONOS[`${p.raza}:${n}`] ?? BONOS[n];
+    const b = BONOS[`${p.raza}:${n}`] ?? BONOS[n] ?? BONOS_MIN[n.toLowerCase()];
     if (b) out.push({ origen: n, b });
   }
   // Orden divina «Taumaturgo» / Orden primigenia «Mago»: + mod. de Sabiduría (mín. +1) a dos habilidades.

@@ -36,6 +36,10 @@ export interface Avisos {
 }
 
 export const buscarClase = (clases: Clase[] | null, nombre: string) => clases?.find((c) => c.nombre === nombre) ?? null;
+/** Rasgos de raza gastados: alguno «cuenta como 2 rasgos» (Resistencia arcana de los drow). */
+export const pesoRasgo = (n: string) => (/cuenta como 2 rasgos/i.test(n) ? 2 : 1);
+export const rasgosUsados = (l: string[]) => l.reduce((t, n) => t + pesoRasgo(n), 0);
+
 export const buscarRaza = (razas: Razas | null, nombre: string): Raza | null => razas?.razas.find((r) => r.nombre === nombre) ?? null;
 
 const num = (v: unknown) => { const n = parseInt(String(v ?? ''), 10); return isNaN(n) ? null : n; };
@@ -86,7 +90,7 @@ export function calcularAvisos(p: Personaje, clases: Clase[] | null, razas: Raza
   const dotes = Math.max(0, dotesEsperadas - [...p.dotes, ...(p.ocultos?.dotes ?? [])].filter((d) => !esDoteDeEstilo(d)).length) + p.dotes.filter(mejoraPendiente).length;
 
   const raza = buscarRaza(razas, p.raza);
-  const rasgosRaza = raza ? Math.max(0, raza.rasgosAElegir - p.rasgosRaza.length - (p.ocultos?.rasgosRaza?.length ?? 0)) : 0;
+  const rasgosRaza = raza ? Math.max(0, raza.rasgosAElegir - rasgosUsados(p.rasgosRaza) - rasgosUsados(p.ocultos?.rasgosRaza ?? [])) : 0;
 
   const habilidadesEsperadas = c ? limitesHabilidades(p, c, trasfondos ?? null).comp : (trasfondos?.find((x) => x.nombre === p.trasfondoEstilo)?.habilidades.length ?? 0);
   const nComp = Object.values(p.habilidades).filter((h) => h.comp).length;
@@ -149,7 +153,7 @@ export function manaMaximo(p: Personaje, clases: Clase[] | null): number {
     m = (n > 0 ? manaDe('Mago', '', Math.min(20, n)) : 0) + (brujo ? manaDe('Brujo', '', brujo.nivel) : 0);
     if (!conMana.some((c) => PESO_LANZADOR[c.clase] || SUBCLASES_MAGICAS[c.subclase])) m = conMana.reduce((s, c) => s + manaDe(c.clase, c.subclase, c.nivel), 0);
   }
-  if (p.rasgosRaza.includes('Despertar Interior') && m > 0) m += p.nivel;
+  if (p.rasgosRaza.includes('Despertar interior') && m > 0) m += p.nivel;
   return m;
 }
 

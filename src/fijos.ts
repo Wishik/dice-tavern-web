@@ -1,19 +1,19 @@
 // Generado de public/data/razas.json: rasgos fijos de cada raza (para sumar bonificadores automáticos).
 export const RASGOS_FIJOS: Record<string, string[]> = {
  "Aasimar": [
-  "Luz Divina"
+  "Luz divina"
  ],
  "Anuro": [
   "Defensa de los pequeños",
   "Anfibio"
  ],
  "Araina": [
-  "Telaraña",
+  "Proyectil de telaraña",
   "Caminar por la telaraña"
  ],
  "Asura": [
   "Defensa de los pequeños",
-  "Artesanía Hextech"
+  "Artesanía hextech"
  ],
  "Avianthar": [
   "Llamar al viento"
@@ -26,67 +26,66 @@ export const RASGOS_FIJOS: Record<string, string[]> = {
   "Herencia infernal"
  ],
  "Dracónido": [
-  "Linaje Dracónido"
+  "Linaje dracónido",
+  "Aliento dracónido",
+  "Resistencia dracónida"
  ],
- "Altos Elfos": [
-  "Linaje Feérico",
-  "Trance"
+ "Elfos del bosque": [
+  "Linaje feérico"
  ],
- "Elfos de los Bosques": [
-  "Linaje Feérico",
-  "Trance"
+ "Elfos lunares (Altos elfos)": [
+  "Linaje feérico"
  ],
- "Elfo Oscuro (Drow)": [
-  "Linaje Feérico",
-  "Trance",
-  "Habitantes de Underdark"
+ "Elfos oscuros (drow)": [
+  "Linaje feérico",
+  "Habitantes de underdark"
  ],
- "Enanos de las Montañas": [
-  "Lentos pero Firmes"
+ "Enanos de las colinas": [
+  "Lentos pero firmes"
  ],
- "Enanos de las Colinas": [
-  "Lentos pero Firmes"
+ "Enanos de las montañas": [
+  "Lentos pero firmes"
  ],
- "Enanos Grises (Duergar)": [
-  "Lentos pero Firmes",
-  "Habitantes de Underdark"
+ "Enanos grises (Duergar)": [
+  "Lentos pero firmes",
+  "Habitantes de underdark"
  ],
  "Félidos": [
-  "Visón en la Penumbra",
-  "Garras"
+  "Visión en la penumbra",
+  "Garras (x2)"
  ],
  "Fúngicos": [
-  "Herencia Silvana",
+  "Herencia silvana",
   "Habitantes de Underdark"
  ],
  "Githyanki": [
-  "Resistencia Psiónica",
-  "Conocimiento Astral"
+  "Resistencia psiónica",
+  "Conocimiento astral"
  ],
- "Gnomo": [
+ "Gnomos": [
   "Defensa de los pequeños",
-  "Astucia del Gnomo"
+  "Astucia gnómica"
  ],
- "Gnomos Grises (Svirfneblin)": [
+ "Gnomos grises (Svirfneblin)": [
   "Defensa de los pequeños",
-  "Astucia del Gnomo",
-  "Habitantes de Underdark"
+  "Astucia gnómica",
+  "Habitantes de underdark"
  ],
- "Goblin": [
+ "Goblins": [
   "Defensa de los pequeños",
-  "Crueldad Goblin"
+  "Crueldad goblin"
  ],
- "Humano": [
+ "Humanos": [
   "Hábil"
  ],
- "Insectoide": [
-  "Cuerpo Quitonoso"
+ "Insectoides": [
+  "Cuerpo quitinoso"
  ],
  "Kitsune": [
-  "Forma Verdadera",
-  "Llamas Azules"
+  "Forma verdadera",
+  "Llamas azules"
  ],
- "Kobold": [
+ "Kóbolds": [
   "Defensa de los pequeños",
   "Piel escamosa"
  ],
@@ -95,38 +94,40 @@ export const RASGOS_FIJOS: Record<string, string[]> = {
   "Afortunado"
  ],
  "Norn": [
-  "Bendición de los Espíritus"
+  "Bendición de los Espíritus",
+  "Forma Híbrida",
+  "Estrés Espiritual",
+  "Forma Total"
  ],
- "Orco": [
-  "Aguante Incansable"
+ "Orcos": [
+  "Aguante incansable"
  ],
  "Rátidos": [
   "Defensa de los pequeños",
-  "Reflejos Ratunos"
+  "Reflejos ratunos"
  ],
  "Reptilianos": [
-  "Metabolismo acelerado"
+  "Regeneración"
  ],
- "Semi-Alto elfo": [
-  "Linaje Feérico",
+ "Semielfos de los bosques": [
+  "Linaje feérico",
   "Hábil"
  ],
- "Semi-Elfo del Bosque": [
-  "Linaje Feérico",
+ "Semielfos lunares (Semi Altos Elfos)": [
+  "Linaje feérico",
   "Hábil"
  ],
- "Semi-Elfo Oscuro (Ni’Ssilin)": [
-  "Linaje Feérico",
+ "Semielfos oscuros (Ni’Ssilin)": [
+  "Linaje feérico",
   "Hábil"
  ],
- "Semiorco": [
-  "Aguante Incansable",
+ "Semiorcos": [
+  "Aguante incansable",
   "Hábil"
  ],
  "Sylvari": [
-  "Anatomia Silvana",
-  "Corteza Gruesa",
-  "Sabueso Silvano"
+  "Anatomía silvana",
+  "Sabueso silvano"
  ],
  "Taratuga": [
   "Caparazón"

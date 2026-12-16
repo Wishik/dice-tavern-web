@@ -48,19 +48,19 @@ const R: Recordatorio[] = [
   { clase: 'Mago', subclase: 'Universalista', nivel: 6, es: 'Teoría arcana: recuperas los usos (mod. INT).', ru: '«Магическая теория»: восстанавливаются использования (мод. ИНТ).' , rec: { id: 'teoriaArcana', es: 'Teoría arcana', ru: 'Магическая теория', max: (p) => mod(p, 'INT'), corto: 'todos' } },
   { clase: 'Pícaro', subclase: 'Rebanaalmas', nivel: 3, es: 'Dados de energía psiónica: recuperas uno.', ru: 'Кости псионической энергии: +1.' , rec: { id: 'dadosPsionicos', es: 'Dados de energía psiónica', ru: 'Кости псионической энергии', max: (p) => 2 * bonoCompetencia(nivelTotal(p)), corto: 'uno' } },
   // Razas
-  { rasgo: 'Alas Celestiales', razas: ['Aasimar'], es: 'Alas celestiales vuelven a estar disponibles.', ru: '«Небесные крылья» снова доступны.' , rec: { id: 'alasCelestiales', es: 'Alas celestiales', ru: 'Небесные крылья', max: uno, corto: 'todos' } },
-  { rasgo: 'Linaje Dracónido', razas: ['Dracónido'], es: 'Aliento de dragón vuelve a estar disponible.', ru: 'Драконье дыхание снова доступно.' , rec: { id: 'alientoDragon', es: 'Aliento de dragón', ru: 'Драконье дыхание', max: uno, corto: 'todos' } },
-  { rasgo: 'Influencia Psiónica', razas: ['Githyanki'], es: 'Influencia psiónica vuelve a estar disponible.', ru: '«Псионическое влияние» снова доступно.' , rec: { id: 'influenciaPsionica', es: 'Influencia psiónica', ru: 'Псионическое влияние', max: uno, corto: 'todos' } },
-  { rasgo: 'Resistencia de Piedra', razas: ['Norn'], es: 'Resistencia de piedra vuelve a estar disponible.', ru: '«Каменная стойкость» снова доступна.' , rec: { id: 'resistenciaPiedra', es: 'Resistencia de piedra', ru: 'Каменная стойкость', max: uno, corto: 'todos' } },
+  { rasgo: 'Alas celestiales', razas: ['Aasimar'], es: 'Alas celestiales vuelven a estar disponibles.', ru: '«Небесные крылья» снова доступны.' , rec: { id: 'alasCelestiales', es: 'Alas celestiales', ru: 'Небесные крылья', max: uno, corto: 'todos' } },
+  { rasgo: 'Linaje dracónido', razas: ['Dracónido'], es: 'Aliento de dragón vuelve a estar disponible.', ru: 'Драконье дыхание снова доступно.' , rec: { id: 'alientoDragon', es: 'Aliento de dragón', ru: 'Драконье дыхание', max: uno, corto: 'todos' } },
+  { rasgo: 'Influencia psiónica', razas: ['Githyanki'], es: 'Influencia psiónica vuelve a estar disponible.', ru: '«Псионическое влияние» снова доступно.' , rec: { id: 'influenciaPsionica', es: 'Influencia psiónica', ru: 'Псионическое влияние', max: uno, corto: 'todos' } },
+  { rasgo: 'Resistencia de piedra', razas: ['Norn'], es: 'Resistencia de piedra vuelve a estar disponible.', ru: '«Каменная стойкость» снова доступна.' , rec: { id: 'resistenciaPiedra', es: 'Resistencia de piedra', ru: 'Каменная стойкость', max: uno, corto: 'todos' } },
   { rasgo: 'Hibernar', razas: ['Taratuga'], es: 'Hibernar: al gastar dados de golpe sumas tu bonificador por competencia (la hoja ya lo suma al tirar).', ru: '«Спячка»: при трате костей хитов прибавляется бонус мастерства (лист прибавляет сам).' },
   { rasgo: 'Alas demoníacas', razas: ['Tiefling'], es: 'Alas demoníacas vuelven a estar disponibles.', ru: '«Демонические крылья» снова доступны.' , rec: { id: 'alasDemoniacas', es: 'Alas demoníacas', ru: 'Демонические крылья', max: uno, corto: 'todos' } },
-  { rasgo: 'Vampiro', es: 'Vampiro: puedes volver a convertirte en enjambre de murciélagos y quitar 1 contador de decrepitud si te alimentaste.', ru: 'Вампир: снова можно превратиться в рой летучих мышей и снять 1 счётчик дряхлости, если ты питался.' },
-  { rasgo: 'Conjurador Experto', es: 'Conjurador experto vuelve a estar disponible.', ru: '«Опытный заклинатель» снова доступен.' , rec: { id: 'conjuradorExperto', es: 'Conjurador experto', ru: 'Опытный заклинатель', max: uno, corto: 'todos' } },
-  { rasgo: 'Instinto de Supervivencia', es: 'Instinto de supervivencia vuelve a estar disponible.', ru: '«Инстинкт выживания» снова доступен.' , rec: { id: 'instintoSupervivencia', es: 'Instinto de supervivencia', ru: 'Инстинкт выживания', max: uno, corto: 'todos' } },
-  { rasgo: 'Lengua Veloz', es: 'Lengua veloz vuelve a estar disponible.', ru: '«Быстрый язык» снова доступен.' , rec: { id: 'lenguaVeloz', es: 'Lengua veloz', ru: 'Быстрый язык', max: uno, corto: 'todos' } },
-  { rasgo: 'Reflejos Rápidos', es: 'Reflejos rápidos (+2 a la iniciativa) vuelve a estar disponible.', ru: '«Быстрые рефлексы» (+2 к инициативе) снова доступны.' , rec: { id: 'reflejosRapidos', es: 'Reflejos rápidos', ru: 'Быстрые рефлексы', max: uno, corto: 'todos' } },
-  { rasgo: 'Veterano de Batalla', es: 'Veterano de batalla (+1d4 a un ataque) vuelve a estar disponible.', ru: '«Ветеран битв» (+1к4 к атаке) снова доступен.' , rec: { id: 'veteranoBatalla', es: 'Veterano de batalla', ru: 'Ветеран битв', max: uno, corto: 'todos' } },
-  { rasgo: 'Voluntad de Acero', es: 'Voluntad de acero vuelve a estar disponible.', ru: '«Стальная воля» снова доступна.' , rec: { id: 'voluntadAcero', es: 'Voluntad de acero', ru: 'Стальная воля', max: uno, corto: 'todos' } },
+  { rasgo: 'Vampirismo', es: 'Vampiro: puedes volver a convertirte en enjambre de murciélagos y quitar 1 contador de decrepitud si te alimentaste.', ru: 'Вампир: снова можно превратиться в рой летучих мышей и снять 1 счётчик дряхлости, если ты питался.' },
+  { rasgo: 'Conjurador experto', es: 'Conjurador experto vuelve a estar disponible.', ru: '«Опытный заклинатель» снова доступен.' , rec: { id: 'conjuradorExperto', es: 'Conjurador experto', ru: 'Опытный заклинатель', max: uno, corto: 'todos' } },
+  { rasgo: 'Instinto de supervivencia', es: 'Instinto de supervivencia vuelve a estar disponible.', ru: '«Инстинкт выживания» снова доступен.' , rec: { id: 'instintoSupervivencia', es: 'Instinto de supervivencia', ru: 'Инстинкт выживания', max: uno, corto: 'todos' } },
+  { rasgo: 'Lengua veloz', es: 'Lengua veloz vuelve a estar disponible.', ru: '«Быстрый язык» снова доступен.' , rec: { id: 'lenguaVeloz', es: 'Lengua veloz', ru: 'Быстрый язык', max: uno, corto: 'todos' } },
+  { rasgo: 'Reactivo', es: 'Reflejos rápidos (+2 a la iniciativa) vuelve a estar disponible.', ru: '«Быстрые рефлексы» (+2 к инициативе) снова доступны.' , rec: { id: 'reflejosRapidos', es: 'Reflejos rápidos', ru: 'Быстрые рефлексы', max: uno, corto: 'todos' } },
+  { rasgo: 'Veterano de combate', es: 'Veterano de batalla (+1d4 a un ataque) vuelve a estar disponible.', ru: '«Ветеран битв» (+1к4 к атаке) снова доступен.' , rec: { id: 'veteranoBatalla', es: 'Veterano de batalla', ru: 'Ветеран битв', max: uno, corto: 'todos' } },
+  { rasgo: 'Voluntad de acero', es: 'Voluntad de acero vuelve a estar disponible.', ru: '«Стальная воля» снова доступна.' , rec: { id: 'voluntadAcero', es: 'Voluntad de acero', ru: 'Стальная воля', max: uno, corto: 'todos' } },
   // Dotes
   { dote: 'Azote de magos', es: 'Azote de magos: puedes volver a repetir una TS fallada.', ru: '«Бич магов»: снова можно перебросить проваленный спасбросок.' , rec: { id: 'azoteMagos', es: 'Azote de magos', ru: 'Бич магов', max: uno, corto: 'todos' } },
   { dote: 'Chef', es: 'Chef: puedes preparar la comida especial (+1d8 PG a quien gaste DG en este descanso).', ru: '«Повар»: можно приготовить особую еду (+1к8 хитов тем, кто тратит КХ на этом отдыхе).' },
@@ -69,7 +69,7 @@ const R: Recordatorio[] = [
 ];
 
 /** Rasgos de raza cuyos conjuros se pueden lanzar «1 vez/descanso» (también el corto). */
-const CONJUROS_POR_DESCANSO = ['Magia Drow', 'Magia Sylvari', 'Vampiro', 'Legado de'];
+const CONJUROS_POR_DESCANSO = ['Magia drow', 'Magia sylvari', 'Vampirismo', 'Magia tiefling'];
 
 const igual = (a: string, b: string) => a.localeCompare(b, 'es', { sensitivity: 'base' }) === 0;
 

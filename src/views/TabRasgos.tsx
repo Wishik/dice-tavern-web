@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useFicha } from './Ficha';
 import { BotonAnadir, Buscador, Modal, PuntoRojo, Seccion, Texto, TextoLargo } from '../ui';
-import { buscarClase, buscarRaza } from '../avisos';
+import { buscarClase, buscarRaza, rasgosUsados } from '../avisos';
 import type { Dote, RasgoDef } from '../data';
 import type { EntradaTexto } from '../types';
 import { RASGOS_IDIOMA, RASGOS_RECOMENDADOS } from '../rules';
@@ -157,7 +157,7 @@ export function TabRasgos() {
               return <li key={n}><button onClick={() => setVer({ titulo: n, texto: r?.texto ?? '', ...(editable ? { quitar: () => upd((x) => { x.rasgosRaza = x.rasgosRaza.filter((y) => y !== n); }), ocultar: () => upd((x) => { const ids = idsDeRaza(x, n); x.rasgosRaza = x.rasgosRaza.filter((y) => y !== n); x.ocultos = { ...(x.ocultos ?? {}), rasgosRaza: [...(x.ocultos?.rasgosRaza ?? []), n] }; guardarDependientes(x, claveRaza(n), ids); }) } : {}) })}><strong>{n}</strong></button></li>;
             })}
           </ul>
-          {(editable || avisos.rasgosRaza > 0) && <BotonAnadir aviso={avisos.rasgosRaza > 0} onClick={() => setModal('rasgoRaza')}>{L('Elegir rasgo', 'Выбрать особенность')} ({p.rasgosRaza.length}/{raza.rasgosAElegir})</BotonAnadir>}
+          {(editable || avisos.rasgosRaza > 0) && <BotonAnadir aviso={avisos.rasgosRaza > 0} onClick={() => setModal('rasgoRaza')}>{L('Elegir rasgo', 'Выбрать особенность')} ({rasgosUsados(p.rasgosRaza)}/{raza.rasgosAElegir})</BotonAnadir>}
         </Seccion>
       )}
 

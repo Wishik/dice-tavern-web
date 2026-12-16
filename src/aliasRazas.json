@@ -1,0 +1,268 @@
+{
+ "razas": {
+  "Altos Elfos": "Elfos lunares (Altos elfos)",
+  "Elfos de los Bosques": "Elfos del bosque",
+  "Elfo Oscuro (Drow)": "Elfos oscuros (drow)",
+  "Enanos de las Montañas": "Enanos de las montañas",
+  "Enanos de las Colinas": "Enanos de las colinas",
+  "Enanos Grises (Duergar)": "Enanos grises (Duergar)",
+  "Gnomo": "Gnomos",
+  "Gnomos Grises (Svirfneblin)": "Gnomos grises (Svirfneblin)",
+  "Goblin": "Goblins",
+  "Humano": "Humanos",
+  "Insectoide": "Insectoides",
+  "Kobold": "Kóbolds",
+  "Orco": "Orcos",
+  "Semi-Alto elfo": "Semielfos lunares (Semi Altos Elfos)",
+  "Semi-Elfo del Bosque": "Semielfos de los bosques",
+  "Semi-Elfo Oscuro (Ni’Ssilin)": "Semielfos oscuros (Ni’Ssilin)",
+  "Semiorco": "Semiorcos"
+ },
+ "rasgos": {
+  "Aasimar": {
+   "Luz Divina": "Luz divina",
+   "Visión en la Oscuridad": "Visión celestial",
+   "Resistencia Celestial": "Resistencia celestial",
+   "Poder de los Altos Cielos": "Poder de los altos cielos",
+   "Portador de Luz": "Portador de luz",
+   "Alas Celestiales": "Alas celestiales"
+  },
+  "Anuro": {
+   "Visión en la Oscuridad": "Visión en la oscuridad",
+   "Resistencia de los Anuro": "Resistencia de los anuro"
+  },
+  "Araina": {
+   "Telaraña": "Proyectil de telaraña",
+   "Visión en la Oscuridad": "Visión en la oscuridad",
+   "Trepadores": "Trepador"
+  },
+  "Asura": {
+   "Artesanía Hextech": "Artesanía hextech",
+   "Visión en la Oscuridad": "Visión en la oscuridad",
+   "Estudios Avanzados": "Estudios avanzados",
+   "Agilidad Mental": "Agilidad mental",
+   "Resistencia Adquirida": "Resistencia adquirida"
+  },
+  "Avianthar": {
+   "Visión en la Oscuridad": "Visión en la oscuridad",
+   "Armas Naturales": "Armas naturales",
+   "Vista de Halcón": "Vista de halcón"
+  },
+  "Charr": {
+   "Visión en la Penumbra": "Visión en la penumbra",
+   "Fortaleza Mental": "Fortaleza mental",
+   "A la Carrera": "A la carrera"
+  },
+  "Diablillo": {
+   "Poder Innato": "Poder innato",
+   "Garras Necróticas (x2)": "Garras necróticas (x2)"
+  },
+  "Dracónido": {
+   "Linaje Dracónido": "Linaje dracónido",
+   "Resistencia Dracónida": "Resistencia ancestral",
+   "Armas Naturales": "Armas naturales"
+  },
+  "Elfos lunares (Altos elfos)": {
+   "Linaje Feérico": "Linaje feérico",
+   "Visión en la Oscuridad": "Visión en la oscuridad",
+   "Sentidos Élficos": "Sentidos élficos",
+   "Alta Magia": "Alta magia",
+   "Cuerpo Feérico": "Cuerpo feérico",
+   "Reserva Energética": "Reserva energética"
+  },
+  "Elfos del bosque": {
+   "Linaje Feérico": "Linaje feérico",
+   "Visión en la Oscuridad": "Visión en la oscuridad",
+   "Sentidos Élficos": "Sentidos élficos",
+   "Uno con la Naturaleza": "Uno con la naturaleza",
+   "Paso Boscoso": "Paso boscoso",
+   "Tiradores Furtivos": "Tiradores furtivos",
+   "Magia del Bosque": "Magia del bosque",
+   "Conocimientos Naturales": "Conocimientos naturales"
+  },
+  "Elfos oscuros (drow)": {
+   "Linaje Feérico": "Linaje feérico",
+   "Habitantes de Underdark": "Habitantes de underdark",
+   "Sentidos Élficos": "Sentidos élficos",
+   "Magia Drow": "Magia drow",
+   "Resistencia Arcana": "Resistencia arcana (cuenta como 2 rasgos)"
+  },
+  "Enanos de las montañas": {
+   "Lentos pero Firmes": "Lentos pero firmes",
+   "Visión en la Oscuridad": "Visión en la oscuridad",
+   "Fortaleza Enana": "Fortaleza enana",
+   "Afinidad con la Piedra": "Afinidad con la piedra",
+   "Odio Cavernario": "Odio cavernario",
+   "Formación Defensiva": "Formación defensiva"
+  },
+  "Enanos de las colinas": {
+   "Lentos pero Firmes": "Lentos pero firmes",
+   "Visión en la Oscuridad": "Visión en la oscuridad",
+   "Fortaleza Enana": "Fortaleza enana",
+   "Afinidad con la Piedra": "Afinidad con la piedra",
+   "Aguante Enano": "Aguante enano",
+   "Furia de la Colina": "Furia de las colinas"
+  },
+  "Enanos grises (Duergar)": {
+   "Lentos pero Firmes": "Lentos pero firmes",
+   "Habitantes de Underdark": "Habitantes de underdark",
+   "Fortaleza Enana": "Fortaleza enana",
+   "Resiliencia Duergar": "Resiliencia duergar",
+   "Afinidad con la Piedra": "Afinidad con la piedra",
+   "Magia Duergar": "Magia duergar",
+   "Resistencia Duergar": "Resistencia duergar"
+  },
+  "Félidos": {
+   "Visón en la Penumbra": "Visión en la penumbra",
+   "Garras": "Garras (x2)",
+   "Visión en la Oscuridad": "Visión en la oscuridad",
+   "Reflejos Felinos": "Reflejos felinos",
+   "Cazador Natural": "Cazador natural"
+  },
+  "Fúngicos": {
+   "Herencia Silvana": "Herencia silvana",
+   "Esporas Paralizantes": "Esporas paralizantes",
+   "Esporas Tóxicas": "Esporas tóxicas",
+   "Esporas Revigorizantes": "Esporas revigorizantes",
+   "Estallido de Esporas": "Estallido de esporas"
+  },
+  "Githyanki": {
+   "Resistencia Psiónica": "Resistencia psiónica",
+   "Conocimiento Astral": "Conocimiento astral",
+   "Disciplina Mental": "Disciplina mental",
+   "Influencia Psiónica": "Influencia psiónica",
+   "Descarga Psiónica": "Descarga psiónica",
+   "Poder Psiónico Gith": "Poder psiónico gith"
+  },
+  "Gnomos": {
+   "Astucia del Gnomo": "Astucia gnómica",
+   "Visión en la Oscuridad": "Visión en la oscuridad",
+   "Constructor": "Autómata asistente",
+   "Entrenamiento Defensivo": "Entrenamiento defensivo",
+   "Magia Gnomica": "Magia gnómica"
+  },
+  "Gnomos grises (Svirfneblin)": {
+   "Astucia del Gnomo": "Astucia gnómica",
+   "Habitantes de Underdark": "Habitantes de underdark",
+   "Uno con la Roca": "Uno con la roca",
+   "Entrenamiento Defensivo": "Entrenamiento defensivo",
+   "Afinidad Mágica": "Afinidad mágica"
+  },
+  "Goblins": {
+   "Crueldad Goblin": "Crueldad goblin",
+   "Visión en la Oscuridad": "Visión en la oscuridad",
+   "Pequeños Jinetes": "Pequeños jinetes",
+   "Sobreviviente Nato": "Sobreviviente nato"
+  },
+  "Insectoides": {
+   "Cuerpo Quitonoso": "Cuerpo quitinoso",
+   "Visión Compuesta": "Visión compuesta",
+   "Apéndice vestigial": "Brazos múltiples"
+  },
+  "Kitsune": {
+   "Forma Verdadera": "Forma verdadera",
+   "Llamas Azules": "Llamas azules",
+   "Sentidos Agudos": "Sentidos agudos",
+   "Naturaleza Engañosa": "Naturaleza engañosa",
+   "Agilidad Zorruna": "Agilidad zorruna",
+   "Magia Kitsune": "Magia kitsune"
+  },
+  "Kóbolds": {
+   "Visión en la Oscuridad": "Visión en la oscuridad",
+   "Tácticas de Manada": "Tácticas de manada",
+   "Legado Dracónico": "Legado dracónico"
+  },
+  "Medianos": {
+   "Agilidad de los Medianos": "Agilidad de los medianos",
+   "Pies Firmes": "Pies firmes",
+   "Pies Ligeros": "Pies ligeros"
+  },
+  "Norn": {
+   "Resistencia de Piedra": "Resistencia de piedra",
+   "Nacido en la Montaña": "Nacido en las picoescalofriantes",
+   "Cazador Invernal": "Cazador invernal",
+   "En Busca de la Gloria": "En busca de la gloria"
+  },
+  "Orcos": {
+   "Aguante Incansable": "Aguante incansable",
+   "Visión en la Oscuridad": "Visión en la oscuridad",
+   "Presencia Aterradora": "Presencia aterradora",
+   "Atacante Salvaje": "Atacante salvaje"
+  },
+  "Rátidos": {
+   "Reflejos Ratunos": "Reflejos ratunos",
+   "Visión en la Oscuridad": "Visión en la oscuridad",
+   "Escurridizos": "Escurridizo",
+   "Rata de Alcantarilla": "Rata de alcantarilla",
+   "Empatía con los Roedores": "Empatía con los roedores"
+  },
+  "Reptilianos": {
+   "Metabolismo acelerado": "Regeneración",
+   "Visión en la Oscuridad": "Visión en la oscuridad",
+   "Trepadores": "Trepador",
+   "Saber del Cazador": "Saber del cazador",
+   "Resistencia del Pantano": "Resistencia del pantano",
+   "Mordisco": "Mordisco tóxico (x1)"
+  },
+  "Semielfos lunares (Semi Altos Elfos)": {
+   "Linaje Feérico": "Linaje feérico",
+   "Visión en la Oscuridad": "Visión en la oscuridad",
+   "Alta Magia": "Alta magia"
+  },
+  "Semielfos de los bosques": {
+   "Linaje Feérico": "Linaje feérico",
+   "Visión en la Oscuridad": "Visión en la oscuridad",
+   "Conocimientos Naturales": "Conocimientos naturales"
+  },
+  "Semielfos oscuros (Ni’Ssilin)": {
+   "Linaje Feérico": "Linaje feérico",
+   "Habitantes de Underdark": "Habitantes de underdark",
+   "Magia Drow": "Magia drow"
+  },
+  "Semiorcos": {
+   "Aguante Incansable": "Aguante incansable",
+   "Visión en la Oscuridad": "Visión en la oscuridad",
+   "Presencia Aterradora": "Presencia aterradora"
+  },
+  "Sylvari": {
+   "Anatomia Silvana": "Anatomía silvana",
+   "Sabueso Silvano": "Sabueso silvano",
+   "Visión en la Oscuridad": "Visión en la oscuridad",
+   "Claridad Mental": "Claridad mental",
+   "Afinidad Tóxica": "Afinidad tóxica",
+   "Magia Sylvari": "Magia sylvari"
+  },
+  "Tiefling": {
+   "Visión en la Oscuridad": "Visión demoníaca",
+   "Embaucadores de bajos fondos": "Embaucadores de los bajos fondos",
+   "Poder de los Nueve Infiernos": "Poder de los nueve infiernos",
+   "Alas demoníacas (En el momento de elegir este rasgo elige que tipo de als son, no se pueden cambiar posteriormente)": "Alas demoníacas",
+   "Magia Tiefling": "Magia tiefling"
+  }
+ },
+ "genericos": {
+  "Vampiro": "Vampirismo",
+  "Aguante Sobrehumano": "Aguante sobrehumano",
+  "Arremetida Brutal": "Arremetida brutal",
+  "Asaltante Ágil": "Asaltante ágil",
+  "Cobertura Maestra": "Cobertura maestra",
+  "Concentración Firme": "Concentración firme",
+  "Conjurador Experto": "Conjurador experto",
+  "Curiosidad Incansable": "Curiosidad incansable",
+  "Despertar Interior": "Despertar interior",
+  "Golpe Preciso": "Golpe preciso",
+  "Instinto del Cazador": "Instinto del cazador",
+  "Instinto de Supervivencia": "Instinto de supervivencia",
+  "Lengua Veloz": "Lengua veloz",
+  "Oídos Agudos": "Oídos agudos",
+  "Ojos de Halcón": "Ojos de halcón",
+  "Palabra Potenciada": "Palabra potenciada",
+  "Pies Ligeros": "Piernas veloces",
+  "Pies Seguros": "Pies firmes",
+  "Pulmones de Hierro": "Pulmones de hierro",
+  "Pulso Estable": "Pulso estable",
+  "Reflejos Rápidos": "Reactivo",
+  "Veterano de Batalla": "Veterano de combate",
+  "Voluntad de Acero": "Voluntad de acero"
+ }
+}

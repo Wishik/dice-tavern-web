@@ -29,12 +29,13 @@ export interface Eleccion {
 /** Cuántos conjuros se eligen ahora. */
 export const cantidadEleccion = (e: Eleccion, p: Personaje) => (e.porBC ? bonoCompetencia(nivelTotal(p)) : e.cantidad);
 export interface Concesion { id: string; nivel: number; conjuros?: string[]; elegir?: Eleccion }
-export interface Fuente { rasgo: string; razas?: string[]; dote?: boolean; /** Conjuros de subclase: se cuentan por el nivel en esa clase. */ clase?: string; subclase?: string; /** Círculo de la tierra: solo el terreno elegido (p.elecciones['Druida:terreno']). */ terreno?: string; /** Invocación sobrenatural elegida (p.elecciones['Brujo:invocaciones']). */ invocacion?: boolean; concesiones: Concesion[] }
+export interface Fuente { rasgo: string; razas?: string[]; dote?: boolean; /** Conjuros de subclase: se cuentan por el nivel en esa clase. */ clase?: string; subclase?: string; /** Círculo de la tierra: solo el terreno elegido (p.elecciones['Druida:terreno']). */ terreno?: string; /** Invocación sobrenatural elegida (p.elecciones['Brujo:invocaciones']). */ invocacion?: boolean; /** Magia tiefling: solo el ancestro infernal elegido (p.elecciones['raza:legado']). */ legado?: string; concesiones: Concesion[] }
 
 const TROLES = ['Trol de hielo (Drakkari)', 'Trol de la jungla (Gurubashi)', 'Trol del bosque (Amani)', 'Trol lanza-negra', 'Trol zandalari'];
-const tiefling = (rasgo: string, truco: string, n3: string, n5: string): Fuente => ({
-  rasgo, razas: ['Tiefling'], concesiones: [
-    { id: `${rasgo}:1`, nivel: 1, conjuros: [truco] }, { id: `${rasgo}:3`, nivel: 3, conjuros: [n3] }, { id: `${rasgo}:5`, nivel: 5, conjuros: [n5] },
+export const LEGADOS_TIEFLING: string[] = [];
+const tiefling = (legado: string, truco: string, n3: string, n5: string): Fuente => (LEGADOS_TIEFLING.push(legado), {
+  rasgo: 'Magia tiefling', legado, razas: ['Tiefling'], concesiones: [
+    { id: `${legado}:1`, nivel: 1, conjuros: [truco] }, { id: `${legado}:3`, nivel: 3, conjuros: [n3] }, { id: `${legado}:5`, nivel: 5, conjuros: [n5] },
   ],
 });
 
@@ -47,27 +48,27 @@ export const FUENTES: Fuente[] = [
   { rasgo: 'Pacto del grimorio', invocacion: true, concesiones: [
     { id: 'invocacion:grimorio:trucos', nivel: 1, elegir: { cantidad: 3, nivelConjuro: 0 } },
     { id: 'invocacion:grimorio:rituales', nivel: 1, elegir: { cantidad: 2, nivelConjuro: 1, ritual: true } }] },
-  { rasgo: 'Portador de Luz', razas: ['Aasimar'], concesiones: [{ id: 'aasimar:1', nivel: 1, conjuros: ['Luz'] }, { id: 'aasimar:5', nivel: 5, conjuros: ['Luz del día'] }] },
+  { rasgo: 'Portador de luz', razas: ['Aasimar'], concesiones: [{ id: 'aasimar:1', nivel: 1, conjuros: ['Luz'] }, { id: 'aasimar:5', nivel: 5, conjuros: ['Luz del día'] }] },
   { rasgo: 'Llamar al viento', razas: ['Avianthar'], concesiones: [{ id: 'avianthar:1', nivel: 1, conjuros: ['Ráfaga de viento'] }] },
-  { rasgo: 'Magia del Bosque', razas: ['Elfos de los Bosques'], concesiones: [{ id: 'elfoBosque:1', nivel: 1, elegir: { cantidad: 2, nivelConjuro: 0, clases: ['druida'] } }] },
-  { rasgo: 'Magia del Bosque', razas: ['Semi-Elfo del Bosque'], concesiones: [{ id: 'semielfoBosque:1', nivel: 1, elegir: { cantidad: 1, nivelConjuro: 0, clases: ['druida'] } }] },
-  { rasgo: 'Magia Drow', razas: ['Elfo Oscuro (Drow)'], concesiones: [
+  { rasgo: 'Magia del bosque', razas: ['Elfos del bosque'], concesiones: [{ id: 'elfoBosque:1', nivel: 1, elegir: { cantidad: 2, nivelConjuro: 0, clases: ['druida'] } }] },
+  { rasgo: 'Magia del bosque', razas: ['Semielfos de los bosques'], concesiones: [{ id: 'semielfoBosque:1', nivel: 1, elegir: { cantidad: 1, nivelConjuro: 0, clases: ['druida'] } }] },
+  { rasgo: 'Magia drow', razas: ['Elfos oscuros (drow)'], concesiones: [
     { id: 'drow:1', nivel: 1, conjuros: ['Luces danzantes'] },
     { id: 'drow:1b', nivel: 1, elegir: { cantidad: 1, nivelConjuro: 0, clases: ['mago', 'brujo'] } },
     { id: 'drow:3', nivel: 3, conjuros: ['Fuego feérico'] }, { id: 'drow:5', nivel: 5, conjuros: ['Oscuridad'] },
   ] },
-  { rasgo: 'Magia Drow', razas: ['Semi-Elfo Oscuro (Ni’Ssilin)'], concesiones: [{ id: 'nissilin:1', nivel: 1, conjuros: ['Luces danzantes'] }, { id: 'nissilin:3', nivel: 3, conjuros: ['Fuego feérico'] }] },
-  { rasgo: 'Magia Duergar', razas: ['Enanos Grises (Duergar)'], concesiones: [{ id: 'duergar:1', nivel: 1, conjuros: ['Agrandar/Reducir'] }, { id: 'duergar:3', nivel: 3, conjuros: ['Invisibilidad'] }] },
-  { rasgo: 'Poder Psiónico Gith', razas: ['Githyanki'], concesiones: [
+  { rasgo: 'Magia drow', razas: ['Semielfos oscuros (Ni’Ssilin)'], concesiones: [{ id: 'nissilin:1', nivel: 1, conjuros: ['Luces danzantes'] }, { id: 'nissilin:3', nivel: 3, conjuros: ['Fuego feérico'] }] },
+  { rasgo: 'Magia duergar', razas: ['Enanos grises (Duergar)'], concesiones: [{ id: 'duergar:1', nivel: 1, conjuros: ['Agrandar/Reducir'] }, { id: 'duergar:3', nivel: 3, conjuros: ['Invisibilidad'] }] },
+  { rasgo: 'Poder psiónico gith', razas: ['Githyanki'], concesiones: [
     { id: 'gith:1', nivel: 1, conjuros: ['Mano de mago'] },
     { id: 'gith:3', nivel: 3, elegir: { cantidad: 1, de: ['Salto', 'Escudo'] } },
     { id: 'gith:5', nivel: 5, elegir: { cantidad: 1, de: ['Paso brumoso', 'Detectar pensamientos'] } },
   ] },
-  { rasgo: 'Magia Gnomica', razas: ['Gnomo'], concesiones: [{ id: 'gnomo:1', nivel: 1, elegir: { cantidad: 1, de: ['Detectar magia', 'Dormir', 'Escudo', 'Ola atronadora', 'Proyectil mágico'] } }] },
-  { rasgo: 'Afinidad Mágica', razas: ['Gnomos Grises (Svirfneblin)'], concesiones: [{ id: 'svirfneblin:1', nivel: 1, elegir: { cantidad: 1, de: ['Imagen silenciosa', 'Armadura de mago', 'Hechizar persona', 'Orbe cromático', 'Risa horrible de Tasha'] } }] },
-  { rasgo: 'Llamas Azules', razas: ['Kitsune'], concesiones: [{ id: 'kitsuneLlama:1', nivel: 1, conjuros: ['Crear llama'] }] },
-  { rasgo: 'Magia Kitsune', razas: ['Kitsune'], concesiones: [{ id: 'kitsune:1', nivel: 1, conjuros: ['Prestidigitación'] }, { id: 'kitsune:3', nivel: 3, conjuros: ['Hechizar persona'] }, { id: 'kitsune:5', nivel: 5, conjuros: ['Imagen múltiple'] }] },
-  { rasgo: 'Magia Sylvari', razas: ['Sylvari'], concesiones: [
+  { rasgo: 'Magia gnómica', razas: ['Gnomos'], concesiones: [{ id: 'gnomo:1', nivel: 1, elegir: { cantidad: 1, de: ['Detectar magia', 'Dormir', 'Escudo', 'Ola atronadora', 'Proyectil mágico'] } }] },
+  { rasgo: 'Afinidad mágica', razas: ['Gnomos grises (Svirfneblin)'], concesiones: [{ id: 'svirfneblin:1', nivel: 1, elegir: { cantidad: 1, de: ['Imagen silenciosa', 'Armadura de mago', 'Hechizar persona', 'Orbe cromático', 'Risa horrible de Tasha'] } }] },
+  { rasgo: 'Llamas azules', razas: ['Kitsune'], concesiones: [{ id: 'kitsuneLlama:1', nivel: 1, conjuros: ['Crear llama'] }] },
+  { rasgo: 'Magia kitsune', razas: ['Kitsune'], concesiones: [{ id: 'kitsune:1', nivel: 1, conjuros: ['Prestidigitación'] }, { id: 'kitsune:3', nivel: 3, conjuros: ['Hechizar persona'] }, { id: 'kitsune:5', nivel: 5, conjuros: ['Imagen múltiple'] }] },
+  { rasgo: 'Magia sylvari', razas: ['Sylvari'], concesiones: [
     { id: 'sylvari:1', nivel: 1, conjuros: ['Látigo de espinas'] }, { id: 'sylvari:3', nivel: 3, conjuros: ['Enmarañar'] },
     { id: 'sylvari:5', nivel: 5, elegir: { cantidad: 1, de: ['Crecimiento espinoso', 'Espíritu sanador'] } },
   ] },
@@ -87,7 +88,7 @@ export const FUENTES: Fuente[] = [
     { id: 'vudu:5', nivel: 5, elegir: { cantidad: 1, de: ['Clavo mental', 'Corona de la locura', 'Sugestión'] } },
   ] },
   { rasgo: 'Bendición de los Loa', razas: ['Trol zandalari'], concesiones: [{ id: 'zandalari:1', nivel: 1, conjuros: ['Bendición'] }] },
-  { rasgo: 'Vampiro', concesiones: [{ id: 'vampiro:1', nivel: 1, conjuros: ['Hechizar persona'] }] },
+  { rasgo: 'Vampirismo', concesiones: [{ id: 'vampiro:1', nivel: 1, conjuros: ['Hechizar persona'] }] },
   // Subclases: «siempre conocidos, no cuentan para el límite» (tablas de clases.json).
   { rasgo: "Conjuros del filo maléfico", clase: 'Brujo', subclase: "Filo maléfico", concesiones: [{ id: 'sub:filo-malefico:3', nivel: 3, conjuros: ["Vigor arcano", "Maleficio", "Arma mágica", "Escudo", "Castigo furioso"] }, { id: 'sub:filo-malefico:5', nivel: 5, conjuros: ["Conjurar descarga de proyectiles", "Disipar magia"] }, { id: 'sub:filo-malefico:7', nivel: 7, conjuros: ["Libertad de movimiento", "Castigo abrumador"] }, { id: 'sub:filo-malefico:9', nivel: 9, conjuros: ["Animar objetos", "Golpe de viento acerado"] }] },
   { rasgo: "Conjuros del celestial", clase: 'Brujo', subclase: "Patrón celestial", concesiones: [{ id: 'sub:patron-celestial:3', nivel: 3, conjuros: ["Auxilio", "Curar heridas", "Llama sagrada", "Luz", "Restablecimiento menor", "Saeta guía"] }, { id: 'sub:patron-celestial:5', nivel: 5, conjuros: ["Luz del día", "Revivir"] }, { id: 'sub:patron-celestial:7', nivel: 7, conjuros: ["Guardián de la fe", "Muro de fuego"] }, { id: 'sub:patron-celestial:9', nivel: 9, conjuros: ["Invocar celestial", "Restablecimiento mayor"] }] },
@@ -158,6 +159,7 @@ export function fuenteActiva(f: Fuente, p: Personaje, razas: Razas | null): bool
   if (f.invocacion) return nivelEn(p, 'Brujo') > 0 && rasgoClaseActivo(p, 'Invocaciones sobrenaturales') && (p.elecciones?.['Brujo:invocaciones'] ?? []).some((n) => igual(n, f.rasgo));
   if (f.dote) return (p.dotes ?? []).some((d) => igual(d.nombre, f.rasgo));
   if (f.razas && !f.razas.includes(p.raza)) return false;
+  if (f.legado && p.elecciones?.['raza:legado']?.[0] !== f.legado) return false;
   if ((p.rasgosRaza ?? []).some((r) => igual(r, f.rasgo))) return true;
   const raza = razas?.razas.find((r) => r.nombre === p.raza);
   return !!raza?.rasgosFijos.some((r) => igual(r.nombre, f.rasgo) && !inactivo(p, claveRaza(r.nombre)));

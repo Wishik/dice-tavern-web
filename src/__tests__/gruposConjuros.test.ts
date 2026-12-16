@@ -8,9 +8,9 @@ describe('grupos de conjuros', () => {
     expect(atributoDeRasgo('Si no eres lanzador de conjuros, tu característica para lanzar estos conjuros es la Sabiduría.')).toBe('SAB');
   });
   it('raciales: la de la clase principal si lanza conjuros; si no, la del rasgo', () => {
-    const p = nuevoPersonaje('x'); p.clase = 'Clérigo'; p.raza = 'Gnomo';
+    const p = nuevoPersonaje('x'); p.clase = 'Clérigo'; p.raza = 'Gnomos';
     p.conjuros = [{ nombre: 'Escudo', nivel: 1, adicional: true, origen: 'gnomo:1' }];
-    const razas = { razas: [{ nombre: 'Gnomo', rasgosFijos: [{ nombre: 'Magia Gnomica', texto: 'Si no eres lanzador de conjuros, la Inteligencia es la característica para los conjuros de Gnomo.' }], rasgosUnicos: [] }], rasgosGenericos: { excluyentes: [], noExcluyentes: [] } } as never;
+    const razas = { razas: [{ nombre: 'Gnomos', rasgosFijos: [{ nombre: 'Magia gnómica', texto: 'Si no eres lanzador de conjuros, la Inteligencia es la característica para los conjuros de Gnomo.' }], rasgosUnicos: [] }], rasgosGenericos: { excluyentes: [], noExcluyentes: [] } } as never;
     const g = grupoDe(p, p.conjuros[0]);
     expect(g.tipo).toBe('raza');
     expect(atributoAuto(p, g, ['Clérigo'], razas)).toBe('SAB');

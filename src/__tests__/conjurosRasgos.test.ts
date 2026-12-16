@@ -9,7 +9,7 @@ const R = razas as unknown as Razas, S = spells as unknown as Conjuro[];
 
 describe('conjuros de raza y dotes', () => {
   it('añade los de la raza como adicionales según el nivel y los quita si se quita el rasgo', () => {
-    const p = nuevoPersonaje(); p.raza = 'Aasimar'; p.rasgosRaza = ['Portador de Luz']; p.nivel = 2;
+    const p = nuevoPersonaje(); p.raza = 'Aasimar'; p.rasgosRaza = ['Portador de luz']; p.nivel = 2;
     p.conjuros = [{ nombre: 'Luz', nivel: 0 }];
     expect(sincronizarConjuros(p, R, S)).toBe(true);
     // Regla de la casa: el que ya tenías se queda y la copia de la raza lo convierte en «Luz +».
@@ -23,7 +23,7 @@ describe('conjuros de raza y dotes', () => {
   it('los rasgos fijos cuentan sin elegirlos y las elecciones quedan pendientes', () => {
     const k = nuevoPersonaje(); k.raza = 'Kitsune'; sincronizarConjuros(k, R, S);
     expect(k.conjuros.map((c) => c.nombre)).toEqual(['Crear llama']);
-    const g = nuevoPersonaje(); g.raza = 'Gnomo'; g.rasgosRaza = ['Magia Gnomica'];
+    const g = nuevoPersonaje(); g.raza = 'Gnomos'; g.rasgosRaza = ['Magia gnómica'];
     expect(eleccionesPendientes(g, R).map((c) => c.id)).toEqual(['gnomo:1']);
     g.eleccionesConjuros = { 'gnomo:1': ['Dormir'] };
     expect(eleccionesPendientes(g, R)).toEqual([]);

@@ -1,4 +1,5 @@
 import { ATRIBUTOS, TIPO_RANURA, type Atributo, type Montura, type Personaje, type RanuraEquipo } from './types';
+import { migrarRaza } from './aliasRazas';
 import { HABILIDADES, repartirPilas, uid } from './rules';
 
 export function nuevoPersonaje(nombre = ''): Personaje {
@@ -63,6 +64,7 @@ export function normalizar(p: Partial<Personaje>): Personaje {
     out.salvaciones = Object.fromEntries(Object.entries(out.salvaciones).map(([a, x]) => { if (x?.bonus) mano.push({ id: `aj-s${a}-${Date.now().toString(36)}`, donde: `salv:${a}`, valor: x.bonus, origen: 'Ajuste' }); return [a, x ? { ...x, bonus: 0 } : x]; })) as typeof out.salvaciones;
   }
   if (mano.length) out.bonosExtra = [...(out.bonosExtra ?? []), ...mano];
+  migrarRaza(out);
   migrarObjetos(out);
   // Cantidad máxima por pila: en la mochila no se pasa del máximo; fuera de ella, una unidad.
   out.mochila = structuredClone(out.mochila ?? []); out.cinturon = structuredClone(out.cinturon); out.equipo = structuredClone(out.equipo);

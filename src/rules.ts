@@ -684,18 +684,18 @@ export function bonoArma(p: Personaje, it: Item, arrojando = false): { ataque: n
 // ---------------------------------------------------------------- Rasgos raciales recomendados e idiomas
 /** Rasgos genéricos que encajan con cada clase (se marcan con 👍 al elegir). */
 export const RASGOS_RECOMENDADOS: Record<string, string[]> = {
-  'Bárbaro': ['Arremetida Brutal', 'Ira controlada', 'Instinto de Supervivencia', 'Aguante Sobrehumano', 'Maestro del Contraataque'],
-  'Bardo': ['Lengua Veloz', 'Palabra Potenciada', 'Conjurador Experto', 'Concentración Firme', 'Voluntad de Acero'],
-  'Brujo': ['Palabra Potenciada', 'Conjurador Experto', 'Concentración Firme', 'Lengua Veloz', 'Despertar Interior'],
-  'Clérigo': ['Concentración Firme', 'Pulso Estable', 'Voluntad de Acero', 'Palabra Potenciada', 'Conjurador Experto'],
-  'Druida': ['Concentración Firme', 'Pulso Estable', 'Instinto del Cazador', 'Palabra Potenciada', 'Conjurador Experto'],
-  'Explorador': ['Ojos de Halcón', 'Tirador veloz', 'Instinto del Cazador', 'Veterano de Batalla', 'Pies Ligeros'],
-  'Guerrero': ['Asaltante Ágil', 'Golpe Preciso', 'Maestro del Contraataque', 'Veterano de Batalla', 'Instinto de Supervivencia'],
-  'Hechicero': ['Palabra Potenciada', 'Conjurador Experto', 'Concentración Firme', 'Despertar Interior', 'Lengua Veloz'],
-  'Mago': ['Curiosidad Incansable', 'Palabra Potenciada', 'Conjurador Experto', 'Concentración Firme', 'Despertar Interior'],
-  'Monje': ['Pies Ligeros', 'Pies Seguros', 'Reflejos Rápidos', 'Asaltante Ágil', 'Maestro del Contraataque'],
-  'Paladín': ['Arremetida Brutal', 'Voluntad de Acero', 'Concentración Firme', 'Golpe Preciso', 'Veterano de Batalla'],
-  'Pícaro': ['Reflejos Rápidos', 'Lengua Veloz', 'Improvisador de Venenos', 'Pies Ligeros', 'Oídos Agudos'],
+  'Bárbaro': ['Arremetida brutal', 'Ira controlada', 'Instinto de supervivencia', 'Aguante sobrehumano', 'Piernas veloces'],
+  'Bardo': ['Lengua veloz', 'Palabra potenciada', 'Conjurador experto', 'Concentración firme', 'Voluntad de acero'],
+  'Brujo': ['Palabra potenciada', 'Conjurador experto', 'Concentración firme', 'Lengua veloz', 'Despertar interior'],
+  'Clérigo': ['Concentración firme', 'Pulso estable', 'Voluntad de acero', 'Palabra potenciada', 'Conjurador experto'],
+  'Druida': ['Concentración firme', 'Pulso estable', 'Instinto del cazador', 'Palabra potenciada', 'Conjurador experto'],
+  'Explorador': ['Ojos de halcón', 'Tirador veloz', 'Instinto del cazador', 'Veterano de combate', 'Piernas veloces'],
+  'Guerrero': ['Asaltante ágil', 'Golpe preciso', 'Cobertura maestra', 'Veterano de combate', 'Instinto de supervivencia'],
+  'Hechicero': ['Palabra potenciada', 'Conjurador experto', 'Concentración firme', 'Despertar interior', 'Lengua veloz'],
+  'Mago': ['Curiosidad incansable', 'Palabra potenciada', 'Conjurador experto', 'Concentración firme', 'Despertar interior'],
+  'Monje': ['Piernas veloces', 'Pies firmes', 'Reactivo', 'Asaltante ágil', 'Instinto de supervivencia'],
+  'Paladín': ['Arremetida brutal', 'Voluntad de acero', 'Concentración firme', 'Golpe preciso', 'Veterano de combate'],
+  'Pícaro': ['Reactivo', 'Lengua veloz', 'Asaltante ágil', 'Piernas veloces', 'Oídos agudos'],
 };
 /** Rasgos de clase que en realidad son idiomas: van a «Idiomas», no a la lista de rasgos. */
 export const RASGOS_IDIOMA: Record<string, string> = { 'Druídico': 'Druídico', 'Jerga de ladrones': 'Jerga de ladrones' };

@@ -54,8 +54,8 @@ describe('elecciones', () => {
     expect(opcionesEquipo(clases.find((c) => c.nombre === 'Guerrero')!.atributos.equipo).map((o) => o.valor)).toEqual(['A + B', 'A + C', 'D', 'Ya lo tengo']);
   });
   it('Resiliencia marca la salvación; avisos cuentan lo pendiente', () => {
-    const p = nuevoPersonaje(); p.raza = 'Humano'; p.rasgosRaza = ['Resiliencia']; p.clase = 'Mago';
-    const raza = razas.razas.find((r) => r.nombre === 'Humano')!;
+    const p = nuevoPersonaje(); p.raza = 'Humanos'; p.rasgosRaza = ['Resiliencia']; p.clase = 'Mago';
+    const raza = razas.razas.find((r) => r.nombre === 'Humanos')!;
     const e = eleccionesDe(p, clases, raza).find((x) => x.id === 'raza:resiliencia')!;
     const antes = calcularAvisos(p, clases, razas, null).elecciones;
     fijarEleccion(p, e, ['CON']);

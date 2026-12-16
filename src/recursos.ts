@@ -36,8 +36,8 @@ export function recursosRaza(p: Personaje): Recurso[] {
     { id: 'formaTotal', es: 'Forma total', ru: 'Полный облик', max: 1 },
     { id: 'estres', es: 'Estrés espiritual', ru: 'Духовный стресс', max: 3, corto: 'uno', acumula: true },
   );
-  if (tieneRasgo(p, 'Agilidad Zorruna')) out.push({ id: 'agilidadZorruna', es: 'Agilidad zorruna', ru: 'Лисья ловкость', max: 1, corto: 'todos' });
-  if (tieneRasgo(p, 'Concentración Firme')) out.push({ id: 'concentracionFirme', es: 'Concentración firme', ru: 'Твёрдая концентрация', max: 1, corto: 'todos' });
+  if (tieneRasgo(p, 'Agilidad zorruna')) out.push({ id: 'agilidadZorruna', es: 'Agilidad zorruna', ru: 'Лисья ловкость', max: 1, corto: 'todos' });
+  if (tieneRasgo(p, 'Concentración firme')) out.push({ id: 'concentracionFirme', es: 'Concentración firme', ru: 'Твёрдая концентрация', max: 1, corto: 'todos' });
   return out;
 }
 
@@ -53,7 +53,7 @@ export const recursosPersonaje = (p: Personaje, clase: Clase | null | undefined)
   return [...fijos, ...recursosTexto(p, clase, ya)];
 };
 /** Rasgos cuyo texto habla de usos pero que ya se llevan de otra forma (columnas de la tabla, maná, recordatorios). */
-const NO_RECURSO = ['Furia', 'Canalizar divinidad', 'Forma salvaje', 'Tomar aliento', 'Puntos de hechicería', 'Fuente de magia', 'Puntos de ki', 'Disciplina monástica', 'Concentración', 'Enemigo predilecto', 'Inspiración bárdica', 'Imponer las manos', 'Superioridad en combate', 'Trance', 'Trance Trol', 'Bendición de los Espíritus', 'Hibernar', 'Conocimiento Astral', 'Fabricante', 'Chef', 'Líder inspirador', 'Maestro de armas', 'Don de la resistencia a energías', 'Mejora de Característica', 'Magia Duergar', 'Conjuros característicos', 'Vampiro'];
+const NO_RECURSO = ['Furia', 'Canalizar divinidad', 'Forma salvaje', 'Tomar aliento', 'Puntos de hechicería', 'Fuente de magia', 'Puntos de ki', 'Disciplina monástica', 'Concentración', 'Enemigo predilecto', 'Inspiración bárdica', 'Imponer las manos', 'Superioridad en combate', 'Trance', 'Trance Trol', 'Bendición de los Espíritus', 'Hibernar', 'Conocimiento astral', 'Fabricante', 'Chef', 'Líder inspirador', 'Maestro de armas', 'Don de la resistencia a energías', 'Mejora de Característica', 'Magia duergar', 'Conjuros característicos', 'Vampirismo'];
 
 export function recursoDeExtra(r: RecursoExtra): Recurso {
   // Los recursos añadidos no se recuperan solos: el descanso solo los recuerda.

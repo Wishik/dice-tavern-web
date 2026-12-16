@@ -61,7 +61,7 @@ describe('simulación completa', () => {
     for (const clase of C) {
       const subs = ['', ...(clase.subclases ?? []).map((s) => s.nombre)];
       for (const sub of subs) {
-        const p = nuevoPersonaje(); p.raza = 'Humano'; p.clase = clase.nombre; p.subclase = sub;
+        const p = nuevoPersonaje(); p.raza = 'Humanos'; p.clase = clase.nombre; p.subclase = sub;
         p.caracteristicas = { FUE: 14, DES: 14, CON: 14, INT: 14, SAB: 14, CAR: 14 };
         for (let nv = 1; nv <= 20; nv++) {
           p.nivel = nv;

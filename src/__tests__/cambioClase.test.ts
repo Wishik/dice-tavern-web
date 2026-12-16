@@ -9,7 +9,7 @@ import { car, carPermanente } from '../rules';
 const C = clasesJson as unknown as Clase[];
 fijarClases(C);
 const pj = () => {
-  const p = nuevoPersonaje(); p.raza = 'Humano'; p.clase = 'Guerrero'; p.subclase = 'Arquero arcano'; p.nivel = 5;
+  const p = nuevoPersonaje(); p.raza = 'Humanos'; p.clase = 'Guerrero'; p.subclase = 'Arquero arcano'; p.nivel = 5;
   delete p.asistente;
   p.elecciones = { 'Guerrero:estilo': ['Defensa'], 'Guerrero:sub:disparos': ['a', 'b'], 'raza:x': ['y'] };
   return p;

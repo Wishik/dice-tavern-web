@@ -24,9 +24,9 @@ const DOTES: Record<string, Omit<FuenteHabilidad, 'es' | 'ru'>> = {
 /** Rasgos de raza con habilidades a elegir. */
 const RASGOS: Record<string, Omit<FuenteHabilidad, 'es' | 'ru'>> = {
   'Hábil': { comp: 2, pericia: 0 },
-  'Saber del Cazador': { comp: 2, pericia: 0 },
+  'Saber del cazador': { comp: 2, pericia: 0 },
   'Instinto ancestral': { comp: 1, pericia: 0, flexible: true },
-  'Conocimiento Astral': { comp: 1, pericia: 0 },
+  'Conocimiento astral': { comp: 1, pericia: 0 },
 };
 
 /** Subclases que dan competencias en habilidades (nivel 3). */
@@ -68,7 +68,7 @@ export function limitesHabilidades(p: Personaje, clase: Clase | null | undefined
   const rasgos = new Set([...(fijosRaza(p)), ...(p.rasgosRaza ?? [])]);
   // El humano elige entre una dote extra o dos habilidades: si ya tiene más dotes de las que le tocan, eligió la dote.
   const dotesNormales = (p.trasfondoEstilo ? 1 : 0) + dotesDeClases(p, clase);
-  const humanoConDote = p.raza === 'Humano' && (p.dotes ?? []).length > dotesNormales;
+  const humanoConDote = p.raza === 'Humanos' && (p.dotes ?? []).length > dotesNormales;
   for (const [r, v] of Object.entries(RASGOS)) if (rasgos.has(r) && !(r === 'Hábil' && humanoConDote)) f.push({ es: r, ru: r, ...v });
   for (const d of p.dotes ?? []) { const k = Object.keys(DOTES).find((x) => igual(x, d.nombre)); if (k) f.push({ es: k, ru: k, ...DOTES[k] }); }
 

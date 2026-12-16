@@ -4,7 +4,7 @@ import { Etiqueta, Texto } from '../ui';
 import { L, T, RU_ATRIBUTOS, RU_CLASES, RU_RAZAS, RU_NOMBRE_ATRIBUTO } from '../i18n';
 import { td } from '../datosRu';
 import { ATRIBUTOS, NOMBRE_ATRIBUTO, type Atributo } from '../types';
-import { buscarClase, buscarRaza } from '../avisos';
+import { buscarClase, buscarRaza, pesoRasgo, rasgosUsados } from '../avisos';
 import { aplicarClase, aplicarRaza, aplicarTrasfondo } from '../creacion';
 import { imagenRaza, retratoRaza } from '../imagenesRazas';
 import { CONJUNTO_ESTANDAR, COSTE_PUNTOS, HABILIDADES, PUNTOS_TOTAL, RASGOS_RECOMENDADOS, aplicarConjuntoEstandar, car, conSigno, idHabilidad, modificador, puntosGastados, repartirPorClase, sumaTres, tirar4d6 } from '../rules';
@@ -52,7 +52,7 @@ function resumenPaso(p: Personaje, paso: Paso, d: { trasfondos: ReturnType<typeo
   const r = buscarRaza(d.razas, p.raza);
   switch (paso) {
     case 'raza': return p.raza ? L(`Raza: ${p.raza}`, `Раса: ${T(RU_RAZAS, p.raza)}`) : null;
-    case 'rasgos': return p.rasgosRaza.length ? L(`Rasgos (${p.rasgosRaza.length} de ${r?.rasgosAElegir ?? '?'}): `, `Особенности (${p.rasgosRaza.length} из ${r?.rasgosAElegir ?? '?'}): `) + p.rasgosRaza.map(td).join(', ') : (r && !r.rasgosAElegir ? L('Nada que elegir', 'Выбирать нечего') : null);
+    case 'rasgos': return p.rasgosRaza.length ? L(`Rasgos (${rasgosUsados(p.rasgosRaza)} de ${r?.rasgosAElegir ?? '?'}): `, `Особенности (${rasgosUsados(p.rasgosRaza)} из ${r?.rasgosAElegir ?? '?'}): `) + p.rasgosRaza.map(td).join(', ') : (r && !r.rasgosAElegir ? L('Nada que elegir', 'Выбирать нечего') : null);
     case 'clase': return p.clase ? L(`Clase: ${p.clase}`, `Класс: ${T(RU_CLASES, p.clase)}`) : null;
     case 'trasfondo': return p.trasfondoEstilo ? L(`Trasfondo: ${p.trasfondoEstilo}`, `Предыстория: ${td(p.trasfondoEstilo)}`) : null;
     case 'dote': { const t = d.trasfondos?.find((x) => x.nombre === p.trasfondoEstilo); const dt = p.dotes.find((x) => x.origen === 'origen' || t?.dotes.includes(x.nombre)); return dt ? L(`Dote de origen: ${dt.nombre}`, `Черта: ${td(dt.nombre)}`) : null; }
@@ -147,7 +147,7 @@ function usePuedeSeguir(paso: Paso): { ok: boolean; falta?: string } {
   const r = buscarRaza(razas, p.raza), c = buscarClase(clases, p.clase);
   switch (paso) {
     case 'raza': if (!p.raza) return no('Elige una raza para seguir.', 'Выбери расу, чтобы продолжить.'); break;
-    case 'rasgos': if (r && p.rasgosRaza.length < r.rasgosAElegir) { const n = r.rasgosAElegir - p.rasgosRaza.length; return no(`Te faltan ${n} rasgos por elegir.`, `Осталось выбрать особенностей: ${n}.`); } break;
+    case 'rasgos': if (r && rasgosUsados(p.rasgosRaza) < r.rasgosAElegir) { const n = r.rasgosAElegir - rasgosUsados(p.rasgosRaza); return no(`Te faltan ${n} rasgos por elegir.`, `Осталось выбрать особенностей: ${n}.`); } break;
     case 'clase': if (!p.clase) return no('Elige una clase para seguir.', 'Выбери класс, чтобы продолжить.'); break;
     case 'trasfondo': if (!trasfondos?.some((x) => x.nombre === p.trasfondoEstilo)) return no('Elige un trasfondo para seguir.', 'Выбери предысторию, чтобы продолжить.'); break;
     case 'dote': {
@@ -251,23 +251,23 @@ function PasoRasgos() {
     [L('Genéricos excluyentes', 'Общие взаимоисключающие'), excl, true],
   ];
   const tieneExcl = p.rasgosRaza.some((n) => excl.some((e) => e.nombre === n));
-  const lleno = p.rasgosRaza.length >= r.rasgosAElegir;
+  const lleno = rasgosUsados(p.rasgosRaza) >= r.rasgosAElegir;
   const poner = (n: string, esExcl: boolean) => upd((x) => {
     if (x.rasgosRaza.includes(n)) { x.rasgosRaza = x.rasgosRaza.filter((y) => y !== n); return; }
-    if (x.rasgosRaza.length >= r.rasgosAElegir) return;
+    if (rasgosUsados(x.rasgosRaza) + pesoRasgo(n) > r.rasgosAElegir) return;
     if (esExcl && x.rasgosRaza.some((y) => excl.some((e) => e.nombre === y))) return;
     x.rasgosRaza.push(n);
   });
   return <>
     <Ayuda>{L(`Elige ${r.rasgosAElegir} rasgos. Los de tu raza (★) suelen ser los más típicos.`, `Выбери ${r.rasgosAElegir} особенности. Расовые (★) — самые типичные.`)} {p.clase && recom.size > 0 && L('👍 = recomendado para tu clase (si ya la tienes pensada).', '👍 = рекомендуется для класса.')}</Ayuda>
-    <p className="contador-eleccion">{p.rasgosRaza.length} / {r.rasgosAElegir}</p>
+    <p className="contador-eleccion">{rasgosUsados(p.rasgosRaza)} / {r.rasgosAElegir}</p>
     {grupos.map(([titulo, lista, esExcl], g) => lista.length > 0 && (
       <details key={titulo} className="grupo-asistente">
         <summary>{titulo} <small>({lista.filter((x) => p.rasgosRaza.includes(x.nombre)).length} {L('elegidos', 'выбрано')})</small></summary>
         <ul className="lista-opciones-asistente">
           {lista.map((x) => {
             const sel = p.rasgosRaza.includes(x.nombre);
-            const bloqueada = !sel && (lleno || (esExcl && tieneExcl));
+            const bloqueada = !sel && (lleno || rasgosUsados(p.rasgosRaza) + pesoRasgo(x.nombre) > r.rasgosAElegir || (esExcl && tieneExcl));
             return <li key={x.nombre} className={sel ? 'sel' : ''}>
               <button className="check-opcion" disabled={bloqueada} onClick={() => poner(x.nombre, esExcl)}>{sel ? '☑' : '☐'}</button>
               <button className="texto-opcion" onClick={() => setAbierto(abierto === x.nombre ? null : x.nombre)}>

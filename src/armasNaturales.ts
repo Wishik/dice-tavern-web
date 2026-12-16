@@ -22,13 +22,11 @@ const COLA = { es: 'Cola', ru: 'Хвост', dano: '1d8', tipo_es: 'contundente'
 const DEFS: Def[] = [
   { razas: ['Charr', 'Dracónido', 'Taratuga'], rasgo: 'Armas naturales', ataques: (p) => p.raza === 'Dracónido' ? [MORDISCO, GARRAS, COLA] : [MORDISCO, GARRAS] },
   { razas: ['Avianthar'], rasgo: 'Armas naturales', ataques: () => [{ ...MORDISCO, es: 'Picotazo', ru: 'Клевок', dano: '1d4' }, GARRAS] },
-  { razas: ['Félidos'], rasgo: 'Garras', ataques: () => [GARRAS] },
-  { razas: ['Kobold'], rasgo: 'Cola (x1)', ataques: () => [COLA] },
-  { razas: ['Diablillo'], rasgo: 'Garras Necróticas (x2)', ataques: () => [{ ...GARRAS, es: 'Garras necróticas', ru: 'Некротические когти', dano: '1d4', extra: '+1d4', tipo_es: 'cortante o perforante + necrótico', tipo_ru: 'рубящий или колющий + некротический', nota_es: 'TS de Constitución o Corrupción.', nota_ru: 'Спасбросок Телосложения, иначе Порча.' }] },
+  { razas: ['Félidos'], rasgo: 'Garras (x2)', ataques: () => [GARRAS] },
+  { razas: ['Kóbolds'], rasgo: 'Cola (x1)', ataques: () => [COLA] },
+  { razas: ['Diablillo'], rasgo: 'Garras necróticas (x2)', ataques: () => [{ ...GARRAS, es: 'Garras necróticas', ru: 'Некротические когти', dano: '1d4', extra: '+1d4', tipo_es: 'cortante o perforante + necrótico', tipo_ru: 'рубящий или колющий + некротический', nota_es: 'TS de Constitución o Corrupción.', nota_ru: 'Спасбросок Телосложения, иначе Порча.' }] },
   { razas: ['Araina'], rasgo: 'Mordisco paralizante', ataques: () => [{ ...MORDISCO, es: 'Mordisco paralizante', ru: 'Парализующий укус', dano: '1d4', tipo_es: 'veneno', tipo_ru: 'ядом', nota_es: 'TS de Constitución o paralizado.', nota_ru: 'Спасбросок Телосложения, иначе паралич.' }] },
-  { razas: ['Reptilianos'], rasgo: 'Mordisco', ataques: () => [
-    { ...MORDISCO, es: 'Mordisco tóxico', ru: 'Ядовитый укус', nota_es: 'Si lo elegiste. TS de Constitución o envenenado.', nota_ru: 'Если выбран. Спасбросок Телосложения, иначе отравлен.' },
-    { ...MORDISCO, es: 'Frenesí voraz', ru: 'Ненасытное бешенство', dano: '1d4', nota_es: 'Si lo elegiste. Acción adicional.', nota_ru: 'Если выбран. Бонусное действие.' }] },
+  { razas: ['Reptilianos'], rasgo: 'Mordisco tóxico (x1)', ataques: () => [{ ...MORDISCO, es: 'Mordisco tóxico', ru: 'Ядовитый укус', nota_es: 'TS de Constitución (CD 8 + Mod. CON + BC) o envenenado.', nota_ru: 'Спасбросок Телосложения (СЛ 8 + мод. ТЕЛ + БМ), иначе отравлен.' }] },
   { razas: ['Norn'], rasgo: 'Bendición de los Espíritus', ataques: (p) => [
     { ...GARRAS, es: 'Garras (forma híbrida)', ru: 'Когти (гибридный облик)', dano: porNivel(nivelTotal(p), [[1, '2d4'], [5, '2d6'], [11, '2d8'], [17, '2d10']]) },
     { ...MORDISCO, es: 'Mordisco o picotazo (forma híbrida)', ru: 'Укус или клевок (гибридный облик)', dano: porNivel(nivelTotal(p), [[1, '1d6'], [5, '1d8'], [11, '1d10'], [17, '1d12']]) }] },

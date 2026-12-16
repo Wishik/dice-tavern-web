@@ -21,7 +21,7 @@ describe('armas naturales y golpe sin armas', () => {
   it('Charr: mordisco y garras; Kobold con Cola elegida', () => {
     const p = nuevoPersonaje(); p.raza = 'Charr';
     expect(armasNaturales(p, null).map((x) => x.it.detalles?.['Daño'].split(' ')[0])).toEqual(['1d6', '2d4', '1']);
-    const k = nuevoPersonaje(); k.raza = 'Kobold';
+    const k = nuevoPersonaje(); k.raza = 'Kóbolds';
     expect(armasNaturales(k, null)).toHaveLength(1);
     k.rasgosRaza = ['Cola (x1)'];
     expect(armasNaturales(k, null)).toHaveLength(2);

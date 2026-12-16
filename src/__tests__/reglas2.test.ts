@@ -81,7 +81,7 @@ describe('bonos automáticos de rasgos y dotes', () => {
     expect(valorHabilidad(p, 'sigilo')).toBe(2 + 2 + 2);
   });
   it('Sentidos Élficos da competencia o +2 si ya la tenías', () => {
-    const p = nuevoPersonaje(); p.raza = 'Altos Elfos'; p.rasgosRaza = ['Sentidos Élficos'];
+    const p = nuevoPersonaje(); p.raza = 'Elfos lunares (Altos elfos)'; p.rasgosRaza = ['Sentidos élficos'];
     expect(valorHabilidad(p, 'percepcion')).toBe(2);
     p.habilidades.percepcion.comp = true;
     expect(valorHabilidad(p, 'percepcion')).toBe(4);

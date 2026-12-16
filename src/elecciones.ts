@@ -1,3 +1,4 @@
+import { LEGADOS_TIEFLING } from './conjurosRasgos';
 import type { Clase, Raza } from './data';
 import type { Personaje } from './types';
 import { ATRIBUTOS } from './types';
@@ -167,6 +168,7 @@ export function eleccionesDe(p: Personaje, clases: Clase[] | null, raza: Raza | 
   const orgR = L('Raza', 'Раса');
   if (rr.has('Resiliencia')) out.push({ id: 'raza:resiliencia', es: 'Resiliencia: una tirada de salvación', ru: 'Стойкость: один спасбросок', origen: orgR, cantidad: 1, modo: 'chips', opciones: ATRIBUTOS.map((a) => ({ valor: a, es: T(RU_ATRIBUTOS, a), ru: T(RU_ATRIBUTOS, a) })), ayuda_es: 'Ganas competencia en esa TS.', ayuda_ru: 'Получаешь владение этим спасброском.' });
   if (p.raza === 'Norn') out.push({ id: 'raza:espiritu', es: 'Espíritu animal', ru: 'Дух-зверь', origen: orgR, cantidad: 1, modo: 'chips', opciones: [o('Oso', 'Медведь', 'En forma híbrida: +1 FUE y CON; ventaja en Atletismo y TS de Fuerza.', 'В гибридном облике: +1 СИЛ и ТЕЛ; преимущество на Атлетику и спасброски Силы.'), o('Lobo', 'Волк', 'En forma híbrida: +1 DES y CON; ventaja en Percepción por olfato y TS de Destreza.', 'В гибридном облике: +1 ЛОВ и ТЕЛ; преимущество на Восприятие по запаху и спасброски Ловкости.'), o('Cuervo', 'Ворон', 'En forma híbrida: +1 INT y SAB; ventaja en Percepción por vista y TS de Sabiduría.', 'В гибридном облике: +1 ИНТ и МДР; преимущество на Восприятие зрением и спасброски Мудрости.')], ayuda_es: 'Permanente: decide tu forma híbrida.', ayuda_ru: 'Навсегда: определяет гибридный облик.' });
+  if (p.raza === 'Tiefling' && [...rr].some((n) => n.toLowerCase() === 'magia tiefling')) out.push({ id: 'raza:legado', es: 'Magia tiefling: ancestro infernal', ru: 'Магия тифлинга: адский предок', origen: orgR, cantidad: 1, modo: 'lista', opciones: LEGADOS_TIEFLING.map((n) => o(n, n)), ayuda_es: 'Te da un truco y, a nivel 3 y 5, un conjuro 1 vez/descanso.', ayuda_ru: 'Даёт заговор, а на 3 и 5 уровнях — заклинание 1 раз за отдых.' });
   if (p.raza === 'Dracónido') out.push({ id: 'raza:linaje', es: 'Linaje dracónido', ru: 'Драконье происхождение', origen: orgR, cantidad: 1, modo: 'chips', opciones: LINAJES, ayuda_es: 'Tipo de resistencia, de aliento y de TS. No se puede cambiar.', ayuda_ru: 'Тип сопротивления, дыхания и спасброска. Менять нельзя.' });
   // El idioma «a tu elección» de la raza va ahora en Idiomas (hueco de raza libre), no aquí.
 
