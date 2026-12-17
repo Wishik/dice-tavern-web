@@ -441,7 +441,7 @@ function TarjetaComb({ u, abrir }: { u: Unidad; abrir: (t: 'vida' | 'mana' | 'fi
           <button className="btn enlace nombre-comb" onClick={() => abrir('ficha')} title={u.m ? L('Abrir la hoja del personaje', 'Открыть лист персонажа') : L('Abrir la ficha de la criatura', 'Открыть карточку существа')}>{u.nombre}</button>
         </span>
         <span className="tc-cas"><span className="tc-ca" title={L('Clase de armadura', 'Класс доспеха')}>🛡 <span className="tc-etq">{L('CA', 'КД')}</span> <strong>{u.ca}</strong></span>
-        {u.pasiva !== undefined && <span className="tc-ca tc-pasiva" title={L('Percepción pasiva', 'Пассивная внимательность')}>👁 <span className="tc-etq">{L('Pasiva', 'Пасс.')}</span> <strong>{u.pasiva}</strong></span>}</span>
+        {u.pasiva !== undefined && <span className="tc-ca tc-pasiva" title={L('Percepción pasiva', 'Пассивная внимательность')}>👁 <span className="tc-etq-fija">{L('P. pasiva', 'Пасс.')}</span> <strong>{u.pasiva}</strong></span>}</span>
         <button className="tc-vida" onClick={() => abrir('vida')} title={L('Quitar o curar vida', 'Урон или лечение')}>
           <span className="tc-txt">❤️ <span className="tc-etq">{L('Vida', 'Здоровье')}</span> <strong>{u.pg}</strong>/{u.max}{u.temp > 0 && <small className="temp-num"> +{u.temp}</small>}</span>
           <span className="barra-vida tc-barra con-temp"><span style={{ width: pct(u.pg, u.max) }} />{u.temp > 0 && <span className="temp" style={{ width: pct(u.temp, u.max) }} />}</span>

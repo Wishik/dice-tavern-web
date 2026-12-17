@@ -1543,3 +1543,9 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .tc-vida { flex: 1 1 115px; max-width: 200px; }
 .tc-nombre { min-width: 5em; }
 @container (max-width: 480px) { .tc-vida { max-width: none; } }
+/* 17-dic (8): toda la página del máster a todo el ancho; lista del combate alineada con «Ronda» y con el historial. */
+.partida-panel > .contenido.panel-master { max-width: none; padding: 12px 18px 40px; box-sizing: border-box; }
+.partida-panel > .contenido.panel-master.combate-fijo { padding-bottom: 10px; }
+.combate-fijo .lista-combate-scroll { margin: -10px -10px 0; }
+.combate-fijo .orden-combate { padding: 10px 10px 4px; }
+.tc-etq-fija { font-size: .9em; }

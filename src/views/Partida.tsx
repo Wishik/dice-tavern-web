@@ -195,7 +195,7 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
       {ancho && (
         <section className="partida-panel">
           {sel ? <Ficha key={sel} id={sel} ajeno={miembros.find((m) => m.personaje === sel)?.usuario !== usuario.id} volverTexto={soyMaster ? L('Volver al combate', 'Назад к бою') : L('Cerrar', 'Закрыть')} onVolver={() => { setSel(null); recargar(); }} />
-            : soyMaster ? <div className={`contenido ${vistaDerecha === 'combate' ? 'combate-fijo' : ''}`}>
+            : soyMaster ? <div className={`contenido panel-master ${vistaDerecha === 'combate' ? 'combate-fijo' : ''}`}>
               <div className="segmentado vista-partida">
                 <button className={vistaDerecha === 'combate' ? 'activo' : ''} onClick={() => setVista('combate')}>⚔️ {L('Combate', 'Бой')}</button>
                 <button className={vistaDerecha === 'suelo' ? 'activo' : ''} onClick={() => setVista('suelo')}>🪨 {L('Suelo', 'Пол')}</button>
