@@ -73,7 +73,7 @@ const TABS = [
 ] as const;
 
 /** volverTexto: texto del botón de volver; ajeno: el máster abre la hoja de otro jugador (no se puede borrar). */
-export function Ficha({ id, onVolver, volverTexto, ajeno }: { id: string; onVolver: () => void; volverTexto?: string; ajeno?: boolean }) {
+export function Ficha({ id, onVolver, volverTexto, ajeno, soloPestanas }: { id: string; onVolver: () => void; volverTexto?: string; ajeno?: boolean; /** En la ventana del combate: sin cabecera (nombre, cerrar…), solo las pestañas. */ soloPestanas?: boolean }) {
   const [p, setP] = useState<Personaje | null>(null);
   const [error, setError] = useState('');
   const [estado, setEstado] = useState<'guardado' | 'pendiente' | 'guardando' | 'error'>('guardado');
@@ -160,7 +160,7 @@ export function Ficha({ id, onVolver, volverTexto, ajeno }: { id: string; onVolv
     <Ctx.Provider value={{ p, upd, clases, razas, trasfondos, dotes, avisos, bloqueado, ajeno }}>
       <div className="pantalla-ficha">
         <div className="cabecera-fija">
-        <header className="barra">
+        {!soloPestanas && <header className="barra">
           <button className="btn enlace volver" onClick={onVolver}>‹ {volverTexto ?? L('Personajes', 'Персонажи')}</button>
           <div className="titulo-ficha">
             <strong>{p.nombre || L('Sin nombre', 'Без имени')}</strong>
@@ -172,8 +172,8 @@ export function Ficha({ id, onVolver, volverTexto, ajeno }: { id: string; onVolv
           </div>
           {ajeno && <span className="sello-master">👑</span>}
           <span className={`estado-guardado ${estado}`}>{estado === 'guardado' ? L('✓ Guardado', '✓ Сохранено') : estado === 'error' ? L('⚠ Sin guardar', '⚠ Не сохранено') : '…'}</span>
-        </header>
-        {(p.estados?.length > 0 || p.agotamiento > 0 || p.iniciativaActual !== null || (p.efectosCar?.length ?? 0) > 0) && (
+        </header>}
+        {!soloPestanas && (p.estados?.length > 0 || p.agotamiento > 0 || p.iniciativaActual !== null || (p.efectosCar?.length ?? 0) > 0) && (
           <div className="franja-estados">
             <ChipsEstados estados={p.estados} agotamiento={p.agotamiento} detalles={p.estadosDetalle} quien={p.nombre} set={(e, a, d) => upd((x) => { x.estados = e; x.agotamiento = a; x.estadosDetalle = d; })} />
             {chipsEfectosCar(p)}

@@ -3,7 +3,6 @@ import { ListaDefensas } from './Defensas';
 import type { Defensa } from '../defensas';
 import { Ficha } from './Ficha';
 import { MasMenos } from './TabMaster';
-import { ListaEfectosCar, NuevoEfectoCar } from '../efectosCar';
 import { ATRIBUTOS, type EfectoCar } from '../types';
 import { useDatos } from '../data';
 import { L, idioma } from '../i18n';
@@ -227,6 +226,7 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
   const [ficha, setFicha] = useState<{ m: Monstruo; quien: string } | null>(null);
   const { tirar, tirarD20 } = useDados();
   // Tarjetas fijas; vida, maná y opciones se editan en ventanas flotantes.
+  const [editIni, setEditIni] = useState<string | null>(null);
   const [ventana, setVentana] = useState<{ tipo: 'vida' | 'mana' | 'ficha'; id: string } | null>(null);
   useEffect(() => {
     if (!k.turno) return;
@@ -298,7 +298,7 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
   const unidades = (f: Fila): Unidad[] => {
     if (f.tipo === 'pj') {
       const m = f.m, pj = m.pj!, id = m.personaje!;
-      return [{ id: 'pj:' + id, nombre: pj.nombre || m.alias, ca: pj.ca, pg: pj.pg.actual, max: pj.pg.max, temp: pj.pg.temp ?? 0,
+      return [{ id: 'pj:' + id, nombre: pj.nombre || m.alias, ca: pj.ca, pasiva: pj.pasiva, pg: pj.pg.actual, max: pj.pg.max, temp: pj.pg.temp ?? 0,
         setVida: (pg, temp) => jugador(m, { pg: { ...pj.pg, actual: pg, temp }, estados: estadosPorVida(pj.estados, pg, false) }),
         pm: pj.pm.max > 0 ? pj.pm.actual : undefined, pmMax: pj.pm.max, setMana: (n) => jugador(m, { pm: { ...pj.pm, actual: n } }),
         estados: pj.estados, agotamiento: pj.agotamiento, detalles: pj.estadosDetalle,
@@ -340,7 +340,11 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
       <div className="ini-caja">
         {sinIni
           ? <button className="ini-mini dado" onClick={() => tirarIniDe(f)} title={L('Tirar iniciativa', 'Бросить инициативу')} aria-label={L('Tirar iniciativa', 'Бросить инициативу')}>🎲</button>
-          : <button className="ini-mini" onClick={() => setVentana({ tipo: 'ficha', id: us[0].id })} title={L('Cambiar iniciativa', 'Изменить инициативу')}>{f.ini}</button>}
+          : editIni === f.clave
+            ? <input className="ini-mini ini-edit" type="number" inputMode="numeric" autoFocus defaultValue={f.ini ?? 0}
+                onBlur={(ev) => { const v = ev.target.value.trim(); ponerIni(f, v === '' ? null : parseInt(v, 10)); setEditIni(null); }}
+                onKeyDown={(ev) => { if (ev.key === 'Enter') (ev.target as HTMLInputElement).blur(); if (ev.key === 'Escape') setEditIni(null); }} />
+            : <button className="ini-mini" onClick={() => setEditIni(f.clave)} title={L('Cambiar la iniciativa (vacío = sin tirar)', 'Изменить инициативу (пусто = не брошена)')}>{f.ini}</button>}
       </div>
       <div className="combatiente">
         {us.map((u) => <TarjetaComb key={u.id} u={u} abrir={(tipo) => setVentana({ tipo, id: u.id })} />)}
@@ -385,10 +389,10 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
         if (ventana.tipo === 'mana') return <Modal titulo={<>🔷 {L('Maná', 'Мана')} · {u.nombre}</>} onClose={cerrar}>
           {u.pm !== undefined && u.setMana && <ManaFila pm={u.pm} max={u.pmMax ?? 0} set={u.setMana} />}
         </Modal>;
-        const opciones = <OpcionesCombate u={u} f={f} ponerIni={(n) => ponerIni(f, n)} tirarIni={() => tirarIniDe(f)} cerrar={cerrar} />;
+        const opciones = <FranjaColor u={u} cerrar={cerrar} />;
         if (u.m) return <Modal titulo={u.nombre} onClose={() => { cerrar(); onRecargar(); }} clase="ancha ventana-pj">
           {opciones}
-          <Ficha key={u.m.personaje!} id={u.m.personaje!} ajeno={u.m.usuario !== usuarioId} volverTexto={L('Cerrar', 'Закрыть')} onVolver={() => { cerrar(); onRecargar(); }} />
+          <Ficha key={u.m.personaje!} id={u.m.personaje!} ajeno={u.m.usuario !== usuarioId} soloPestanas volverTexto={L('Cerrar', 'Закрыть')} onVolver={() => { cerrar(); onRecargar(); }} />
         </Modal>;
         return <Modal titulo={u.nombre} onClose={cerrar} clase="ancha ventana-criatura">
           {opciones}
@@ -404,7 +408,7 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
 /** Vida con barra, PG temporales y botones de daño / curación. El daño gasta primero los temporales. */
 type SetEst = (e: string[], a: number, d: Enemigo['estadosDetalle']) => void;
 interface Unidad {
-  id: string; nombre: string; ca: number; pg: number; max: number; temp: number; caido?: boolean; setVida: (pg: number, temp: number) => void;
+  id: string; nombre: string; ca: number; pasiva?: number; pg: number; max: number; temp: number; caido?: boolean; setVida: (pg: number, temp: number) => void;
   pm?: number; pmMax?: number; setMana?: (n: number) => void;
   estados: string[]; agotamiento: number; detalles: Enemigo['estadosDetalle']; setEstados: SetEst;
   defensas: Defensa[]; quitar: () => void; quitarTexto: string;
@@ -437,6 +441,7 @@ function TarjetaComb({ u, abrir }: { u: Unidad; abrir: (t: 'vida' | 'mana' | 'fi
           <button className="btn enlace nombre-comb" onClick={() => abrir('ficha')} title={u.m ? L('Abrir la hoja del personaje', 'Открыть лист персонажа') : L('Abrir la ficha de la criatura', 'Открыть карточку существа')}>{u.nombre}</button>
         </span>
         <span className="tc-ca" title={L('Clase de armadura', 'Класс доспеха')}>🛡 <span className="tc-etq">{L('CA', 'КД')}</span> <strong>{u.ca}</strong></span>
+        {u.pasiva !== undefined && <span className="tc-ca tc-pasiva" title={L('Percepción pasiva', 'Пассивная внимательность')}>👁 <span className="tc-etq">{L('Pasiva', 'Пасс.')}</span> <strong>{u.pasiva}</strong></span>}
         <button className="tc-vida" onClick={() => abrir('vida')} title={L('Quitar o curar vida', 'Урон или лечение')}>
           <span className="tc-txt">❤️ <span className="tc-etq">{L('Vida', 'Здоровье')}</span> <strong>{u.pg}</strong>/{u.max}{u.temp > 0 && <small className="temp-num"> +{u.temp}</small>}</span>
           <span className="barra-vida tc-barra con-temp"><span style={{ width: pct(u.pg, u.max) }} />{u.temp > 0 && <span className="temp" style={{ width: pct(u.temp, u.max) }} />}</span>
@@ -670,21 +675,21 @@ export function BloqueMonstruo({ m, tirar, quien }: { m: Monstruo; tirar?: (etq:
   );
 }
 
-/** Arriba de la ventana de un combatiente: iniciativa (escribir, tirar o quitar), color y mover a otro combate. */
-function OpcionesCombate({ u, f, ponerIni, tirarIni, cerrar }: { u: Unidad; f: Fila; ponerIni: (n: number | null) => void; tirarIni: () => void; cerrar: () => void }) {
-  const grupo = f.tipo === 'grupo' && f.enemigos.length > 1;
+/** Franja de arriba de la ventana de un combatiente, del color de su bando: al tocarla se elige el color (y se puede mover a otro combate). */
+function FranjaColor({ u, cerrar }: { u: Unidad; cerrar: () => void }) {
+  const [abierta, setAbierta] = useState(false);
   return (
-    <div className="opciones-comb">
-      <span className="op-ini">🎲 {L('Iniciativa', 'Инициатива')}{grupo ? L(' (grupo)', ' (группа)') : ''}
-        {enCombate(f.ini) ? <Numero valor={f.ini ?? 0} ancho={56} set={(n) => ponerIni(n)} /> : <em className="nota"> {L('sin tirar', 'не брошена')} </em>}
-        <button className="btn pequeno" onClick={tirarIni}>🎲 {L('Tirar', 'Бросить')}</button>
-        {enCombate(f.ini) && <button className="btn pequeno" onClick={() => ponerIni(null)} title={L('Sin iniciativa: sale de los turnos', 'Без инициативы: выходит из очереди')}>{L('Quitar', 'Убрать')}</button>}
-      </span>
-      <span className="op-color">🎨 <ChipColor valor={u.color} set={u.setColor} /></span>
-      {u.moverA.length > 0 && <select className="campo mover-pj" value="" onChange={(ev) => { const v = ev.target.value; if (v) { u.alMover(v); cerrar(); } }}>
-        <option value="">➡️ {L('Mover a otro combate…', 'Перенести в другой бой…')}</option>
-        {u.moverA.map((o) => <option key={o.valor} value={o.valor}>{o.texto}</option>)}
-      </select>}
+    <div className="franja-color" style={estiloColor(u.color)}>
+      <button type="button" className="franja-color-boton" onClick={() => setAbierta(!abierta)} aria-expanded={abierta}>
+        🎨 {L('Color', 'Цвет')}: {L(colorDe(u.color).es, colorDe(u.color).ru)} <span className="flecha">{abierta ? '▴' : '▾'}</span>
+      </button>
+      {abierta && <div className="franja-color-menu">
+        <SelectorColor valor={u.color} set={(c) => { u.setColor(c); setAbierta(false); }} />
+        {u.moverA.length > 0 && <select className="campo mover-pj" value="" onChange={(ev) => { const v = ev.target.value; if (v) { u.alMover(v); cerrar(); } }}>
+          <option value="">➡️ {L('Mover a otro combate…', 'Перенести в другой бой…')}</option>
+          {u.moverA.map((o) => <option key={o.valor} value={o.valor}>{o.texto}</option>)}
+        </select>}
+      </div>}
     </div>
   );
 }
@@ -721,14 +726,7 @@ function FichaCriatura({ u, tirar, set }: { u: Unidad; tirar: (etq: string, form
         <Seccion titulo={L('Estados', 'Состояния')}>
           <ChipsEstados estados={u.estados} agotamiento={u.agotamiento} detalles={u.detalles} quien={u.nombre} vacio set={u.setEstados} />
         </Seccion>
-        <Seccion titulo={<>🧿 {L('Resistencias y vulnerabilidades', 'Сопротивления и уязвимости')}</>}>
-          <ListaDefensas lista={u.defensas} />
-        </Seccion>
       </div>
-      <Seccion titulo={L('Efectos en características y habilidades', 'Эффекты на характеристики и навыки')}>
-        <ListaEfectosCar efectos={e.efectos} quitar={(id) => set((x) => ({ ...x, efectos: (x.efectos ?? []).filter((y) => y.id !== id) }))} />
-        <NuevoEfectoCar onAnadir={(ef) => set((x) => ({ ...x, efectos: [...(x.efectos ?? []), ef] }))} />
-      </Seccion>
       {u.mo
         ? <Seccion titulo={L('Ficha de la criatura', 'Карточка существа')}><BloqueMonstruo m={conEfectos(u.mo, e.efectos)} quien={u.nombre} tirar={tirar} /></Seccion>
         : <p className="nota">{L('Esta criatura no tiene ficha (se añadió a mano).', 'У этого существа нет карточки (добавлено вручную).')}</p>}

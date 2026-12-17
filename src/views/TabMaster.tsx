@@ -49,6 +49,9 @@ export function TabMaster() {
           <MasMenos n={cant} setN={setCant} menos={() => danar(cant)} mas={() => curar(cant)} tMenos={L('Daño', 'Урон')} tMas={L('Curar', 'Лечение')} />
           <p className="nota">{L('Temporales', 'Временные')}: <Numero valor={p.pg.temp} min={0} ancho={60} set={(n) => upd((x) => { x.pg.temp = n; })} /></p>
         </Seccion>
+        <Seccion titulo={<>🧿 {L('Resistencias y vulnerabilidades', 'Сопротивления и уязвимости')}</>}>
+          <ListaDefensas lista={defensasPersonaje(p)} />
+        </Seccion>
         {p.pm.max > 0 && <Seccion titulo={L('Maná', 'Мана')} className="pg mana">
           <div className="pg-actual">
             <Contador valor={p.pm.actual} set={(n) => upd((x) => { x.pm.actual = Math.max(0, Math.min(n, x.pm.max)); })} min={0} max={p.pm.max} />
@@ -61,9 +64,6 @@ export function TabMaster() {
           <ChipsEstados estados={p.estados} agotamiento={p.agotamiento} detalles={p.estadosDetalle} quien={p.nombre} vacio set={(e, a, d) => upd((x) => { if (muereAhora(x.estados, e)) { x.pg.actual = 0; x.pg.temp = 0; } x.estados = e; x.agotamiento = a; x.estadosDetalle = d; })} />
         </Seccion>
       </div>
-      <Seccion titulo={<>🧿 {L('Resistencias y vulnerabilidades', 'Сопротивления и уязвимости')}</>}>
-        <ListaDefensas lista={defensasPersonaje(p)} />
-      </Seccion>
       <Seccion titulo={L('Efectos en características y habilidades', 'Эффекты на характеристики и навыки')}>
         <p className="nota">{L('Sube o baja una característica o una habilidad de forma temporal (veneno, maldición, bendición…). El jugador lo verá con tu nota de cómo quitarlo. Se quita solo cuando tú lo quites.', 'Временно понизь или повысь характеристику (яд, проклятие, благословение…). Игрок увидит это вместе с твоей подсказкой, как снять. Снимается только тобой.')}</p>
         <ListaEfectosCar efectos={p.efectosCar} quitar={(id) => upd((x) => { x.efectosCar = (x.efectosCar ?? []).filter((e) => e.id !== id); })} />

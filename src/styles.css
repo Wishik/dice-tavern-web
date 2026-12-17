@@ -1497,3 +1497,12 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
   .opciones-comb { gap: 6px 10px; padding: 6px 8px; }
 }
 .ficha-criatura .pg-actual .valor-grande { display: inline; width: auto; margin: 0; font-size: 34px; }
+
+/* 17-dic (4): franja de color arriba de las ventanas del combate; percepción pasiva; editar iniciativa. */
+.franja-color { margin: 0 0 10px; border-radius: 10px; background: var(--c); color: #fff; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+.franja-color-boton { display: flex; width: 100%; align-items: center; gap: 8px; padding: 10px 12px; background: transparent; border: none; color: #fff; font: inherit; font-weight: 700; text-shadow: 0 1px 2px rgba(0,0,0,.45); cursor: pointer; text-align: left; }
+.franja-color-boton .flecha { margin-left: auto; }
+.franja-color-menu { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 12px 12px; background: rgba(255,255,255,.85); border-radius: 0 0 10px 10px; color: var(--tinta); }
+.franja-color-menu .mover-pj { width: auto; }
+.tc-pasiva { color: #3a2717; }
+.ini-mini.ini-edit { width: 46px; text-align: center; padding: 2px; }
