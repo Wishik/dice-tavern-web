@@ -39,7 +39,7 @@ function CuerpoDesplazable({ children }: { children: ReactNode }) {
   );
 }
 
-export function Modal({ titulo, onClose, children, pie }: { titulo: ReactNode; onClose: () => void; children: ReactNode; pie?: ReactNode }) {
+export function Modal({ titulo, onClose, children, pie, clase = '' }: { titulo: ReactNode; onClose: () => void; children: ReactNode; pie?: ReactNode; /** Clase extra de la ventana (p. ej. «ancha»). */ clase?: string }) {
   useEffect(() => {
     const f = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', f);
@@ -48,7 +48,7 @@ export function Modal({ titulo, onClose, children, pie }: { titulo: ReactNode; o
   const vv = useZonaVisible();
   return (
     <div className="modal-fondo" onClick={onClose} style={vv ? { top: vv.top, height: vv.alto, bottom: 'auto' } : undefined}>
-      <div className="modal hoja" onClick={(e) => e.stopPropagation()} role="dialog">
+      <div className={`modal hoja ${clase}`} onClick={(e) => e.stopPropagation()} role="dialog">
         <div className="modal-cabecera"><h3>{trN(titulo)}</h3><button className="cerrar" onClick={onClose} aria-label={tr('Cerrar')}>✕</button></div>
         <CuerpoDesplazable>{children}</CuerpoDesplazable>
         {pie && <div className="modal-pie">{pie}</div>}

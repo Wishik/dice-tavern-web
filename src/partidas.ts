@@ -2,7 +2,7 @@ import { textoClasesBreve } from './multiclase';
 import { defensasPersonaje, type Defensa } from './defensas';
 import { supabase } from './store';
 import { L } from './i18n';
-import type { Item, Personaje } from './types';
+import type { EfectoCar, Item, Personaje } from './types';
 import { objetosPropios } from './bibliotecaObjetos';
 import { normalizar } from './personaje';
 import { calcularCA, iniciativa, meterEnMochila } from './rules';
@@ -12,7 +12,7 @@ import { creadosDe, type BibliotecaExtra, type Creados } from './bibliotecaCampa
 export interface Partida { id: string; nombre: string; codigo: string; master: string; creada: string; combate?: Combate | null }
 
 /** Enemigo en el combate. Los de un mismo grupo comparten iniciativa. */
-export interface Enemigo { id: string; monstruo: string | null; nombre: string; grupo: string | null; /** Color de bando (ver COLORES en Combate.tsx). Sin color = rojo. */ bando?: string; ini: number | null; bonoIni: number; pg: number; pgMax: number; temp?: number; ca: number; estados: string[]; agotamiento?: number; estadosDetalle?: Personaje['estadosDetalle'] }
+export interface Enemigo { id: string; monstruo: string | null; nombre: string; grupo: string | null; /** Color de bando (ver COLORES en Combate.tsx). Sin color = rojo. */ bando?: string; ini: number | null; bonoIni: number; pg: number; pgMax: number; temp?: number; ca: number; estados: string[]; agotamiento?: number; estadosDetalle?: Personaje['estadosDetalle']; /** Efectos temporales del máster en características y habilidades. */ efectos?: EfectoCar[] }
 /** Tirada del máster en el combate (enemigos), para el historial. */
 export interface TiradaMaster { id: string; combate?: string; quien: string; etiqueta: string; formula: string; total: number; detalle: string; modo: string; critico: string | null; creada: string }
 /** Un combate. Los jugadores van al primero salvo que estén en `pjs` de otro. */

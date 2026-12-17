@@ -13,7 +13,7 @@ import { llenarContenedores, migrarMunicionArmas, recogerSueltas } from './munic
 
 /** Valor de una característica con los efectos temporales del máster (entre 1 y 30). */
 export function car(p: Personaje, a: Atributo): number {
-  const extra = (p.efectosCar ?? []).filter((e) => e.atributo === a).reduce((s, e) => s + e.valor, 0)
+  const extra = (p.efectosCar ?? []).filter((e) => !e.hab && e.atributo === a).reduce((s, e) => s + e.valor, 0)
     + (p.bonosExtra ?? []).filter((b) => b.donde === a).reduce((s, b) => s + (b.valor || 0), 0)
     + sumaEquipo(p, a) + aumentoClase(p, a).reduce((s, x) => s + x.valor, 0) + aumentosDotes(p, a).reduce((s, x) => s + x.valor, 0) + bonoRazaEn(p, a);
   return extra ? Math.max(1, Math.min(30, p.caracteristicas[a] + extra)) : p.caracteristicas[a];
@@ -47,7 +47,7 @@ export function desgloseCar(p: Personaje, a: Atributo): LineaDesglose[] {
     ...aumentosDotes(p, a),
     ...lineasEquipo(p, a),
     ...aumentoClase(p, a),
-    ...(p.efectosCar ?? []).filter((e) => e.atributo === a).map((e) => ({ texto: L('Máster', 'Мастер'), valor: e.valor, nota: e.nota })),
+    ...(p.efectosCar ?? []).filter((e) => !e.hab && e.atributo === a).map((e) => ({ texto: L('Máster', 'Мастер'), valor: e.valor, nota: e.nota })),
   ];
 }
 
@@ -127,9 +127,9 @@ export function claseTemporal(vals: number[]): '' | 'con-bonus' | 'con-malus' | 
 /** Valor medio con signo de un dado («1d4» → 2.5, «-1d6» → −3.5), para el color. */
 export const mediaDado = (d: string) => { const m = d.match(/^([+-]?)(\d*)d(\d+)$/); return m ? (m[1] === '-' ? -1 : 1) * (parseInt(m[2] || '1', 10) * (parseInt(m[3], 10) + 1)) / 2 : 0; };
 /** Valores temporales de una tirada o casilla: bonus a mano y objetos equipados. */
-export const temporalesEn = (p: Personaje, donde: string, info?: InfoConjuro) => [...bonosManoEn(p, donde).filter((b) => !donde.startsWith('conj:') || aplicaFiltro(b.filtro, info)).map((b) => (b.valor || 0) + (b.dado ? mediaDado(b.dado) : 0)), ...bonosEquipoEn(p, donde).map((b) => b.valor)];
+export const temporalesEn = (p: Personaje, donde: string, info?: InfoConjuro) => [...bonosManoEn(p, donde).filter((b) => !donde.startsWith('conj:') || aplicaFiltro(b.filtro, info)).map((b) => (b.valor || 0) + (b.dado ? mediaDado(b.dado) : 0)), ...bonosEquipoEn(p, donde).map((b) => b.valor), ...(donde.startsWith('hab:') ? (p.efectosCar ?? []).filter((e) => e.hab === donde.slice(4)).map((e) => e.valor) : [])];
 /** Temporales de una característica: bonus a mano, objetos y efectos del máster. */
-export const temporalesCar = (p: Personaje, a: Atributo) => [...temporalesEn(p, a), ...(p.efectosCar ?? []).filter((e) => e.atributo === a).map((e) => e.valor)];
+export const temporalesCar = (p: Personaje, a: Atributo) => [...temporalesEn(p, a), ...(p.efectosCar ?? []).filter((e) => !e.hab && e.atributo === a).map((e) => e.valor)];
 /** Mejoras de los objetos equipados (no se editan aquí: se cambian en el objeto). */
 const lineasEquipo = (p: Personaje, donde: string): LineaDesglose[] => bonosEquipoEn(p, donde).map((b) => ({ texto: `🎒 ${b.origen}`, valor: b.valor }));
 const lineasMano = (p: Personaje, donde: string): LineaDesglose[] => [...lineasEquipo(p, donde), ...bonosManoEn(p, donde).map((b) => ({ texto: b.origen || L('Bonus', 'Бонус'), valor: b.valor || 0, id: b.id }))];
@@ -159,6 +159,7 @@ export function desgloseHabilidad(p: Personaje, id: string): LineaDesglose[] {
   if (!comp && !h.comp && nivelEn(p, 'Bardo') >= 2) l.push({ texto: L('Aprendiz de muchos (½ competencia)', 'Мастер на все руки (½ владения)'), valor: Math.floor(bc / 2) });
   l.push(...lineasBonos(p, (b) => b.habilidad?.[id]), ...lineasBonos(p, (b) => b.prueba?.[def.atributo]));
   if (h.bonus) l.push({ texto: L('Ajuste', 'Поправка'), valor: h.bonus });
+  l.push(...(p.efectosCar ?? []).filter((e) => e.hab === id).map((e) => ({ texto: L('Máster', 'Мастер'), valor: e.valor, nota: e.nota })));
   return [...l, ...lineasMano(p, `hab:${id}`)];
 }
 /** Prueba de característica: modificador + bonos de rasgos (p. ej. «Poderoso» +2 a FUE). */

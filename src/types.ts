@@ -204,7 +204,8 @@ export interface ConjuroPersonaje {
 /** Recurso añadido a mano. `recupera`: con qué descanso vuelve entero (corto, largo o ambos). */
 export interface RecursoExtra { id: string; es: string; ru: string; max: number; recupera?: 'corto' | 'largo' | 'ambos'; notas?: string; /** Fichas antiguas. */ corto?: 'uno' | 'todos' }
 
-export interface EfectoCar { id: string; atributo: Atributo; valor: number; nota: string }
+/** Efecto temporal del máster: en una característica o, con `hab`, en una habilidad (entonces `atributo` es el de esa habilidad y no cuenta). */
+export interface EfectoCar { id: string; atributo: Atributo; valor: number; nota: string; hab?: string }
 
 export interface Habilidad { comp: boolean; pericia: boolean; bonus: number }
 

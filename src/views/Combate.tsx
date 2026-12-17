@@ -1,9 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ListaDefensas } from './Defensas';
 import type { Defensa } from '../defensas';
+import { Ficha } from './Ficha';
+import { MasMenos } from './TabMaster';
+import { ListaEfectosCar, NuevoEfectoCar } from '../efectosCar';
+import { ATRIBUTOS, type EfectoCar } from '../types';
 import { useDatos } from '../data';
 import { L, idioma } from '../i18n';
-import { Modal, Numero } from '../ui';
+import { Modal, Numero, Seccion } from '../ui';
 import { ChipsEstados, estadosPorVida, muereAhora, pasarRonda } from '../estados';
 import { escucharTiradas, useDados } from '../dice';
 import { personajeActivo } from '../tiradasPartida';
@@ -97,7 +101,7 @@ export const COLORES = [
   { id: 'turquesa', es: 'turquesa', ru: 'бирюзовый', color: '#169a8c' },
   { id: 'azul', es: 'azul', ru: 'синий', color: '#2f6fb0' },
   { id: 'morado', es: 'morado', ru: 'фиолетовый', color: '#8344b0' },
-  { id: 'rosa', es: 'rosa', ru: 'розовый', color: '#d24f8e' },
+  { id: 'rosa', es: 'rosa', ru: 'розовый', color: '#f38bc4' },
   { id: 'gris', es: 'gris', ru: 'серый', color: '#6f7b80' },
 ];
 // Bandos de antes (con nombre) → su color.
@@ -134,7 +138,7 @@ const deLista = (l: CombateUno[], base: CombateT): CombateT => ({ ...base, ronda
 const combateDe = (l: CombateUno[], pj: string) => l.find((k) => k.pjs?.includes(pj))?.id ?? null;
 
 /** Combates del máster (uno o varios a la vez, uno al lado de otro). */
-export function PanelCombate({ partida, miembros, onRecargar, onAbrirPj }: { partida: Partida; miembros: Miembro[]; onRecargar: () => void; onAbrirPj?: (pj: string) => void }) {
+export function PanelCombate({ partida, miembros, onRecargar, usuarioId }: { partida: Partida; miembros: Miembro[]; onRecargar: () => void; /** El máster (sus personajes no son «ajenos»). */ usuarioId?: string }) {
   const monstruos = useDatos<Monstruo[]>('monstruos');
   const [c, setC] = useState<CombateT>(() => cacheCombate.get(partida.id) ?? partida.combate ?? { ronda: 1, turno: null, enemigos: [] });
   useEffect(() => { cacheCombate.set(partida.id, c); }, [c, partida.id]);
@@ -200,7 +204,7 @@ export function PanelCombate({ partida, miembros, onRecargar, onAbrirPj }: { par
             todos={jugadores.map((m) => ({ m, en: nombres.find((x) => x.id === combateDe(lista, m.personaje!))?.nombre ?? null }))}
             partidaId={partida.id} tiradasMaster={(c.tiradas ?? []).filter((t) => (t.combate ?? PRINCIPAL) === k.id)}
             set={(f) => setLista((l) => l.map((x) => (x.id === k.id ? f(x) : x)))}
-            jugador={jugador} mover={mover} moverCriaturas={(ids, destino) => moverCriaturas(k.id, ids, destino)} onRecargar={onRecargar} onAbrirPj={onAbrirPj} />
+            jugador={jugador} mover={mover} moverCriaturas={(ids, destino) => moverCriaturas(k.id, ids, destino)} onRecargar={onRecargar} usuarioId={usuarioId} />
         ); })}
       </div>
       {biblio && <BibliotecaCriaturas criaturas={criaturas} set={setCriaturas} monstruos={monstruos ?? []} onClose={() => setBiblio(false)} />}
@@ -209,12 +213,12 @@ export function PanelCombate({ partida, miembros, onRecargar, onAbrirPj }: { par
 }
 
 /** Un combate: orden de iniciativa de sus jugadores y enemigos, vida y estados de cada uno. */
-function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, tiradasMaster, set, jugador, mover, moverCriaturas, onRecargar, onAbrirPj, onBiblioteca }: {
+function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, tiradasMaster, set, jugador, mover, moverCriaturas, onRecargar, usuarioId, onBiblioteca }: {
   k: CombateUno; nombre: string; otros: { id: string; nombre: string }[]; monstruos: Monstruo[] | null; jugadores: Miembro[];
   todos: { m: Miembro; en: string | null }[]; partidaId: string; tiradasMaster: TiradaMaster[];
   set: (f: (k: CombateUno) => CombateUno) => void;
   jugador: (m: Miembro, cambios: Record<string, unknown>) => Promise<void>; mover: (pjs: string[], destino: string | null, colores?: Record<string, string>) => void;
-  onRecargar: () => void; onAbrirPj?: (pj: string) => void; onBiblioteca: () => void; moverCriaturas: (ids: string[], destino: string) => void;
+  onRecargar: () => void; usuarioId?: string; onBiblioteca: () => void; moverCriaturas: (ids: string[], destino: string) => void;
 }) {
   const [terminando, setTerminando] = useState(false);
   const colorPj = (pj: string) => colorDe(k.colores?.[pj], COLOR_JUGADOR).id;
@@ -223,7 +227,7 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
   const [ficha, setFicha] = useState<{ m: Monstruo; quien: string } | null>(null);
   const { tirar, tirarD20 } = useDados();
   // Tarjetas fijas; vida, maná y opciones se editan en ventanas flotantes.
-  const [ventana, setVentana] = useState<{ tipo: 'vida' | 'mana' | 'opciones'; id: string } | null>(null);
+  const [ventana, setVentana] = useState<{ tipo: 'vida' | 'mana' | 'ficha'; id: string } | null>(null);
   useEffect(() => {
     if (!k.turno) return;
     // Solo se desplaza la lista (scrollIntoView movería también la parte fija de arriba).
@@ -245,10 +249,9 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
     ];
     return f.sort((a, b) => (b.ini ?? -100) - (a.ini ?? -100));
   }, [k.enemigos, jugadores]);
-  // Los que aún no tienen iniciativa salen al final; los turnos van solo entre los que la tienen (si nadie la tiene, entre todos).
-  // Los jugadores de este combate siempre cuentan (también con iniciativa 0 o sin tirar).
-  const conIni = filas.filter((f) => f.tipo === 'pj' || enCombate(f.ini));
-  const dentro = conIni.length ? conIni : filas;
+  // Los que aún no tienen iniciativa (🎲) salen al final y NO entran en los turnos, como si no estuvieran (Катя, 17-dic). Con 0 sí entran.
+  const conIni = filas.filter((f) => enCombate(f.ini));
+  const dentro = conIni;
 
   const setEnemigos = (f: (es: Enemigo[]) => Enemigo[]) => set((x) => ({ ...x, enemigos: f(x.enemigos) }));
   const cambiarEnemigo = (id: string, f: (e: Enemigo) => Enemigo) => setEnemigos((es) => es.map((e) => (e.id === id ? f(e) : e)));
@@ -300,7 +303,7 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
         pm: pj.pm.max > 0 ? pj.pm.actual : undefined, pmMax: pj.pm.max, setMana: (n) => jugador(m, { pm: { ...pj.pm, actual: n } }),
         estados: pj.estados, agotamiento: pj.agotamiento, detalles: pj.estadosDetalle,
         setEstados: (e, a, d) => jugador(m, { estados: e, agotamiento: a, estadosDetalle: d, ...(muereAhora(pj.estados, e) ? { pg: { ...pj.pg, actual: 0, temp: 0 } } : {}) }),
-        defensas: pj.defensas ?? [], info: onAbrirPj ? () => onAbrirPj(id) : undefined, infoTexto: L('Ver la hoja del personaje', 'Открыть лист персонажа'),
+        defensas: pj.defensas ?? [], m,
         quitar: () => mover([id], null), quitarTexto: L('Sacar de este combate', 'Убрать из этого боя'),
         color: colorPj(id), setColor: (c) => set((x) => ({ ...x, colores: { ...x.colores, [id]: c } })),
         moverA: otros.map((o) => ({ valor: o.id, texto: `→ ${o.nombre}` })), alMover: (v) => mover([id], v) }];
@@ -312,7 +315,7 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
         setVida: (pg, temp) => cambiarEnemigo(e.id, (x) => ({ ...x, pg, temp, estados: estadosPorVida(x.estados, pg, true) })),
         estados: e.estados, agotamiento: e.agotamiento ?? 0, detalles: e.estadosDetalle,
         setEstados: (es, a, d) => cambiarEnemigo(e.id, (x) => ({ ...x, estados: es, agotamiento: a, estadosDetalle: d, ...(muereAhora(x.estados, es) ? { pg: 0, temp: 0 } : {}) })),
-        defensas: mo ? defensasMonstruo(mo) : [], info: mo ? () => setFicha({ m: mo, quien: e.nombre }) : undefined, infoTexto: L('Ver la ficha de la criatura', 'Открыть карточку существа'),
+        defensas: mo ? defensasMonstruo(mo) : [], e, mo,
         quitar: () => setEnemigos((es) => es.filter((x) => x.id !== e.id)), quitarTexto: L('Quitar del combate', 'Убрать из боя'),
         color: colorDe(e.bando).id, setColor: (c) => cambiarGrupo(f.clave, (x) => ({ ...x, bando: c })),
         moverA: [...otros.map((o) => ({ valor: o.id, texto: `→ ${o.nombre}${varios ? L(' (solo este)', ' (только этого)') : ''}` })),
@@ -326,7 +329,7 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
   const tirarIniDe = (f: Fila) => f.tipo === 'pj'
     ? tirarD20(`${f.m.pj!.nombre || f.m.alias}: ${L('Iniciativa', 'Инициатива')}`, f.m.pj!.bonoIni, [], (t) => jugador(f.m, { iniciativaActual: t }))
     : tirarD20(`${f.enemigos[0].nombre}: ${L('Iniciativa', 'Инициатива')}`, f.enemigos[0].bonoIni, [], (t) => cambiarGrupo(f.clave, (e) => ({ ...e, ini: t })));
-  const ponerIni = (f: Fila, n: number) => (f.tipo === 'pj' ? jugador(f.m, { iniciativaActual: n }) : cambiarGrupo(f.clave, (e) => ({ ...e, ini: n })));
+  const ponerIni = (f: Fila, n: number | null) => (f.tipo === 'pj' ? jugador(f.m, { iniciativaActual: n }) : cambiarGrupo(f.clave, (e) => ({ ...e, ini: n })));
 
   const tarjeta = (f: Fila) => {
     const us = unidades(f);
@@ -337,7 +340,7 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
       <div className="ini-caja">
         {sinIni
           ? <button className="ini-mini dado" onClick={() => tirarIniDe(f)} title={L('Tirar iniciativa', 'Бросить инициативу')} aria-label={L('Tirar iniciativa', 'Бросить инициативу')}>🎲</button>
-          : <button className="ini-mini" onClick={() => setVentana({ tipo: 'opciones', id: us[0].id })} title={L('Cambiar iniciativa', 'Изменить инициативу')}>{f.ini}</button>}
+          : <button className="ini-mini" onClick={() => setVentana({ tipo: 'ficha', id: us[0].id })} title={L('Cambiar iniciativa', 'Изменить инициативу')}>{f.ini}</button>}
       </div>
       <div className="combatiente">
         {us.map((u) => <TarjetaComb key={u.id} u={u} abrir={(tipo) => setVentana({ tipo, id: u.id })} />)}
@@ -365,7 +368,6 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
         <button className="btn" onClick={onBiblioteca}>🐉 {L('Criaturas propias', 'Свои существа')}</button>
         <button className="btn peligro" onClick={() => setTerminando(true)}>{L('Terminar combate', 'Закончить бой')}</button>
       </div>
-      <p className="nota">{L('Los jugadores tiran iniciativa en su hoja (Atributos → Iniciativa) o la tiras tú con «Iniciativa personajes». Todos los personajes de esta pestaña entran en los turnos, también con iniciativa 0.', 'Игроки бросают инициативу у себя в листе (Характеристики → Инициатива) или ты бросаешь за них кнопкой «Инициатива персонажей». Все персонажи этой вкладки участвуют в ходах, даже с инициативой 0.')}</p>
       </div>
       </div>
       <HistorialTiradas partida={partidaId} pjs={jugadores.map((m) => m.personaje!)} master={tiradasMaster} desde={k.desde} />
@@ -383,20 +385,14 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
         if (ventana.tipo === 'mana') return <Modal titulo={<>🔷 {L('Maná', 'Мана')} · {u.nombre}</>} onClose={cerrar}>
           {u.pm !== undefined && u.setMana && <ManaFila pm={u.pm} max={u.pmMax ?? 0} set={u.setMana} />}
         </Modal>;
-        return <Modal titulo={u.nombre} onClose={cerrar}>
-          <div className="opciones-comb">
-            <label className="fila-opcion"><span>🎲 {L('Iniciativa', 'Инициатива')}{f.tipo === 'grupo' && f.enemigos.length > 1 ? L(' (todo el grupo)', ' (вся группа)') : ''}</span>
-              <span className="fila-botones"><Numero valor={f.ini ?? 0} ancho={56} set={(n) => ponerIni(f, n)} />
-              <button className="btn pequeno" onClick={() => tirarIniDe(f)}>🎲 {L('Tirar', 'Бросить')}</button></span></label>
-            <div className="fila-opcion"><span>🎨 {L('Color', 'Цвет')}</span><ChipColor valor={u.color} set={u.setColor} /></div>
-            {u.moverA.length > 0 && <div className="fila-opcion"><span>➡️ {L('Mover a otro combate', 'Перенести в другой бой')}</span>
-              <select className="campo mover-pj" value="" onChange={(ev) => { const v = ev.target.value; if (v) { u.alMover(v); cerrar(); } }}>
-                <option value="">{L('Mover…', 'Перенести…')}</option>
-                {u.moverA.map((o) => <option key={o.valor} value={o.valor}>{o.texto}</option>)}
-              </select></div>}
-            <div className="fila-opcion columna"><span>✨ {L('Estados', 'Состояния')}</span>
-              <ChipsEstados estados={u.estados} agotamiento={u.agotamiento} detalles={u.detalles} quien={u.nombre} vacio set={u.setEstados} /></div>
-          </div>
+        const opciones = <OpcionesCombate u={u} f={f} ponerIni={(n) => ponerIni(f, n)} tirarIni={() => tirarIniDe(f)} cerrar={cerrar} />;
+        if (u.m) return <Modal titulo={u.nombre} onClose={() => { cerrar(); onRecargar(); }} clase="ancha ventana-pj">
+          {opciones}
+          <Ficha key={u.m.personaje!} id={u.m.personaje!} ajeno={u.m.usuario !== usuarioId} volverTexto={L('Cerrar', 'Закрыть')} onVolver={() => { cerrar(); onRecargar(); }} />
+        </Modal>;
+        return <Modal titulo={u.nombre} onClose={cerrar} clase="ancha ventana-criatura">
+          {opciones}
+          <FichaCriatura u={u} tirar={tirar} set={(fn) => cambiarEnemigo(u.e!.id, fn)} />
         </Modal>;
       })()}
       {ficha && <Modal titulo={ficha.quien} onClose={() => setFicha(null)}><BloqueMonstruo m={ficha.m} quien={ficha.quien} tirar={tirar} /></Modal>}
@@ -411,7 +407,8 @@ interface Unidad {
   id: string; nombre: string; ca: number; pg: number; max: number; temp: number; caido?: boolean; setVida: (pg: number, temp: number) => void;
   pm?: number; pmMax?: number; setMana?: (n: number) => void;
   estados: string[]; agotamiento: number; detalles: Enemigo['estadosDetalle']; setEstados: SetEst;
-  defensas: Defensa[]; info?: () => void; infoTexto: string; quitar: () => void; quitarTexto: string;
+  defensas: Defensa[]; quitar: () => void; quitarTexto: string;
+  /** Jugador (su hoja se abre en ventana) o criatura (y su ficha del bestiario). */ m?: Miembro; e?: Enemigo; mo?: Monstruo;
   color: string; setColor: (c: string) => void; moverA: { valor: string; texto: string }[]; alMover: (v: string) => void;
 }
 
@@ -430,15 +427,14 @@ function defensasMonstruo(m: Monstruo): Defensa[] {
 }
 
 /** Tarjeta fija de un combatiente: nombre ⓘ · CA · vida · maná · ✕ (en el ordenador en una línea, en el móvil en filas) y debajo sus estados. */
-function TarjetaComb({ u, abrir }: { u: Unidad; abrir: (t: 'vida' | 'mana' | 'opciones') => void }) {
+function TarjetaComb({ u, abrir }: { u: Unidad; abrir: (t: 'vida' | 'mana' | 'ficha') => void }) {
   const pct = (v: number, m: number) => `${m ? Math.max(0, Math.min(100, (100 * v) / m)) : 0}%`;
   const hayEstados = u.estados.length > 0 || u.agotamiento > 0;
   return (
     <div className={`tarjeta-comb ${u.caido ? 'caido' : ''}`}>
       <div className="tc-linea">
         <span className="tc-nombre">
-          <button className="btn enlace nombre-comb" onClick={() => abrir('opciones')} title={L('Iniciativa, color, mover y estados', 'Инициатива, цвет, перенос и состояния')}>{u.nombre}</button>
-          {u.info && <button className="info-comb" onClick={u.info} title={u.infoTexto} aria-label={u.infoTexto}>ⓘ</button>}
+          <button className="btn enlace nombre-comb" onClick={() => abrir('ficha')} title={u.m ? L('Abrir la hoja del personaje', 'Открыть лист персонажа') : L('Abrir la ficha de la criatura', 'Открыть карточку существа')}>{u.nombre}</button>
         </span>
         <span className="tc-ca" title={L('Clase de armadura', 'Класс доспеха')}>🛡 <span className="tc-etq">{L('CA', 'КД')}</span> <strong>{u.ca}</strong></span>
         <button className="tc-vida" onClick={() => abrir('vida')} title={L('Quitar o curar vida', 'Урон или лечение')}>
@@ -467,8 +463,8 @@ function VidaFila({ pg, max, temp, set }: { pg: number; max: number; temp: numbe
         <div style={{ width: `${max ? Math.max(0, Math.min(100, (100 * pg) / max)) : 0}%` }} />
         {temp > 0 && <div className="temp" style={{ width: `${max ? Math.min(100, (100 * temp) / max) : 0}%` }} />}
       </div>
-      <Numero valor={n} min={0} ancho={56} set={setN} />
       <button className="btn peligro pequeno" disabled={!n} onClick={danar} title={L('Daño', 'Урон')}>−</button>
+      <Numero valor={n} min={0} ancho={56} set={setN} />
       <button className="btn primario pequeno" disabled={!n} onClick={() => { set(Math.min(max, pg + n), temp); setN(0); }} title={L('Curar', 'Лечение')}>+</button>
       <span className="temp-fila">
         {editTemp
@@ -486,8 +482,8 @@ function ManaFila({ pm, max, set }: { pm: number; max: number; set: (n: number) 
     <div className="vida-fila mana-fila">
       <span className="vida-num">🔷 <strong>{pm}</strong>/{max}</span>
       <div className="barra-vida mini barra-mana"><div style={{ width: `${max ? Math.max(0, Math.min(100, (100 * pm) / max)) : 0}%` }} /></div>
-      <Numero valor={n} min={0} ancho={56} set={setN} />
       <button className="btn peligro pequeno" disabled={!n} onClick={() => { set(Math.max(0, pm - n)); setN(0); }} title={L('Quitar maná', 'Убрать ману')}>−</button>
+      <Numero valor={n} min={0} ancho={56} set={setN} />
       <button className="btn primario pequeno" disabled={!n} onClick={() => { set(Math.min(max, pm + n)); setN(0); }} title={L('Devolver maná', 'Вернуть ману')}>+</button>
     </div>
   );
@@ -670,6 +666,72 @@ export function BloqueMonstruo({ m, tirar, quien }: { m: Monstruo; tirar?: (etq:
       {lista(L('Acciones adicionales', 'Бонусные действия'), m.adicionales)}
       {lista(L('Reacciones', 'Реакции'), m.reacciones)}
       {lista(L('Acciones legendarias', 'Легендарные действия'), m.legendarias)}
+    </div>
+  );
+}
+
+/** Arriba de la ventana de un combatiente: iniciativa (escribir, tirar o quitar), color y mover a otro combate. */
+function OpcionesCombate({ u, f, ponerIni, tirarIni, cerrar }: { u: Unidad; f: Fila; ponerIni: (n: number | null) => void; tirarIni: () => void; cerrar: () => void }) {
+  const grupo = f.tipo === 'grupo' && f.enemigos.length > 1;
+  return (
+    <div className="opciones-comb">
+      <span className="op-ini">🎲 {L('Iniciativa', 'Инициатива')}{grupo ? L(' (grupo)', ' (группа)') : ''}
+        {enCombate(f.ini) ? <Numero valor={f.ini ?? 0} ancho={56} set={(n) => ponerIni(n)} /> : <em className="nota"> {L('sin tirar', 'не брошена')} </em>}
+        <button className="btn pequeno" onClick={tirarIni}>🎲 {L('Tirar', 'Бросить')}</button>
+        {enCombate(f.ini) && <button className="btn pequeno" onClick={() => ponerIni(null)} title={L('Sin iniciativa: sale de los turnos', 'Без инициативы: выходит из очереди')}>{L('Quitar', 'Убрать')}</button>}
+      </span>
+      <span className="op-color">🎨 <ChipColor valor={u.color} set={u.setColor} /></span>
+      {u.moverA.length > 0 && <select className="campo mover-pj" value="" onChange={(ev) => { const v = ev.target.value; if (v) { u.alMover(v); cerrar(); } }}>
+        <option value="">➡️ {L('Mover a otro combate…', 'Перенести в другой бой…')}</option>
+        {u.moverA.map((o) => <option key={o.valor} value={o.valor}>{o.texto}</option>)}
+      </select>}
+    </div>
+  );
+}
+
+/** La criatura con los efectos del máster: características, salvaciones y habilidades cambiadas. */
+function conEfectos(m: Monstruo, efs: EfectoCar[] = []): Monstruo {
+  if (!efs.length) return m;
+  const car = m.car.map((v, i) => Math.max(1, Math.min(30, v + efs.filter((e) => !e.hab && e.atributo === ATRIBUTOS[i]).reduce((s, e) => s + e.valor, 0))));
+  const dMod = (i: number) => mod(car[i]) - mod(m.car[i]);
+  const salv = m.salv?.map((v, i) => (v === null ? null : v + dMod(i)));
+  const hab = (m.hab ?? []).map((h) => { const d = HABILIDADES.find((x) => x.id === h.id); const i = d ? ATRIBUTOS.indexOf(d.atributo) : -1; return { ...h, v: h.v + (i >= 0 ? dMod(i) : 0) }; });
+  for (const e of efs.filter((x) => x.hab)) {
+    const h = hab.find((x) => x.id === e.hab);
+    if (h) h.v += e.valor;
+    else hab.push({ id: e.hab!, v: mod(car[ATRIBUTOS.indexOf(e.atributo)]) + e.valor });
+  }
+  return { ...m, car, salv, hab };
+}
+
+/** Ventana de una criatura: lo mismo que la de un jugador (vida, estados, resistencias, efectos) y toda su ficha. */
+function FichaCriatura({ u, tirar, set }: { u: Unidad; tirar: (etq: string, formula: string) => unknown; set: (f: (e: Enemigo) => Enemigo) => void }) {
+  const [cant, setCant] = useState(0);
+  const e = u.e!;
+  const danar = (n: number) => { const t = Math.min(u.temp, n); u.setVida(Math.max(0, u.pg - (n - t)), u.temp - t); };
+  return (
+    <div className="tab ficha-criatura">
+      <div className="fila-3-tarjetas">
+        <Seccion titulo={L('PG (vida)', 'Хиты')} className="pg">
+          <div className="pg-actual"><strong className="valor-grande">{u.pg}</strong><span className="de">/ {u.max}</span></div>
+          <div className="barra-vida"><div style={{ width: `${u.max ? Math.max(0, Math.min(100, (u.pg / u.max) * 100)) : 0}%` }} /></div>
+          <MasMenos n={cant} setN={setCant} menos={() => danar(cant)} mas={() => u.setVida(Math.min(u.max, u.pg + cant), u.temp)} tMenos={L('Daño', 'Урон')} tMas={L('Curar', 'Лечение')} />
+          <p className="nota">{L('Temporales', 'Временные')}: <Numero valor={u.temp} min={0} ancho={60} set={(n) => u.setVida(u.pg, n)} /></p>
+        </Seccion>
+        <Seccion titulo={L('Estados', 'Состояния')}>
+          <ChipsEstados estados={u.estados} agotamiento={u.agotamiento} detalles={u.detalles} quien={u.nombre} vacio set={u.setEstados} />
+        </Seccion>
+        <Seccion titulo={<>🧿 {L('Resistencias y vulnerabilidades', 'Сопротивления и уязвимости')}</>}>
+          <ListaDefensas lista={u.defensas} />
+        </Seccion>
+      </div>
+      <Seccion titulo={L('Efectos en características y habilidades', 'Эффекты на характеристики и навыки')}>
+        <ListaEfectosCar efectos={e.efectos} quitar={(id) => set((x) => ({ ...x, efectos: (x.efectos ?? []).filter((y) => y.id !== id) }))} />
+        <NuevoEfectoCar onAnadir={(ef) => set((x) => ({ ...x, efectos: [...(x.efectos ?? []), ef] }))} />
+      </Seccion>
+      {u.mo
+        ? <Seccion titulo={L('Ficha de la criatura', 'Карточка существа')}><BloqueMonstruo m={conEfectos(u.mo, e.efectos)} quien={u.nombre} tirar={tirar} /></Seccion>
+        : <p className="nota">{L('Esta criatura no tiene ficha (se añadió a mano).', 'У этого существа нет карточки (добавлено вручную).')}</p>}
     </div>
   );
 }

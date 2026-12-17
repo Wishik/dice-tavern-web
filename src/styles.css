@@ -1430,7 +1430,7 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .tarjeta-comb + .tarjeta-comb { border-top: 1px dashed rgba(106,86,67,.35); margin-top: 5px; padding-top: 5px; }
 .tarjeta-comb.caido { opacity: .6; }
 .tc-linea { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
-.tc-nombre { flex: 1 1 7em; min-width: 7em; max-width: 100%; display: inline-flex; align-items: center; gap: 5px; }
+.tc-nombre { flex: 0 1 auto; min-width: 7em; max-width: 100%; display: inline-flex; align-items: center; gap: 5px; }
 .tc-nombre .nombre-comb { display: block; min-width: 0; white-space: normal; overflow-wrap: anywhere; text-align: left !important; line-height: 1.15; font-size: 16px; padding: 0; }
 .tc-ca { flex: none; white-space: nowrap; font-size: 14px; }
 .tc-etq { display: none; }
@@ -1451,6 +1451,8 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 /* Móvil (lista estrecha): nombre ⓘ y ✕ arriba; CA, vida y maná en filas con la barra larga. */
 @container (max-width: 480px) {
   .tc-nombre { min-width: 0; }
+  .tc-linea { padding-right: 0 !important; }
+  .tc-linea > .quitar-enemigo { position: static !important; }
   .tc-etq { display: inline; }
   .tc-linea { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; }
   .tc-nombre { grid-column: 1; grid-row: 1; }
@@ -1464,3 +1466,34 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 @media (max-width: 600px) {
   .combate-fijo .fila-combate.fija { grid-template-columns: 44px 1fr; gap: 8px; padding: 6px 6px 6px 10px; align-items: start; }
 }
+
+/* 17-dic (3): CA, vida y maná llenan la línea; ventanas anchas; turno muy marcado. */
+.tc-vida { flex: 1 1 120px; }
+.tc-barra { flex: 1 1 auto; width: auto; min-width: 40px; }
+.tc-linea > .quitar-enemigo { margin-left: 0; }
+.modal.ancha { max-width: 1100px; height: calc(100% - 16px); }
+.modal.ancha .modal-cuerpo { padding-top: 8px; }
+.opciones-comb { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 10px; margin-bottom: 10px; border-radius: 10px; background: rgba(255,255,255,.4); border: 1px solid rgba(106,86,67,.25); }
+.opciones-comb .op-ini, .opciones-comb .op-color { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.opciones-comb .mover-pj { width: auto; min-width: 0; }
+.mas-menos { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+.mas-menos .btn { min-width: 44px; font-size: 20px; font-weight: 700; padding: 4px 10px; }
+.mas-menos .campo { text-align: center; }
+.ventana-pj .fab { display: none; }
+.fila-combate { position: relative; }
+.fila-combate.turno { outline: 4px solid #ffd257; outline-offset: 1px; box-shadow: 0 0 0 7px rgba(255,210,87,.28), 0 0 26px rgba(255,210,87,.75); animation: turno-brilla 1.6s ease-in-out infinite; }
+.fila-combate.turno .ini-caja::after { content: '▶ TURNO'; display: block; margin-top: 3px; padding: 1px 5px; border-radius: 6px; background: #3a2717; color: #ffd257; font-size: 10px; font-weight: 800; letter-spacing: .5px; white-space: nowrap; }
+@keyframes turno-brilla { 0%, 100% { box-shadow: 0 0 0 6px rgba(255,210,87,.25), 0 0 20px rgba(255,210,87,.6); } 50% { box-shadow: 0 0 0 9px rgba(255,210,87,.4), 0 0 32px rgba(255,210,87,.95); } }
+.combate-fijo .orden-combate { padding: 10px 10px 4px; }
+/* La ✕ siempre arriba a la derecha (nunca sola en otra línea). */
+.tc-linea { position: relative; padding-right: 38px; }
+.tc-linea > .quitar-enemigo { position: absolute; right: 0; top: 0; }
+.tc-vida { flex-basis: 100px; }
+.ficha-criatura .pg-actual { display: flex; justify-content: center; align-items: baseline; gap: 6px; }
+.modal.ancha .fila-3-tarjetas { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.mas-menos .btn { min-width: 40px; }
+@media (max-width: 600px) {
+  .fila-combate.turno .ini-caja::after { content: 'TURNO'; font-size: 8px; padding: 1px 3px; letter-spacing: 0; }
+  .opciones-comb { gap: 6px 10px; padding: 6px 8px; }
+}
+.ficha-criatura .pg-actual .valor-grande { display: inline; width: auto; margin: 0; font-size: 34px; }

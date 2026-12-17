@@ -79,7 +79,7 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
   );
 
   // Máster: a la izquierda los jugadores (como antes), a la derecha los combates con el historial de tiradas debajo.
-  const zonaCombate = soyMaster && <PanelCombate partida={partida} miembros={miembros} onRecargar={recargar} onAbrirPj={ancho ? setSel : onAbrirFicha} />;
+  const zonaCombate = soyMaster && <PanelCombate partida={partida} miembros={miembros} onRecargar={recargar} usuarioId={usuario.id} />;
   const zonaSuelo = soyMaster && <><PanelSuelo partida={partida} miembros={miembros} /><PanelBotines partida={partida} miembros={miembros} /></>;
   const zonaConocimientos = soyMaster && <Conocimientos />;
   const zonaBiblioteca = soyMaster && <BibliotecaCampana partida={partida} miembros={miembros} />;
