@@ -10,7 +10,7 @@ import { Asistente, BarraAsistente } from './Asistente';
 import { SubidaPasos } from './SubidaPasos';
 import { ModalMejoraNivel, mejorasPendientes } from './MejoraNivel';
 import { subirUnNivel, ajustarCinturon, capacidadCinturon, car, conSigno, espaciosUsados, modificador, pgExtra, pgPorDefecto, cambiarPgMax } from '../rules';
-import { Etiqueta, Modal, PuntoRojo } from '../ui';
+import { Etiqueta, Modal, PuntoRojo, SeccionesPlegables } from '../ui';
 import { fijarRazas } from '../recursosTexto';
 import { GANAS_MULTICLASE, clasesDe, cumpleRequisito, fijarClases, textoClases, textoRequisito } from '../multiclase';
 import { TabPersonaje } from './TabPersonaje';
@@ -188,7 +188,7 @@ export function Ficha({ id, onVolver, volverTexto, ajeno, soloPestanas }: { id: 
           })}
         </nav>}
         </div>
-        <main className="contenido">{enSubida ? <SubidaPasos /> : enAsistente ? <Asistente /> : <Tab.C />}</main>
+        <main className="contenido">{enSubida ? <SubidaPasos /> : enAsistente ? <Asistente /> : soloPestanas && Tab.id === 'inventario' ? <SeccionesPlegables.Provider value="dicetavern.inventarioPlegado"><Tab.C /></SeccionesPlegables.Provider> : <Tab.C />}</main>
         {!enAsistente && <button className="fab" onClick={() => setDados(true)} aria-label={L('Dados', 'Кубики')}><DadoIcono caras={20} size={40} /></button>}
         <SubidaNivel />
         <SincronizarMana />

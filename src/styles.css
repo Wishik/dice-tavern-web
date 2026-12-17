@@ -1506,3 +1506,19 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .franja-color-menu .mover-pj { width: auto; }
 .tc-pasiva { color: #3a2717; }
 .ini-mini.ini-edit { width: 46px; text-align: center; padding: 2px; }
+
+/* 17-dic (5): parte fija de las ventanas del combate, pestañas con la estética de la ventana, secciones plegables. */
+.modal-fijo { padding: 8px 16px 0; flex: none; }
+.modal-fijo .franja-color { margin-bottom: 6px; }
+.ventana-pj .modal-cuerpo { padding-top: 0; }
+.ventana-pj .cabecera-fija { position: sticky; top: 0; z-index: 5; background: linear-gradient(180deg, var(--pergamino), var(--pergamino-2)); padding: 4px 0 6px; }
+.ventana-pj .pestanas { background: transparent; border-bottom: 1px solid #c9b182; padding: 4px 0 8px; position: static; }
+.ventana-pj .pestanas button { background: rgba(255,255,255,.5); color: var(--tinta); border: 1px solid #c9b182; }
+.ventana-pj .pestanas button.activa { background: var(--oro); color: #2a1a0b; border-color: #b8913f; }
+.tarjeta.plegable > .cinta { cursor: pointer; user-select: none; }
+.tarjeta.plegada { padding-bottom: 14px; }
+.flecha-plegar { font-size: .9em; }
+.tc-cas { display: inline-flex; align-items: center; gap: 10px; flex: none; white-space: nowrap; }
+@container (max-width: 480px) {
+  .tc-cas { grid-column: 1 / -1; }
+}

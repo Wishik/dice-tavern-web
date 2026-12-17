@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { L, idioma } from './i18n';
 import { tr, trN } from './ru';
 import { td } from './datosRu';
@@ -39,7 +39,7 @@ function CuerpoDesplazable({ children }: { children: ReactNode }) {
   );
 }
 
-export function Modal({ titulo, onClose, children, pie, clase = '' }: { titulo: ReactNode; onClose: () => void; children: ReactNode; pie?: ReactNode; /** Clase extra de la ventana (p. ej. «ancha»). */ clase?: string }) {
+export function Modal({ titulo, onClose, children, pie, clase = '', fijo }: { titulo: ReactNode; onClose: () => void; children: ReactNode; pie?: ReactNode; /** Clase extra de la ventana (p. ej. «ancha»). */ clase?: string; /** Parte fija bajo el título (no se desplaza). */ fijo?: ReactNode }) {
   useEffect(() => {
     const f = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', f);
@@ -50,6 +50,7 @@ export function Modal({ titulo, onClose, children, pie, clase = '' }: { titulo: 
     <div className="modal-fondo" onClick={onClose} style={vv ? { top: vv.top, height: vv.alto, bottom: 'auto' } : undefined}>
       <div className={`modal hoja ${clase}`} onClick={(e) => e.stopPropagation()} role="dialog">
         <div className="modal-cabecera"><h3>{trN(titulo)}</h3><button className="cerrar" onClick={onClose} aria-label={tr('Cerrar')}>✕</button></div>
+        {fijo && <div className="modal-fijo">{fijo}</div>}
         <CuerpoDesplazable>{children}</CuerpoDesplazable>
         {pie && <div className="modal-pie">{pie}</div>}
       </div>
@@ -57,11 +58,21 @@ export function Modal({ titulo, onClose, children, pie, clase = '' }: { titulo: 
   );
 }
 
+/** Si hay un valor, las secciones dentro se pueden plegar tocando su título (abiertas de serie; se recuerda con esta clave). */
+export const SeccionesPlegables = createContext<string | null>(null);
+const leerPlegadas = (k: string): string[] => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch { return []; } };
+
 export function Seccion({ titulo, aviso, children, extra, className = '' }: { titulo: ReactNode; aviso?: number | boolean; children: ReactNode; extra?: ReactNode; className?: string }) {
+  const clave = useContext(SeccionesPlegables);
+  const id = typeof titulo === 'string' ? titulo : '';
+  const [plegada, setPlegada] = useState(() => !!clave && !!id && leerPlegadas(clave).includes(id));
+  const plegable = !!clave && !!id;
+  const cambiar = () => { if (!plegable) return; const v = !plegada; setPlegada(v); try { const l = leerPlegadas(clave!).filter((x) => x !== id); localStorage.setItem(clave!, JSON.stringify(v ? [...l, id] : l)); } catch { /* nada */ } };
   return (
-    <section className={`tarjeta ${className}`}>
-      <div className="cinta"><span>{trN(titulo)}</span>{aviso ? <PuntoRojo n={typeof aviso === 'number' ? aviso : undefined} /> : null}{extra && <span className="cinta-extra">{extra}</span>}</div>
-      {children}
+    <section className={`tarjeta ${className} ${plegable ? 'plegable' : ''} ${plegada ? 'plegada' : ''}`}>
+      <div className="cinta" onClick={plegable ? cambiar : undefined} role={plegable ? 'button' : undefined} aria-expanded={plegable ? !plegada : undefined}>
+        <span>{plegable && <span className="flecha-plegar">{plegada ? '▸' : '▾'} </span>}{trN(titulo)}</span>{aviso ? <PuntoRojo n={typeof aviso === 'number' ? aviso : undefined} /> : null}{extra && <span className="cinta-extra" onClick={(e) => e.stopPropagation()}>{extra}</span>}</div>
+      {!plegada && children}
     </section>
   );
 }
