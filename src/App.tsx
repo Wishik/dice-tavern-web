@@ -263,7 +263,7 @@ function Lista({ usuario, onUsuario, onAbrir, onPartida, onSalir }: { usuario: U
         <button className={pestana === 'campanas' ? 'activo' : ''} onClick={() => setPestana('campanas')}>👑 {L('Campañas', 'Кампании')}</button>
         <button className={pestana === 'conocimientos' ? 'activo' : ''} onClick={() => setPestana('conocimientos')}>📚 {L('Conocimientos', 'Знания')}</button>
       </nav>
-      <main className="contenido">
+      <main className="contenido inicio-ancho">
         {hayCriaturaRecibida() && <p className="aviso-local">📥 {L('Has recibido una criatura. Abre una partida en la que seas máster: te saldrá arriba del combate para añadirla.', 'Тебе передали существо. Открой партию, где ты мастер: предложение добавить его появится над боем.')}</p>}
         {backend.modo === 'local' && pestana === 'personajes' && <p className="aviso-local">{L('Modo local: los personajes se guardan solo en este navegador.', 'Локальный режим: персонажи хранятся только в этом браузере.')}</p>}
         {pestana === 'personajes' && <>

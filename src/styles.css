@@ -1550,3 +1550,7 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .combate-fijo .orden-combate { padding: 10px 10px 4px; }
 .tc-etq-fija { font-size: .9em; }
 .combate-fijo .lista-combate-scroll > .vacio, .combate-fijo .lista-combate-scroll > .nota { padding-left: 10px; padding-right: 10px; }
+/* 17-dic (9): página principal (personajes, campañas, conocimientos) a todo el ancho en el ordenador. */
+@media (min-width: 1000px) {
+  .contenido.inicio-ancho { max-width: none; padding-left: 28px; padding-right: 28px; }
+}
