@@ -89,13 +89,13 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
   const zonaDe = (v: string) => (v === 'suelo' ? zonaSuelo : v === 'conocimientos' ? zonaConocimientos : v === 'biblioteca' ? zonaBiblioteca : zonaCombate);
 
   return (
-    <div className={`pantalla-lista ${ancho ? 'partida-escritorio' : ''}`}>
+    <div className={`pantalla-lista ${ancho ? 'partida-escritorio' : ''} ${verCombateMovil && vista === 'combate' ? 'combate-fijo-movil' : ''}`}>
       <header className="barra">
         <button className="btn enlace volver" onClick={onVolver}>‹ {L('Inicio', 'Главная')}</button>
         <div className="titulo-ficha"><strong>{partida.nombre}</strong><span>{soyMaster ? L('Eres el máster', 'Ты мастер') : L('Partida', 'Партия')}</span></div>
       </header>
       <div className="partida-cuerpo">
-      <main className="contenido partida-lado">
+      <main className={`contenido partida-lado ${verCombateMovil && vista === 'combate' ? 'combate-fijo' : ''}`}>
         {error && <p className="error">{error}</p>}
         {soyMaster && !ancho && (
           <div className="segmentado vista-partida">
@@ -195,7 +195,7 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
       {ancho && (
         <section className="partida-panel">
           {sel ? <Ficha key={sel} id={sel} ajeno={miembros.find((m) => m.personaje === sel)?.usuario !== usuario.id} volverTexto={soyMaster ? L('Volver al combate', 'Назад к бою') : L('Cerrar', 'Закрыть')} onVolver={() => { setSel(null); recargar(); }} />
-            : soyMaster ? <div className="contenido">
+            : soyMaster ? <div className={`contenido ${vistaDerecha === 'combate' ? 'combate-fijo' : ''}`}>
               <div className="segmentado vista-partida">
                 <button className={vistaDerecha === 'combate' ? 'activo' : ''} onClick={() => setVista('combate')}>⚔️ {L('Combate', 'Бой')}</button>
                 <button className={vistaDerecha === 'suelo' ? 'activo' : ''} onClick={() => setVista('suelo')}>🪨 {L('Suelo', 'Пол')}</button>

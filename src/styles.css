@@ -1326,3 +1326,27 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .desplegable-comb > summary { cursor: pointer; font-size: .9rem; padding: 2px 0; list-style-position: inside; }
 .desplegable-cuerpo { padding: 4px 0 2px; }
 .ca-desplegada { margin: 2px 0; }
+
+/* Combate del máster: arriba fijo (pestañas, ronda, botones) y abajo el historial; solo se desplaza la lista. */
+.combate-fijo-movil { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+.combate-fijo-movil .partida-cuerpo { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.partida-panel:has(> .combate-fijo) { overflow: hidden; }
+.combate-fijo { display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding-bottom: 8px; }
+.combate-fijo-movil .combate-fijo { flex: 1; width: 100%; }
+.partida-panel > .combate-fijo { height: 100%; }
+.combate-fijo .panel-combate, .combate-fijo .combates, .combate-fijo .un-combate, .combate-fijo .lado-combatientes { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.combate-fijo .cuerpo-combate { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.combate-fijo .lista-combate-scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; }
+.combate-fijo .historial-partida { flex: 0 0 auto; max-height: 26vh; overflow-y: auto; margin: 0; }
+.combate-fijo .historial-partida h3 { margin-top: 0; }
+@media (min-width: 1250px) {
+  .combate-fijo .cuerpo-combate { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); grid-template-rows: minmax(0, 1fr); }
+  .combate-fijo .historial-partida { max-height: none; height: 100%; position: static; }
+}
+.lista-combate-scroll > .nota { color: #bfa884; }
+/* Tarjetas minimizadas */
+.fila-combate.mini .vida-fila .temp-fila { display: none; }
+.fila-combate.mini { padding-top: 6px; padding-bottom: 6px; }
+.plegar-comb { min-width: 34px; padding: 2px 6px; }
+.fila-combate.mini .plegar-comb, .fila-combate .plegar-comb { min-height: 26px; height: 26px; line-height: 1; font-size: 13px; }
+.fila-combate.mini .ini-caja { gap: 4px; }
