@@ -348,6 +348,8 @@ export interface Personaje {
     dependientes?: Record<string, { elecciones: Record<string, string[]>; dotes: EntradaTexto[] }> };
   /** Rasgos fijos de raza o de clase quitados en modo editar (claves de src/ocultos.ts). */
   eliminados?: string[];
+  /** Resistencias, inmunidades… añadidas a mano (las de los rasgos salen solas: src/defensas.ts). */
+  defensas?: import('./defensas').DefensaManual[];
   // Equipo e inventario
   equipo: Record<RanuraEquipo, Item | null>;
   mochila: Item[];

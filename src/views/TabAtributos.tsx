@@ -17,6 +17,7 @@ import { L, T, RU_CLASES, RU_NOMBRE_ATRIBUTO, idioma } from '../i18n';
 import { MAX_DESCANSOS_CORTOS, catalogoRecursos, recordatoriosCorto } from '../descansoCorto';
 import { useDatos, type Conjuro } from '../data';
 import { ModalDesglose } from './Desglose';
+import { SeccionDefensas } from './Defensas';
 
 export function TabAtributos() {
   const { p, upd, clases, razas, bloqueado } = useFicha();
@@ -82,6 +83,7 @@ export function TabAtributos() {
             <p className="nota pequena centro">{L(`Por ${textoClases(p)}. Se recupera con descanso largo.`, `${textoClases(p)}. Восстанавливается после долгого отдыха.`)}</p>
           </Seccion>
         )}
+        <div className="ancho-completo"><SeccionDefensas p={p} upd={upd} /></div>
         <Seccion titulo="Inspiración">
           <div className="fila-inspiracion">
             {[0, 1, 2, 3].map((i) => (

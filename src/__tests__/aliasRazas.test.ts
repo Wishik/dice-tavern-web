@@ -17,3 +17,13 @@ describe('nombres del manual (razas y rasgos)', () => {
     expect(p.rasgosRaza).toEqual(['Pies ligeros']);
   });
 });
+
+import { defensasPersonaje } from '../defensas';
+describe('resistencias y vulnerabilidades', () => {
+  it('salen de los rasgos y del linaje', () => {
+    const p = normalizar({ raza: 'Dracónido', elecciones: { 'raza:linaje': ['Azul'] } });
+    expect(defensasPersonaje(p)).toEqual([{ tipo: 'resistencia', que: 'Relámpago', origen: 'Resistencia dracónida' }]);
+    const s = normalizar({ raza: 'Sylvari' });
+    expect(defensasPersonaje(s).map((d) => `${d.tipo}:${d.que}`)).toEqual(['resistencia:Daño físico', 'vulnerabilidad:Fuego']);
+  });
+});

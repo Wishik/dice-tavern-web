@@ -300,7 +300,7 @@
    "rasgosFijos": [
     {
      "nombre": "Linaje dracónido",
-     "texto": "Tu linaje determina el daño de tu “Aliento dracónido”, el tipo de “Resistencia dracónida”, así como el color de tu piel.\nAl crear un Dracónido debes elegir uno de los siguientes linajes que ya no podrás cambiar posteriormente.\nRojo, de Oro, y de Oropel = Fuego - TS de Destreza.\nBlanco, y de Plata = Frío - TS de Constitución.\nAzul, y de Bronce = Eléctrico - TS de Destreza.\nCobre, y Negro = Ácido - TS de Destreza.\nVerde = Veneno - TS de Constitución."
+     "texto": "Tu linaje determina el daño de tu “Aliento dracónido”, el tipo de “Resistencia dracónida”, así como el color de tu piel.\nAl crear un Dracónido debes elegir uno de los siguientes linajes que ya no podrás cambiar posteriormente.\nRojo, de Oro, y de Oropel = Fuego - TS de Destreza.\nBlanco, y de Plata = Frío - TS de Constitución.\nAzul, y de Bronce = Relámpago - TS de Destreza.\nCobre, y Negro = Ácido - TS de Destreza.\nVerde = Veneno - TS de Constitución."
     },
     {
      "nombre": "Aliento dracónido",

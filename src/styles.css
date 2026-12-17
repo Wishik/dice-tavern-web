@@ -1309,3 +1309,20 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .hab-grupo .chip small { font-size: 11px; opacity: .75; }
 .chip.activo.fijo:disabled { opacity: 1; cursor: default; background: var(--pergamino-2); border-color: #c9ad7a; color: var(--tinta); }
 .chip.activo.fijo small { color: var(--tinta-suave); opacity: 1; }
+
+/* Resistencias y vulnerabilidades */
+.fila-3-tarjetas > .ancho-completo { grid-column: 1 / -1; }
+.lista-defensas { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.grupo-defensa { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.tipo-defensa { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; opacity: .75; min-width: 7.5em; }
+.chips-defensa { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip-defensa { border: 1px solid currentColor; border-radius: 999px; padding: 1px 9px; font-size: .85rem; background: transparent; color: inherit; font: inherit; font-size: .85rem; }
+.defensa-resistencia .chip-defensa { color: #3f6b3a; }
+.defensa-inmunidad .chip-defensa { color: #2f5d7c; }
+.defensa-vulnerabilidad .chip-defensa { color: #9b3b28; }
+.defensa-reduccion .chip-defensa { color: #7a5a1e; }
+
+.desplegable-comb { border-top: 1px dashed rgba(120, 90, 40, .25); padding: 4px 0; }
+.desplegable-comb > summary { cursor: pointer; font-size: .9rem; padding: 2px 0; list-style-position: inside; }
+.desplegable-cuerpo { padding: 4px 0 2px; }
+.ca-desplegada { margin: 2px 0; }

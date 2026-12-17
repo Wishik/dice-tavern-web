@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { ListaDefensas } from './Defensas';
 import { useDatos } from '../data';
 import { L, idioma } from '../i18n';
 import { Modal, Numero } from '../ui';
@@ -286,7 +287,6 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
           <div className="comb-cab cab-compacta">
             <ChipColor valor={colorPj(f.m.personaje!)} set={(c) => set((x) => ({ ...x, colores: { ...x.colores, [f.m.personaje!]: c } }))} />
             <button className="btn enlace nombre-comb" onClick={() => onAbrirPj?.(f.m.personaje!)}>{f.m.pj!.nombre || f.m.alias}</button>
-            <span className="ca-comb" title={L('Clase de armadura', 'Класс доспеха')}>🛡 {f.m.pj!.ca}</span>
             <span className="acciones-cab">
               {otros.length > 0 && (
                 <select className="campo mover-pj" value="" onChange={(ev) => { const v = ev.target.value; if (v) mover([f.m.personaje!], v); }}>
@@ -297,8 +297,16 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
               <button className="quitar-enemigo" title={L('Sacar de este combate', 'Убрать из этого боя')} aria-label={L('Sacar de este combate', 'Убрать из этого боя')} onClick={() => mover([f.m.personaje!], null)}>✕</button>
             </span>
           </div>
-          <VidaFila pg={f.m.pj!.pg.actual} max={f.m.pj!.pg.max} temp={f.m.pj!.pg.temp ?? 0} set={(pg, temp) => jugador(f.m, { pg: { ...f.m.pj!.pg, actual: pg, temp }, estados: estadosPorVida(f.m.pj!.estados, pg, false) })} />
-          {f.m.pj!.pm.max > 0 && <ManaFila pm={f.m.pj!.pm.actual} max={f.m.pj!.pm.max} set={(n) => jugador(f.m, { pm: { ...f.m.pj!.pm, actual: n } })} />}
+          <Desplegable id={`${f.m.personaje}:vida`} titulo={<>❤️ {L('Vida', 'Здоровье')}</>}>
+            <VidaFila pg={f.m.pj!.pg.actual} max={f.m.pj!.pg.max} temp={f.m.pj!.pg.temp ?? 0} set={(pg, temp) => jugador(f.m, { pg: { ...f.m.pj!.pg, actual: pg, temp }, estados: estadosPorVida(f.m.pj!.estados, pg, false) })} />
+            {f.m.pj!.pm.max > 0 && <ManaFila pm={f.m.pj!.pm.actual} max={f.m.pj!.pm.max} set={(n) => jugador(f.m, { pm: { ...f.m.pj!.pm, actual: n } })} />}
+          </Desplegable>
+          <Desplegable id={`${f.m.personaje}:ca`} titulo={<>🛡 {L('CA', 'КД')}</>}>
+            <p className="ca-desplegada">{L('Clase de armadura', 'Класс доспеха')}: <strong>{f.m.pj!.ca}</strong></p>
+          </Desplegable>
+          <Desplegable id={`${f.m.personaje}:defensas`} titulo={<>🧿 {L('Resistencias y vulnerabilidades', 'Сопротивления и уязвимости')} <small>({(f.m.pj!.defensas ?? []).length})</small></>}>
+            <ListaDefensas lista={f.m.pj!.defensas ?? []} />
+          </Desplegable>
           <ChipsEstados estados={f.m.pj!.estados} agotamiento={f.m.pj!.agotamiento} detalles={f.m.pj!.estadosDetalle} quien={f.m.pj!.nombre || f.m.alias} vacio set={(e, a, d) => jugador(f.m, { estados: e, agotamiento: a, estadosDetalle: d, ...(muereAhora(f.m.pj!.estados, e) ? { pg: { ...f.m.pj!.pg, actual: 0, temp: 0 } } : {}) })} />
         </div>
       ) : (
@@ -365,6 +373,18 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
 
 /** Vida con barra y botones de daño / curación. */
 /** Vida con barra, PG temporales y botones de daño / curación. El daño gasta primero los temporales. */
+const CLAVE_DESPL = 'dicetavern.combateAbiertos';
+const leerAbiertos = (): string[] => { try { return JSON.parse(localStorage.getItem(CLAVE_DESPL) || '[]'); } catch { return []; } };
+/** Bloque plegable del combate del máster (cerrado de entrada; se recuerda lo abierto). */
+function Desplegable({ id, titulo, children }: { id: string; titulo: ReactNode; children: ReactNode }) {
+  const [abierto, setAbierto] = useState(() => leerAbiertos().includes(id));
+  const cambiar = (v: boolean) => { setAbierto(v); try { const l = leerAbiertos().filter((x) => x !== id); localStorage.setItem(CLAVE_DESPL, JSON.stringify(v ? [...l, id] : l)); } catch { /* nada */ } };
+  return <details className="desplegable-comb" open={abierto} onToggle={(e) => { const v = (e.currentTarget as HTMLDetailsElement).open; if (v !== abierto) cambiar(v); }}>
+    <summary>{titulo}</summary>
+    {abierto && <div className="desplegable-cuerpo">{children}</div>}
+  </details>;
+}
+
 function VidaFila({ pg, max, temp, set }: { pg: number; max: number; temp: number; set: (pg: number, temp: number) => void }) {
   const [n, setN] = useState(0);
   const [editTemp, setEditTemp] = useState(false);

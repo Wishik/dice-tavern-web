@@ -1,4 +1,5 @@
 import { textoClasesBreve } from './multiclase';
+import { defensasPersonaje, type Defensa } from './defensas';
 import { supabase } from './store';
 import { L } from './i18n';
 import type { Item, Personaje } from './types';
@@ -23,7 +24,7 @@ export interface Miembro {
   alias: string;
   personaje: string | null;
   /** Resumen del personaje elegido (null si aún no ha elegido o no se puede ver). */
-  pj: (Pick<Personaje, 'nombre' | 'raza' | 'clase' | 'nivel' | 'foto' | 'pg' | 'pm' | 'estados' | 'estadosDetalle' | 'agotamiento' | 'iniciativaActual'> & { ca: number; bonoIni: number; /** Objetos creados por el jugador (para la biblioteca de la campaña). */ propios: Item[]; /** Conjuros, dotes, rasgos y recursos creados por el jugador. */ creados: Creados }) | null;
+  pj: (Pick<Personaje, 'nombre' | 'raza' | 'clase' | 'nivel' | 'foto' | 'pg' | 'pm' | 'estados' | 'estadosDetalle' | 'agotamiento' | 'iniciativaActual'> & { ca: number; bonoIni: number; /** Resistencias, inmunidades… (src/defensas.ts). */ defensas: Defensa[]; /** Objetos creados por el jugador (para la biblioteca de la campaña). */ propios: Item[]; /** Conjuros, dotes, rasgos y recursos creados por el jugador. */ creados: Creados }) | null;
 }
 
 // Sin 0/O ni 1/I/L para que el código se pueda dictar sin errores.
@@ -104,7 +105,7 @@ export async function cargarPartida(id: string): Promise<{ partida: Partida; mie
   const res = new Map(((pj.data ?? []) as { id: string; datos: Personaje }[]).map((x) => {
     const p = normalizar(x.datos);
     let ca = 10; try { ca = calcularCA(p).total; } catch { /* datos antiguos */ }
-    return [x.id, { nombre: p.nombre, raza: p.raza, clase: textoClasesBreve(p), nivel: p.nivel, foto: p.foto, pg: p.pg, pm: p.pm, ca, estados: p.estados ?? [], estadosDetalle: p.estadosDetalle ?? {}, agotamiento: p.agotamiento ?? 0, iniciativaActual: p.iniciativaActual ?? null, bonoIni: iniciativa(p), propios: objetosPropios(p), creados: creadosDe(p) }];
+    return [x.id, { nombre: p.nombre, raza: p.raza, clase: textoClasesBreve(p), nivel: p.nivel, foto: p.foto, pg: p.pg, pm: p.pm, ca, defensas: defensasSeguras(p), estados: p.estados ?? [], estadosDetalle: p.estadosDetalle ?? {}, agotamiento: p.agotamiento ?? 0, iniciativaActual: p.iniciativaActual ?? null, bonoIni: iniciativa(p), propios: objetosPropios(p), creados: creadosDe(p) }];
   }));
   return {
     partida: p.data as Partida,
@@ -170,3 +171,5 @@ export async function darAJugador(pj: string, it: Item) {
   meterEnMochila(p, it);
   await cambiarJugador(pj, { mochila: p.mochila });
 }
+
+function defensasSeguras(p: Personaje): Defensa[] { try { return defensasPersonaje(p); } catch { return []; } }
