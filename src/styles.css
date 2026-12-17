@@ -1371,3 +1371,31 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
   .combate-fijo .cabecera-combate .fila-botones { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .combate-fijo .cabecera-combate .btn { font-size: 12.5px; padding: 6px 4px; white-space: normal; line-height: 1.15; min-width: 0; }
 }
+/* Combate fijo (v3): la cabecera ocupa todo el ancho; Ronda y los tres botones en una línea */
+.combate-fijo .cabecera-combate { flex: 0 0 auto; max-width: none; flex-wrap: nowrap; justify-content: flex-start; }
+.combate-fijo .cabecera-combate > div:first-child { flex: 0 0 auto; white-space: nowrap; }
+.combate-fijo .cabecera-combate .fila-botones { flex: 1 1 auto; display: flex; flex-wrap: nowrap; gap: 8px; min-width: 0; }
+.combate-fijo .cabecera-combate .fila-botones .btn { flex: 0 1 auto; }
+.combate-fijo .orden-combate { max-width: none; padding: 4px 6px 0; }
+.combate-fijo .lista-combate-scroll { padding-right: 2px; }
+.combate-fijo .lado-combatientes { min-height: 0; }
+.partida-panel > .contenido.combate-fijo { max-width: none; height: 100%; padding: 12px 18px 10px; box-sizing: border-box; }
+@media (min-width: 1250px) {
+  .combate-fijo .cuerpo-combate .historial-partida { position: static; max-height: none; height: 100%; overflow-y: auto; }
+}
+@media (max-width: 600px) {
+  .combate-fijo .cabecera-combate { gap: 6px; }
+  .combate-fijo .cabecera-combate .fila-botones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .combate-fijo .cabecera-combate .ronda { font-size: 22px; }
+}
+.combate-fijo .cuerpo-combate { align-items: stretch; }
+@media (max-width: 600px) {
+  .combate-fijo .fila-combate.mini { grid-template-columns: 40px 1fr; gap: 6px; padding: 5px 6px 5px 10px; }
+  .combate-fijo .orden-combate { padding: 4px 3px 0; }
+  .combate-fijo .ini-mini { min-width: 34px; font-size: 15px; }
+  .linea-comb { gap: 4px; }
+  .linea-comb .nombre-comb { font-size: 15px; }
+  .linea-comb .vida-num { font-size: 13px; }
+  .linea-comb .campo { width: 38px !important; }
+  .linea-comb .btn.pequeno { min-width: 26px; padding: 3px 4px; }
+}

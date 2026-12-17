@@ -377,8 +377,6 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
 
   return (
     <section className="un-combate">
-      <div className="cuerpo-combate">
-      <div className="lado-combatientes">
       <div className="cabecera-combate">
         <div><span className="etq-pequena">{L('Ronda', 'Раунд')}</span> <strong className="ronda">{k.ronda}</strong></div>
         <div className="fila-botones">
@@ -387,6 +385,8 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
           <button className="btn" onClick={tirarJugadores} disabled={!jugadores.some((m) => m.pj!.iniciativaActual === null)}>🎲 {L('Iniciativa personajes', 'Инициатива персонажей')}</button>
         </div>
       </div>
+      <div className="cuerpo-combate">
+      <div className="lado-combatientes">
       <div className="lista-combate-scroll">
       <ol className="orden-combate">{filas.map(tarjeta)}</ol>
       {!filas.length && <p className="vacio">{L('Aún no hay nadie en este combate. Añade jugadores y criaturas con el botón «Encuentro».', 'В этом бою пока никого. Добавь игроков и существ кнопкой «Встреча».')}</p>}
