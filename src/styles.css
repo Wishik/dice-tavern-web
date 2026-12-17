@@ -1399,3 +1399,25 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
   .linea-comb .campo { width: 38px !important; }
   .linea-comb .btn.pequeno { min-width: 26px; padding: 3px 4px; }
 }
+
+/* Línea minimizada del combate (dibujo de Катя): [ini] Nombre ⓘ · 🛡CA · ❤️ PG/máx [barra] · − [n] + ✕. Los bloques bajan de línea, nunca se solapan. */
+.linea-comb { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; row-gap: 4px; min-width: 0; }
+.linea-comb .lc-nombre { display: inline-flex; align-items: center; gap: 4px; flex: 1 1 auto; min-width: 0; max-width: 100%; }
+.linea-comb .lc-nombre .nombre-comb { flex: 0 1 auto; min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.15; }
+.info-comb { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(106,86,67,.5); background: rgba(255,255,255,.6); color: #4a3523; font-size: 15px; line-height: 1; padding: 0; cursor: pointer; }
+.linea-comb .lc-datos { display: inline-flex; align-items: center; gap: 6px; flex: none; white-space: nowrap; }
+.linea-comb .ca-num { font-size: 14px; white-space: nowrap; }
+.linea-comb .ca-num strong, .linea-comb .vida-num strong { margin-left: 2px; }
+.linea-comb .lc-barra { width: 54px; height: 6px; margin: 0; flex: none; }
+.linea-comb .lc-barra span { display: block; height: 100%; background: linear-gradient(90deg, #a52a1f, #d4553f); }
+.linea-comb .lc-barra span.temp { background: linear-gradient(90deg, #4f7fb8, #79a6d9); }
+.linea-comb .lc-ctrl { display: inline-flex; align-items: center; gap: 4px; flex: none; margin-left: auto; }
+.linea-comb .lc-ctrl .quitar-enemigo { margin-left: 4px; }
+.ini-mini { display: inline-flex; align-items: center; justify-content: center; }
+.ini-mini.dado { cursor: pointer; font-size: 18px; }
+@media (max-width: 700px) {
+  .linea-comb { column-gap: 6px; }
+  .linea-comb .ca-num { font-size: 13px; }
+  .linea-comb .lc-barra { width: 40px; }
+  .info-comb { width: 22px; height: 22px; font-size: 14px; }
+}

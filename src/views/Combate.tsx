@@ -295,12 +295,17 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
 
   const tarjeta = (f: Fila) => {
     const ab = abierta(f.clave);
+    const tirarIni = () => f.tipo === 'pj'
+      ? tirarD20(`${f.m.pj!.nombre || f.m.alias}: ${L('Iniciativa', 'Инициатива')}`, f.m.pj!.bonoIni, [], (t) => jugador(f.m, { iniciativaActual: t }))
+      : tirarD20(`${f.enemigos[0].nombre}: ${L('Iniciativa', 'Инициатива')}`, f.enemigos[0].bonoIni, [], (t) => cambiarGrupo(f.clave, (e) => ({ ...e, ini: t })));
+    const sinIni = f.tipo === 'pj' ? f.m.pj!.iniciativaActual === null || f.m.pj!.iniciativaActual === undefined : !enCombate(f.ini);
     const ini = <div className="ini-caja">
       {ab ? <>
         <Numero valor={f.ini ?? 0} ancho={52} set={(n) => f.tipo === 'pj' ? jugador(f.m, { iniciativaActual: n }) : cambiarGrupo(f.clave, (e) => ({ ...e, ini: n }))} />
-        {f.tipo === 'pj' && <button className="btn pequeno tirar-ini" title={L('Tirar iniciativa por el jugador', 'Бросить инициативу за игрока')}
-          onClick={() => tirarD20(`${f.m.pj!.nombre || f.m.alias}: ${L('Iniciativa', 'Инициатива')}`, f.m.pj!.bonoIni, [], (t) => jugador(f.m, { iniciativaActual: t }))}>🎲</button>}
-      </> : <button className="ini-mini" onClick={() => plegar(f.clave)} title={L('Abrir', 'Развернуть')}>{f.ini ?? '–'}</button>}
+        <button className="btn pequeno tirar-ini" title={L('Tirar iniciativa', 'Бросить инициативу')} onClick={tirarIni}>🎲</button>
+      </> : sinIni
+        ? <button className="ini-mini dado" onClick={tirarIni} title={L('Tirar iniciativa', 'Бросить инициативу')} aria-label={L('Tirar iniciativa', 'Бросить инициативу')}>🎲</button>
+        : <span className="ini-mini">{f.ini}</span>}
     </div>;
     const minimizar = k.turno !== f.clave && <button className="btn enlace pequeno plegar-comb" onClick={() => plegar(f.clave)}>▴ {L('Minimizar', 'Свернуть')}</button>;
     return (
@@ -309,7 +314,8 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
       {ini}
       {f.tipo === 'pj' ? (
         <div className="combatiente">
-          <LineaComb nombre={f.m.pj!.nombre || f.m.alias} alNombre={() => (ab ? onAbrirPj?.(f.m.personaje!) : plegar(f.clave))}
+          <LineaComb nombre={f.m.pj!.nombre || f.m.alias} alNombre={() => plegar(f.clave)} ca={f.m.pj!.ca}
+            info={onAbrirPj ? () => onAbrirPj(f.m.personaje!) : undefined} infoTexto={L('Ver la hoja del personaje', 'Открыть лист персонажа')}
             pg={f.m.pj!.pg.actual} max={f.m.pj!.pg.max} temp={f.m.pj!.pg.temp ?? 0} set={(pg, temp) => jugador(f.m, { pg: { ...f.m.pj!.pg, actual: pg, temp }, estados: estadosPorVida(f.m.pj!.estados, pg, false) })}
             quitar={() => mover([f.m.personaje!], null)} quitarTexto={L('Sacar de este combate', 'Убрать из этого боя')} />
           {ab && <>
@@ -344,7 +350,8 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
             const setVida = (pg: number, temp: number) => cambiarEnemigo(e.id, (x) => ({ ...x, pg, temp, estados: estadosPorVida(x.estados, pg, true) }));
             return (
               <div key={e.id} className={`enemigo ${e.pg <= 0 ? 'caido' : ''}`}>
-                <LineaComb nombre={`${e.nombre}${ab && mo ? ' ⓘ' : ''}`} alNombre={() => (!ab ? plegar(f.clave) : mo && setFicha({ m: mo, quien: e.nombre }))}
+                <LineaComb nombre={e.nombre} alNombre={() => plegar(f.clave)} ca={e.ca}
+                  info={mo ? () => setFicha({ m: mo, quien: e.nombre }) : undefined} infoTexto={L('Ver la ficha de la criatura', 'Открыть карточку существа')}
                   pg={e.pg} max={e.pgMax} temp={e.temp ?? 0} set={setVida}
                   quitar={() => setEnemigos((es) => es.filter((x) => x.id !== e.id))} quitarTexto={L('Quitar del combate', 'Убрать из боя')} />
                 {ab && <>
@@ -423,18 +430,28 @@ function Desplegable({ id, titulo, children }: { id: string; titulo: ReactNode; 
   </details>;
 }
 
-/** Una sola línea: nombre, vida, cantidad, quitar/curar y ✕. */
-function LineaComb({ nombre, alNombre, pg, max, temp, set, quitar, quitarTexto }: { nombre: string; alNombre: () => void; pg: number; max: number; temp: number; set: (pg: number, temp: number) => void; quitar: () => void; quitarTexto: string }) {
+/** Una sola línea: nombre + ⓘ, CA, vida con barra, quitar/cantidad/curar y ✕. Si no cabe, los bloques bajan a otra línea sin solaparse. */
+function LineaComb({ nombre, alNombre, ca, info, infoTexto, pg, max, temp, set, quitar, quitarTexto }: { nombre: string; alNombre: () => void; ca: number; info?: () => void; infoTexto: string; pg: number; max: number; temp: number; set: (pg: number, temp: number) => void; quitar: () => void; quitarTexto: string }) {
   const [n, setN] = useState(0);
   const danar = () => { const t = Math.min(temp, n); set(Math.max(0, pg - (n - t)), temp - t); setN(0); };
+  const pct = (v: number) => `${max ? Math.max(0, Math.min(100, (100 * v) / max)) : 0}%`;
   return (
     <div className="linea-comb">
-      <button className="btn enlace nombre-comb" onClick={alNombre}>{nombre}</button>
-      <span className="vida-num">❤️<strong>{pg}</strong>/{max}{temp > 0 && <small className="temp-num">+{temp}</small>}</span>
-      <Numero valor={n} min={0} ancho={44} set={setN} />
-      <button className="btn peligro pequeno" disabled={!n} onClick={danar} title={L('Daño', 'Урон')}>−</button>
-      <button className="btn primario pequeno" disabled={!n} onClick={() => { set(Math.min(max, pg + n), temp); setN(0); }} title={L('Curar', 'Лечение')}>+</button>
-      <button className="quitar-enemigo" title={quitarTexto} aria-label={quitarTexto} onClick={quitar}>✕</button>
+      <span className="lc-nombre">
+        <button className="btn enlace nombre-comb" onClick={alNombre}>{nombre}</button>
+        {info && <button className="info-comb" onClick={info} title={infoTexto} aria-label={infoTexto}>ⓘ</button>}
+      </span>
+      <span className="lc-datos">
+        <span className="ca-num" title={L('Clase de armadura', 'Класс доспеха')}>🛡<strong>{ca}</strong></span>
+        <span className="vida-num">❤️<strong>{pg}</strong>/{max}{temp > 0 && <small className="temp-num">+{temp}</small>}</span>
+        <span className="barra-vida lc-barra con-temp"><span style={{ width: pct(pg) }} />{temp > 0 && <span className="temp" style={{ width: pct(temp) }} />}</span>
+      </span>
+      <span className="lc-ctrl">
+        <button className="btn peligro pequeno" disabled={!n} onClick={danar} title={L('Daño', 'Урон')}>−</button>
+        <Numero valor={n} min={0} ancho={44} set={setN} />
+        <button className="btn primario pequeno" disabled={!n} onClick={() => { set(Math.min(max, pg + n), temp); setN(0); }} title={L('Curar', 'Лечение')}>+</button>
+        <button className="quitar-enemigo" title={quitarTexto} aria-label={quitarTexto} onClick={quitar}>✕</button>
+      </span>
     </div>
   );
 }
