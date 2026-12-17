@@ -1350,3 +1350,24 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .plegar-comb { min-width: 34px; padding: 2px 6px; }
 .fila-combate.mini .plegar-comb, .fila-combate .plegar-comb { min-height: 26px; height: 26px; line-height: 1; font-size: 13px; }
 .fila-combate.mini .ini-caja { gap: 4px; }
+
+/* Combate: una línea por combatiente */
+.linea-comb { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.linea-comb .nombre-comb { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; padding: 0; font-size: 16px; }
+.linea-comb .vida-num { white-space: nowrap; font-size: 14px; }
+.linea-comb .temp-num { margin-left: 2px; color: #2f5d7c; }
+.linea-comb .campo { padding: 4px 2px; font-size: 15px; text-align: center; }
+.linea-comb .btn.pequeno { min-width: 28px; padding: 3px 6px; min-height: 30px; }
+.linea-comb .quitar-enemigo { flex: 0 0 auto; }
+.fila-combate.mini { padding-top: 5px; padding-bottom: 5px; align-items: center; }
+.fila-combate.mini .ini-caja { justify-content: center; }
+.ini-mini { background: rgba(255,255,255,.55); border: 1px solid rgba(106,86,67,.35); border-radius: 8px; font-weight: 700; font-size: 17px; min-width: 40px; min-height: 30px; color: var(--tinta); }
+.fila-combate.mini .combatiente { gap: 4px; }
+.fila-combate .combatiente > .linea-comb + .comb-cab, .fila-combate .enemigo > .linea-comb + .comb-cab { margin-top: 4px; }
+.comb-cab .plegar-comb { margin-left: auto; }
+.linea-comb .nombre-comb { display: block; text-align: left !important; justify-content: flex-start; }
+@media (max-width: 600px) {
+  .combate-fijo .cabecera-combate { gap: 6px; }
+  .combate-fijo .cabecera-combate .fila-botones { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .combate-fijo .cabecera-combate .btn { font-size: 12.5px; padding: 6px 4px; white-space: normal; line-height: 1.15; min-width: 0; }
+}
