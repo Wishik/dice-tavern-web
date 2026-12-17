@@ -1549,3 +1549,4 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .combate-fijo .lista-combate-scroll { margin: -10px -10px 0; }
 .combate-fijo .orden-combate { padding: 10px 10px 4px; }
 .tc-etq-fija { font-size: .9em; }
+.combate-fijo .lista-combate-scroll > .vacio, .combate-fijo .lista-combate-scroll > .nota { padding-left: 10px; padding-right: 10px; }

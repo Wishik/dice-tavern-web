@@ -314,7 +314,7 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
     return f.enemigos.map((e) => {
       const mo = monstruos?.find((x) => x.id === e.monstruo);
       const pp = mo?.sentidos?.passive_perception;
-      return { id: 'e:' + e.id, nombre: e.nombre, ca: e.ca, pasiva: pp === undefined || pp === '' ? undefined : Number(pp), tamano: mo ? (idioma() === 'ru' ? mo.tam[1] : mo.tam[0]) : undefined, pg: e.pg, max: e.pgMax, temp: e.temp ?? 0, caido: e.pg <= 0,
+      return { id: 'e:' + e.id, nombre: e.nombre, ca: e.ca, pasiva: pp === undefined || pp === '' ? undefined : Number(pp), tamano: e.tamano ?? (mo ? (idioma() === 'ru' ? mo.tam[1] : mo.tam[0]) : undefined), pg: e.pg, max: e.pgMax, temp: e.temp ?? 0, caido: e.pg <= 0,
         setVida: (pg, temp) => cambiarEnemigo(e.id, (x) => ({ ...x, pg, temp, estados: estadosPorVida(x.estados, pg, true) })),
         estados: e.estados, agotamiento: e.agotamiento ?? 0, detalles: e.estadosDetalle,
         setEstados: (es, a, d) => cambiarEnemigo(e.id, (x) => ({ ...x, estados: es, agotamiento: a, estadosDetalle: d, ...(muereAhora(x.estados, es) ? { pg: 0, temp: 0 } : {}) })),
@@ -572,6 +572,12 @@ export function pgSegun(dg: string | undefined, media: number, modo: 'media' | '
   return Math.max(1, t);
 }
 
+/** Tamaños posibles de una criatura («Mediano o pequeño» → Mediano, Pequeño). */
+function tamanosDe(m: Monstruo): string[] {
+  const t = idioma() === 'ru' ? m.tam[1] : m.tam[0];
+  return t.split(/ o | или /).map((x) => x.trim()).filter(Boolean).map((x) => x[0].toUpperCase() + x.slice(1));
+}
+
 function ModalAnadirEnemigos({ monstruos, pestanas, onClose, onAnadir, onVer }: { monstruos: Monstruo[]; pestanas: React.ReactNode; onClose: () => void; onAnadir: (es: Enemigo[]) => void; onVer: (m: Monstruo) => void }) {
   const [q, setQ] = useState('');
   const [color, setColor] = useState(COLOR_CRIATURA);
@@ -579,6 +585,8 @@ function ModalAnadirEnemigos({ monstruos, pestanas, onClose, onAnadir, onVer }: 
   const [cant, setCant] = useState(1);
   const [grupo, setGrupo] = useState(true);
   const [modoPg, setModoPg] = useState<'media' | 'tirar' | 'max'>('media');
+  const [tamSel, setTamSel] = useState(0);
+  const tams = sel ? tamanosDe(sel) : [];
   const lista = useMemo(() => {
     const t = q.trim().toLowerCase();
     return monstruos.filter((m) => !t || [m.es, m.ru, m.en].some((s) => s.toLowerCase().includes(t)))
@@ -588,7 +596,7 @@ function ModalAnadirEnemigos({ monstruos, pestanas, onClose, onAnadir, onVer }: 
     const g = cant > 1 && grupo ? uid() : null;
     return Array.from({ length: cant }, (_, i) => {
       const pg = pgSegun(base.dg, base.pg, modoPg);
-      return { id: uid(), monstruo: base.id, nombre: cant > 1 ? `${nombreM(base)} ${i + 1}` : nombreM(base), grupo: g, ini: null, bonoIni: mod(base.car[1]), pg, pgMax: pg, temp: 0, ca: base.ca, estados: [], bando: color } as Enemigo;
+      return { id: uid(), monstruo: base.id, nombre: cant > 1 ? `${nombreM(base)} ${i + 1}` : nombreM(base), grupo: g, ini: null, bonoIni: mod(base.car[1]), pg, pgMax: pg, temp: 0, ca: base.ca, estados: [], bando: color, ...(tamanosDe(base).length > 1 ? { tamano: tamanosDe(base)[tamSel] ?? tamanosDe(base)[0] } : {}) } as Enemigo;
     });
   };
   return (
@@ -605,7 +613,7 @@ function ModalAnadirEnemigos({ monstruos, pestanas, onClose, onAnadir, onVer }: 
       <ul className="lista-monstruos">
         {lista.map((m) => (
           <li key={m.id} className={sel?.id === m.id ? 'sel' : ''}>
-            <button type="button" onClick={() => setSel(m)}>
+            <button type="button" onClick={() => { setSel(m); setTamSel(0); }}>
               <strong>{m.propia ? '⭐ ' : ''}{nombreM(m)}</strong>
               <small>{L('VD', 'ПО')} {vdTexto(m.vd)} · 🛡 {m.ca} · ❤️ {m.pg} · {idioma() === 'ru' ? m.tipo[1] : m.tipo[0]}{m.propia ? ` · ${L('de esta partida', 'из этой партии')}` : ''}</small>
             </button>
@@ -613,6 +621,12 @@ function ModalAnadirEnemigos({ monstruos, pestanas, onClose, onAnadir, onVer }: 
           </li>
         ))}
       </ul>
+      {tams.length > 1 && <>
+        <p className="etq-pequena">🧍 {L('Tamaño', 'Размер')}</p>
+        <div className="segmentado modo-pg">
+          {tams.map((t, i) => <button key={t} type="button" className={tamSel === i ? 'activo' : ''} onClick={() => setTamSel(i)}>{t}</button>)}
+        </div>
+      </>}
       <label className="interruptor"><input type="checkbox" checked={grupo} onChange={(e) => setGrupo(e.target.checked)} /> {L('Grupo: una sola iniciativa para todos', 'Группа: одна инициатива на всех')}</label>
       <p className="etq-pequena">{L('Puntos de golpe', 'Хиты')}</p>
       <div className="segmentado modo-pg">
