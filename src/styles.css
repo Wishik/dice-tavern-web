@@ -1421,3 +1421,46 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
   .linea-comb .lc-barra { width: 40px; }
   .info-comb { width: 22px; height: 22px; font-size: 14px; }
 }
+
+/* Tarjetas fijas del combate del máster (dibujos de Катя, 17-dic): ordenador en una línea, móvil en filas. */
+.lista-combate-scroll { container-type: inline-size; }
+.fila-combate.fija { padding-top: 6px; padding-bottom: 6px; align-items: center; }
+.fila-combate.fija .ini-caja { justify-content: center; }
+.fila-combate.fija .combatiente { gap: 0; }
+.tarjeta-comb + .tarjeta-comb { border-top: 1px dashed rgba(106,86,67,.35); margin-top: 5px; padding-top: 5px; }
+.tarjeta-comb.caido { opacity: .6; }
+.tc-linea { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.tc-nombre { flex: 1 1 7em; min-width: 7em; max-width: 100%; display: inline-flex; align-items: center; gap: 5px; }
+.tc-nombre .nombre-comb { display: block; min-width: 0; white-space: normal; overflow-wrap: anywhere; text-align: left !important; line-height: 1.15; font-size: 16px; padding: 0; }
+.tc-ca { flex: none; white-space: nowrap; font-size: 14px; }
+.tc-etq { display: none; }
+.tc-vida { flex: none; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; background: rgba(255,255,255,.45); border: 1px solid rgba(106,86,67,.3); border-radius: 8px; padding: 3px 6px; font: inherit; font-size: 14px; color: var(--tinta); cursor: pointer; min-height: 30px; }
+.tc-vida:hover { background: rgba(255,255,255,.75); }
+.tc-vida .temp-num { color: #2f5d7c; }
+.tc-barra { width: 44px; height: 7px; margin: 0; flex: none; display: flex; }
+.tc-barra > span { display: block; height: 100%; background: linear-gradient(90deg, #a52a1f, #d4553f); }
+.tc-barra > span.temp { background: linear-gradient(90deg, #4f7fb8, #79a6d9); }
+.tc-barra.barra-mana > span { background: linear-gradient(90deg, #2c5aa0, #5b8bd6); }
+.tc-linea > .quitar-enemigo { margin-left: auto; }
+.tc-estados { margin-top: 4px; }
+.tc-estados .chips-estados { margin: 0; }
+.titulo-ventana-comb { margin: 14px 0 6px; font-size: 15px; }
+.opciones-comb { display: flex; flex-direction: column; gap: 12px; }
+.opciones-comb .fila-opcion { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.opciones-comb .fila-opcion.columna { flex-direction: column; align-items: stretch; }
+/* Móvil (lista estrecha): nombre ⓘ y ✕ arriba; CA, vida y maná en filas con la barra larga. */
+@container (max-width: 480px) {
+  .tc-nombre { min-width: 0; }
+  .tc-etq { display: inline; }
+  .tc-linea { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; }
+  .tc-nombre { grid-column: 1; grid-row: 1; }
+  .tc-linea > .quitar-enemigo { grid-column: 2; grid-row: 1; margin-left: 0; }
+  .tc-ca, .tc-vida { grid-column: 1 / -1; }
+  .tc-vida { display: flex; width: 100%; padding: 2px 8px; min-height: 28px; }
+  .tc-vida { justify-content: flex-start; text-align: left; }
+  .tc-vida .tc-txt { flex: none; min-width: 9.5em; text-align: left; }
+  .tc-barra { flex: 1 1 auto; width: auto; }
+}
+@media (max-width: 600px) {
+  .combate-fijo .fila-combate.fija { grid-template-columns: 44px 1fr; gap: 8px; padding: 6px 6px 6px 10px; align-items: start; }
+}
