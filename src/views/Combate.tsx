@@ -227,6 +227,7 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
   const { tirar, tirarD20 } = useDados();
   // Tarjetas fijas; vida, maná y opciones se editan en ventanas flotantes.
   const [editIni, setEditIni] = useState<string | null>(null);
+  const [destinoPestanas, setDestinoPestanas] = useState<HTMLDivElement | null>(null);
   const [ventana, setVentana] = useState<{ tipo: 'vida' | 'mana' | 'ficha'; id: string } | null>(null);
   useEffect(() => {
     if (!k.turno) return;
@@ -390,8 +391,8 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
           {u.pm !== undefined && u.setMana && <ManaFila pm={u.pm} max={u.pmMax ?? 0} set={u.setMana} />}
         </Modal>;
         const opciones = <FranjaColor u={u} cerrar={cerrar} />;
-        if (u.m) return <Modal titulo={u.nombre} onClose={() => { cerrar(); onRecargar(); }} clase="ancha ventana-pj" fijo={opciones}>
-          <Ficha key={u.m.personaje!} id={u.m.personaje!} ajeno={u.m.usuario !== usuarioId} soloPestanas volverTexto={L('Cerrar', 'Закрыть')} onVolver={() => { cerrar(); onRecargar(); }} />
+        if (u.m) return <Modal titulo={u.nombre} onClose={() => { cerrar(); onRecargar(); }} clase="ancha ventana-pj" fijo={<>{opciones}<div className="destino-pestanas" ref={setDestinoPestanas} /></>}>
+          <Ficha key={u.m.personaje!} id={u.m.personaje!} ajeno={u.m.usuario !== usuarioId} soloPestanas destinoPestanas={destinoPestanas} volverTexto={L('Cerrar', 'Закрыть')} onVolver={() => { cerrar(); onRecargar(); }} />
         </Modal>;
         return <Modal titulo={u.nombre} onClose={cerrar} clase="ancha ventana-criatura" fijo={opciones}>
           <FichaCriatura u={u} tirar={tirar} set={(fn) => cambiarEnemigo(u.e!.id, fn)} />

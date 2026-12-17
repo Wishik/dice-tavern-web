@@ -1522,3 +1522,11 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 @container (max-width: 480px) {
   .tc-cas { grid-column: 1 / -1; }
 }
+/* 17-dic (6): pestañas del jugador dentro de la parte fija, a todo el ancho. */
+.ventana-pj .cabecera-fija:empty { display: none; }
+.modal-fijo { border-bottom: 1px solid #c9b182; padding-bottom: 8px; }
+.destino-pestanas:empty { display: none; }
+.destino-pestanas .pestanas { position: static; display: flex; gap: 8px; padding: 0; margin: 0; background: none; border: none; overflow: visible; }
+.destino-pestanas .pestanas button { flex: 1 1 0; justify-content: center; background: rgba(255,255,255,.5); color: var(--tinta); border: 1px solid #c9b182; padding: 9px 10px; }
+.destino-pestanas .pestanas button.activa { background: var(--oro); color: #2a1a0b; border-color: #b8913f; }
+.modal-fijo .franja-color { margin-bottom: 8px; }

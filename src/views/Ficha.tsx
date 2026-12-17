@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { chipsEfectosCar } from '../efectosCar';
 import { setPersonajeActivo } from '../tiradasPartida';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
@@ -73,7 +74,7 @@ const TABS = [
 ] as const;
 
 /** volverTexto: texto del botón de volver; ajeno: el máster abre la hoja de otro jugador (no se puede borrar). */
-export function Ficha({ id, onVolver, volverTexto, ajeno, soloPestanas }: { id: string; onVolver: () => void; volverTexto?: string; ajeno?: boolean; /** En la ventana del combate: sin cabecera (nombre, cerrar…), solo las pestañas. */ soloPestanas?: boolean }) {
+export function Ficha({ id, onVolver, volverTexto, ajeno, soloPestanas, destinoPestanas }: { id: string; onVolver: () => void; volverTexto?: string; ajeno?: boolean; /** En la ventana del combate: sin cabecera (nombre, cerrar…), solo las pestañas. */ soloPestanas?: boolean; /** Dónde poner las pestañas (parte fija de la ventana). */ destinoPestanas?: HTMLElement | null }) {
   const [p, setP] = useState<Personaje | null>(null);
   const [error, setError] = useState('');
   const [estado, setEstado] = useState<'guardado' | 'pendiente' | 'guardando' | 'error'>('guardado');
@@ -156,6 +157,12 @@ export function Ficha({ id, onVolver, volverTexto, ajeno, soloPestanas }: { id: 
   const enSubida = !ajeno && !!p.subida && p.asistente === undefined;
   const enAsistente = (!ajeno && p.asistente !== undefined) || enSubida;
 
+  const navPestanas = <nav className="pestanas">
+          {tabs.map((t) => {
+            const n = t.aviso(avisos);
+            return <button key={t.id} className={Tab.id === t.id ? 'activa' : ''} onClick={() => setTab(t.id)}>{t.nombre()}{n > 0 && <PuntoRojo n={n} />}</button>;
+          })}
+</nav>;
   return (
     <Ctx.Provider value={{ p, upd, clases, razas, trasfondos, dotes, avisos, bloqueado, ajeno }}>
       <div className="pantalla-ficha">
@@ -181,13 +188,9 @@ export function Ficha({ id, onVolver, volverTexto, ajeno, soloPestanas }: { id: 
           </div>
         )}
         {enAsistente && !enSubida && <BarraAsistente />}
-        {!enAsistente && <nav className="pestanas">
-          {tabs.map((t) => {
-            const n = t.aviso(avisos);
-            return <button key={t.id} className={Tab.id === t.id ? 'activa' : ''} onClick={() => setTab(t.id)}>{t.nombre()}{n > 0 && <PuntoRojo n={n} />}</button>;
-          })}
-        </nav>}
+        {!enAsistente && !destinoPestanas && navPestanas}
         </div>
+        {!enAsistente && destinoPestanas && createPortal(navPestanas, destinoPestanas)}
         <main className="contenido">{enSubida ? <SubidaPasos /> : enAsistente ? <Asistente /> : soloPestanas && Tab.id === 'inventario' ? <SeccionesPlegables.Provider value="dicetavern.inventarioPlegado"><Tab.C /></SeccionesPlegables.Provider> : <Tab.C />}</main>
         {!enAsistente && <button className="fab" onClick={() => setDados(true)} aria-label={L('Dados', 'Кубики')}><DadoIcono caras={20} size={40} /></button>}
         <SubidaNivel />
