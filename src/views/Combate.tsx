@@ -274,8 +274,9 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
     const i = vivas.findIndex((f) => f.clave === k.turno);
     const sig = i < 0 ? 0 : (i + 1) % vivas.length;
     const nuevaRonda = i >= 0 && sig === 0;
+    // Sin turno = el combate no ha empezado (ronda 0): «Empezar combate» pone la ronda 1 y el turno del primero.
     set((x) => ({
-      ...x, turno: vivas[sig].clave, ronda: nuevaRonda ? x.ronda + 1 : x.ronda,
+      ...x, turno: vivas[sig].clave, ronda: !x.turno ? 1 : nuevaRonda ? x.ronda + 1 : x.ronda,
       // Al empezar una ronda nueva se descuenta la duración de los estados y se quitan los que terminan.
       enemigos: nuevaRonda ? x.enemigos.map((e) => { const r = pasarRonda(e.estados, e.estadosDetalle); return r ? { ...e, estados: r.estados, estadosDetalle: r.detalles } : e; }) : x.enemigos,
     }));
@@ -356,9 +357,9 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
   return (
     <section className="un-combate">
       <div className="cabecera-combate">
-        <div><span className="etq-pequena">{L('Ronda', 'Раунд')}</span> <strong className="ronda">{k.ronda}</strong></div>
+        <div><span className="etq-pequena">{L('Ronda', 'Раунд')}</span> <strong className="ronda">{k.turno ? k.ronda : 0}</strong></div>
         <div className="fila-botones">
-          <button className="btn primario" onClick={siguiente}>▶ {L('Siguiente turno', 'Следующий ход')}</button>
+          <button className="btn primario" onClick={siguiente}>▶ {k.turno ? L('Siguiente turno', 'Следующий ход') : L('Empezar combate', 'Начать бой')}</button>
           <button className="btn" onClick={tirarEnemigos} disabled={!k.enemigos.some((e) => !enCombate(e.ini))}>🎲 {L('Iniciativa criaturas', 'Инициатива существ')}</button>
           <button className="btn" onClick={tirarJugadores} disabled={!jugadores.some((m) => m.pj!.iniciativaActual === null)}>🎲 {L('Iniciativa personajes', 'Инициатива персонажей')}</button>
         </div>

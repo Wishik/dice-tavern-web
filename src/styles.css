@@ -1530,3 +1530,16 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .destino-pestanas .pestanas button { flex: 1 1 0; justify-content: center; background: rgba(255,255,255,.5); color: var(--tinta); border: 1px solid #c9b182; padding: 9px 10px; }
 .destino-pestanas .pestanas button.activa { background: var(--oro); color: #2a1a0b; border-color: #b8913f; }
 .modal-fijo .franja-color { margin-bottom: 8px; }
+/* 17-dic (7): en el ordenador CA/pasiva un poco más grandes y vida/maná sin llenar toda la línea. */
+.tc-vida { flex: 0 1 200px; }
+.tc-cas { font-size: 16px; }
+.tc-cas .tc-ca { font-size: 16px; }
+@container (max-width: 480px) {
+  .tc-vida { flex: none; }
+  .tc-cas, .tc-cas .tc-ca { font-size: 14px; }
+}
+.tc-cas { margin-left: auto; }
+@container (max-width: 480px) { .tc-cas { margin-left: 0; } }
+.tc-vida { flex: 1 1 115px; max-width: 200px; }
+.tc-nombre { min-width: 5em; }
+@container (max-width: 480px) { .tc-vida { max-width: none; } }
