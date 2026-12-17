@@ -300,7 +300,7 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
   const unidades = (f: Fila): Unidad[] => {
     if (f.tipo === 'pj') {
       const m = f.m, pj = m.pj!, id = m.personaje!;
-      return [{ id: 'pj:' + id, nombre: pj.nombre || m.alias, ca: pj.ca, pasiva: pj.pasiva, pg: pj.pg.actual, max: pj.pg.max, temp: pj.pg.temp ?? 0,
+      return [{ id: 'pj:' + id, nombre: pj.nombre || m.alias, ca: pj.ca, pasiva: pj.pasiva, tamano: pj.tamano, pg: pj.pg.actual, max: pj.pg.max, temp: pj.pg.temp ?? 0,
         setVida: (pg, temp) => jugador(m, { pg: { ...pj.pg, actual: pg, temp }, estados: estadosPorVida(pj.estados, pg, false) }),
         pm: pj.pm.max > 0 ? pj.pm.actual : undefined, pmMax: pj.pm.max, setMana: (n) => jugador(m, { pm: { ...pj.pm, actual: n } }),
         estados: pj.estados, agotamiento: pj.agotamiento, detalles: pj.estadosDetalle,
@@ -313,7 +313,8 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
     const varios = f.enemigos.length > 1;
     return f.enemigos.map((e) => {
       const mo = monstruos?.find((x) => x.id === e.monstruo);
-      return { id: 'e:' + e.id, nombre: e.nombre, ca: e.ca, pg: e.pg, max: e.pgMax, temp: e.temp ?? 0, caido: e.pg <= 0,
+      const pp = mo?.sentidos?.passive_perception;
+      return { id: 'e:' + e.id, nombre: e.nombre, ca: e.ca, pasiva: pp === undefined || pp === '' ? undefined : Number(pp), tamano: mo ? (idioma() === 'ru' ? mo.tam[1] : mo.tam[0]) : undefined, pg: e.pg, max: e.pgMax, temp: e.temp ?? 0, caido: e.pg <= 0,
         setVida: (pg, temp) => cambiarEnemigo(e.id, (x) => ({ ...x, pg, temp, estados: estadosPorVida(x.estados, pg, true) })),
         estados: e.estados, agotamiento: e.agotamiento ?? 0, detalles: e.estadosDetalle,
         setEstados: (es, a, d) => cambiarEnemigo(e.id, (x) => ({ ...x, estados: es, agotamiento: a, estadosDetalle: d, ...(muereAhora(x.estados, es) ? { pg: 0, temp: 0 } : {}) })),
@@ -408,7 +409,7 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
 /** Vida con barra, PG temporales y botones de daño / curación. El daño gasta primero los temporales. */
 type SetEst = (e: string[], a: number, d: Enemigo['estadosDetalle']) => void;
 interface Unidad {
-  id: string; nombre: string; ca: number; pasiva?: number; pg: number; max: number; temp: number; caido?: boolean; setVida: (pg: number, temp: number) => void;
+  id: string; nombre: string; ca: number; pasiva?: number; tamano?: string; pg: number; max: number; temp: number; caido?: boolean; setVida: (pg: number, temp: number) => void;
   pm?: number; pmMax?: number; setMana?: (n: number) => void;
   estados: string[]; agotamiento: number; detalles: Enemigo['estadosDetalle']; setEstados: SetEst;
   defensas: Defensa[]; quitar: () => void; quitarTexto: string;
@@ -441,7 +442,8 @@ function TarjetaComb({ u, abrir }: { u: Unidad; abrir: (t: 'vida' | 'mana' | 'fi
           <button className="btn enlace nombre-comb" onClick={() => abrir('ficha')} title={u.m ? L('Abrir la hoja del personaje', 'Открыть лист персонажа') : L('Abrir la ficha de la criatura', 'Открыть карточку существа')}>{u.nombre}</button>
         </span>
         <span className="tc-cas"><span className="tc-ca" title={L('Clase de armadura', 'Класс доспеха')}>🛡 <span className="tc-etq">{L('CA', 'КД')}</span> <strong>{u.ca}</strong></span>
-        {u.pasiva !== undefined && <span className="tc-ca tc-pasiva" title={L('Percepción pasiva', 'Пассивная внимательность')}>👁 <span className="tc-etq-fija">{L('P. pasiva', 'Пасс.')}</span> <strong>{u.pasiva}</strong></span>}</span>
+        {u.pasiva !== undefined && <span className="tc-ca tc-pasiva" title={L('Percepción pasiva', 'Пассивная внимательность')}>👁 <span className="tc-etq-fija">{L('P. pasiva', 'Пасс.')}</span> <strong>{u.pasiva}</strong></span>}
+        {u.tamano && <span className="tc-ca tc-tamano" title={L('Tamaño', 'Размер')}>🧍 {u.tamano}</span>}</span>
         <button className="tc-vida" onClick={() => abrir('vida')} title={L('Quitar o curar vida', 'Урон или лечение')}>
           <span className="tc-txt">❤️ <span className="tc-etq">{L('Vida', 'Здоровье')}</span> <strong>{u.pg}</strong>/{u.max}{u.temp > 0 && <small className="temp-num"> +{u.temp}</small>}</span>
           <span className="barra-vida tc-barra con-temp"><span style={{ width: pct(u.pg, u.max) }} />{u.temp > 0 && <span className="temp" style={{ width: pct(u.temp, u.max) }} />}</span>
