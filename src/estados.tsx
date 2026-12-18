@@ -110,6 +110,7 @@ export interface AvisoTurno {
   dano?: string;
 }
 const NOMBRE_CAR: Record<Atributo, string> = NOMBRE_ATRIBUTO;
+const CEGADO_DM = (quien: string) => L(`${quien} está Cegado: los ataques contra él tienen ventaja y los suyos, desventaja.`, `${quien} ослеплён: атаки по нему с преимуществом, его атаки с помехой.`);
 /** Al empezar el turno de una criatura: avisos y cambios (asfixia). */
 export function inicioTurno(quien: string, estados: string[], det: DetallesEstados = {}, agotamiento = 0, modCon = 0, velocidades: Record<string, number> = {}): { avisos: AvisoTurno[]; detalles: DetallesEstados; agotamiento: number } {
   const avisos: AvisoTurno[] = [];
@@ -123,6 +124,7 @@ export function inicioTurno(quien: string, estados: string[], det: DetallesEstad
   }
   for (const v of ef.includes('envenenado') ? det.envenenado?.venenos ?? [] : []) if (v.dano)
     avisos.push({ estado: 'envenenado', cuando: 'inicio', dano: v.dano, acciones: ['dano'], texto: L(`${quien} sufre ${v.nombre}: ${v.dano} de daño de veneno.`, `${quien}: ${v.nombre}, ${v.dano} урона ядом.`) });
+  if (ef.includes('cegado')) avisos.push({ estado: 'cegado', cuando: 'inicio', acciones: [], texto: CEGADO_DM(quien) });
   if (ef.includes('asustado')) {
     const c = det.asustado?.causa;
     avisos.push({ estado: 'asustado', cuando: 'inicio', acciones: [], texto: c
@@ -212,6 +214,8 @@ export function avisosCambio(quien: string, antes: { estados: string[]; det: Det
     out.push({ estado: 'concentrado', cuando: 'ahora', acciones: [], texto: L(`${quien} queda Incapacitado: pierde la concentración.`, `${quien} недееспособен: концентрация потеряна.`) });
   if (!efA.includes('inconsciente') && efD.includes('inconsciente'))
     out.push({ estado: 'inconsciente', cuando: 'ahora', acciones: [], texto: L(`${quien} queda Inconsciente: suelta lo que lleva en las manos (déjalo en el Suelo).`, `${quien} без сознания: роняет всё из рук (положи на Землю).`) });
+  if (!efA.includes('cegado') && efD.includes('cegado')) out.push({ estado: 'cegado', cuando: 'ahora', acciones: [], texto: CEGADO_DM(quien) });
+  if (!efA.includes('deslumbrado') && efD.includes('deslumbrado')) out.push({ estado: 'deslumbrado', cuando: 'ahora', acciones: [], texto: L(`${quien} queda Deslumbrado: −2 a su CA (ya restado) y a sus ataques.`, `${quien} ослеплён светом: −2 к КД (учтено) и к атакам.`) });
   if (!efA.includes('petrificado') && efD.includes('petrificado'))
     out.push({ estado: 'petrificado', cuando: 'ahora', acciones: [], texto: L(`${quien} queda Petrificado: resistencia a todo el daño e inmune a Envenenado.`, `${quien} окаменел: сопротивление всему урону, иммунитет к отравлению.`) });
   return out;

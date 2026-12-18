@@ -7,7 +7,7 @@ import { ATRIBUTOS, type EfectoCar } from '../types';
 import { useDatos } from '../data';
 import { L, idioma } from '../i18n';
 import { Modal, Numero, Seccion } from '../ui';
-import { avisoFin, avisosCambio, CausantesCtx, ChipsEstados, estadosPorVida, finTurno, iconoEstado, inicioTurno, muereAhora, pasarRonda, pasarTurno, tsMuerte, type AvisoTurno, type DetallesEstados } from '../estados';
+import { avisoFin, avisosCambio, estadosEfectivos, CausantesCtx, ChipsEstados, estadosPorVida, finTurno, iconoEstado, inicioTurno, muereAhora, pasarRonda, pasarTurno, tsMuerte, type AvisoTurno, type DetallesEstados } from '../estados';
 type AvisoDM = AvisoTurno & { uid: string; clave: string };
 import { escucharTiradas, useDados } from '../dice';
 import { personajeActivo } from '../tiradasPartida';
@@ -352,7 +352,7 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
     return f.enemigos.map((e) => {
       const mo = monstruos?.find((x) => x.id === e.monstruo);
       const pp = mo?.sentidos?.passive_perception;
-      return { id: 'e:' + e.id, nombre: e.nombre, ca: e.ca, pasiva: pp === undefined || pp === '' ? undefined : Number(pp), tamano: e.tamano ?? (mo ? (idioma() === 'ru' ? mo.tam[1] : mo.tam[0]) : undefined), pg: e.pg, max: e.pgMax, temp: e.temp ?? 0, caido: e.pg <= 0,
+      return { id: 'e:' + e.id, nombre: e.nombre, ca: estadosEfectivos(e.estados, e.estadosDetalle ?? {}).includes('deslumbrado') ? Math.max(0, e.ca - 2) : e.ca, pasiva: pp === undefined || pp === '' ? undefined : Number(pp), tamano: e.tamano ?? (mo ? (idioma() === 'ru' ? mo.tam[1] : mo.tam[0]) : undefined), pg: e.pg, max: e.pgMax, temp: e.temp ?? 0, caido: e.pg <= 0,
         setVida: (pg, temp) => { avisarCambio('e:' + e.id, e.nombre, e.estados, e.estadosDetalle ?? {}, e.pg + (e.temp ?? 0), estadosPorVida(e.estados, pg, true, e.pgMax), e.estadosDetalle ?? {}, pg + temp); cambiarEnemigo(e.id, (x) => ({ ...x, pg, temp, estados: estadosPorVida(x.estados, pg, true, x.pgMax) })); },
         estados: e.estados, agotamiento: e.agotamiento ?? 0, detalles: e.estadosDetalle,
         setEstados: (es, a, d) => { avisarCambio('e:' + e.id, e.nombre, e.estados, e.estadosDetalle ?? {}, 0, es, d ?? {}, 0); cambiarEnemigo(e.id, (x) => ({ ...x, estados: es, agotamiento: a, estadosDetalle: d, ...(muereAhora(x.estados, es) ? { pg: 0, temp: 0 } : {}) })) },

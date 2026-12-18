@@ -132,3 +132,14 @@ describe('fase 6: venenos', () => {
     expect(r.det.envenenado.venenos![0].dur).toBe(10);
   });
 });
+
+import { calcularCA } from '../rules';
+import { nuevoPersonaje } from '../personaje';
+describe('Deslumbrado en la CA', () => {
+  it('resta 2 y nunca baja de 0', () => {
+    const p = nuevoPersonaje();
+    const base = calcularCA(p).total;
+    p.estados = ['deslumbrado'];
+    expect(calcularCA(p).total).toBe(Math.max(0, base - 2));
+  });
+});

@@ -4,7 +4,7 @@ import type { Atributo, Item, Moneda, Personaje, RanuraEquipo } from './types';
 import { calcularCarga, esApilable, huecosCinturon, huecosCinturonCalidad, huecosSuelto, porHuecoSuelto, UMBRALES_FUE, type Carga } from './huecos';
 import { ventajaIniciativa, ventajasRasgos, bonoAtaqueArma, bonoAtaqueConjuro, bonoCdConjuro, bonoFuerzaCarga, bonoHabilidad, bonoPrueba, bonoSalvacion, bonosCA, bonosActivos, lineasBonos, aplicaFiltro, type InfoConjuro } from './bonos';
 import { NOMBRE_ATRIBUTO } from './types';
-import { avisosEstados } from './estadosBase';
+import { avisosEstados, estadosEfectivos } from './estadosBase';
 import { bonoPropioArma, bonosEquipoEn, compObjetoHab, compObjetoSalv, periciaObjetoHab, clavesArma, extraMaximo, sumaArmas, sumaEquipo } from './bonosObjetos';
 import { L, T, RU_NOMBRE_ATRIBUTO } from './i18n';
 import { tr } from './ru';
@@ -576,7 +576,9 @@ export function calcularCA(p: Personaje): DesgloseCA {
   lineas.push(...lineasEquipo(p, 'CA'));
   for (const b of p.bonosExtra ?? []) if (b.donde === 'CA') lineas.push({ texto: b.origen || L('Bonus', 'Бонус'), valor: b.valor || 0, id: b.id });
   if (p.bonusCA) lineas.push({ texto: L('Ajuste', 'Поправка'), valor: p.bonusCA });
-  const total = lineas.reduce((t, x) => t + x.valor, 0);
+  // Deslumbrado: −2 a la CA, aplicado solo (Катя, 18-dic). La CA nunca baja de 0.
+  if (estadosEfectivos(p.estados ?? [], p.estadosDetalle ?? {}).includes('deslumbrado')) lineas.push({ texto: L('Deslumbrado', 'Ослеплён светом'), valor: -2 });
+  const total = Math.max(0, lineas.reduce((t, x) => t + x.valor, 0));
   const partes = lineas.map((x) => `${x.texto} ${x.texto === L('Base', 'База') ? x.valor : conSigno(x.valor)}`);
   return { total, partes, lineas, sigiloDesventaja, fuerzaMinima };
 }
