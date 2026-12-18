@@ -177,15 +177,15 @@ export function Ficha({ id, onVolver, volverTexto, ajeno, soloPestanas, destinoP
           <div className="titulo-ficha">
             <strong>{p.nombre || L('Sin nombre', 'Без имени')}</strong>
             <span>{[T(RU_RAZAS, p.raza), p.clase && textoClases(p)].filter(Boolean).join(' · ')}</span>
-            <span className="indicadores-cab">
-              <span className={p.pg.actual <= 0 ? 'cero' : ''}>❤️ {p.pg.actual}/{p.pg.max}{p.pg.temp ? ` +${p.pg.temp}` : ''}</span>
-              {p.pm.max > 0 && <span className="mana">🔷 {p.pm.actual}/{p.pm.max}</span>}
-              <span className="ca-cab" title={L('Clase de armadura', 'Класс доспеха')}>🛡 {calcularCA(p).total}</span>
-              <span className="pasiva-cab" title={L('Percepción pasiva', 'Пассивная внимательность')}>👁 {percepcionPasiva(p)}</span>
-            </span>
           </div>
           {ajeno && <span className="sello-master">👑</span>}
           <span className={`estado-guardado ${estado}`}>{estado === 'guardado' ? L('✓ Guardado', '✓ Сохранено') : estado === 'error' ? L('⚠ Sin guardar', '⚠ Не сохранено') : '…'}</span>
+          <span className="indicadores-cab">
+              <span className={p.pg.actual <= 0 ? 'cero' : ''}>❤️ {p.pg.actual}/{p.pg.max}{p.pg.temp ? ` +${p.pg.temp}` : ''}</span>
+              {p.pm.max > 0 && <span className="mana">🔷 {p.pm.actual}/{p.pm.max}</span>}
+              <span className="ca-cab" title={L('Clase de armadura', 'Класс доспеха')}>🛡 CA {calcularCA(p).total}</span>
+              <span className="pasiva-cab" title={L('Percepción pasiva', 'Пассивная внимательность')}>👁 P. pasiva {percepcionPasiva(p)}</span>
+          </span>
         </header>}
         {!soloPestanas && (p.estados?.length > 0 || p.agotamiento > 0 || p.iniciativaActual !== null || (p.efectosCar?.length ?? 0) > 0) && (
           <div className="franja-estados">

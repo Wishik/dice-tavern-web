@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useFicha } from './Ficha';
 import { calcularCA, car, conSigno, modificador, percepcionPasiva } from '../rules';
-import { avisarDanoConcentrado, ChipsEstados, estadosPorVida, muereAhora } from '../estados';
+import { ChipsEstados, estadosPorVida, muereAhora } from '../estados';
 import { Numero, Seccion } from '../ui';
 import { Contador } from '../dice';
 import { L, RU_ATRIBUTOS, T } from '../i18n';
@@ -32,7 +32,6 @@ export function TabMaster() {
     const t = Math.min(x.pg.temp, resto); x.pg.temp -= t; resto -= t;
     x.pg.actual = Math.max(0, x.pg.actual - resto);
     x.estados = estadosPorVida(x.estados, x.pg.actual, false, x.pg.max);
-    avisarDanoConcentrado(x, antes);
   });
   const curar = (n: number) => upd((x) => {
     const antes = x.pg.actual;
@@ -45,7 +44,7 @@ export function TabMaster() {
         <Seccion titulo="PG (vida)" className="pg">
           <div className="pg-actual">
             {/* Vida actual: se escribe a mano (Катя, 18-dic); daño y curación con − n + debajo. */}
-            <Numero className="valor-grande pg-editable" valor={p.pg.actual} min={0} max={p.pg.max} ancho={84} set={(n) => upd((x) => { const antes = x.pg.actual + (x.pg.temp ?? 0); x.pg.actual = Math.min(n, x.pg.max); x.estados = estadosPorVida(x.estados, x.pg.actual, false, x.pg.max); avisarDanoConcentrado(x, antes); })} />
+            <Numero className="valor-grande pg-editable" valor={p.pg.actual} min={0} max={p.pg.max} ancho={84} set={(n) => upd((x) => { x.pg.actual = Math.min(n, x.pg.max); x.estados = estadosPorVida(x.estados, x.pg.actual, false, x.pg.max); })} />
             <span className="de">/ {p.pg.max}</span>
           </div>
           <div className="barra-vida"><div style={{ width: `${p.pg.max ? Math.max(0, Math.min(100, (p.pg.actual / p.pg.max) * 100)) : 0}%` }} /></div>

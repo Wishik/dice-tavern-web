@@ -21,7 +21,7 @@ import { ModalDesglose } from './Desglose';
 import { SeccionDefensas } from './Defensas';
 
 export function TabAtributos() {
-  const { p, upd, clases, razas, bloqueado } = useFicha();
+  const { p, upd, clases, razas, bloqueado, ajeno } = useFicha();
   const todosConjuros = useDatos<Conjuro[]>('spells');
   const [corto, setCorto] = useState(false);
   const [anadirRec, setAnadirRec] = useState(false);
@@ -181,8 +181,8 @@ export function TabAtributos() {
           </div>
         </Seccion>
         <Seccion titulo="CA">
-          <button className={`valor-grande tirable-no ${claseTemporal([...ca.lineas.filter((x) => x.id || x.nota === L('estado', 'состояние')).map((x) => x.valor), ...temporalesEn(p, 'CA')])}`} onClick={() => setDesglose('CA')} title={L('De dónde sale', 'Откуда')}>{ca.total}</button>
-          {ca.lineas.filter((x) => x.nota === L('estado', 'состояние')).map((x) => <p key={x.texto} className={`motivo-cambio ${x.valor < 0 ? 'malus' : 'bonus'}`}>{conSigno(x.valor)} {x.texto}</p>)}
+          <button className={`valor-grande tirable-no ${claseTemporal([...ca.lineas.filter((x) => x.id || (!ajeno && x.nota === L('estado', 'состояние'))).map((x) => x.valor), ...temporalesEn(p, 'CA')])}`} onClick={() => setDesglose('CA')} title={L('De dónde sale', 'Откуда')}>{ca.total}</button>
+          {!ajeno && ca.lineas.filter((x) => x.nota === L('estado', 'состояние')).map((x) => <p key={x.texto} className={`motivo-cambio ${x.valor < 0 ? 'malus' : 'bonus'}`}>{conSigno(x.valor)} {x.texto}</p>)}
           <button className="btn enlace pequeno" onClick={() => setDesglose('CA')}>ⓘ {L('Ver y añadir bonus', 'Бонусы')}</button>
         </Seccion>
       </div>

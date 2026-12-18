@@ -58,7 +58,8 @@ export function sinCausados(estados: string[], det: DetallesEstados, nombres: st
 export function avisoHechizado(L: L2, estados: string[], det: DetallesEstados): string | null {
   if (!estados.includes('hechizado') && !dependientes(estados, det).hechizado) return null;
   const q = det.hechizado?.causa;
-  return L(`Estás Hechizado: no puedes atacar ni dañar con conjuros a ${q ?? 'quien te hechizó'}.`, `Ты очарован: нельзя атаковать или вредить заклинаниями ${q ?? 'тому, кто тебя очаровал'}.`);
+  return q ? L(`No puedes atacar a ${q} porque estás Hechizado (tampoco dañarle con conjuros).`, `Нельзя атаковать ${q}: ты очарован (и вредить заклинаниями тоже).`)
+    : L('No puedes atacar a quien te hechizó porque estás Hechizado (tampoco dañarle con conjuros).', 'Нельзя атаковать того, кто тебя очаровал (и вредить заклинаниями тоже).');
 }
 
 export function avisosEstados(L: L2, estados: string[], det: DetallesEstados, tipo: Tipo, atr: string | null, iniciativa = false, habilidad?: string): string[] {

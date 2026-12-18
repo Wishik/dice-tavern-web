@@ -7,8 +7,8 @@ import { ATRIBUTOS, type EfectoCar } from '../types';
 import { useDatos } from '../data';
 import { L, idioma } from '../i18n';
 import { Modal, Numero, Seccion } from '../ui';
-import { sinCausados } from '../estadosBase';
-import { avisoFin, avisosCambio, escucharAvisosDM, estadosEfectivos, CausantesCtx, ChipsEstados, estadosPorVida, finTurno, iconoEstado, inicioTurno, muereAhora, pasarRonda, pasarTurno, tsMuerte, type AvisoTurno, type DetallesEstados } from '../estados';
+import { avisosEstados, sinCausados } from '../estadosBase';
+import { avisoFin, avisosCambio, estadosEfectivos, CausantesCtx, ChipsEstados, estadosPorVida, finTurno, iconoEstado, inicioTurno, muereAhora, pasarRonda, pasarTurno, tsMuerte, type AvisoTurno, type DetallesEstados } from '../estados';
 type AvisoDM = AvisoTurno & { uid: string; clave: string };
 import { escucharTiradas, useDados } from '../dice';
 import { personajeActivo } from '../tiradasPartida';
@@ -35,7 +35,7 @@ export interface Monstruo {
 }
 
 /** Botones para tirar el ataque y el daño de un monstruo directamente desde el combate. */
-function AtaquesMonstruo({ m, quien }: { m: Monstruo; quien: string }) {
+function AtaquesMonstruo({ m, quien, avisos }: { m: Monstruo; quien: string; /** Recordatorios de sus estados al atacar. */ avisos?: string[] }) {
   const { tirar, tirarD20 } = useDados();
   const ru = idioma() === 'ru';
   if (!m.atq?.length) return null;
@@ -46,7 +46,7 @@ function AtaquesMonstruo({ m, quien }: { m: Monstruo; quien: string }) {
         return (
           <div key={i} className="ataque-m">
             {a.bono !== undefined
-              ? <button className="btn pequeno atq" onClick={() => tirarD20(`${quien}: ${nombre}`, a.bono!)}>🎯 {nombre} <strong>{signo(a.bono)}</strong></button>
+              ? <button className="btn pequeno atq" onClick={() => tirarD20(`${quien}: ${nombre}`, a.bono!, avisos ?? [])}>🎯 {nombre} <strong>{signo(a.bono)}</strong></button>
               : <span className="atq-cd">✨ {nombre} · {L('CD', 'Сл')} {a.cd}{a.sal != null ? ` ${ATR()[a.sal]}` : ''}</span>}
             {a.dano.map((d, j) => (
               <button key={j} className={`btn pequeno dano ${j > 0 ? 'extra' : ''}`} title={j > 0 ? L('Daño adicional (según la descripción)', 'Доп. урон (см. описание)') : undefined}
@@ -238,12 +238,21 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
   const [avisosDM, setAvisosDM] = useState<AvisoDM[]>([]);
   /** Los avisos nuevos salen también en una ventana flotante, para no pasarlos por alto (Катя, 18-dic). */
   const [flotante, setFlotante] = useState<{ icono: string; texto: string; dano?: string; quien?: string; estado?: string }[]>([]);
-  // Avisos que llegan desde la hoja del jugador (Concentrado al quitarle vida ahí).
-  useEffect(() => escucharAvisosDM((uid, a) => {
-    const m = { ...a, uid, clave: uid + a.estado + Math.random() };
-    setAvisosDM((l) => [...l, m]);
-    setFlotante((f) => [...f, { icono: iconoEstado(a.estado), texto: a.texto, estado: a.estado }]);
-  }), []);
+  // Concentrado de los jugadores: se mira la vida que llega (la quite el DM o el propio jugador en su hoja; Катя, 18-dic).
+  const vidasPrev = useRef<Record<string, number>>({});
+  const claveVidas = jugadores.map((m) => `${m.personaje}:${m.pj!.pg.actual + (m.pj!.pg.temp ?? 0)}`).join(',');
+  useEffect(() => {
+    const nuevos: AvisoDM[] = [];
+    for (const m of jugadores) {
+      const pj = m.pj!, v = pj.pg.actual + (pj.pg.temp ?? 0), antes = vidasPrev.current[m.personaje!];
+      vidasPrev.current[m.personaje!] = v;
+      if (antes === undefined || v >= antes) continue;
+      const est = pj.estados ?? [], det = pj.estadosDetalle ?? {};
+      for (const a of avisosCambio(pj.nombre || m.alias, { estados: est, det, vida: antes }, { estados: est, det, vida: v }))
+        if (a.estado === 'concentrado') nuevos.push({ ...a, uid: 'pj:' + m.personaje, clave: m.personaje + a.estado + Math.random() });
+    }
+    if (nuevos.length) { setAvisosDM((l) => [...l, ...nuevos]); setFlotante((f) => [...f, ...nuevos.map((a) => ({ icono: iconoEstado(a.estado), texto: a.texto, estado: a.estado }))]); }
+  }, [claveVidas]); // eslint-disable-line react-hooks/exhaustive-deps
   const iconoAviso = (estado: string) => (estado === 'velocidad' ? '🦶' : estado === 'agotamiento' ? '😩' : iconoEstado(estado));
   const aFlotante = (l: AvisoDM[], fin: string[] = []) => { if (l.length || fin.length) setFlotante((f) => [...f, ...l.map((a) => ({ icono: iconoAviso(a.estado), texto: a.texto, dano: a.dano, quien: todasUnidades.find((x) => x.u.id === a.uid)?.u.nombre, estado: a.estado })), ...fin.map((t) => ({ icono: '⏳', texto: t }))]); };
   const [destinoPestanas, setDestinoPestanas] = useState<HTMLDivElement | null>(null);
@@ -412,7 +421,8 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
     });
   };
   const avisarCambio = (uid: string, quien: string, eA: string[], dA: DetallesEstados, vA: number, eD: string[], dD: DetallesEstados, vD: number) => {
-    const n = avisosCambio(quien, { estados: eA, det: dA, vida: vA }, { estados: eD, det: dD, vida: vD });
+    // El daño a jugadores con Concentrado lo avisa el efecto de arriba (también cuando se lo quitan ellos).
+    const n = avisosCambio(quien, { estados: eA, det: dA, vida: vA }, { estados: eD, det: dD, vida: vD }).filter((a) => !(uid.startsWith('pj:') && a.estado === 'concentrado' && vD < vA && estadosEfectivos(eD, dD).includes('concentrado')));
     if (n.length) { const m = n.map((a) => ({ ...a, uid, clave: uid + a.estado + Math.random() })); setAvisosDM((l) => [...l, ...m]); aFlotante(m); }
   };
   const todasUnidades = filas.flatMap((f) => unidades(f).map((u) => ({ u, f })));
@@ -583,7 +593,7 @@ function TarjetaComb({ u, abrir }: { u: Unidad; abrir: (t: 'vida' | 'mana' | 'fi
         <span className="tc-nombre">
           <button className="btn enlace nombre-comb" onClick={() => abrir('ficha')} title={u.m ? L('Abrir la hoja del personaje', 'Открыть лист персонажа') : L('Abrir la ficha de la criatura', 'Открыть карточку существа')}>{u.nombre}</button>
         </span>
-        <span className="tc-cas"><span className="tc-ca" title={u.caMotivo ?? L('Clase de armadura', 'Класс доспеха')}>🛡 <span className="tc-etq">{L('CA', 'КД')}</span> <strong className={u.caMotivo ? 'con-malus' : ''}>{u.ca}</strong>{u.caMotivo && <small className="motivo-cambio malus"> {u.caMotivo}</small>}</span>
+        <span className="tc-cas"><span className="tc-ca" title={L('Clase de armadura', 'Класс доспеха')}>🛡 <span className="tc-etq">{L('CA', 'КД')}</span> <strong>{u.ca}</strong></span>
         {u.pasiva !== undefined && <span className="tc-ca tc-pasiva" title={L('Percepción pasiva', 'Пассивная внимательность')}>👁 <span className="tc-etq-fija">{L('P. pasiva', 'Пасс.')}</span> <strong>{u.pasiva}</strong></span>}
         {u.tamano && <span className="tc-ca tc-tamano" title={L('Tamaño', 'Размер')}>🧍 {u.tamano}</span>}</span>
         <button className="tc-vida" onClick={() => abrir('vida')} title={L('Quitar o curar vida', 'Урон или лечение')}>
@@ -782,7 +792,7 @@ function ModalAnadirEnemigos({ monstruos, pestanas, onClose, onAnadir, onVer }: 
 }
 
 /** Ficha completa de un monstruo (los textos de acciones están en inglés, del SRD 5.2). */
-export function BloqueMonstruo({ m, tirar, quien }: { m: Monstruo; tirar?: (etq: string, formula: string) => unknown; quien?: string }) {
+export function BloqueMonstruo({ m, tirar, quien, avisos }: { m: Monstruo; tirar?: (etq: string, formula: string) => unknown; quien?: string; avisos?: string[] }) {
   const ru = idioma() === 'ru';
   const lista = (t: string, xs: Accion[]) => xs.length > 0 && (
     <section className="bm-seccion"><h4>{t}</h4>{xs.map((a, i) => <p key={i}><strong>{a.n}.</strong> {a.d}</p>)}</section>
@@ -797,7 +807,7 @@ export function BloqueMonstruo({ m, tirar, quien }: { m: Monstruo; tirar?: (etq:
         <span>{L('Velocidad', 'Скорость')}: {Object.entries(m.vel).map(([k, v]) => `${(VEL[k]?.[ru ? 1 : 0] ?? k)} ${pies(v)}`.trim()).join(', ')}</span>
       </div>
       {m.atq && m.atq.length > 0 && (
-        <section className="bm-seccion bm-ataques"><h4>⚔️ {L('Ataques (pulsa para tirar)', 'Атаки (нажми, чтобы бросить)')}</h4><AtaquesMonstruo m={m} quien={quien ?? nombreM(m)} /></section>
+        <section className="bm-seccion bm-ataques"><h4>⚔️ {L('Ataques (pulsa para tirar)', 'Атаки (нажми, чтобы бросить)')}</h4><AtaquesMonstruo m={m} quien={quien ?? nombreM(m)} avisos={avisos} /></section>
       )}
       <div className="bm-car">
         {m.car.map((v, i) => (
@@ -886,7 +896,7 @@ function FichaCriatura({ u, tirar, set }: { u: Unidad; tirar: (etq: string, form
         </Seccion>
       </div>
       {u.mo
-        ? <Seccion titulo={L('Ficha de la criatura', 'Карточка существа')}><BloqueMonstruo m={conEfectos(u.mo, e.efectos)} quien={u.nombre} tirar={tirar} /></Seccion>
+        ? <Seccion titulo={L('Ficha de la criatura', 'Карточка существа')}><BloqueMonstruo m={conEfectos(u.mo, e.efectos)} quien={u.nombre} tirar={tirar} avisos={avisosEstados(L, e.estados, e.estadosDetalle ?? {}, 'ataque', null)} /></Seccion>
         : <p className="nota">{L('Esta criatura no tiene ficha (se añadió a mano).', 'У этого существа нет карточки (добавлено вручную).')}</p>}
     </div>
   );
