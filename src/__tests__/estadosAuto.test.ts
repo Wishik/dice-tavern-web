@@ -84,3 +84,19 @@ describe('recordatorios al tirar (fase 3)', () => {
     expect(velocidadesEfectivas({ andando: 30 }, ['paralizado'], {}, 0, L).lista[0].final).toBe(0);
   });
 });
+
+import { avisosCambio, estadosPorVida, limpiarEstados } from '../estados';
+describe('fase 5', () => {
+  it('Maltrecho solo por debajo de la mitad', () => {
+    expect(estadosPorVida([], 4, true, 10)).toEqual(['maltrecho']);
+    expect(estadosPorVida(['maltrecho'], 6, true, 10)).toEqual([]);
+    expect(estadosPorVida(['cegado'], 0, true, 10)).toEqual(['muerto']);
+  });
+  it('Incapacitado quita Concentrado', () => {
+    expect(limpiarEstados(['concentrado', 'aturdido'])).toEqual(['aturdido']);
+  });
+  it('Concentrado avisa al recibir daño con su CD', () => {
+    const a = avisosCambio('T', { estados: ['concentrado'], det: {}, vida: 30 }, { estados: ['concentrado'], det: {}, vida: 6 });
+    expect(a[0].texto).toContain('CD 12');
+  });
+});

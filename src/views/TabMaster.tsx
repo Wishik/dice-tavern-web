@@ -30,19 +30,19 @@ export function TabMaster() {
     let resto = n;
     const t = Math.min(x.pg.temp, resto); x.pg.temp -= t; resto -= t;
     x.pg.actual = Math.max(0, x.pg.actual - resto);
-    x.estados = estadosPorVida(x.estados, x.pg.actual, false);
+    x.estados = estadosPorVida(x.estados, x.pg.actual, false, x.pg.max);
   });
   const curar = (n: number) => upd((x) => {
     const antes = x.pg.actual;
     x.pg.actual = Math.min(x.pg.max, Math.max(0, x.pg.actual) + n);
-    if (antes <= 0 && x.pg.actual > 0) x.estados = estadosPorVida(x.estados, x.pg.actual, false);
+    if (antes <= 0 && x.pg.actual > 0) x.estados = estadosPorVida(x.estados, x.pg.actual, false, x.pg.max);
   });
   return (
     <div className="tab">
       <div className="fila-3-tarjetas">
         <Seccion titulo="PG (vida)" className="pg">
           <div className="pg-actual">
-            <Contador valor={p.pg.actual} set={(n) => upd((x) => { x.pg.actual = Math.min(n, x.pg.max); x.estados = estadosPorVida(x.estados, x.pg.actual, false); })} min={-99} max={p.pg.max} />
+            <Contador valor={p.pg.actual} set={(n) => upd((x) => { x.pg.actual = Math.min(n, x.pg.max); x.estados = estadosPorVida(x.estados, x.pg.actual, false, x.pg.max); })} min={-99} max={p.pg.max} />
             <span className="de">/ {p.pg.max}</span>
           </div>
           <div className="barra-vida"><div style={{ width: `${p.pg.max ? Math.max(0, Math.min(100, (p.pg.actual / p.pg.max) * 100)) : 0}%` }} /></div>

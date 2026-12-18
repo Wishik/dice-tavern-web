@@ -1582,3 +1582,4 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .aviso-dm-botones { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .aviso-dm-cerrar { position: absolute; top: 6px; right: 6px; border: none; background: none; font-size: 16px; color: var(--tinta-suave); cursor: pointer; }
 .chip-estado.e-agotamiento.muerto { background: #1a1a1a; border-color: #000; color: #fff; font-weight: 700; }
+.aviso-dm.ahora { border-left-color: #7a3fa0; }

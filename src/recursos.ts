@@ -236,6 +236,7 @@ export const dgRecuperados = (nivel: number) => Math.max(1, Math.floor(nivel / 2
 export function descansoLargo(x: Personaje) {
   x.pg.actual = x.pg.max;
   x.pg.temp = 0;
+  x.estados = (x.estados ?? []).filter((e) => e !== 'maltrecho');
   x.pm.actual = x.pm.max;
   x.dgUsados = Math.max(0, x.dgUsados - dgRecuperados(x.nivel));
   // Los recursos añadidos a mano conservan lo gastado: se recuperan a mano.

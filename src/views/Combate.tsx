@@ -7,7 +7,7 @@ import { ATRIBUTOS, type EfectoCar } from '../types';
 import { useDatos } from '../data';
 import { L, idioma } from '../i18n';
 import { Modal, Numero, Seccion } from '../ui';
-import { avisoFin, CausantesCtx, ChipsEstados, estadosPorVida, finTurno, iconoEstado, inicioTurno, muereAhora, pasarRonda, pasarTurno, tsMuerte, type AvisoTurno, type DetallesEstados } from '../estados';
+import { avisoFin, avisosCambio, CausantesCtx, ChipsEstados, estadosPorVida, finTurno, iconoEstado, inicioTurno, muereAhora, pasarRonda, pasarTurno, tsMuerte, type AvisoTurno, type DetallesEstados } from '../estados';
 type AvisoDM = AvisoTurno & { uid: string; clave: string };
 import { escucharTiradas, useDados } from '../dice';
 import { personajeActivo } from '../tiradasPartida';
@@ -321,7 +321,7 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
     if (cambios.length) Promise.all(cambios.map(({ m, est, det, agot }) => cambiarJugador(m.personaje!, { estados: est, estadosDetalle: det, agotamiento: agot }))).then(onRecargar).catch(() => {});
     if (fin.length) setAvisos((a) => [...a, ...fin]);
     // Los avisos del turno anterior se cambian por los nuevos (los de «fin» de quien acaba y los de «inicio» de quien empieza).
-    setAvisosDM([...nuevos.filter((x) => x.cuando === 'fin'), ...nuevos.filter((x) => x.cuando === 'inicio')]);
+    setAvisosDM((l) => [...l.filter((x) => x.cuando === 'ahora'), ...nuevos.filter((x) => x.cuando === 'fin'), ...nuevos.filter((x) => x.cuando === 'inicio')]);
   };
   /** Termina el combate quitando las criaturas (y sacando a los jugadores) de los colores elegidos. El resto se queda sin iniciativa. */
   const terminar = async (quitar: string[]) => {
@@ -339,10 +339,10 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
     if (f.tipo === 'pj') {
       const m = f.m, pj = m.pj!, id = m.personaje!;
       return [{ id: 'pj:' + id, nombre: pj.nombre || m.alias, ca: pj.ca, pasiva: pj.pasiva, tamano: pj.tamano, pg: pj.pg.actual, max: pj.pg.max, temp: pj.pg.temp ?? 0,
-        setVida: (pg, temp) => jugador(m, { pg: { ...pj.pg, actual: pg, temp }, estados: estadosPorVida(pj.estados, pg, false) }),
+        setVida: (pg, temp) => { const e = estadosPorVida(pj.estados, pg, false, pj.pg.max); avisarCambio('pj:' + id, pj.nombre || m.alias, pj.estados, pj.estadosDetalle ?? {}, pj.pg.actual + (pj.pg.temp ?? 0), e, pj.estadosDetalle ?? {}, pg + temp); jugador(m, { pg: { ...pj.pg, actual: pg, temp }, estados: e }); },
         pm: pj.pm.max > 0 ? pj.pm.actual : undefined, pmMax: pj.pm.max, setMana: (n) => jugador(m, { pm: { ...pj.pm, actual: n } }),
         estados: pj.estados, agotamiento: pj.agotamiento, detalles: pj.estadosDetalle,
-        setEstados: (e, a, d) => jugador(m, { estados: e, agotamiento: a, estadosDetalle: d, ...(muereAhora(pj.estados, e) ? { pg: { ...pj.pg, actual: 0, temp: 0 } } : {}) }),
+        setEstados: (e, a, d) => { avisarCambio('pj:' + id, pj.nombre || m.alias, pj.estados, pj.estadosDetalle ?? {}, 0, e, d ?? {}, 0); jugador(m, { estados: e, agotamiento: a, estadosDetalle: d, ...(muereAhora(pj.estados, e) ? { pg: { ...pj.pg, actual: 0, temp: 0 } } : {}) }); },
         defensas: pj.defensas ?? [], m,
         quitar: () => mover([id], null), quitarTexto: L('Sacar de este combate', 'Убрать из этого боя'),
         color: colorPj(id), setColor: (c) => set((x) => ({ ...x, colores: { ...x.colores, [id]: c } })),
@@ -353,9 +353,9 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
       const mo = monstruos?.find((x) => x.id === e.monstruo);
       const pp = mo?.sentidos?.passive_perception;
       return { id: 'e:' + e.id, nombre: e.nombre, ca: e.ca, pasiva: pp === undefined || pp === '' ? undefined : Number(pp), tamano: e.tamano ?? (mo ? (idioma() === 'ru' ? mo.tam[1] : mo.tam[0]) : undefined), pg: e.pg, max: e.pgMax, temp: e.temp ?? 0, caido: e.pg <= 0,
-        setVida: (pg, temp) => cambiarEnemigo(e.id, (x) => ({ ...x, pg, temp, estados: estadosPorVida(x.estados, pg, true) })),
+        setVida: (pg, temp) => { avisarCambio('e:' + e.id, e.nombre, e.estados, e.estadosDetalle ?? {}, e.pg + (e.temp ?? 0), estadosPorVida(e.estados, pg, true, e.pgMax), e.estadosDetalle ?? {}, pg + temp); cambiarEnemigo(e.id, (x) => ({ ...x, pg, temp, estados: estadosPorVida(x.estados, pg, true, x.pgMax) })); },
         estados: e.estados, agotamiento: e.agotamiento ?? 0, detalles: e.estadosDetalle,
-        setEstados: (es, a, d) => cambiarEnemigo(e.id, (x) => ({ ...x, estados: es, agotamiento: a, estadosDetalle: d, ...(muereAhora(x.estados, es) ? { pg: 0, temp: 0 } : {}) })),
+        setEstados: (es, a, d) => { avisarCambio('e:' + e.id, e.nombre, e.estados, e.estadosDetalle ?? {}, 0, es, d ?? {}, 0); cambiarEnemigo(e.id, (x) => ({ ...x, estados: es, agotamiento: a, estadosDetalle: d, ...(muereAhora(x.estados, es) ? { pg: 0, temp: 0 } : {}) })) },
         defensas: mo ? defensasMonstruo(mo) : [], e, mo,
         quitar: () => setEnemigos((es) => es.filter((x) => x.id !== e.id)), quitarTexto: L('Quitar del combate', 'Убрать из боя'),
         color: colorDe(e.bando).id, setColor: (c) => cambiarGrupo(f.clave, (x) => ({ ...x, bando: c })),
@@ -363,6 +363,10 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
           ...(varios ? otros.map((o) => ({ valor: o.id + '|g', texto: `→ ${o.nombre} ${L('(todo el grupo)', '(всю группу)')}` })) : [])],
         alMover: (v) => { const [destino, todo] = v.split('|'); moverCriaturas(todo ? f.enemigos.map((x) => x.id) : [e.id], destino); } } as Unidad;
     });
+  };
+  const avisarCambio = (uid: string, quien: string, eA: string[], dA: DetallesEstados, vA: number, eD: string[], dD: DetallesEstados, vD: number) => {
+    const n = avisosCambio(quien, { estados: eA, det: dA, vida: vA }, { estados: eD, det: dD, vida: vD });
+    if (n.length) setAvisosDM((l) => [...l, ...n.map((a) => ({ ...a, uid, clave: uid + a.estado + Math.random() }))]);
   };
   const todasUnidades = filas.flatMap((f) => unidades(f).map((u) => ({ u, f })));
   const enVentana = ventana && todasUnidades.find((x) => x.u.id === ventana.id);
@@ -424,7 +428,7 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
             const B = (t: string, fn: () => void, cls = '') => <button key={t} type="button" className={`btn pequeno ${cls}`} onClick={fn}>{t}</button>;
             return (
               <div key={a.clave} className={`aviso-dm ${a.cuando}`}>
-                <span className="aviso-dm-texto">{a.estado === 'velocidad' ? '🦶' : a.estado === 'agotamiento' ? '😩' : iconoEstado(a.estado)} {a.cuando === 'fin' ? L('Fin de turno', 'Конец хода') : L('Inicio de turno', 'Начало хода')} · {a.texto}</span>
+                <span className="aviso-dm-texto">{a.estado === 'velocidad' ? '🦶' : a.estado === 'agotamiento' ? '😩' : iconoEstado(a.estado)} {a.cuando === 'fin' ? L('Fin de turno', 'Конец хода') : a.cuando === 'ahora' ? L('Ahora', 'Сейчас') : L('Inicio de turno', 'Начало хода')} · {a.texto}</span>
                 {u && <span className="aviso-dm-botones">
                   {a.acciones.map((ac) => ac === 'dano' ? B(`🎲 ${a.dano}`, () => tirar(`${u.nombre}: ${a.estado === 'ardiendo' ? L('Ardiendo', 'Горит') : L('Sangrando', 'Кровотечение')}`, a.dano!))
                     : ac === 'apagar' ? B(L('Apagar (queda Derribado)', 'Потушить (сбит с ног)'), () => { sinEstado('ardiendo', u.estados.includes('derribado') ? [] : ['derribado']); quitarA(); })

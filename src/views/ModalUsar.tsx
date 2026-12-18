@@ -85,7 +85,7 @@ export function ModalUsar({ id, donde, onClose }: { id: string; donde: DondeUso;
       const t = tirar(`${fijo.o.nombre}: ${L('curación', 'лечение')}`, dados.cura);
       if (t) {
         if (yoMismo) {
-          upd((x: Personaje) => { const antes = x.pg.actual; x.pg.actual = Math.min(x.pg.max, Math.max(0, x.pg.actual) + t.total); if (antes <= 0 && x.pg.actual > 0) x.estados = estadosPorVida(x.estados, x.pg.actual, false); });
+          upd((x: Personaje) => { const antes = x.pg.actual; x.pg.actual = Math.min(x.pg.max, Math.max(0, x.pg.actual) + t.total); if (antes <= 0 && x.pg.actual > 0) x.estados = estadosPorVida(x.estados, x.pg.actual, false, x.pg.max); });
           mas.push(L(`Recuperas ${t.total} puntos de golpe.`, `Ты восстанавливаешь ${t.total} ПЗ.`));
         } else mas.push(L(`La otra criatura recupera ${t.total} puntos de golpe.`, `Другое существо восстанавливает ${t.total} ПЗ.`));
       }

@@ -2,7 +2,7 @@ import { clasesDe, nivelTotal, textoClases } from '../multiclase';
 import { dadosEquipo } from '../bonosObjetos';
 import { ListaEfectosCar } from '../efectosCar';
 import { Bloq, useFicha } from './Ficha';
-import { ChipsEstados } from '../estados';
+import { ChipsEstados, estadosPorVida } from '../estados';
 import { useState } from 'react';
 import { BotonAnadir, Etiqueta, Modal, Numero, Seccion, Texto } from '../ui';
 import { Contador, NumeroAlSoltar, useDados } from '../dice';
@@ -57,7 +57,7 @@ export function TabAtributos() {
       <div className="fila-3-tarjetas">
         <Seccion titulo="PG (vida)" className="pg">
           <div className="pg-actual">
-            <Contador editable valor={p.pg.actual} set={(n) => upd((x) => { x.pg.actual = Math.min(n, x.pg.max); })} min={-99} max={p.pg.max} />
+            <Contador editable valor={p.pg.actual} set={(n) => upd((x) => { x.pg.actual = Math.min(n, x.pg.max); x.estados = estadosPorVida(x.estados ?? [], x.pg.actual, false, x.pg.max); })} min={-99} max={p.pg.max} />
             <button className="de enlace-max" disabled={bloqueado} onClick={() => setCorregir(true)} title={L('Corregir máximo', 'Исправить максимум')}>/ {p.pg.max}</button>
           </div>
           {pgExtra(p).length > 0 && <p className="nota pequena centro">{L('Incluye', 'Включая')} {pgExtra(p).map((x) => `+${x.valor} ${x.texto}`).join(', ')}</p>}

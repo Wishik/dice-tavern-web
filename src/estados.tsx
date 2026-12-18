@@ -97,7 +97,7 @@ export const avisoFin = (id: string, quien: string) => L(`Termina ${nombreEstado
 
 /** Aviso para el DM al empezar o acabar un turno (Катя: los avisos pasivos solo los ve el DM). */
 export interface AvisoTurno {
-  estado: string; texto: string; cuando: 'inicio' | 'fin';
+  estado: string; texto: string; cuando: 'inicio' | 'fin' | 'ahora';
   /** Botones: tirar daño, apagar, detener, TS repetida (supera/falla), TS contra la muerte. */
   acciones: ('dano' | 'apagar' | 'detener' | 'ts-supera' | 'ts-falla' | 'muerte-exito' | 'muerte-fallo' | 'muerte-20' | 'muerte-1')[];
   dano?: string;
@@ -180,10 +180,33 @@ export const CausantesCtx = createContext<string[]>([]);
 /** Al llegar a 0 PG: los enemigos quedan «Muerto» y los jugadores «Moribundo»; al curarse se quita solo. */
 /** ¿Se acaba de poner el estado «Muerto»? (entonces sus PG pasan a 0). */
 export const muereAhora = (antes: string[], ahora: string[]) => ahora.includes('muerto') && !antes.includes('muerto');
-export function estadosPorVida(estados: string[], pg: number, enemigo: boolean): string[] {
+export function estadosPorVida(estados: string[], pg: number, enemigo: boolean, max?: number): string[] {
   const id = enemigo ? 'muerto' : 'moribundo';
-  if (pg <= 0) return estados.includes(id) ? estados : [...estados.filter((e) => e !== 'inconsciente' || !enemigo), id];
-  return estados.filter((e) => e !== id);
+  let e = pg <= 0 ? (estados.includes(id) ? estados : [...estados.filter((x) => x !== 'inconsciente' || !enemigo), id]) : estados.filter((x) => x !== id);
+  // Maltrecho: solo, por debajo de la mitad de los PG máximos (Катя, C).
+  if (max) e = pg > 0 && pg < max / 2 ? (e.includes('maltrecho') ? e : [...e, 'maltrecho']) : e.filter((x) => x !== 'maltrecho');
+  return limpiarEstados(e);
+}
+/** Reglas al poner estados: Muerto quita todos los demás; Incapacitado quita Concentrado. */
+export function limpiarEstados(e: string[], det: DetallesEstados = {}): string[] {
+  if (e.includes('muerto')) return ['muerto'];
+  if (e.includes('concentrado') && estadosEfectivos(e, det).includes('incapacitado')) return e.filter((x) => x !== 'concentrado');
+  return e;
+}
+/** Avisos al DM cuando cambia la vida o los estados de alguien (Concentrado al recibir daño, Inconsciente suelta lo que lleva). */
+export function avisosCambio(quien: string, antes: { estados: string[]; det: DetallesEstados; vida: number }, despues: { estados: string[]; det: DetallesEstados; vida: number }): AvisoTurno[] {
+  const out: AvisoTurno[] = [];
+  const efA = estadosEfectivos(antes.estados, antes.det), efD = estadosEfectivos(despues.estados, despues.det);
+  const dano = antes.vida - despues.vida;
+  if (dano > 0 && efA.includes('concentrado') && efD.includes('concentrado'))
+    out.push({ estado: 'concentrado', cuando: 'ahora', acciones: [], texto: L(`${quien} recibe ${dano} de daño estando Concentrado: TS de Constitución CD ${Math.max(10, Math.floor(dano / 2))}. Si falla, pierde la concentración.`, `${quien} получает ${dano} урона при концентрации: спасбросок ТЕЛ Сл ${Math.max(10, Math.floor(dano / 2))}. При провале концентрация теряется.`) });
+  if (efA.includes('concentrado') && !efD.includes('concentrado') && efD.includes('incapacitado'))
+    out.push({ estado: 'concentrado', cuando: 'ahora', acciones: [], texto: L(`${quien} queda Incapacitado: pierde la concentración.`, `${quien} недееспособен: концентрация потеряна.`) });
+  if (!efA.includes('inconsciente') && efD.includes('inconsciente'))
+    out.push({ estado: 'inconsciente', cuando: 'ahora', acciones: [], texto: L(`${quien} queda Inconsciente: suelta lo que lleva en las manos (déjalo en el Suelo).`, `${quien} без сознания: роняет всё из рук (положи на Землю).`) });
+  if (!efA.includes('petrificado') && efD.includes('petrificado'))
+    out.push({ estado: 'petrificado', cuando: 'ahora', acciones: [], texto: L(`${quien} queda Petrificado: resistencia a todo el daño e inmune a Envenenado.`, `${quien} окаменел: сопротивление всему урону, иммунитет к отравлению.`) });
+  return out;
 }
 
 const ATRS: Atributo[] = ['FUE', 'DES', 'CON', 'INT', 'SAB', 'CAR'];
@@ -250,7 +273,8 @@ function EditorDuracion({ d, cambiar }: { d: DetalleEstado; cambiar: (c: Partial
   );
 }
 
-function ModalEstados({ estados, agotamiento, detalles, set, onClose, quien }: { estados: string[]; agotamiento: number; detalles: DetallesEstados; set: SetEstados; onClose: () => void; quien?: string }) {
+function ModalEstados({ estados, agotamiento, detalles, set: set0, onClose, quien }: { estados: string[]; agotamiento: number; detalles: DetallesEstados; set: SetEstados; onClose: () => void; quien?: string }) {
+  const set: SetEstados = (e, a, d) => set0(limpiarEstados(e, d), a, d);
   const ru = idioma() === 'ru';
   const dados = useContext(DiceCtx);
   const causantes = useContext(CausantesCtx).filter((n) => n !== quien);
