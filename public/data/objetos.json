@@ -2412,14 +2412,14 @@
   "recipiente": "Vial (se recupera)",
   "precio": "500po",
   "precioTexto": "500po con su vial; sin recipiente (a granel, 1 dosis), 499po",
-  "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 13; si falla: Envenenado y Restringido 1 minuto; repite.\nUntarlo en un objeto (acción). Dura hasta que alguien lo toque sin protección o 24 horas, lo que pase antes: quien lo toque hace una TS de Constitución CD 13; si falla: Envenenado y Restringido 1 minuto; repite.\nLa antitoxina da ventaja en esta TS.",
+  "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 13; si falla: Envenenado y Apresado 1 minuto; repite.\nUntarlo en un objeto (acción). Dura hasta que alguien lo toque sin protección o 24 horas, lo que pase antes: quien lo toque hace una TS de Constitución CD 13; si falla: Envenenado y Apresado 1 minuto; repite.\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
    "Recipiente": "Vial (se recupera)",
    "Peligro": "Moderado (niveles 5–10)",
    "Forma": "Contacto",
-   "Efecto": "CD 13: Envenenado y Restringido 1 minuto; repite",
+   "Efecto": "CD 13: Envenenado y Apresado 1 minuto; repite",
    "Recuperable": "No"
   },
   "precioGranel": "499po"
@@ -2790,14 +2790,14 @@
   "recipiente": "Vial (se recupera)",
   "precio": "12000po",
   "precioTexto": "12000po con su vial; sin recipiente (a granel, 1 dosis), 11999po",
-  "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 19; si falla: Restringido; al final de su siguiente turno repite la TS: si falla, Petrificado 1 hora; si la supera, el efecto termina.\nNecesita sangre: untado en un objeto no hace nada.\nLa antitoxina da ventaja en esta TS.",
+  "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 19; si falla: Apresado; al final de su siguiente turno repite la TS: si falla, Petrificado 1 hora; si la supera, el efecto termina.\nNecesita sangre: untado en un objeto no hace nada.\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
    "Recipiente": "Vial (se recupera)",
    "Peligro": "Letal (niveles 17–20)",
    "Forma": "Herida",
-   "Efecto": "CD 19: Restringido; al final de su siguiente turno repite la TS: si falla, Petrificado 1 hora; si la supera, el efecto termina",
+   "Efecto": "CD 19: Apresado; al final de su siguiente turno repite la TS: si falla, Petrificado 1 hora; si la supera, el efecto termina",
    "Recuperable": "No"
   },
   "precioGranel": "11999po"
