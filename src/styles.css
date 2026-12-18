@@ -1595,3 +1595,4 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .motivo-cambio { margin: 2px 0; font-size: 13px; font-weight: 600; }
 .motivo-cambio.malus { color: #b3261e; }
 .motivo-cambio.bonus { color: #2f6b2f; }
+.buscar-estados { width: 100%; margin: 0 0 8px; }

@@ -6,6 +6,7 @@ import { Modal } from './ui';
 import { DiceCtx } from './dice';
 
 /** Estados (condiciones) de D&D 2024 con un resumen corto de su efecto. */
+const sinAcentos = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 export const ESTADOS: { id: string; icono: string; es: string; ru: string; efEs: string; efRu: string; dano?: string }[] = [
   { id: 'agarrado', icono: '✊', es: 'Agarrado', ru: 'Схваченный', efEs: 'Velocidad 0. Desventaja en ataques contra quien no sea quien te agarra. Te puede arrastrar (cada pie le cuesta 1 extra, salvo que seas Diminuto o 2+ tamaños menor).', efRu: 'Скорость 0. Помеха на атаки по всем, кроме того, кто схватил. Он может тащить тебя (каждый фут стоит ему 1 лишний, если ты не Крошечный и не меньше на 2+ размера).' },
   { id: 'apresado', icono: '⛓️', es: 'Apresado', ru: 'Опутанный', efEs: 'Velocidad 0. Ataques contra ti con ventaja y tus ataques con desventaja. Desventaja en TS de Destreza.', efRu: 'Скорость 0. Атаки по тебе с преимуществом, твои атаки с помехой. Помеха на спасброски ЛОВ.' },
@@ -295,6 +296,7 @@ function ModalEstados({ estados, agotamiento, detalles, set: set0, onClose, quie
     if (e.includes('envenenado') && !estados.includes('envenenado') && estadosEfectivos(e, d).includes('petrificado')) { alert(L('Está Petrificado: es inmune a Envenenado y a los venenos.', 'Окаменел: иммунитет к отравлению и ядам.')); return; }
     set0(limpiarEstados(e, d), a, d);
   };
+  const [buscar, setBuscar] = useState('');
   const ru = idioma() === 'ru';
   const dados = useContext(DiceCtx);
   const causantes = useContext(CausantesCtx).filter((n) => n !== quien);
@@ -315,8 +317,9 @@ function ModalEstados({ estados, agotamiento, detalles, set: set0, onClose, quie
   return (
     <Modal titulo={L('Estados', 'Состояния')} onClose={onClose}
       pie={<>{(estados.length > 0 || agotamiento > 0) && <button type="button" className="btn peligro" onClick={() => set([], 0, {})}>{L('Quitar todos', 'Убрать все')}</button>}<button type="button" className="btn primario" onClick={onClose}>{L('Listo', 'Готово')}</button></>}>
+      <input className="campo buscar-estados" type="search" placeholder={L('🔍 Buscar estado…', '🔍 Найти состояние…')} value={buscar} onChange={(ev) => setBuscar(ev.target.value)} />
       <ul className="lista-estados">
-        {ESTADOS.map((e) => {
+        {ESTADOS.filter((e) => !buscar.trim() || sinAcentos(`${e.es} ${e.ru}`).includes(sinAcentos(buscar.trim()))).map((e) => {
           const activo = estados.includes(e.id);
           const porOtro = !activo && deps[e.id];
           const det = detalles[e.id] ?? {};
