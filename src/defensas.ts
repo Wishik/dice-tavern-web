@@ -1,4 +1,6 @@
-import type { Personaje } from './types';
+import type { DetalleEstado, Personaje } from './types';
+type DetallesEstados = Record<string, DetalleEstado>;
+import { estadosEfectivos } from './estadosBase';
 import { fijosRaza } from './ocultos';
 import { bonoCompetencia } from './rules';
 import { nivelTotal } from './multiclase';
@@ -69,7 +71,16 @@ export function defensasPersonaje(p: Personaje): Defensa[] {
     for (const x of typeof d === 'function' ? d(p) : d) out.push({ ...x, origen: k });
   }
   for (const m of p.defensas ?? []) out.push({ tipo: m.tipo, que: m.que, valor: m.valor, origen: m.origen || 'Añadida a mano', id: m.id });
-  return out;
+  return [...out, ...defensasEstados(p.estados ?? [], p.estadosDetalle ?? {})];
+}
+
+/** Defensas que dan los estados (Катя, 18-dic): Petrificado = resistencia a todo el daño e inmune a Envenenado. */
+export function defensasEstados(estados: string[], det: DetallesEstados = {}): Defensa[] {
+  if (!estadosEfectivos(estados, det).includes('petrificado')) return [];
+  return [
+    { tipo: 'resistencia', que: 'Todo el daño', origen: 'Petrificado' },
+    { tipo: 'inmunidad', que: 'Envenenado (y venenos)', origen: 'Petrificado' },
+  ];
 }
 
 /** Agrupadas por tipo, en el orden de TIPOS_DEFENSA. */

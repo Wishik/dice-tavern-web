@@ -577,7 +577,7 @@ export function calcularCA(p: Personaje): DesgloseCA {
   for (const b of p.bonosExtra ?? []) if (b.donde === 'CA') lineas.push({ texto: b.origen || L('Bonus', 'Бонус'), valor: b.valor || 0, id: b.id });
   if (p.bonusCA) lineas.push({ texto: L('Ajuste', 'Поправка'), valor: p.bonusCA });
   // Deslumbrado: −2 a la CA, aplicado solo (Катя, 18-dic). La CA nunca baja de 0.
-  if (estadosEfectivos(p.estados ?? [], p.estadosDetalle ?? {}).includes('deslumbrado')) lineas.push({ texto: L('Deslumbrado', 'Ослеплён светом'), valor: -2 });
+  if (estadosEfectivos(p.estados ?? [], p.estadosDetalle ?? {}).includes('deslumbrado')) lineas.push({ texto: L('Deslumbrado', 'Ослеплён светом'), valor: -2, nota: L('estado', 'состояние') });
   const total = Math.max(0, lineas.reduce((t, x) => t + x.valor, 0));
   const partes = lineas.map((x) => `${x.texto} ${x.texto === L('Base', 'База') ? x.valor : conSigno(x.valor)}`);
   return { total, partes, lineas, sigiloDesventaja, fuerzaMinima };

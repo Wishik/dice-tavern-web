@@ -19,6 +19,7 @@ import { atributoAuto, atributoGrupo, ataqueCon, cdCon, fijarAtributoGrupo, grup
 import { bonosEquipoEn } from '../bonosObjetos';
 import { copias, esMejorable, olvidarUbicacion, fijarTextoMejorado, fijarUbicacion, nombreMejorado, quitarCopias, resolverMejorados, textoMejorado } from '../conjurosMejorados';
 import { TERRENOS, subclaseEn, FUENTES, cantidadEleccion, eleccionesPendientes, opcionesEleccion, concesionesActivas, type Concesion, type Fuente } from '../conjurosRasgos';
+import { avisoHechizado } from '../estadosBase';
 
 const nombreNivel = (i: number) => i === 0 ? L('Trucos', 'Заговоры') : `${L('Nivel', 'Уровень')} ${i}`;
 const CLASES_LANZADORAS = ['Bardo', 'Brujo', 'Clérigo', 'Druida', 'Explorador', 'Hechicero', 'Mago', 'Paladín'];
@@ -622,9 +623,12 @@ function Lanzar({ texto: completo, nivel, nombre, atr, info, conjuro, maxNivel }
     </div>
   );
   if (bloq) return <div className="lanzar"><p className="aviso-rojo">🔒 {bloq}</p>{filaCargas}</div>;
-  if (nivel === 0 && !hayTiradas) return filaCargas || null;
+  const hech = avisoHechizado(L, p.estados ?? [], p.estadosDetalle ?? {});
+  const avisoHech = hech && <p className="aviso-rojo">💞 {hech}</p>;
+  if (nivel === 0 && !hayTiradas) return (filaCargas || avisoHech) ? <>{avisoHech}{filaCargas}</> : null;
   return (
     <div className="lanzar">
+      {avisoHech}
       {filaCargas}
       {(pideAtaque || pideSalvacion || (dados.length > 0 && !soloCura)) && !ajeno && <BonusConjuros dentro info={info} ataque={pideAtaque} dano={dados.length > 0 && !soloCura} cd={pideSalvacion} />}
       {nivel > 0 && (

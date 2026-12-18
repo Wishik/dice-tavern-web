@@ -10,7 +10,7 @@ import { DadoIcono, PanelDados, PenalD20Ctx, useDados } from '../dice';
 import { Asistente, BarraAsistente } from './Asistente';
 import { SubidaPasos } from './SubidaPasos';
 import { ModalMejoraNivel, mejorasPendientes } from './MejoraNivel';
-import { subirUnNivel, ajustarCinturon, capacidadCinturon, car, conSigno, espaciosUsados, modificador, pgExtra, pgPorDefecto, cambiarPgMax } from '../rules';
+import { calcularCA, percepcionPasiva, subirUnNivel, ajustarCinturon, capacidadCinturon, car, conSigno, espaciosUsados, modificador, pgExtra, pgPorDefecto, cambiarPgMax } from '../rules';
 import { Etiqueta, Modal, PuntoRojo, SeccionesPlegables } from '../ui';
 import { fijarRazas } from '../recursosTexto';
 import { GANAS_MULTICLASE, clasesDe, cumpleRequisito, fijarClases, textoClases, textoRequisito } from '../multiclase';
@@ -180,6 +180,8 @@ export function Ficha({ id, onVolver, volverTexto, ajeno, soloPestanas, destinoP
             <span className="indicadores-cab">
               <span className={p.pg.actual <= 0 ? 'cero' : ''}>❤️ {p.pg.actual}/{p.pg.max}{p.pg.temp ? ` +${p.pg.temp}` : ''}</span>
               {p.pm.max > 0 && <span className="mana">🔷 {p.pm.actual}/{p.pm.max}</span>}
+              <span className="ca-cab" title={L('Clase de armadura', 'Класс доспеха')}>🛡 {calcularCA(p).total}</span>
+              <span className="pasiva-cab" title={L('Percepción pasiva', 'Пассивная внимательность')}>👁 {percepcionPasiva(p)}</span>
             </span>
           </div>
           {ajeno && <span className="sello-master">👑</span>}

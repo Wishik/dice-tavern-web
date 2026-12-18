@@ -45,6 +45,22 @@ export const AVISO_DESLUMBRADO = (L: L2) => L('Deslumbrado: ya se resta −2 a l
 type Tipo = 'prueba' | 'salvacion' | 'habilidad' | 'ataque';
 type L2 = (es: string, ru: string) => string;
 /** Recordatorios de los estados al tirar (Катя: avisos activos; solo indican, nunca obligan). Los que empiezan por «Ventaja»/«Desventaja» marcan el modo sugerido. */
+/** Quita los estados causados por esos nombres (Катя, 18-dic: si el causante sale del combate, muere o queda moribundo). null si no cambia nada. */
+export function sinCausados(estados: string[], det: DetallesEstados, nombres: string[]): { estados: string[]; det: DetallesEstados } | null {
+  const quitar = estados.filter((id) => { const c = det[id]?.causa; return !!c && nombres.includes(c); });
+  if (!quitar.length) return null;
+  const d = { ...det };
+  for (const id of quitar) delete d[id];
+  return { estados: estados.filter((id) => !quitar.includes(id)), det: d };
+}
+
+/** Hechizado (Катя): recordatorio al atacar y al lanzar un conjuro: no puede dañar a quien le hechizó. */
+export function avisoHechizado(L: L2, estados: string[], det: DetallesEstados): string | null {
+  if (!estados.includes('hechizado') && !dependientes(estados, det).hechizado) return null;
+  const q = det.hechizado?.causa;
+  return L(`Estás Hechizado: no puedes atacar ni dañar con conjuros a ${q ?? 'quien te hechizó'}.`, `Ты очарован: нельзя атаковать или вредить заклинаниями ${q ?? 'тому, кто тебя очаровал'}.`);
+}
+
 export function avisosEstados(L: L2, estados: string[], det: DetallesEstados, tipo: Tipo, atr: string | null, iniciativa = false, habilidad?: string): string[] {
   const ef = new Set([...estados, ...Object.keys(dependientes(estados, det))]);
   const out: string[] = [];
@@ -57,6 +73,8 @@ export function avisosEstados(L: L2, estados: string[], det: DetallesEstados, ti
     if (ef.has('cegado')) out.push(L('Desventaja: estás Cegado.', 'Помеха: ты ослеплён.'));
     if (ef.has('derribado')) out.push(L('Desventaja: estás Derribado.', 'Помеха: ты сбит с ног.'));
     if (ef.has('deslumbrado')) out.push(AVISO_DESLUMBRADO(L));
+    const hech = avisoHechizado(L, estados, det);
+    if (hech) out.push(hech);
     if (ef.has('invisible')) out.push(L('Ventaja: eres Invisible (contra quien no te vea).', 'Преимущество: ты невидим (против тех, кто тебя не видит).'));
   }
   if (tipo === 'ataque' || prueba) {

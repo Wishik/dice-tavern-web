@@ -201,6 +201,7 @@ export function estadosPorVida(estados: string[], pg: number, enemigo: boolean, 
 /** Reglas al poner estados: Muerto quita todos los demás; Incapacitado quita Concentrado. */
 export function limpiarEstados(e: string[], det: DetallesEstados = {}): string[] {
   if (e.includes('muerto')) return ['muerto'];
+  if (e.includes('envenenado') && e.includes('petrificado')) e = e.filter((x) => x !== 'envenenado');
   if (e.includes('concentrado') && estadosEfectivos(e, det).includes('incapacitado')) return e.filter((x) => x !== 'concentrado');
   return e;
 }
@@ -288,7 +289,12 @@ function EditorDuracion({ d, cambiar }: { d: Pick<DetalleEstado, 'modo' | 'dur' 
 
 function ModalEstados({ estados, agotamiento, detalles, set: set0, onClose, quien }: { estados: string[]; agotamiento: number; detalles: DetallesEstados; set: SetEstados; onClose: () => void; quien?: string }) {
   // Agotamiento 6 = Muerto (que quita los demás estados; quien llama pone los PG a 0).
-  const set: SetEstados = (e, a, d) => (a >= 6 ? set0(['muerto'], a, {}) : set0(limpiarEstados(e, d), a, d));
+  const set: SetEstados = (e, a, d) => {
+    if (a >= 6) return set0(['muerto'], a, {});
+    // Petrificado: inmune a Envenenado (Катя, 18-dic).
+    if (e.includes('envenenado') && !estados.includes('envenenado') && estadosEfectivos(e, d).includes('petrificado')) { alert(L('Está Petrificado: es inmune a Envenenado y a los venenos.', 'Окаменел: иммунитет к отравлению и ядам.')); return; }
+    set0(limpiarEstados(e, d), a, d);
+  };
   const ru = idioma() === 'ru';
   const dados = useContext(DiceCtx);
   const causantes = useContext(CausantesCtx).filter((n) => n !== quien);
@@ -415,4 +421,14 @@ function ModalEstados({ estados, agotamiento, detalles, set: set0, onClose, quie
       </ul>
     </Modal>
   );
+}
+
+/** Avisos al DM que nacen fuera del panel de combate (p. ej. al quitar vida desde la hoja del jugador). El combate los escucha. */
+const oyentesDM = new Set<(uid: string, a: AvisoTurno) => void>();
+export const escucharAvisosDM = (f: (uid: string, a: AvisoTurno) => void) => { oyentesDM.add(f); return () => { oyentesDM.delete(f); }; };
+/** Tras cambiar la vida de un personaje desde su hoja: si estaba Concentrado y ha recibido daño, avisa al DM con la CD. */
+export function avisarDanoConcentrado(x: { id: string; nombre: string; estados: string[]; estadosDetalle?: DetallesEstados; pg: { actual: number; temp?: number } }, vidaAntes: number) {
+  const ahora = x.pg.actual + (x.pg.temp ?? 0);
+  const est = x.estados ?? [], det = x.estadosDetalle ?? {};
+  for (const a of avisosCambio(x.nombre, { estados: est, det, vida: vidaAntes }, { estados: est, det, vida: ahora })) if (a.estado === 'concentrado') oyentesDM.forEach((f) => f('pj:' + x.id, a));
 }

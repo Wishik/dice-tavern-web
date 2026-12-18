@@ -1,4 +1,5 @@
 import { SeccionSalvaciones } from './TabHabilidades';
+import { SeccionIniciativa } from './TabAtributos';
 import { useEffect, useState } from 'react';
 import { ModalDesglose } from './Desglose';
 import { bonosEquipoEn, sumaEquipo, bonoPropioArma, clavesArma, dadosArmas, dadosPropioArma, notasEquipo, partesDanoObjetos } from '../bonosObjetos';
@@ -247,6 +248,7 @@ export function TabCombate() {
   };
   return (
     <div className="tab">
+      <SeccionIniciativa />
       <Seccion titulo="Ataques por turno">
         <div className="fila-2 alineada">
           <Etiqueta texto="Mano hábil"><Numero valor={Math.max(p.ataquesTurno.habil, ataquesRasgos) + exHabil} min={ataquesRasgos + exHabil} set={(n) => upd((x) => { x.ataquesTurno.habil = n - exHabil; })} /></Etiqueta>

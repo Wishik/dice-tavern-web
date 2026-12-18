@@ -35,7 +35,6 @@ export function TabAtributos() {
   // Multiclase: un botón por cada tipo de dado de golpe de tus clases.
   const dadosDG = [...new Set(clasesDe(p).map((c) => buscarClase(clases, c.clase)?.atributos.dadoGolpe).filter(Boolean) as string[])];
   const recursos = recursosPersonaje(p, clase);
-  const [recIni, setRecIni] = useState<string[]>([]);
   const dgQuedan = Math.max(0, p.nivel - p.dgUsados);
   const extraDg = extraDadoGolpe(p);
   const pen = carga.penalizacion;
@@ -176,19 +175,14 @@ export function TabAtributos() {
       )}
 
       <div className="fila-3-tarjetas">
-        <Seccion titulo="Iniciativa">
-          <button className="valor-grande tirable" onClick={() => tirarD20(L('Iniciativa', 'Инициатива'), conDados(iniciativa(p), dadosEquipo(p, 'iniciativa')), avisosIniciativa(p), (t) => { setRecIni(alTirarIniciativa(structuredClone(p), clase)); upd((x) => { x.iniciativaActual = t; alTirarIniciativa(x, clase); }); }, 'combate')}>{textoMod(conDados(iniciativa(p), dadosEquipo(p, 'iniciativa')))}</button>
-          {recIni.length > 0 && p.iniciativaActual !== null && <p className="nota centro exito">✓ {L(`Recuperado al tirar iniciativa: ${recIni.join(', ')}.`, `Восстановлено при броске инициативы: ${recIni.join(', ')}.`)}</p>}
-          {p.iniciativaActual !== null && <p className="nota centro">{L('En este combate', 'В этом бою')}: <strong>{p.iniciativaActual}</strong> <button className="btn enlace pequeno" onClick={() => upd((x) => { x.iniciativaActual = null; })}>✕</button></p>}
-          <Etiqueta texto="Bonus extra"><Numero valor={p.bonusIniciativa} set={(n) => upd((x) => { x.bonusIniciativa = n; })} /></Etiqueta>
-        </Seccion>
         <Seccion titulo="Competencia">
           <div className="bonif-comp">
             {[1, 5, 9, 13, 17].map((n, i) => <div key={n} className={bc === i + 2 ? 'activo' : ''}><small>{L('Nv', 'Ур')} {n}+</small><strong>+{i + 2}</strong></div>)}
           </div>
         </Seccion>
         <Seccion titulo="CA">
-          <button className={`valor-grande tirable-no ${claseTemporal([...ca.lineas.filter((x) => x.id).map((x) => x.valor), ...temporalesEn(p, 'CA')])}`} onClick={() => setDesglose('CA')} title={L('De dónde sale', 'Откуда')}>{ca.total}</button>
+          <button className={`valor-grande tirable-no ${claseTemporal([...ca.lineas.filter((x) => x.id || x.nota === L('estado', 'состояние')).map((x) => x.valor), ...temporalesEn(p, 'CA')])}`} onClick={() => setDesglose('CA')} title={L('De dónde sale', 'Откуда')}>{ca.total}</button>
+          {ca.lineas.filter((x) => x.nota === L('estado', 'состояние')).map((x) => <p key={x.texto} className={`motivo-cambio ${x.valor < 0 ? 'malus' : 'bonus'}`}>{conSigno(x.valor)} {x.texto}</p>)}
           <button className="btn enlace pequeno" onClick={() => setDesglose('CA')}>ⓘ {L('Ver y añadir bonus', 'Бонусы')}</button>
         </Seccion>
       </div>
@@ -316,3 +310,18 @@ function ModalRecurso({ onClose, editar }: { onClose: () => void; editar?: Recur
   );
 }
 
+/** Iniciativa (Катя, 18-dic): va arriba del todo en la pestaña Combate, a todo el ancho. */
+export function SeccionIniciativa() {
+  const { p, upd, clases } = useFicha();
+  const { tirarD20 } = useDados();
+  const clase = buscarClase(clases, p.clase);
+  const [recIni, setRecIni] = useState<string[]>([]);
+  return (
+    <Seccion titulo="Iniciativa" className="seccion-iniciativa">
+          <button className="valor-grande tirable" onClick={() => tirarD20(L('Iniciativa', 'Инициатива'), conDados(iniciativa(p), dadosEquipo(p, 'iniciativa')), avisosIniciativa(p), (t) => { setRecIni(alTirarIniciativa(structuredClone(p), clase)); upd((x) => { x.iniciativaActual = t; alTirarIniciativa(x, clase); }); }, 'combate')}>{textoMod(conDados(iniciativa(p), dadosEquipo(p, 'iniciativa')))}</button>
+          {recIni.length > 0 && p.iniciativaActual !== null && <p className="nota centro exito">✓ {L(`Recuperado al tirar iniciativa: ${recIni.join(', ')}.`, `Восстановлено при броске инициативы: ${recIni.join(', ')}.`)}</p>}
+          {p.iniciativaActual !== null && <p className="nota centro">{L('En este combate', 'В этом бою')}: <strong>{p.iniciativaActual}</strong> <button className="btn enlace pequeno" onClick={() => upd((x) => { x.iniciativaActual = null; })}>✕</button></p>}
+          <Etiqueta texto="Bonus extra"><Numero valor={p.bonusIniciativa} set={(n) => upd((x) => { x.bonusIniciativa = n; })} /></Etiqueta>
+    </Seccion>
+  );
+}

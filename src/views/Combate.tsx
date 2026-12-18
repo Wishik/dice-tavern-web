@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ListaDefensas } from './Defensas';
-import type { Defensa } from '../defensas';
+import { defensasEstados, type Defensa } from '../defensas';
 import { Ficha } from './Ficha';
 import { MasMenos } from './TabMaster';
 import { ATRIBUTOS, type EfectoCar } from '../types';
 import { useDatos } from '../data';
 import { L, idioma } from '../i18n';
 import { Modal, Numero, Seccion } from '../ui';
-import { avisoFin, avisosCambio, estadosEfectivos, CausantesCtx, ChipsEstados, estadosPorVida, finTurno, iconoEstado, inicioTurno, muereAhora, pasarRonda, pasarTurno, tsMuerte, type AvisoTurno, type DetallesEstados } from '../estados';
+import { sinCausados } from '../estadosBase';
+import { avisoFin, avisosCambio, escucharAvisosDM, estadosEfectivos, CausantesCtx, ChipsEstados, estadosPorVida, finTurno, iconoEstado, inicioTurno, muereAhora, pasarRonda, pasarTurno, tsMuerte, type AvisoTurno, type DetallesEstados } from '../estados';
 type AvisoDM = AvisoTurno & { uid: string; clave: string };
 import { escucharTiradas, useDados } from '../dice';
 import { personajeActivo } from '../tiradasPartida';
@@ -237,6 +238,12 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
   const [avisosDM, setAvisosDM] = useState<AvisoDM[]>([]);
   /** Los avisos nuevos salen también en una ventana flotante, para no pasarlos por alto (Катя, 18-dic). */
   const [flotante, setFlotante] = useState<{ icono: string; texto: string; dano?: string; quien?: string; estado?: string }[]>([]);
+  // Avisos que llegan desde la hoja del jugador (Concentrado al quitarle vida ahí).
+  useEffect(() => escucharAvisosDM((uid, a) => {
+    const m = { ...a, uid, clave: uid + a.estado + Math.random() };
+    setAvisosDM((l) => [...l, m]);
+    setFlotante((f) => [...f, { icono: iconoEstado(a.estado), texto: a.texto, estado: a.estado }]);
+  }), []);
   const iconoAviso = (estado: string) => (estado === 'velocidad' ? '🦶' : estado === 'agotamiento' ? '😩' : iconoEstado(estado));
   const aFlotante = (l: AvisoDM[], fin: string[] = []) => { if (l.length || fin.length) setFlotante((f) => [...f, ...l.map((a) => ({ icono: iconoAviso(a.estado), texto: a.texto, dano: a.dano, quien: todasUnidades.find((x) => x.u.id === a.uid)?.u.nombre, estado: a.estado })), ...fin.map((t) => ({ icono: '⏳', texto: t }))]); };
   const [destinoPestanas, setDestinoPestanas] = useState<HTMLDivElement | null>(null);
@@ -269,6 +276,36 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
   const setEnemigos = (f: (es: Enemigo[]) => Enemigo[]) => set((x) => ({ ...x, enemigos: f(x.enemigos) }));
   const cambiarEnemigo = (id: string, f: (e: Enemigo) => Enemigo) => setEnemigos((es) => es.map((e) => (e.id === id ? f(e) : e)));
   const cambiarGrupo = (clave: string, f: (e: Enemigo) => Enemigo) => setEnemigos((es) => es.map((e) => ('g:' + (e.grupo ?? e.id) === clave ? f(e) : e)));
+  /** Quita de todos (criaturas y jugadores de este combate) los estados que causaban esos nombres. */
+  const quitarCausados = (nombres: string[], es?: (l: Enemigo[]) => Enemigo[]) => {
+    if (!nombres.length) return;
+    setEnemigos((l) => (es ? es(l) : l).map((e) => { const r = sinCausados(e.estados, e.estadosDetalle ?? {}, nombres); return r ? { ...e, estados: r.estados, estadosDetalle: r.det } : e; }));
+    for (const m of jugadores) { const r = sinCausados(m.pj!.estados, m.pj!.estadosDetalle ?? {}, nombres); if (r) jugador(m, { estados: r.estados, estadosDetalle: r.det }); }
+  };
+  // Quien muere (criatura) o queda moribundo/muerto (jugador) deja de causar estados (Катя, 18-dic).
+  const caidos = [...k.enemigos.filter((e) => e.estados.includes('muerto')).map((e) => e.nombre),
+    ...jugadores.filter((m) => m.pj!.estados.some((x) => x === 'moribundo' || x === 'muerto')).map((m) => m.pj!.nombre || m.alias)];
+  const claveCaidos = caidos.length ? [...k.enemigos.filter((e) => sinCausados(e.estados, e.estadosDetalle ?? {}, caidos)).map((e) => e.id),
+    ...jugadores.filter((m) => sinCausados(m.pj!.estados, m.pj!.estadosDetalle ?? {}, caidos)).map((m) => m.personaje)].join(',') : '';
+  useEffect(() => { if (claveCaidos) quitarCausados(caidos); }, [claveCaidos]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** Añade criaturas numerando las repetidas (Катя: «Águila 1», «Águila 2»), también la que ya estaba sin número. */
+  const anadirNumerados = (nuevas: Enemigo[]) => {
+    const base = (n: string) => n.replace(/\s+\d+$/, '');
+    const renombres: [string, string][] = [];
+    setEnemigos((l) => {
+      const todas = [...l, ...nuevas.map((e) => ({ ...e, nombre: base(e.nombre) }))];
+      const out = todas.map((e) => ({ ...e }));
+      for (const b of new Set(nuevas.map((e) => base(e.nombre)))) {
+        const mismas = out.filter((e) => base(e.nombre) === b);
+        if (mismas.length < 2) continue;
+        const usados = new Set(mismas.filter((e) => e.nombre !== b).map((e) => Number(e.nombre.slice(b.length).trim())));
+        let n = 1;
+        for (const e of mismas) if (e.nombre === b) { while (usados.has(n)) n++; usados.add(n); if (l.some((x) => x.id === e.id)) renombres.push([b, `${b} ${n}`]); e.nombre = `${b} ${n}`; }
+      }
+      // Si una ya existente pasa a llamarse «Águila 1», lo que causaba sigue apuntándola.
+      return out.map((e) => { const d = { ...(e.estadosDetalle ?? {}) }; let c = false; for (const id of Object.keys(d)) { const r = renombres.find(([a]) => a === d[id].causa); if (r) { d[id] = { ...d[id], causa: r[1] }; c = true; } } return c ? { ...e, estadosDetalle: d } : e; });
+    });
+  };
   const tirarEnemigos = () => setEnemigos((es) => {
     const porGrupo = new Map<string, number>();
     return es.map((e) => {
@@ -347,13 +384,13 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
   const unidades = (f: Fila): Unidad[] => {
     if (f.tipo === 'pj') {
       const m = f.m, pj = m.pj!, id = m.personaje!;
-      return [{ id: 'pj:' + id, nombre: pj.nombre || m.alias, ca: pj.ca, pasiva: pj.pasiva, tamano: pj.tamano, pg: pj.pg.actual, max: pj.pg.max, temp: pj.pg.temp ?? 0,
+      return [{ id: 'pj:' + id, nombre: pj.nombre || m.alias, ca: pj.ca, caMotivo: estadosEfectivos(pj.estados, pj.estadosDetalle ?? {}).includes('deslumbrado') ? L('−2 Deslumbrado', '−2 ослеплён светом') : undefined, pasiva: pj.pasiva, tamano: pj.tamano, pg: pj.pg.actual, max: pj.pg.max, temp: pj.pg.temp ?? 0,
         setVida: (pg, temp) => { const e = estadosPorVida(pj.estados, pg, false, pj.pg.max); avisarCambio('pj:' + id, pj.nombre || m.alias, pj.estados, pj.estadosDetalle ?? {}, pj.pg.actual + (pj.pg.temp ?? 0), e, pj.estadosDetalle ?? {}, pg + temp); jugador(m, { pg: { ...pj.pg, actual: pg, temp }, estados: e }); },
         pm: pj.pm.max > 0 ? pj.pm.actual : undefined, pmMax: pj.pm.max, setMana: (n) => jugador(m, { pm: { ...pj.pm, actual: n } }),
         estados: pj.estados, agotamiento: pj.agotamiento, detalles: pj.estadosDetalle,
         setEstados: (e, a, d) => { avisarCambio('pj:' + id, pj.nombre || m.alias, pj.estados, pj.estadosDetalle ?? {}, 0, e, d ?? {}, 0); jugador(m, { estados: e, agotamiento: a, estadosDetalle: d, ...(muereAhora(pj.estados, e) ? { pg: { ...pj.pg, actual: 0, temp: 0 } } : {}) }); },
         defensas: pj.defensas ?? [], m,
-        quitar: () => mover([id], null), quitarTexto: L('Sacar de este combate', 'Убрать из этого боя'),
+        quitar: () => { mover([id], null); quitarCausados([pj.nombre || m.alias]); }, quitarTexto: L('Sacar de este combate', 'Убрать из этого боя'),
         color: colorPj(id), setColor: (c) => set((x) => ({ ...x, colores: { ...x.colores, [id]: c } })),
         moverA: otros.map((o) => ({ valor: o.id, texto: `→ ${o.nombre}` })), alMover: (v) => mover([id], v) }];
     }
@@ -361,12 +398,13 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
     return f.enemigos.map((e) => {
       const mo = monstruos?.find((x) => x.id === e.monstruo);
       const pp = mo?.sentidos?.passive_perception;
-      return { id: 'e:' + e.id, nombre: e.nombre, ca: estadosEfectivos(e.estados, e.estadosDetalle ?? {}).includes('deslumbrado') ? Math.max(0, e.ca - 2) : e.ca, pasiva: pp === undefined || pp === '' ? undefined : Number(pp), tamano: e.tamano ?? (mo ? (idioma() === 'ru' ? mo.tam[1] : mo.tam[0]) : undefined), pg: e.pg, max: e.pgMax, temp: e.temp ?? 0, caido: e.pg <= 0,
+      const desl = estadosEfectivos(e.estados, e.estadosDetalle ?? {}).includes('deslumbrado');
+      return { id: 'e:' + e.id, nombre: e.nombre, ca: desl ? Math.max(0, e.ca - 2) : e.ca, caMotivo: desl ? L('−2 Deslumbrado', '−2 ослеплён светом') : undefined, pasiva: pp === undefined || pp === '' ? undefined : Number(pp), tamano: e.tamano ?? (mo ? (idioma() === 'ru' ? mo.tam[1] : mo.tam[0]) : undefined), pg: e.pg, max: e.pgMax, temp: e.temp ?? 0, caido: e.pg <= 0,
         setVida: (pg, temp) => { avisarCambio('e:' + e.id, e.nombre, e.estados, e.estadosDetalle ?? {}, e.pg + (e.temp ?? 0), estadosPorVida(e.estados, pg, true, e.pgMax), e.estadosDetalle ?? {}, pg + temp); cambiarEnemigo(e.id, (x) => ({ ...x, pg, temp, estados: estadosPorVida(x.estados, pg, true, x.pgMax) })); },
         estados: e.estados, agotamiento: e.agotamiento ?? 0, detalles: e.estadosDetalle,
         setEstados: (es, a, d) => { avisarCambio('e:' + e.id, e.nombre, e.estados, e.estadosDetalle ?? {}, 0, es, d ?? {}, 0); cambiarEnemigo(e.id, (x) => ({ ...x, estados: es, agotamiento: a, estadosDetalle: d, ...(muereAhora(x.estados, es) ? { pg: 0, temp: 0 } : {}) })) },
-        defensas: mo ? defensasMonstruo(mo) : [], e, mo,
-        quitar: () => setEnemigos((es) => es.filter((x) => x.id !== e.id)), quitarTexto: L('Quitar del combate', 'Убрать из боя'),
+        defensas: [...(mo ? defensasMonstruo(mo) : []), ...defensasEstados(e.estados, e.estadosDetalle ?? {})], e, mo,
+        quitar: () => quitarCausados([e.nombre], (es) => es.filter((x) => x.id !== e.id)), quitarTexto: L('Quitar del combate', 'Убрать из боя'),
         color: colorDe(e.bando).id, setColor: (c) => cambiarGrupo(f.clave, (x) => ({ ...x, bando: c })),
         moverA: [...otros.map((o) => ({ valor: o.id, texto: `→ ${o.nombre}${varios ? L(' (solo este)', ' (только этого)') : ''}` })),
           ...(varios ? otros.map((o) => ({ valor: o.id + '|g', texto: `→ ${o.nombre} ${L('(todo el grupo)', '(всю группу)')}` })) : [])],
@@ -478,7 +516,7 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
       {anadirPj && <ModalAnadirJugadores todos={todos} enEste={jugadores.map((m) => m.personaje!)} colorDe={colorPj} nombre={nombre} pestanas={<PestanasEncuentro en="jugadores" ir={() => { setAnadirPj(false); setAnadir(true); }} />} onClose={() => setAnadirPj(false)}
         onAnadir={(ids, colores) => { if (ids.length) mover(ids, k.id); set((x) => ({ ...x, colores: { ...x.colores, ...colores } })); setAnadirPj(false); }} />}
       {terminando && <ModalTerminar nombre={nombre} enemigos={k.enemigos} pjs={jugadores.map((m) => ({ id: m.personaje!, nombre: m.pj!.nombre || m.alias, color: colorPj(m.personaje!) }))} onClose={() => setTerminando(false)} onTerminar={terminar} />}
-      {anadir && monstruos && <ModalAnadirEnemigos monstruos={monstruos} pestanas={<PestanasEncuentro en="criaturas" ir={() => { setAnadir(false); setAnadirPj(true); }} />} onClose={() => setAnadir(false)} onAnadir={(es) => { setEnemigos((x) => [...x, ...es]); setAnadir(false); }} onVer={(m) => setFicha({ m, quien: nombreM(m) })} />}
+      {anadir && monstruos && <ModalAnadirEnemigos monstruos={monstruos} pestanas={<PestanasEncuentro en="criaturas" ir={() => { setAnadir(false); setAnadirPj(true); }} />} onClose={() => setAnadir(false)} onAnadir={(es) => { anadirNumerados(es); setAnadir(false); }} onVer={(m) => setFicha({ m, quien: nombreM(m) })} />}
       {ventana && enVentana && (() => { const { u, f } = enVentana; const cerrar = () => setVentana(null);
         if (ventana.tipo === 'vida') return <Modal titulo={<>❤️ {L('Vida', 'Здоровье')} · {u.nombre}</>} onClose={cerrar}>
           <VidaFila pg={u.pg} max={u.max} temp={u.temp} set={u.setVida} />
@@ -513,7 +551,7 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
 /** Vida con barra, PG temporales y botones de daño / curación. El daño gasta primero los temporales. */
 type SetEst = (e: string[], a: number, d: Enemigo['estadosDetalle']) => void;
 interface Unidad {
-  id: string; nombre: string; ca: number; pasiva?: number; tamano?: string; pg: number; max: number; temp: number; caido?: boolean; setVida: (pg: number, temp: number) => void;
+  id: string; nombre: string; ca: number; /** Motivo si un estado cambia la CA («−2 Deslumbrado»). */ caMotivo?: string; pasiva?: number; tamano?: string; pg: number; max: number; temp: number; caido?: boolean; setVida: (pg: number, temp: number) => void;
   pm?: number; pmMax?: number; setMana?: (n: number) => void;
   estados: string[]; agotamiento: number; detalles: Enemigo['estadosDetalle']; setEstados: SetEst;
   defensas: Defensa[]; quitar: () => void; quitarTexto: string;
@@ -545,7 +583,7 @@ function TarjetaComb({ u, abrir }: { u: Unidad; abrir: (t: 'vida' | 'mana' | 'fi
         <span className="tc-nombre">
           <button className="btn enlace nombre-comb" onClick={() => abrir('ficha')} title={u.m ? L('Abrir la hoja del personaje', 'Открыть лист персонажа') : L('Abrir la ficha de la criatura', 'Открыть карточку существа')}>{u.nombre}</button>
         </span>
-        <span className="tc-cas"><span className="tc-ca" title={L('Clase de armadura', 'Класс доспеха')}>🛡 <span className="tc-etq">{L('CA', 'КД')}</span> <strong>{u.ca}</strong></span>
+        <span className="tc-cas"><span className="tc-ca" title={u.caMotivo ?? L('Clase de armadura', 'Класс доспеха')}>🛡 <span className="tc-etq">{L('CA', 'КД')}</span> <strong className={u.caMotivo ? 'con-malus' : ''}>{u.ca}</strong>{u.caMotivo && <small className="motivo-cambio malus"> {u.caMotivo}</small>}</span>
         {u.pasiva !== undefined && <span className="tc-ca tc-pasiva" title={L('Percepción pasiva', 'Пассивная внимательность')}>👁 <span className="tc-etq-fija">{L('P. pasiva', 'Пасс.')}</span> <strong>{u.pasiva}</strong></span>}
         {u.tamano && <span className="tc-ca tc-tamano" title={L('Tamaño', 'Размер')}>🧍 {u.tamano}</span>}</span>
         <button className="tc-vida" onClick={() => abrir('vida')} title={L('Quitar o curar vida', 'Урон или лечение')}>
@@ -569,7 +607,7 @@ function VidaFila({ pg, max, temp, set }: { pg: number; max: number; temp: numbe
   const danar = () => { const t = Math.min(temp, n); set(Math.max(0, pg - (n - t)), temp - t); setN(0); };
   return (
     <div className="vida-fila">
-      <span className="vida-num">❤️ <strong>{pg}</strong>/{max}</span>
+      <span className="vida-num">❤️ <Numero className="pg-editable" valor={pg} min={0} max={max} ancho={64} set={(x) => set(x, temp)} />/{max}</span>
       <div className="barra-vida mini con-temp">
         <div style={{ width: `${max ? Math.max(0, Math.min(100, (100 * pg) / max)) : 0}%` }} />
         {temp > 0 && <div className="temp" style={{ width: `${max ? Math.min(100, (100 * temp) / max) : 0}%` }} />}
@@ -838,7 +876,7 @@ function FichaCriatura({ u, tirar, set }: { u: Unidad; tirar: (etq: string, form
     <div className="tab ficha-criatura">
       <div className="fila-3-tarjetas">
         <Seccion titulo={L('PG (vida)', 'Хиты')} className="pg">
-          <div className="pg-actual"><strong className="valor-grande">{u.pg}</strong><span className="de">/ {u.max}</span></div>
+          <div className="pg-actual"><Numero className="valor-grande pg-editable" valor={u.pg} min={0} max={u.max} ancho={84} set={(n) => u.setVida(Math.min(n, u.max), u.temp)} /><span className="de">/ {u.max}</span></div>
           <div className="barra-vida"><div style={{ width: `${u.max ? Math.max(0, Math.min(100, (u.pg / u.max) * 100)) : 0}%` }} /></div>
           <MasMenos n={cant} setN={setCant} menos={() => danar(cant)} mas={() => u.setVida(Math.min(u.max, u.pg + cant), u.temp)} tMenos={L('Daño', 'Урон')} tMas={L('Curar', 'Лечение')} />
           <p className="nota">{L('Temporales', 'Временные')}: <Numero valor={u.temp} min={0} ancho={60} set={(n) => u.setVida(u.pg, n)} /></p>
