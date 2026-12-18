@@ -629,7 +629,7 @@ export type TipoTirada = 'prueba' | 'salvacion' | 'habilidad' | 'ataque';
 /** Motivos por los que podrías tener ventaja o desventaja en una tirada (solo aviso, no se aplica solo). */
 export function avisosTirada(p: Personaje, tipo: TipoTirada, atr: Atributo | null, habilidad?: string, iniciativa = false): string[] {
   // Primero los estados (Катя: recordatorios al tirar, sin obligar).
-  const out: string[] = avisosEstados(L, p.estados ?? [], p.estadosDetalle ?? {}, p.agotamiento ?? 0, tipo, atr, iniciativa);
+  const out: string[] = avisosEstados(L, p.estados ?? [], p.estadosDetalle ?? {}, tipo, atr, iniciativa, habilidad);
   const carga = estadoCarga(p);
   const fisica = atr === 'FUE' || atr === 'DES';
   const nivel = tr(['Ligero', 'Cargado', 'Muy cargado', 'Sobrecargado', 'Aplastado'][carga.nivelEfectos]);

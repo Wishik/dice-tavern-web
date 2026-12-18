@@ -52,7 +52,7 @@ const textoDur = (d?: DetalleEstado): string | null => {
 };
 
 export { DEPENDIENTES, dependientes, estadosEfectivos } from './estadosBase';
-import { dependientes, estadosEfectivos } from './estadosBase';
+import { dependientes, estadosEfectivos, velocidadesEfectivas } from './estadosBase';
 /** El DM quita a la fuerza un estado dependiente: se apunta en sus orígenes para que no vuelva. */
 export function quitarDependiente(id: string, estados: string[], det: DetallesEstados): DetallesEstados {
   const origenes = dependientes(estados, det)[id] ?? [];
@@ -104,7 +104,7 @@ export interface AvisoTurno {
 }
 const NOMBRE_CAR: Record<Atributo, string> = NOMBRE_ATRIBUTO;
 /** Al empezar el turno de una criatura: avisos y cambios (asfixia). */
-export function inicioTurno(quien: string, estados: string[], det: DetallesEstados = {}, agotamiento = 0, modCon = 0): { avisos: AvisoTurno[]; detalles: DetallesEstados; agotamiento: number } {
+export function inicioTurno(quien: string, estados: string[], det: DetallesEstados = {}, agotamiento = 0, modCon = 0, velocidades: Record<string, number> = {}): { avisos: AvisoTurno[]; detalles: DetallesEstados; agotamiento: number } {
   const avisos: AvisoTurno[] = [];
   let nd = det, agot = agotamiento;
   const ef = estadosEfectivos(estados, det);
@@ -141,11 +141,15 @@ export function inicioTurno(quien: string, estados: string[], det: DetallesEstad
   }
   if (ef.includes('incapacitado')) {
     const por = deps.incapacitado;
-    avisos.push({ estado: 'incapacitado', cuando: 'inicio', acciones: [], texto: L(`${quien} está Incapacitado${por ? ` (por ${por.map(nombreEstado).join(', ')})` : ''}: sin acciones, acciones adicionales ni reacciones; velocidad 0.`, `${quien} недееспособен${por ? ` (из-за: ${por.map(nombreEstado).join(', ')})` : ''}: нет действий, бонусных действий и реакций; скорость 0.`) });
-  } else for (const id of ['agarrado', 'apresado'] as const) if (ef.includes(id)) {
-    const c = det[id]?.causa;
-    avisos.push({ estado: id, cuando: 'inicio', acciones: [], texto: L(`${quien} está ${nombreEstado(id)}${c ? ` por ${c}` : ''}: velocidad 0.`, `${quien}: ${nombreEstado(id)}${c ? ` (${c})` : ''}, скорость 0.`) });
+    avisos.push({ estado: 'incapacitado', cuando: 'inicio', acciones: [], texto: L(`${quien} está Incapacitado${por ? ` (por ${por.map(nombreEstado).join(', ')})` : ''}: sin acciones, acciones adicionales ni reacciones.`, `${quien} недееспособен${por ? ` (из-за: ${por.map(nombreEstado).join(', ')})` : ''}: нет действий, бонусных действий и реакций.`) });
   }
+  // Velocidad: si algún estado o el agotamiento la reducen, cada velocidad por separado (Катя, 18-dic).
+  const v = velocidadesEfectivas(velocidades, estados, det, agot, L);
+  if (v.motivos.length) {
+    const txt = v.lista.length ? v.lista.map((x) => `${x.nombre} ${x.base}→${x.final}`).join(', ') : L('velocidad 0', 'скорость 0');
+    avisos.push({ estado: 'velocidad', cuando: 'inicio', acciones: [], texto: L(`Velocidad de ${quien}: ${txt} pies. ${v.motivos.join('; ')}.`, `Скорость ${quien}: ${txt} фт. ${v.motivos.join('; ')}.`) });
+  }
+  if (agot >= 6) avisos.push({ estado: 'agotamiento', cuando: 'inicio', acciones: [], texto: L(`${quien} tiene agotamiento 6: está muerto.`, `${quien}: истощение 6 — мёртв.`) });
   return { avisos, detalles: nd, agotamiento: agot };
 }
 /** Al acabar su turno: TS repetidas de los estados que la tienen. */
@@ -202,7 +206,7 @@ export function ChipsEstados({ estados, agotamiento, detalles = {}, set, vacio, 
         {Object.entries(deps).map(([e, origenes]) => (
           <span key={e} className={`chip-estado e-${e} dependiente`} title={L('Lo pone otro estado', 'Его даёт другое состояние')}>{iconoEstado(e)} {nombreEstado(e)} <small className="dur">({L('por', 'из-за')} {origenes.map(nombreEstado).join(', ')})</small></span>
         ))}
-        {agotamiento > 0 && <span className="chip-estado e-agotamiento">😩 {L('Agotamiento', 'Истощение')} {agotamiento}</span>}
+        {agotamiento > 0 && <span className={`chip-estado e-agotamiento${agotamiento >= 6 ? ' muerto' : ''}`}>😩 {L('Agotamiento', 'Истощение')} {agotamiento}{agotamiento >= 6 ? L(' · ¡Muerto!', ' · мёртв!') : ''}</span>}
         {!hay && set && <span className="chip-estado vacio">＋ {L('Estado', 'Состояние')}</span>}
         {hay && set && <button type="button" className="chip-quitar-todos" title={L('Quitar todos los estados', 'Убрать все состояния')} onClick={(ev) => { ev.stopPropagation(); if (confirm(L('¿Quitar todos los estados?', 'Убрать все состояния?'))) set([], 0, {}); }}>✕ {L('Todos', 'Все')}</button>}
       </div>

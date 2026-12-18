@@ -62,19 +62,25 @@ describe('estados automáticos (fase 2)', () => {
   });
 });
 
-import { avisosEstados } from '../estadosBase';
+import { avisosEstados, velocidadesEfectivas } from '../estadosBase';
 const L = (es: string) => es;
 describe('recordatorios al tirar (fase 3)', () => {
   it('Agarrado: desventaja en ataques; Invisible: ventaja', () => {
-    const a = avisosEstados(L, ['agarrado', 'invisible'], {}, 0, 'ataque', 'FUE');
+    const a = avisosEstados(L, ['agarrado', 'invisible'], {}, 'ataque', 'FUE');
     expect(a.some((x) => x.startsWith('Desventaja'))).toBe(true);
     expect(a.some((x) => x.startsWith('Ventaja'))).toBe(true);
   });
   it('Paralizado: fallo automático en TS de FUE y DES (por su Incapacitado no cuenta)', () => {
-    expect(avisosEstados(L, ['paralizado'], {}, 0, 'salvacion', 'DES')[0]).toMatch(/^Fallo automático \(Paralizado\)/);
-    expect(avisosEstados(L, ['paralizado'], {}, 0, 'salvacion', 'SAB')).toEqual([]);
+    expect(avisosEstados(L, ['paralizado'], {}, 'salvacion', 'DES')[0]).toMatch(/^Fallo automático \(Paralizado\)/);
+    expect(avisosEstados(L, ['paralizado'], {}, 'salvacion', 'SAB')).toEqual([]);
   });
-  it('Agotamiento: −2 por nivel', () => {
-    expect(avisosEstados(L, [], {}, 2, 'prueba', 'SAB')).toEqual(['Agotamiento 2: −4 a la tirada.']);
+  it('Cegado solo en Percepción e Investigación', () => {
+    expect(avisosEstados(L, ['cegado'], {}, 'habilidad', 'SAB', false, 'perspicacia')).toEqual([]);
+    expect(avisosEstados(L, ['cegado'], {}, 'habilidad', 'SAB', false, 'percepcion')).toHaveLength(1);
+  });
+  it('velocidades: todas, cada una por su lado', () => {
+    const v = velocidadesEfectivas({ andando: 30, nadando: 10 }, ['ralentizado'], { ralentizado: { ralent: [{ pies: 10 }] } }, 1, L);
+    expect(v.lista.map((x) => x.final)).toEqual([15, 0]);
+    expect(velocidadesEfectivas({ andando: 30 }, ['paralizado'], {}, 0, L).lista[0].final).toBe(0);
   });
 });

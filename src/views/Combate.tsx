@@ -17,6 +17,9 @@ import { HABILIDADES } from '../rules';
 import { AvisoCriaturaRecibida, BibliotecaCriaturas } from './CriaturasPropias';
 import { cambiarJugador, guardarCombate, type Combate as CombateT, type CombateUno, type TiradaMaster, type Enemigo, type Miembro, type Partida } from '../partidas';
 
+const VEL_ES: Record<string, [string, string]> = { walk: ['andando', 'шагом'], fly: ['volando', 'летая'], swim: ['nadando', 'плавая'], climb: ['trepando', 'лазая'], burrow: ['excavando', 'копая'] };
+/** Velocidades de una criatura en pies («30 ft.» → 30). */
+const velMonstruo = (m: Monstruo): Record<string, number> => Object.fromEntries(Object.entries(m.vel ?? {}).filter(([k]) => VEL_ES[k]).map(([k, v]) => [L(VEL_ES[k][0], VEL_ES[k][1]), parseInt(String(v), 10) || 0]));
 export interface Monstruo {
   id: string; en: string; es: string; ru: string; tam: [string, string]; tipo: [string, string];
   ca: number; pg: number; dg: string; vel: Record<string, string>; car: number[]; vd: number; px: number; bc: number;
@@ -285,7 +288,7 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
     const acaba = i >= 0 ? vivas[i] : null, empieza = vivas[sig];
     const fin: string[] = [];
     const nuevos: AvisoDM[] = [];
-    const procesar = (uid: string, nombreU: string, est0: string[], det0: DetallesEstados, agot0: number, modCon: number, deTurno: boolean, empiezaYa: boolean) => {
+    const procesar = (uid: string, nombreU: string, est0: string[], det0: DetallesEstados, agot0: number, modCon: number, vel: Record<string, number>, deTurno: boolean, empiezaYa: boolean) => {
       let est = est0, det = det0, agot = agot0;
       if (deTurno) nuevos.push(...finTurno(nombreU, est, det).map((a) => ({ ...a, uid, clave: uid + a.estado + Math.random() })));
       for (const [paso, toca] of [[pasarTurno, deTurno], [pasarRonda, nuevaRonda]] as const) {
@@ -295,7 +298,7 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
       }
       if (deTurno) for (let j = nuevos.length - 1; j >= 0; j--) if (nuevos[j].uid === uid && nuevos[j].cuando === 'fin' && !est.includes(nuevos[j].estado)) nuevos.splice(j, 1);
       if (empiezaYa) {
-        const r = inicioTurno(nombreU, est, det, agot, modCon);
+        const r = inicioTurno(nombreU, est, det, agot, modCon, vel);
         det = r.detalles; agot = r.agotamiento;
         nuevos.push(...r.avisos.map((a) => ({ ...a, uid, clave: uid + a.estado + Math.random() })));
       }
@@ -305,13 +308,13 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
       const deTurno = acaba?.tipo === 'grupo' && acaba.enemigos.some((x) => x.id === e.id);
       const empiezaYa = empieza.tipo === 'grupo' && empieza.enemigos.some((x) => x.id === e.id) && e.pg > 0;
       const mo = monstruos?.find((x) => x.id === e.monstruo);
-      const r = procesar('e:' + e.id, e.nombre, e.estados, e.estadosDetalle ?? {}, e.agotamiento ?? 0, mo ? Math.floor((mo.car[2] - 10) / 2) : 0, deTurno, empiezaYa);
+      const r = procesar('e:' + e.id, e.nombre, e.estados, e.estadosDetalle ?? {}, e.agotamiento ?? 0, mo ? Math.floor((mo.car[2] - 10) / 2) : 0, mo ? velMonstruo(mo) : {}, deTurno, empiezaYa);
       return r.cambia ? { ...e, estados: r.est, estadosDetalle: r.det, agotamiento: r.agot } : e;
     });
     set((x) => ({ ...x, turno: empieza.clave, ronda: !x.turno ? 1 : nuevaRonda ? x.ronda + 1 : x.ronda, enemigos: x.enemigos.map((e) => nuevosE.find((n) => n.id === e.id) ?? e) }));
     const cambios = jugadores.flatMap((m) => {
       const pj = m.pj!;
-      const r = procesar('pj:' + m.personaje, pj.nombre || m.alias, pj.estados, pj.estadosDetalle ?? {}, pj.agotamiento, pj.modCon ?? 0,
+      const r = procesar('pj:' + m.personaje, pj.nombre || m.alias, pj.estados, pj.estadosDetalle ?? {}, pj.agotamiento, pj.modCon ?? 0, pj.velocidades ?? {},
         acaba?.tipo === 'pj' && acaba.m.personaje === m.personaje, empieza.tipo === 'pj' && empieza.m.personaje === m.personaje);
       return r.cambia ? [{ m, ...r }] : [];
     });
@@ -421,7 +424,7 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
             const B = (t: string, fn: () => void, cls = '') => <button key={t} type="button" className={`btn pequeno ${cls}`} onClick={fn}>{t}</button>;
             return (
               <div key={a.clave} className={`aviso-dm ${a.cuando}`}>
-                <span className="aviso-dm-texto">{iconoEstado(a.estado)} {a.cuando === 'fin' ? L('Fin de turno', 'Конец хода') : L('Inicio de turno', 'Начало хода')} · {a.texto}</span>
+                <span className="aviso-dm-texto">{a.estado === 'velocidad' ? '🦶' : a.estado === 'agotamiento' ? '😩' : iconoEstado(a.estado)} {a.cuando === 'fin' ? L('Fin de turno', 'Конец хода') : L('Inicio de turno', 'Начало хода')} · {a.texto}</span>
                 {u && <span className="aviso-dm-botones">
                   {a.acciones.map((ac) => ac === 'dano' ? B(`🎲 ${a.dano}`, () => tirar(`${u.nombre}: ${a.estado === 'ardiendo' ? L('Ardiendo', 'Горит') : L('Sangrando', 'Кровотечение')}`, a.dano!))
                     : ac === 'apagar' ? B(L('Apagar (queda Derribado)', 'Потушить (сбит с ног)'), () => { sinEstado('ardiendo', u.estados.includes('derribado') ? [] : ['derribado']); quitarA(); })

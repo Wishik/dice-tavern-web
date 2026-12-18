@@ -6,9 +6,17 @@ import type { EfectoCar, Item, Personaje } from './types';
 import { objetosPropios } from './bibliotecaObjetos';
 import { normalizar } from './personaje';
 import { calcularCA, car, iniciativa, meterEnMochila, modificador, percepcionPasiva } from './rules';
+const velocidadesSeguras = (p: Personaje): Record<string, number> => {
+  try {
+    const v = p.velocidad ?? { andando: 30, trepando: '', nadando: '', volando: '' };
+    const otra = (campo: 'trepando' | 'nadando' | 'volando', k: 'trepar' | 'nadar' | 'volar') => parseInt(v[campo], 10) || velocidadRasgo(p, k)?.pies || 0;
+    return { [L('andando', 'шагом')]: v.andando || 0, [L('trepando', 'лазая')]: otra('trepando', 'trepar'), [L('nadando', 'плавая')]: otra('nadando', 'nadar'), [L('volando', 'летая')]: otra('volando', 'volar') };
+  } catch { return {}; }
+};
 const modConSeguro = (p: Personaje) => { try { return modificador(car(p, 'CON')); } catch { return 0; } };
 import type { Monstruo } from './views/Combate';
 import { creadosDe, type BibliotecaExtra, type Creados } from './bibliotecaCampana';
+import { velocidadRasgo } from './bonos';
 
 export interface Partida { id: string; nombre: string; codigo: string; master: string; creada: string; combate?: Combate | null }
 
@@ -25,7 +33,7 @@ export interface Miembro {
   alias: string;
   personaje: string | null;
   /** Resumen del personaje elegido (null si aún no ha elegido o no se puede ver). */
-  pj: (Pick<Personaje, 'nombre' | 'raza' | 'clase' | 'nivel' | 'foto' | 'pg' | 'pm' | 'estados' | 'estadosDetalle' | 'agotamiento' | 'iniciativaActual'> & { ca: number; bonoIni: number; /** Percepción pasiva. */ pasiva?: number; /** Modificador de CON (aguantar la respiración). */ modCon?: number; /** Tamaño (Mediano, Pequeño…). */ tamano?: string; /** Resistencias, inmunidades… (src/defensas.ts). */ defensas: Defensa[]; /** Objetos creados por el jugador (para la biblioteca de la campaña). */ propios: Item[]; /** Conjuros, dotes, rasgos y recursos creados por el jugador. */ creados: Creados }) | null;
+  pj: (Pick<Personaje, 'nombre' | 'raza' | 'clase' | 'nivel' | 'foto' | 'pg' | 'pm' | 'estados' | 'estadosDetalle' | 'agotamiento' | 'iniciativaActual'> & { ca: number; bonoIni: number; /** Percepción pasiva. */ pasiva?: number; /** Modificador de CON (aguantar la respiración). */ modCon?: number; /** Velocidades base en pies (andando, nadando…). */ velocidades?: Record<string, number>; /** Tamaño (Mediano, Pequeño…). */ tamano?: string; /** Resistencias, inmunidades… (src/defensas.ts). */ defensas: Defensa[]; /** Objetos creados por el jugador (para la biblioteca de la campaña). */ propios: Item[]; /** Conjuros, dotes, rasgos y recursos creados por el jugador. */ creados: Creados }) | null;
 }
 
 // Sin 0/O ni 1/I/L para que el código se pueda dictar sin errores.
@@ -106,7 +114,7 @@ export async function cargarPartida(id: string): Promise<{ partida: Partida; mie
   const res = new Map(((pj.data ?? []) as { id: string; datos: Personaje }[]).map((x) => {
     const p = normalizar(x.datos);
     let ca = 10; try { ca = calcularCA(p).total; } catch { /* datos antiguos */ }
-    return [x.id, { nombre: p.nombre, raza: p.raza, clase: textoClasesBreve(p), nivel: p.nivel, foto: p.foto, pg: p.pg, pm: p.pm, ca, pasiva: pasivaSegura(p), modCon: modConSeguro(p), tamano: p.tamano || undefined, defensas: defensasSeguras(p), estados: p.estados ?? [], estadosDetalle: p.estadosDetalle ?? {}, agotamiento: p.agotamiento ?? 0, iniciativaActual: p.iniciativaActual ?? null, bonoIni: iniciativa(p), propios: objetosPropios(p), creados: creadosDe(p) }];
+    return [x.id, { nombre: p.nombre, raza: p.raza, clase: textoClasesBreve(p), nivel: p.nivel, foto: p.foto, pg: p.pg, pm: p.pm, ca, pasiva: pasivaSegura(p), modCon: modConSeguro(p), velocidades: velocidadesSeguras(p), tamano: p.tamano || undefined, defensas: defensasSeguras(p), estados: p.estados ?? [], estadosDetalle: p.estadosDetalle ?? {}, agotamiento: p.agotamiento ?? 0, iniciativaActual: p.iniciativaActual ?? null, bonoIni: iniciativa(p), propios: objetosPropios(p), creados: creadosDe(p) }];
   }));
   return {
     partida: p.data as Partida,

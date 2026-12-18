@@ -6,7 +6,7 @@ import type { Atributo, Personaje } from '../types';
 import { alCambiar, backend } from '../store';
 import { useDatos, type Clase, type Conjuro, type Dote, type Razas, type Trasfondo } from '../data';
 import { calcularAvisos, manaMaximo, type Avisos } from '../avisos';
-import { DadoIcono, PanelDados, useDados } from '../dice';
+import { DadoIcono, PanelDados, PenalD20Ctx, useDados } from '../dice';
 import { Asistente, BarraAsistente } from './Asistente';
 import { SubidaPasos } from './SubidaPasos';
 import { ModalMejoraNivel, mejorasPendientes } from './MejoraNivel';
@@ -150,6 +150,9 @@ export function Ficha({ id, onVolver, volverTexto, ajeno, soloPestanas, destinoP
     return pend ? { ...a, conjurosElegir: pend, total: { ...a.total, magia: a.total.magia + pend } } : a;
   }, [p, clases, razas, trasfondos]);
 
+  // Agotamiento: −2 por nivel a todas las tiradas de d20, aplicado solo (Катя, 18-dic).
+  const agot = Math.min(6, p?.agotamiento ?? 0);
+  const penal = useMemo(() => ({ n: agot * 2, motivo: L(`Agotamiento ${agot}: ya se resta −${agot * 2} a la tirada.`, `Истощение ${agot}: −${agot * 2} уже учтено.`) }), [agot]);
   if (error) return <div className="contenido"><p className="error">{error}</p><button className="btn" onClick={onVolver}>{L('Volver', 'Назад')}</button></div>;
   if (!p || !avisos) return <div className="cargando">{L('Abriendo el cuaderno…', 'Открываю тетрадь…')}</div>;
   const tabs = ajeno ? TABS_MASTER : TABS;
@@ -166,6 +169,7 @@ export function Ficha({ id, onVolver, volverTexto, ajeno, soloPestanas, destinoP
 </nav>;
   return (
     <Ctx.Provider value={{ p, upd, clases, razas, trasfondos, dotes, avisos, bloqueado, ajeno }}>
+    <PenalD20Ctx.Provider value={penal}>
       <div className="pantalla-ficha">
         <div className="cabecera-fija">
         {!soloPestanas && <header className="barra">
@@ -204,6 +208,7 @@ export function Ficha({ id, onVolver, volverTexto, ajeno, soloPestanas, destinoP
         {!ajeno && <SincronizarBiblioteca />}
         {dados && <Modal titulo={L('Dados', 'Кубики')} onClose={() => setDados(false)}><PanelDados /></Modal>}
       </div>
+    </PenalD20Ctx.Provider>
     </Ctx.Provider>
   );
 }
