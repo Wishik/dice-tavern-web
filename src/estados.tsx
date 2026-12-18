@@ -156,7 +156,8 @@ export function inicioTurno(quien: string, estados: string[], det: DetallesEstad
   }
   // Velocidad: si algún estado o el agotamiento la reducen, cada velocidad por separado (Катя, 18-dic).
   const v = velocidadesEfectivas(velocidades, estados, det, agot, L);
-  if (v.motivos.length) {
+  if (v.cero.length) avisos.push({ estado: 'velocidad', cuando: 'inicio', acciones: [], texto: L(`La velocidad de ${quien} es 0 porque está ${v.cero.join(' y ')}.`, `Скорость ${quien} = 0: ${v.cero.join(', ')}.`) });
+  else if (v.motivos.length) {
     const txt = v.lista.length ? v.lista.map((x) => `${x.nombre} ${x.base}→${x.final}`).join(', ') : L('velocidad 0', 'скорость 0');
     avisos.push({ estado: 'velocidad', cuando: 'inicio', acciones: [], texto: L(`Velocidad de ${quien}: ${txt} pies. ${v.motivos.join('; ')}.`, `Скорость ${quien}: ${txt} фт. ${v.motivos.join('; ')}.`) });
   }

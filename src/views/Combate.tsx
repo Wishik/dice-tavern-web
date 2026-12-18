@@ -235,6 +235,10 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
   const [avisos, setAvisos] = useState<string[]>([]);
   /** Avisos pasivos del turno para el DM, con sus botones. */
   const [avisosDM, setAvisosDM] = useState<AvisoDM[]>([]);
+  /** Los avisos nuevos salen también en una ventana flotante, para no pasarlos por alto (Катя, 18-dic). */
+  const [flotante, setFlotante] = useState<{ icono: string; texto: string; dano?: string; quien?: string; estado?: string }[]>([]);
+  const iconoAviso = (estado: string) => (estado === 'velocidad' ? '🦶' : estado === 'agotamiento' ? '😩' : iconoEstado(estado));
+  const aFlotante = (l: AvisoDM[], fin: string[] = []) => { if (l.length || fin.length) setFlotante((f) => [...f, ...l.map((a) => ({ icono: iconoAviso(a.estado), texto: a.texto, dano: a.dano, quien: todasUnidades.find((x) => x.u.id === a.uid)?.u.nombre, estado: a.estado })), ...fin.map((t) => ({ icono: '⏳', texto: t }))]); };
   const [destinoPestanas, setDestinoPestanas] = useState<HTMLDivElement | null>(null);
   const [ventana, setVentana] = useState<{ tipo: 'vida' | 'mana' | 'ficha'; id: string } | null>(null);
   useEffect(() => {
@@ -320,12 +324,15 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
     });
     if (cambios.length) Promise.all(cambios.map(({ m, est, det, agot }) => cambiarJugador(m.personaje!, { estados: est, estadosDetalle: det, agotamiento: agot }))).then(onRecargar).catch(() => {});
     if (fin.length) setAvisos((a) => [...a, ...fin]);
+    aFlotante(nuevos, fin);
     // Los avisos del turno anterior se cambian por los nuevos (los de «fin» de quien acaba y los de «inicio» de quien empieza).
     setAvisosDM((l) => [...l.filter((x) => x.cuando === 'ahora'), ...nuevos.filter((x) => x.cuando === 'fin'), ...nuevos.filter((x) => x.cuando === 'inicio')]);
   };
   /** Termina el combate quitando las criaturas (y sacando a los jugadores) de los colores elegidos. El resto se queda sin iniciativa. */
   const terminar = async (quitar: string[]) => {
     setTerminando(false);
+    // Al terminar el combate se borran los avisos de estados (Катя, 18-dic).
+    setAvisos([]); setAvisosDM([]); setFlotante([]);
     const fuera = jugadores.map((m) => m.personaje!).filter((pj) => quitar.includes(colorPj(pj)));
     set((x) => ({ ...x, ronda: 1, turno: null, desde: new Date().toISOString(),
       enemigos: x.enemigos.filter((e) => !quitar.includes(colorDe(e.bando).id)).map((e) => ({ ...e, ini: null })) }));
@@ -366,7 +373,7 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
   };
   const avisarCambio = (uid: string, quien: string, eA: string[], dA: DetallesEstados, vA: number, eD: string[], dD: DetallesEstados, vD: number) => {
     const n = avisosCambio(quien, { estados: eA, det: dA, vida: vA }, { estados: eD, det: dD, vida: vD });
-    if (n.length) setAvisosDM((l) => [...l, ...n.map((a) => ({ ...a, uid, clave: uid + a.estado + Math.random() }))]);
+    if (n.length) { const m = n.map((a) => ({ ...a, uid, clave: uid + a.estado + Math.random() })); setAvisosDM((l) => [...l, ...m]); aFlotante(m); }
   };
   const todasUnidades = filas.flatMap((f) => unidades(f).map((u) => ({ u, f })));
   const enVentana = ventana && todasUnidades.find((x) => x.u.id === ventana.id);
@@ -428,7 +435,7 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
             const B = (t: string, fn: () => void, cls = '') => <button key={t} type="button" className={`btn pequeno ${cls}`} onClick={fn}>{t}</button>;
             return (
               <div key={a.clave} className={`aviso-dm ${a.cuando}`}>
-                <span className="aviso-dm-texto">{a.estado === 'velocidad' ? '🦶' : a.estado === 'agotamiento' ? '😩' : iconoEstado(a.estado)} {a.cuando === 'fin' ? L('Fin de turno', 'Конец хода') : a.cuando === 'ahora' ? L('Ahora', 'Сейчас') : L('Inicio de turno', 'Начало хода')} · {a.texto}</span>
+                <span className="aviso-dm-texto">{iconoAviso(a.estado)} {a.cuando === 'fin' ? L('Fin de turno', 'Конец хода') : a.cuando === 'ahora' ? L('Ahora', 'Сейчас') : L('Inicio de turno', 'Начало хода')} · {a.texto}</span>
                 {u && <span className="aviso-dm-botones">
                   {a.acciones.map((ac) => ac === 'dano' ? B(`🎲 ${a.dano}`, () => tirar(`${u.nombre}: ${a.estado === 'ardiendo' ? L('Ardiendo', 'Горит') : L('Sangrando', 'Кровотечение')}`, a.dano!))
                     : ac === 'apagar' ? B(L('Apagar (queda Derribado)', 'Потушить (сбит с ног)'), () => { sinEstado('ardiendo', u.estados.includes('derribado') ? [] : ['derribado']); quitarA(); })
@@ -487,6 +494,13 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
           <FichaCriatura u={u} tirar={tirar} set={(fn) => cambiarEnemigo(u.e!.id, fn)} />
         </Modal>;
       })()}
+      {flotante.length > 0 && <Modal titulo={`🔔 ${L('Avisos', 'Уведомления')}`} onClose={() => setFlotante([])} pie={<button type="button" className="btn primario" onClick={() => setFlotante([])}>{L('Vale', 'Ок')}</button>}>
+        <div className="avisos-flotantes">
+          {flotante.map((a, i) => <div key={i} className="aviso-dm"><span className="aviso-dm-texto">{a.icono} {a.texto}</span>
+            {a.dano && <span className="aviso-dm-botones"><button type="button" className="btn pequeno" onClick={() => tirar(`${a.quien ?? ''}: ${a.estado === 'ardiendo' ? L('Ardiendo', 'Горит') : a.estado === 'sangrando' ? L('Sangrando', 'Кровотечение') : L('Veneno', 'Яд')}`, a.dano!)}>🎲 {a.dano}</button></span>}</div>)}
+        </div>
+        <p className="nota pequena">{L('Siguen arriba del combate hasta que los quites.', 'Они остаются над боем, пока их не уберёшь.')}</p>
+      </Modal>}
       {ficha && <Modal titulo={ficha.quien} onClose={() => setFicha(null)}><BloqueMonstruo m={ficha.m} quien={ficha.quien} tirar={tirar} /></Modal>}
     </section>
     </CausantesCtx.Provider>

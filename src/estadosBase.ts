@@ -81,7 +81,7 @@ export function avisosEstados(L: L2, estados: string[], det: DetallesEstados, ti
 
 /** Velocidades tras los estados (Катя: los penalizadores van a TODAS las velocidades; una puede quedar a 0 y otra no).
  * Agotamiento −5 pies por nivel; Ralentizado, la reducción mayor; Agarrado, Apresado e Incapacitado (o lo que lo ponga), 0. */
-export function velocidadesEfectivas(base: Record<string, number>, estados: string[], det: DetallesEstados, agotamiento: number, L: L2): { lista: { nombre: string; base: number; final: number }[]; motivos: string[] } {
+export function velocidadesEfectivas(base: Record<string, number>, estados: string[], det: DetallesEstados, agotamiento: number, L: L2): { lista: { nombre: string; base: number; final: number }[]; motivos: string[]; cero: string[] } {
   const ef = new Set([...estados, ...Object.keys(dependientes(estados, det))]);
   const motivos: string[] = [];
   const cero = ['agarrado', 'apresado', 'incapacitado'].filter((x) => ef.has(x));
@@ -97,7 +97,7 @@ export function velocidadesEfectivas(base: Record<string, number>, estados: stri
     f -= agotamiento * 5;
     return { nombre, base: v, final: Math.max(0, f) };
   });
-  return { lista, motivos };
+  return { lista, motivos, cero: cero.map((x) => NOM[x]) };
 }
 
 /** Venenos con duración de la tabla del Sistema de carga v1.2 (Катя, D). `env`: pone Envenenado (va dentro); si no, solo pone sus estados con el veneno de causante. */

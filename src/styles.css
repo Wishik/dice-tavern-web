@@ -1588,3 +1588,4 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .aplicar-veneno select.campo { flex: 1 1 200px; width: auto; padding: 4px 8px; }
 .venenos-activos { display: flex; flex-direction: column; gap: 6px; }
 .veneno-activo { padding: 6px 8px; border-radius: 8px; background: rgba(60,120,40,.12); border: 1px solid rgba(60,120,40,.35); display: flex; flex-direction: column; gap: 4px; }
+.avisos-flotantes { display: flex; flex-direction: column; gap: 8px; }

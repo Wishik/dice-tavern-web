@@ -85,37 +85,6 @@ export function TabHabilidades() {
         <div>{GRUPOS.slice(1).map(([g, t, tru]) => <Grupo key={g} grupo={g} titulo={L(t, tru)} sugeridas={sugeridas} />)}</div>
       </div>
       </DeMas.Provider>
-      <Seccion titulo="Salvaciones">
-        <ul className="lista-tiradas">
-          {ATRIBUTOS.map((a) => {
-            const v = valorSalvacion(p, a);
-            return (
-              <li key={a}>
-                {(() => {
-                  const auto = compSalvacionAuto(p, a), obj = compObjetoSalv(p, a);
-                  const extra = !p.salvaciones[a].comp && (auto || obj.length);
-                  return <Check valor={p.salvaciones[a].comp || !!extra} clase={!p.salvaciones[a].comp && !auto && obj.length ? 'comp-objeto' : extra ? 'comp-auto' : ''}
-                    titulo={!p.salvaciones[a].comp && !auto && obj.length ? L(`Competencia por ${obj.join(', ')} (equipado)`, `Владение от ${obj.join(', ')} (надет)`) : auto && !p.salvaciones[a].comp ? L(`Competencia automática: ${auto}`, `Владение автоматически: ${auto}`) : 'Competencia'}
-                    set={() => { const b = !p.salvaciones[a].comp; if (sinEditar(!!(bloqueado || ajeno))) return; upd((x) => { x.salvaciones[a].comp = b; }); }} />;
-                })()}
-                <span className="lt-nombre">{T(RU_NOMBRE_ATRIBUTO, NOMBRE_ATRIBUTO[a])}</span>
-                <BotonBonus donde={`salv:${a}`} />
-                <button className={`lt-valor ${claseTemporal(temporalesEn(p, `salv:${a}`))}`} onClick={() => tirarD20(L(`Salvación de ${NOMBRE_ATRIBUTO[a]}`, `Спасбросок: ${T(RU_NOMBRE_ATRIBUTO, NOMBRE_ATRIBUTO[a])}`), conDados(v, dadosEn(p, `salv:${a}`)), avisosTirada(p, 'salvacion', a), () => upd((x) => gastarUnUso(x, [`salv:${a}`])), 'salvacion')}>{textoMod(conDados(v, dadosEn(p, `salv:${a}`)))}</button>
-              </li>
-            );
-          })}
-        </ul>
-        <div className="muerte">
-          <span>{L('Contra muerte', 'От смерти')}</span>
-          <div className="fila-muerte">
-            {[0, 1, 2].map((i) => <button key={'e' + i} className={`corazon ${p.muerte.exitos > i ? 'on' : ''}`} onClick={() => upd((x) => { x.muerte.exitos = x.muerte.exitos > i ? i : i + 1; })}>{'\u2665\uFE0E'}</button>)}
-          </div>
-          <div className="fila-muerte">
-            {[0, 1, 2].map((i) => <button key={'f' + i} className={`calavera ${p.muerte.fallos > i ? 'on' : ''}`} onClick={() => upd((x) => { x.muerte.fallos = x.muerte.fallos > i ? i : i + 1; })}>{'\u2620\uFE0E'}</button>)}
-          </div>
-          <button className="btn" onClick={() => tirarD20(L('Salvación contra muerte', 'Спасбросок от смерти'), 0, [], undefined, 'salvacion')}>{L('Tirar', 'Бросить')}</button>
-        </div>
-      </Seccion>
       <p className="nota">{L('C = competencia, P = pericia. El botón ＋ junto al número enseña de dónde sale y deja añadir, cambiar o quitar bonus a mano (✎). Si hay bonus a mano u objetos, el número sale en verde si sube, en rojo si baja y en naranja si se compensan. Los bonos de raza y dotes ya se suman solos: no los repitas.', 'В = владение, К = компетентность. Кнопка ＋ рядом с числом показывает, из чего оно складывается, и позволяет добавить, изменить или убрать свои бонусы (✎). Если есть свои бонусы, число зелёное. Бонусы расы и черт уже прибавлены сами: не дублируй их.')}</p>
       {desglose && <ModalDesglose dados unUso donde={desglose} titulo={tituloDesglose(desglose)} conSignoTotal onClose={() => setDesglose(null)}
         textoTotal={(q) => { const [t, id] = desglose.split(':'); const v = t === 'salv' ? valorSalvacion(q, id as Atributo) : valorHabilidad(q, id); return String(textoMod(conDados(v, dadosEn(q, desglose)))); }}
@@ -157,5 +126,51 @@ function Grupo({ grupo, titulo, sugeridas }: { grupo: string; titulo: string; su
         })}
       </ul>
     </Seccion>
+  );
+}
+
+/** Tiradas de salvación (y contra la muerte). Desde el 18-dic van en la pestaña Combate (Катя), entre «Otros ataques» y «Suelo». */
+export function SeccionSalvaciones() {
+  const { p, upd, bloqueado, ajeno } = useFicha();
+  const { tirarD20 } = useDados();
+  const [desglose, setDesglose] = useState<string | null>(null);
+  return (
+    <AbrirDesglose.Provider value={setDesglose}>
+      <Seccion titulo="Tiradas de salvación">
+        <ul className="lista-tiradas">
+          {ATRIBUTOS.map((a) => {
+            const v = valorSalvacion(p, a);
+            return (
+              <li key={a}>
+                {(() => {
+                  const auto = compSalvacionAuto(p, a), obj = compObjetoSalv(p, a);
+                  const extra = !p.salvaciones[a].comp && (auto || obj.length);
+                  return <Check valor={p.salvaciones[a].comp || !!extra} clase={!p.salvaciones[a].comp && !auto && obj.length ? 'comp-objeto' : extra ? 'comp-auto' : ''}
+                    titulo={!p.salvaciones[a].comp && !auto && obj.length ? L(`Competencia por ${obj.join(', ')} (equipado)`, `Владение от ${obj.join(', ')} (надет)`) : auto && !p.salvaciones[a].comp ? L(`Competencia automática: ${auto}`, `Владение автоматически: ${auto}`) : 'Competencia'}
+                    set={() => { const b = !p.salvaciones[a].comp; if (sinEditar(!!(bloqueado || ajeno))) return; upd((x) => { x.salvaciones[a].comp = b; }); }} />;
+                })()}
+                <span className="lt-nombre">{T(RU_NOMBRE_ATRIBUTO, NOMBRE_ATRIBUTO[a])}</span>
+                <BotonBonus donde={`salv:${a}`} />
+                <button className={`lt-valor ${claseTemporal(temporalesEn(p, `salv:${a}`))}`} onClick={() => tirarD20(L(`Salvación de ${NOMBRE_ATRIBUTO[a]}`, `Спасбросок: ${T(RU_NOMBRE_ATRIBUTO, NOMBRE_ATRIBUTO[a])}`), conDados(v, dadosEn(p, `salv:${a}`)), avisosTirada(p, 'salvacion', a), () => upd((x) => gastarUnUso(x, [`salv:${a}`])), 'salvacion')}>{textoMod(conDados(v, dadosEn(p, `salv:${a}`)))}</button>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="muerte">
+          <span>{L('Contra muerte', 'От смерти')}</span>
+          <div className="fila-muerte">
+            {[0, 1, 2].map((i) => <button key={'e' + i} className={`corazon ${p.muerte.exitos > i ? 'on' : ''}`} onClick={() => upd((x) => { x.muerte.exitos = x.muerte.exitos > i ? i : i + 1; })}>{'\u2665\uFE0E'}</button>)}
+          </div>
+          <div className="fila-muerte">
+            {[0, 1, 2].map((i) => <button key={'f' + i} className={`calavera ${p.muerte.fallos > i ? 'on' : ''}`} onClick={() => upd((x) => { x.muerte.fallos = x.muerte.fallos > i ? i : i + 1; })}>{'\u2620\uFE0E'}</button>)}
+          </div>
+          <button className="btn" onClick={() => tirarD20(L('Salvación contra muerte', 'Спасбросок от смерти'), 0, [], undefined, 'salvacion')}>{L('Tirar', 'Бросить')}</button>
+        </div>
+      </Seccion>
+      {desglose && <ModalDesglose dados unUso donde={desglose} titulo={L(`Salvación de ${NOMBRE_ATRIBUTO[desglose.split(':')[1] as Atributo]}`, `Спасбросок: ${T(RU_NOMBRE_ATRIBUTO, NOMBRE_ATRIBUTO[desglose.split(':')[1] as Atributo])}`)} conSignoTotal onClose={() => setDesglose(null)}
+        textoTotal={(q) => String(textoMod(conDados(valorSalvacion(q, desglose.split(':')[1] as Atributo), dadosEn(q, desglose))))}
+        calcular={(q) => { const lineas = desgloseSalvacion(q, desglose.split(':')[1] as Atributo); return { lineas, total: lineas.reduce((s, x) => s + x.valor, 0) }; }}
+        nota={L('La competencia se marca con la casilla C.', 'Владение отмечается галочкой В.')} />}
+    </AbrirDesglose.Provider>
   );
 }

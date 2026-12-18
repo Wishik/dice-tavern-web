@@ -1,3 +1,4 @@
+import { SeccionSalvaciones } from './TabHabilidades';
 import { useEffect, useState } from 'react';
 import { ModalDesglose } from './Desglose';
 import { bonosEquipoEn, sumaEquipo, bonoPropioArma, clavesArma, dadosArmas, dadosPropioArma, notasEquipo, partesDanoObjetos } from '../bonosObjetos';
@@ -206,7 +207,6 @@ export function TabCombate() {
                   }
                   tirarD20(`${L('Ataque', 'Атака')}: ${td(it.nombre)}${nombres(act.filter((x) => x.ataque))}`, conDados(ataque, dadosAt), avisosTirada(p, 'ataque', atr), (_t, t) => {
                     upd((x) => gastarUnUso(x, [kAt]));
-                    if (dado) trasCerrar(() => setResultadoAtaque({ nombre: td(it.nombre), nat20: t.critico === 'exito', dano: (crit) => tirarDanoPrincipal(crit), veneno: venenoAlImpactar }));
                   }, 'combate', limitePesada);
                 }}>{textoMod(conDados(ataque, dadosAt))}</button>
               </div>}
@@ -217,7 +217,7 @@ export function TabCombate() {
                     </button>
                   : <span className="tirada-nombre">🎲 {natural ? L('Daño (mano hábil)', 'Урон (ведущая рука)') : torpe ? L('Daño (mano torpe)', 'Урон (вторая рука)') : L('Daño', 'Урон')}</span>}
                 <button type="button" className={`bonus-mano ${bonosManoEn(p, kDa).length ? 'con' : ''} ${colorMano(kDa, '_')}`} title={L('Bonus temporales al daño', 'Временные бонусы к урону')} onClick={() => setBonoArmaAbierto({ donde: kDa, titulo: `${L('Daño', 'Урон')} · ${natural ? it.nombre : td(it.nombre)}`, texto: (x) => { const m2 = modDano + manoNum(x, kDa); return textoMod(sumarDano(`${dadoUso}${m2 ? conSigno(m2) : ''}`, manoDados(x, kDa))) as string; } })}>{textoBono(kDa)}</button>
-                <button className={`lt-valor ${colorMano(kDa, 'dano')}`} onClick={() => tirarDanoPrincipal(false)}>{textoMod(formula(dadoUso, modDano))}</button>
+                <button className={`lt-valor ${colorMano(kDa, 'dano')}`} onClick={() => { tirarDanoPrincipal(false); if (venenoAlImpactar) { venenoAlImpactar.quitar(); trasCerrar(() => setVenenoActua(venenoAlImpactar)); } }}>{textoMod(formula(dadoUso, modDano))}</button>
               </div>}
               {dado && natural && <div className="tirada-arma">
                 <span className="tirada-nombre">🎲 {L('Daño (mano torpe)', 'Урон (вторая рука)')}</span>
@@ -325,6 +325,7 @@ export function TabCombate() {
         <p className="nota">{L('Para ataques que no son de un arma que llevas (mordisco, arma improvisada…): pon tu bonificador y el dado de daño.', 'Для атак не тем оружием, что при тебе (укус, импровизированное оружие…): укажи бонус и кость урона.')}</p>
       </Seccion>
 
+      <SeccionSalvaciones />
       <SeccionAlijos soloSuelo />
       {venenoActua && <Modal titulo={`🧪 ${td(venenoActua.nombre)}`} onClose={() => setVenenoActua(null)} pie={<button className="btn primario" onClick={() => setVenenoActua(null)}>{L('Hecho', 'Готово')}</button>}>
         <p>{L(`El veneno actúa en este impacto y se quita del arma. El objetivo hace una TS de Constitución CD ${venenoActua.cd ?? '?'} (la antitoxina le da ventaja).`, `Яд срабатывает: спасбросок Телосложения СЛ ${venenoActua.cd ?? '?'}.`)}</p>
@@ -335,14 +336,13 @@ export function TabCombate() {
         const r = resultadoAtaque;
         const cerrar = () => { setResultadoAtaque(null); r.despues?.(); };
         const conDano = (crit: boolean) => { setResultadoAtaque(null); if (r.veneno) { r.veneno.quitar(); setVenenoActua(r.veneno); } if (r.dano) r.dano(crit); else r.despues?.(); };
-        return <Modal titulo={`⚔️ ${r.nombre}`} onClose={cerrar}>
-          <p>{r.nat20 ? L('¡20 natural: es un crítico! Tira el daño doblando los dados.', 'Натуральная 20: крит! Урон с удвоенными костями.') : L('¿Cómo ha ido el ataque?', 'Чем закончилась атака?')}</p>
+        // Solo al arrojar (el arma se va al suelo): sin preguntar si impacta (Катя, 18-dic).
+        return <Modal titulo={`🎯 ${r.nombre}`} onClose={cerrar}>
+          <p>{L('El arma cae al suelo. Si el DM te dice que impacta, tira ahora su daño (con sus mejoras).', 'Оружие падает на землю. Если мастер скажет, что попало, брось урон сейчас.')}</p>
           <div className="lista-opciones">
-            {!r.nat20 && <button className="btn primario" onClick={() => conDano(false)}>✅ {L('Impacta', 'Попадание')}</button>}
-            <button className={`btn ${r.nat20 ? 'primario' : ''}`} onClick={() => conDano(true)}>💥 {L('Crítico (dobla los dados de daño)', 'Крит (удвоить кости урона)')}</button>
-            <button className="btn" onClick={cerrar}>❌ {L('Falla', 'Промах')}</button>
+            {r.dano && <button className="btn primario" onClick={() => conDano(false)}>🎲 {L('Tirar el daño', 'Бросить урон')}</button>}
+            <button className="btn" onClick={cerrar}>{L('Cerrar', 'Закрыть')}</button>
           </div>
-          {r.despues && <p className="nota pequena">{L('El arma sigue equipada hasta que acabe: con «Falla» cae ya al suelo; si impacta, se tira el daño con sus mejoras y, al cerrar el resultado, cae al suelo.', 'Оружие считается надетым до конца: при промахе сразу падает; при попадании — бросок урона и затем падает.')}</p>}
         </Modal>;
       })()}
     </div>
