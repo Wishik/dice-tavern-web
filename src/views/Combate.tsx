@@ -304,6 +304,8 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
       if (empiezaYa) {
         const r = inicioTurno(nombreU, est, det, agot, modCon, vel);
         det = r.detalles; agot = r.agotamiento;
+        // Agotamiento 6 (asfixia…): muere.
+        if (agot >= 6 && !est.includes('muerto')) { est = ['muerto']; det = {}; }
         nuevos.push(...r.avisos.map((a) => ({ ...a, uid, clave: uid + a.estado + Math.random() })));
       }
       return { est, det, agot, cambia: est !== est0 || det !== det0 || agot !== agot0 };
@@ -313,7 +315,7 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
       const empiezaYa = empieza.tipo === 'grupo' && empieza.enemigos.some((x) => x.id === e.id) && e.pg > 0;
       const mo = monstruos?.find((x) => x.id === e.monstruo);
       const r = procesar('e:' + e.id, e.nombre, e.estados, e.estadosDetalle ?? {}, e.agotamiento ?? 0, mo ? Math.floor((mo.car[2] - 10) / 2) : 0, mo ? velMonstruo(mo) : {}, deTurno, empiezaYa);
-      return r.cambia ? { ...e, estados: r.est, estadosDetalle: r.det, agotamiento: r.agot } : e;
+      return r.cambia ? { ...e, estados: r.est, estadosDetalle: r.det, agotamiento: r.agot, ...(muereAhora(e.estados, r.est) ? { pg: 0, temp: 0 } : {}) } : e;
     });
     set((x) => ({ ...x, turno: empieza.clave, ronda: !x.turno ? 1 : nuevaRonda ? x.ronda + 1 : x.ronda, enemigos: x.enemigos.map((e) => nuevosE.find((n) => n.id === e.id) ?? e) }));
     const cambios = jugadores.flatMap((m) => {
@@ -322,7 +324,7 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
         acaba?.tipo === 'pj' && acaba.m.personaje === m.personaje, empieza.tipo === 'pj' && empieza.m.personaje === m.personaje);
       return r.cambia ? [{ m, ...r }] : [];
     });
-    if (cambios.length) Promise.all(cambios.map(({ m, est, det, agot }) => cambiarJugador(m.personaje!, { estados: est, estadosDetalle: det, agotamiento: agot }))).then(onRecargar).catch(() => {});
+    if (cambios.length) Promise.all(cambios.map(({ m, est, det, agot }) => cambiarJugador(m.personaje!, { estados: est, estadosDetalle: det, agotamiento: agot, ...(muereAhora(m.pj!.estados, est) ? { pg: { ...m.pj!.pg, actual: 0, temp: 0 } } : {}) }))).then(onRecargar).catch(() => {});
     if (fin.length) setAvisos((a) => [...a, ...fin]);
     aFlotante(nuevos, fin);
     // Los avisos del turno anterior se cambian por los nuevos (los de «fin» de quien acaba y los de «inicio» de quien empieza).

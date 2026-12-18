@@ -243,7 +243,7 @@ export function ChipsEstados({ estados, agotamiento, detalles = {}, set, vacio, 
           <span key={e} className={`chip-estado e-${e} dependiente`} title={L('Lo pone otro estado', 'Его даёт другое состояние')}>{iconoEstado(e)} {nombreEstado(e)} <small className="dur">({L('por', 'из-за')} {origenes.map(nombreEstado).join(', ')})</small></span>
         ))}
         {agotamiento > 0 && <span className={`chip-estado e-agotamiento${agotamiento >= 6 ? ' muerto' : ''}`}>😩 {L('Agotamiento', 'Истощение')} {agotamiento}{agotamiento >= 6 ? L(' · ¡Muerto!', ' · мёртв!') : ''}</span>}
-        {!hay && set && <span className="chip-estado vacio">＋ {L('Estado', 'Состояние')}</span>}
+        {set && <span className="chip-estado vacio">＋ {L('Estado', 'Состояние')}</span>}
         {hay && set && <button type="button" className="chip-quitar-todos" title={L('Quitar todos los estados', 'Убрать все состояния')} onClick={(ev) => { ev.stopPropagation(); if (confirm(L('¿Quitar todos los estados?', 'Убрать все состояния?'))) set([], 0, {}); }}>✕ {L('Todos', 'Все')}</button>}
       </div>
       {abierto && set && <ModalEstados estados={estados} agotamiento={agotamiento} detalles={detalles} quien={quien} onClose={() => setAbierto(false)} set={set} />}
@@ -287,7 +287,8 @@ function EditorDuracion({ d, cambiar }: { d: Pick<DetalleEstado, 'modo' | 'dur' 
 }
 
 function ModalEstados({ estados, agotamiento, detalles, set: set0, onClose, quien }: { estados: string[]; agotamiento: number; detalles: DetallesEstados; set: SetEstados; onClose: () => void; quien?: string }) {
-  const set: SetEstados = (e, a, d) => set0(limpiarEstados(e, d), a, d);
+  // Agotamiento 6 = Muerto (que quita los demás estados; quien llama pone los PG a 0).
+  const set: SetEstados = (e, a, d) => (a >= 6 ? set0(['muerto'], a, {}) : set0(limpiarEstados(e, d), a, d));
   const ru = idioma() === 'ru';
   const dados = useContext(DiceCtx);
   const causantes = useContext(CausantesCtx).filter((n) => n !== quien);

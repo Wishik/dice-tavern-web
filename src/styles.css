@@ -1589,3 +1589,4 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .venenos-activos { display: flex; flex-direction: column; gap: 6px; }
 .veneno-activo { padding: 6px 8px; border-radius: 8px; background: rgba(60,120,40,.12); border: 1px solid rgba(60,120,40,.35); display: flex; flex-direction: column; gap: 4px; }
 .avisos-flotantes { display: flex; flex-direction: column; gap: 8px; }
+.velocidades li .campo.vel-num { width: 64px; text-align: center; grid-column: auto; }

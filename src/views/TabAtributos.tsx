@@ -2,7 +2,7 @@ import { clasesDe, nivelTotal, textoClases } from '../multiclase';
 import { dadosEquipo } from '../bonosObjetos';
 import { ListaEfectosCar } from '../efectosCar';
 import { Bloq, useFicha } from './Ficha';
-import { ChipsEstados, estadosPorVida } from '../estados';
+import { ChipsEstados, estadosPorVida, muereAhora } from '../estados';
 import { useState } from 'react';
 import { BotonAnadir, Etiqueta, Modal, Numero, Seccion, Texto } from '../ui';
 import { Contador, NumeroAlSoltar, useDados } from '../dice';
@@ -50,6 +50,8 @@ export function TabAtributos() {
     return { [L('andando', 'шагом')]: p.velocidad.andando, [L('corriendo', 'бегом')]: p.velocidad.corriendo, [L('trepando', 'лазая')]: o('trepando', 'trepar'), [L('nadando', 'плавая')]: o('nadando', 'nadar'), [L('volando', 'летая')]: o('volando', 'volar') }; })();
   const velEf = velocidadesEfectivas(velBase, p.estados ?? [], p.estadosDetalle ?? {}, p.agotamiento ?? 0, L);
   const cero = velEf.cero.length > 0;
+  /** «→ N» junto a una velocidad cuando un estado o el agotamiento la cambian (vuelve sola al quitarse). */
+  const finalVel = (nombre: string) => { const x = velEf.lista.find((v) => v.nombre === nombre); return x && x.final !== x.base ? <b className="penal" title={velEf.motivos.join('; ')}> → {x.final}</b> : null; };
   const [corregir, setCorregir] = useState(false);
   const ca = calcularCA(p);
   const [desglose, setDesglose] = useState<Atributo | 'CA' | null>(null);
@@ -58,7 +60,7 @@ export function TabAtributos() {
   return (
     <div className="tab">
       <Seccion titulo="Estados" className="seccion-estados">
-        <ChipsEstados estados={p.estados} agotamiento={p.agotamiento} detalles={p.estadosDetalle} quien={p.nombre} vacio set={(e, a, d) => upd((x) => { x.estados = e; x.agotamiento = a; x.estadosDetalle = d; })} />
+        <ChipsEstados estados={p.estados} agotamiento={p.agotamiento} detalles={p.estadosDetalle} quien={p.nombre} vacio set={(e, a, d) => upd((x) => { if (muereAhora(x.estados ?? [], e)) { x.pg.actual = 0; x.pg.temp = 0; } x.estados = e; x.agotamiento = a; x.estadosDetalle = d; })} />
       </Seccion>
       <div className="fila-3-tarjetas">
         <Seccion titulo="PG (vida)" className="pg">
@@ -201,16 +203,16 @@ export function TabAtributos() {
         <Seccion titulo="Velocidad">
           <ul className="velocidades">
             <li><span>{L('Andando', 'Шагом')}</span><Numero valor={p.velocidad.andando} min={0} set={(n) => upd((x) => { x.velocidad.andando = n; })} ancho={64} />
-              <span className="pies">{L('pies', 'фт')}{ajusteVel(p.velocidad.andando, 1)}{cero && <b className="penal"> → 0</b>}</span></li>
+              <span className="pies">{L('pies', 'фт')}{ajusteVel(p.velocidad.andando, 1)}{finalVel(L('andando', 'шагом'))}</span></li>
             <li><span>{L('Corriendo', 'Бегом')}</span><Numero valor={p.velocidad.corriendo} min={0} set={(n) => upd((x) => { x.velocidad.corriendo = n; })} ancho={64} />
-              <span className="pies">{L('pies', 'фт')}{ajusteVel(p.velocidad.corriendo, 2, sumaEquipo(p, 'vel:corriendo'))}{cero && <b className="penal"> → 0</b>}</span></li>
+              <span className="pies">{L('pies', 'фт')}{ajusteVel(p.velocidad.corriendo, 2, sumaEquipo(p, 'vel:corriendo'))}{finalVel(L('corriendo', 'бегом'))}</span></li>
             {([['trepando', 'trepar', L('Trepando', 'Лазая')], ['nadando', 'nadar', L('Nadando', 'Плавая')], ['volando', 'volar', L('Volando', 'Летая')]] as const).map(([campo, k, txt]) => {
               // Si un rasgo da esta velocidad (Trepadores, Anfibio, Alas…) y no has escrito otra, sale sola.
               const auto = velocidadRasgo(p, k);
               const eq = sumaEquipo(p, `vel:${campo}`);
               const base = parseInt(p.velocidad[campo], 10) || auto?.pies || 0;
-              return <li key={campo}><span>{txt}</span><Texto valor={p.velocidad[campo]} placeholder={auto ? `${auto.pies} ${L('pies', 'фт')} (${auto.origen})` : ''} set={(s) => upd((x) => { x.velocidad[campo] = s; })} />
-                {eq !== 0 && <span className="pies"><b className={eq < 0 ? 'penal' : 'extra'}> ({eq > 0 ? '+' : ''}{eq} 🎒) = {Math.max(0, base + eq)}</b></span>}{cero && base > 0 && <span className="pies"><b className="penal"> → 0</b></span>}</li>;
+              return <li key={campo}><span>{txt}</span><Texto numerico className="vel-num" valor={p.velocidad[campo]} placeholder={auto ? String(auto.pies) : ''} set={(s) => upd((x) => { x.velocidad[campo] = s; })} />
+                <span className="pies">{L('pies', 'фт')}{auto && !parseInt(p.velocidad[campo], 10) ? <small> ({auto.origen})</small> : null}{eq !== 0 && <b className={eq < 0 ? 'penal' : 'extra'}> ({eq > 0 ? '+' : ''}{eq} 🎒) = {Math.max(0, base + eq)}</b>}{base > 0 && finalVel(txt.toLowerCase())}</span></li>;
             })}
           </ul>
           {cero ? <p className="aviso-carga aviso-estado-vel">⛔ {L(`Todas tus velocidades están a 0 porque estás ${velEf.cero.join(' y ')}. Vuelven a la normalidad al quitarse el estado.`, `Все скорости = 0: ${velEf.cero.join(', ')}. Вернутся, когда состояние снимут.`)}</p>

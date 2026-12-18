@@ -25,7 +25,7 @@ import { TabNotas } from './TabNotas';
 import { TabBiblioteca } from './TabBiblioteca';
 import { TabMonturas } from './TabMonturas';
 import { TabMaster } from './TabMaster';
-import { ChipsEstados } from '../estados';
+import { ChipsEstados, muereAhora } from '../estados';
 import { L, T, RU_ATRIBUTOS, RU_CLASES, RU_RAZAS, } from '../i18n';
 import { eleccionesPendientes, sincronizarConjuros } from '../conjurosRasgos';
 import { firmaObjeto, guardarEnBiblioteca, objetosPropios } from '../bibliotecaObjetos';
@@ -187,7 +187,7 @@ export function Ficha({ id, onVolver, volverTexto, ajeno, soloPestanas, destinoP
         </header>}
         {!soloPestanas && (p.estados?.length > 0 || p.agotamiento > 0 || p.iniciativaActual !== null || (p.efectosCar?.length ?? 0) > 0) && (
           <div className="franja-estados">
-            <ChipsEstados estados={p.estados} agotamiento={p.agotamiento} detalles={p.estadosDetalle} quien={p.nombre} set={(e, a, d) => upd((x) => { x.estados = e; x.agotamiento = a; x.estadosDetalle = d; })} />
+            <ChipsEstados estados={p.estados} agotamiento={p.agotamiento} detalles={p.estadosDetalle} quien={p.nombre} set={(e, a, d) => upd((x) => { if (muereAhora(x.estados ?? [], e)) { x.pg.actual = 0; x.pg.temp = 0; } x.estados = e; x.agotamiento = a; x.estadosDetalle = d; })} />
             {chipsEfectosCar(p)}
             {p.iniciativaActual !== null && <span className="chip-estado iniciativa">⚔️ {L('Iniciativa', 'Инициатива')} {p.iniciativaActual}</span>}
           </div>
@@ -207,6 +207,7 @@ export function Ficha({ id, onVolver, volverTexto, ajeno, soloPestanas, destinoP
         {!ajeno && <SincronizarCinturon />}
         {!ajeno && <SincronizarBiblioteca />}
         {dados && <Modal titulo={L('Dados', 'Кубики')} onClose={() => setDados(false)}><PanelDados /></Modal>}
+        {!ajeno && <AvisoMuerto />}
       </div>
     </PenalD20Ctx.Provider>
     </Ctx.Provider>
@@ -375,4 +376,18 @@ function SincronizarConjuros() {
     if (sincronizarConjuros(prueba, razas, todos)) upd((x) => { sincronizarConjuros(x, razas, todos); });
   }, [p, razas, todos, upd]);
   return null;
+}
+
+/** Ventana flotante «Estás muerto» cuando el personaje pasa a Muerto (p. ej. agotamiento 6). Sale una vez cada vez que muere. */
+function AvisoMuerto() {
+  const { p } = useFicha();
+  const muerto = (p.estados ?? []).includes('muerto');
+  const clave = `dicetavern.avisoMuerto.${p.id}`;
+  const [visto, setVisto] = useState(() => { try { return localStorage.getItem(clave) === '1'; } catch { return false; } });
+  useEffect(() => { if (!muerto) { setVisto(false); try { localStorage.removeItem(clave); } catch { /* */ } } }, [muerto, clave]);
+  if (!muerto || visto) return null;
+  const cerrar = () => { setVisto(true); try { localStorage.setItem(clave, '1'); } catch { /* */ } };
+  return <Modal titulo={`💀 ${L('Estás muerto', 'Ты мёртв')}`} onClose={cerrar} pie={<button className="btn primario" onClick={cerrar}>{L('Vale', 'Ок')}</button>}>
+    <p>{(p.agotamiento ?? 0) >= 6 ? L('Has llegado a 6 niveles de agotamiento: tu personaje muere.', 'Истощение 6: персонаж умирает.') : L('Tu personaje ha muerto.', 'Твой персонаж умер.')}</p>
+  </Modal>;
 }
