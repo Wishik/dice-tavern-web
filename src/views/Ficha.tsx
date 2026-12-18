@@ -3,7 +3,7 @@ import { chipsEfectosCar } from '../efectosCar';
 import { setPersonajeActivo } from '../tiradasPartida';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { Atributo, Personaje } from '../types';
-import { backend } from '../store';
+import { alCambiar, backend } from '../store';
 import { useDatos, type Clase, type Conjuro, type Dote, type Razas, type Trasfondo } from '../data';
 import { calcularAvisos, manaMaximo, type Avisos } from '../avisos';
 import { DadoIcono, PanelDados, useDados } from '../dice';
@@ -109,7 +109,8 @@ export function Ficha({ id, onVolver, volverTexto, ajeno, soloPestanas, destinoP
     };
     const t = setInterval(mirar, 4000);
     document.addEventListener('visibilitychange', mirar);
-    return () => { clearInterval(t); document.removeEventListener('visibilitychange', mirar); };
+    const fuera = alCambiar('ficha', [{ tabla: 'personajes', filtro: `id=eq.${id}` }], mirar);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', mirar); fuera(); };
   }, [id]);
   useEffect(() => { try { localStorage.setItem('dicetavern.tab', tab); } catch { /* sin almacenamiento */ } }, [tab]);
 

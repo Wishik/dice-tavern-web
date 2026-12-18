@@ -1,3 +1,4 @@
+import { alCambiar } from '../store';
 import { useEffect, useState } from 'react';
 import { tiradasPartida, type TiradaPartida } from '../tiradasPartida';
 import type { TiradaMaster } from '../partidas';
@@ -13,7 +14,8 @@ export function HistorialTiradas({ partida, pjs, master, desde }: { partida: str
   useEffect(() => {
     const f = () => { if (document.visibilityState === 'visible') tiradasPartida(partida).then((x) => { setL(x); setError(''); }).catch((e) => setError(e.message)); };
     f(); const t = setInterval(f, 4000);
-    return () => clearInterval(t);
+    const fuera = alCambiar('tiradas', [{ tabla: 'tiradas', filtro: `partida=eq.${partida}` }], f);
+    return () => { clearInterval(t); fuera(); };
   }, [partida]);
   const hora = (s: string) => new Date(s).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   const despues = (s: string) => !desde || s > desde;

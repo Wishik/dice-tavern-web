@@ -2,7 +2,7 @@ import { nombreBotin, useBotin } from '../botin';
 import { datosObjeto } from '../carga';
 import { td } from '../datosRu';
 import { useEffect, useState } from 'react';
-import { backend, type Resumen, type Usuario } from '../store';
+import { alCambiar, backend, type Resumen, type Usuario } from '../store';
 import { cambiarObjetosJugador, cargarPartida, crearPartida, elegirPersonaje, fijarPjsMaster, enlaceInvitacion, quitarMiembro, unirse, type Miembro, type Partida } from '../partidas';
 import { L, RU_CLASES, RU_RAZAS, T, trClases } from '../i18n';
 import { ListaDatos, Modal, TextoLargo } from '../ui';
@@ -49,7 +49,9 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
     const t = setInterval(() => { if (document.visibilityState === 'visible') recargar(); }, 4000);
     const v = () => { if (document.visibilityState === 'visible') recargar(); };
     document.addEventListener('visibilitychange', v);
-    return () => { clearInterval(t); document.removeEventListener('visibilitychange', v); };
+    // Además, al instante cuando cambia algo de la partida o de un personaje (Realtime).
+    const fuera = alCambiar('partida', [{ tabla: 'partidas', filtro: `id=eq.${id}` }, { tabla: 'miembros', filtro: `partida=eq.${id}` }, { tabla: 'personajes' }], v);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', v); fuera(); };
   }, [id]);
 
   if (error && !d) return <div className="contenido"><p className="error">{error}</p><button className="btn" onClick={onVolver}>‹ {L('Volver', 'Назад')}</button></div>;

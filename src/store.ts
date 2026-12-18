@@ -136,3 +136,15 @@ const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 export const supabase = url && key ? createClient(url, key) : null;
 export const backend: Backend = supabase ? backendNube(supabase) : backendLocal;
+
+/** Avisos al instante (Supabase Realtime): llama a `cb` cuando cambia una fila de esas tablas (con un pequeño margen para juntar cambios).
+ * Si el servidor aún no tiene Realtime activado no llega nada y sigue valiendo la recarga periódica. Devuelve la función para dejar de escuchar. */
+export function alCambiar(nombre: string, tablas: { tabla: string; filtro?: string }[], cb: () => void): () => void {
+  if (!supabase) return () => {};
+  let t: ReturnType<typeof setTimeout> | null = null;
+  const avisar = () => { if (t) clearTimeout(t); t = setTimeout(cb, 150); };
+  let canal = supabase.channel(`${nombre}-${Math.random().toString(36).slice(2)}`);
+  for (const { tabla, filtro } of tablas) canal = canal.on('postgres_changes', { event: '*', schema: 'public', table: tabla, ...(filtro ? { filter: filtro } : {}) }, avisar);
+  canal.subscribe();
+  return () => { if (t) clearTimeout(t); supabase.removeChannel(canal); };
+}
