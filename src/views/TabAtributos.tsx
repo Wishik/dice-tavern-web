@@ -320,7 +320,6 @@ export function SeccionIniciativa() {
     <Seccion titulo="Iniciativa" className="seccion-iniciativa">
           <button className="valor-grande tirable" onClick={() => tirarD20(L('Iniciativa', 'Инициатива'), conDados(iniciativa(p), dadosEquipo(p, 'iniciativa')), avisosIniciativa(p), (t) => { setRecIni(alTirarIniciativa(structuredClone(p), clase)); upd((x) => { x.iniciativaActual = t; alTirarIniciativa(x, clase); }); }, 'combate')}>{textoMod(conDados(iniciativa(p), dadosEquipo(p, 'iniciativa')))}</button>
           {recIni.length > 0 && p.iniciativaActual !== null && <p className="nota centro exito">✓ {L(`Recuperado al tirar iniciativa: ${recIni.join(', ')}.`, `Восстановлено при броске инициативы: ${recIni.join(', ')}.`)}</p>}
-          {p.iniciativaActual !== null && <p className="nota centro">{L('En este combate', 'В этом бою')}: <strong>{p.iniciativaActual}</strong> <button className="btn enlace pequeno" onClick={() => upd((x) => { x.iniciativaActual = null; })}>✕</button></p>}
           <Etiqueta texto="Bonus extra"><Numero valor={p.bonusIniciativa} set={(n) => upd((x) => { x.bonusIniciativa = n; })} /></Etiqueta>
     </Seccion>
   );

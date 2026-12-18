@@ -187,11 +187,10 @@ export function Ficha({ id, onVolver, volverTexto, ajeno, soloPestanas, destinoP
               <span className="pasiva-cab" title={L('Percepción pasiva', 'Пассивная внимательность')}>👁 P. pasiva {percepcionPasiva(p)}</span>
           </span>
         </header>}
-        {!soloPestanas && (p.estados?.length > 0 || p.agotamiento > 0 || p.iniciativaActual !== null || (p.efectosCar?.length ?? 0) > 0) && (
+        {!soloPestanas && (p.estados?.length > 0 || p.agotamiento > 0 || (p.efectosCar?.length ?? 0) > 0) && (
           <div className="franja-estados">
             <ChipsEstados estados={p.estados} agotamiento={p.agotamiento} detalles={p.estadosDetalle} quien={p.nombre} set={(e, a, d) => upd((x) => { if (muereAhora(x.estados ?? [], e)) { x.pg.actual = 0; x.pg.temp = 0; } x.estados = e; x.agotamiento = a; x.estadosDetalle = d; })} />
             {chipsEfectosCar(p)}
-            {p.iniciativaActual !== null && <span className="chip-estado iniciativa">⚔️ {L('Iniciativa', 'Инициатива')} {p.iniciativaActual}</span>}
           </div>
         )}
         {enAsistente && !enSubida && <BarraAsistente />}
