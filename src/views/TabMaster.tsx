@@ -60,7 +60,7 @@ export function TabMaster() {
           <div className="barra-vida barra-mana"><div style={{ width: `${Math.max(0, Math.min(100, (p.pm.actual / p.pm.max) * 100))}%` }} /></div>
           <MasMenos n={cantPm} setN={setCantPm} menos={() => upd((x) => { x.pm.actual = Math.max(0, x.pm.actual - cantPm); })} mas={() => upd((x) => { x.pm.actual = Math.min(x.pm.max, x.pm.actual + cantPm); })} tMenos={L('Quitar maná', 'Убрать ману')} tMas={L('Devolver maná', 'Вернуть ману')} />
         </Seccion>}
-        <Seccion titulo="Estados">
+        <Seccion titulo="Estados" className="ancho-completo">
           <ChipsEstados estados={p.estados} agotamiento={p.agotamiento} detalles={p.estadosDetalle} quien={p.nombre} vacio set={(e, a, d) => upd((x) => { if (muereAhora(x.estados, e)) { x.pg.actual = 0; x.pg.temp = 0; } x.estados = e; x.agotamiento = a; x.estadosDetalle = d; })} />
         </Seccion>
       </div>
