@@ -133,7 +133,7 @@ export function inicioTurno(quien: string, estados: string[], det: DetallesEstad
   const deps = dependientes(estados, det);
   for (const id of ['ardiendo', 'sangrando'] as const) if (ef.includes(id)) {
     const f = danoEstado(id, det)!;
-    avisos.push({ estado: id, cuando: 'inicio', dano: f, acciones: ['dano', id === 'ardiendo' ? 'apagar' : 'detener'],
+    avisos.push({ estado: id, cuando: 'inicio', dano: f, acciones: ['dano'],
       texto: id === 'ardiendo' ? L(`${quien} arde: ${f} de daño de fuego.`, `${quien} горит: ${f} урона огнём.`) : L(`${quien} sangra: ${f} de daño.`, `${quien} истекает кровью: ${f} урона.`) });
   }
   if (ef.includes('asustado')) {
@@ -157,8 +157,9 @@ export function inicioTurno(quien: string, estados: string[], det: DetallesEstad
   }
   if (ef.includes('moribundo')) {
     const d = det.moribundo ?? {};
-    avisos.push({ estado: 'moribundo', cuando: 'inicio', acciones: ['muerte-exito', 'muerte-fallo', 'muerte-20', 'muerte-1'],
-      texto: L(`${quien} hace una TS contra la muerte (éxitos ${d.exitos ?? 0}/3, fallos ${d.fallos ?? 0}/3).`, `${quien} делает спасбросок от смерти (успехи ${d.exitos ?? 0}/3, провалы ${d.fallos ?? 0}/3).`) });
+    // Solo el aviso: el DM tira y lleva la cuenta (Катя, 18-dic).
+    avisos.push({ estado: 'moribundo', cuando: 'inicio', acciones: [],
+      texto: L(`${quien} está Moribundo: TS contra la muerte. 3 éxitos se estabiliza, 3 fallos muere; un 20 lo deja con 1 PG y un 1 cuenta como dos fallos.${d.exitos || d.fallos ? ` (Éxitos ${d.exitos ?? 0}/3, fallos ${d.fallos ?? 0}/3.)` : ''}`, `${quien} при смерти: спасбросок от смерти. 3 успеха — стабилизация, 3 провала — смерть; 20 — 1 хит, 1 — два провала.`) });
   }
   if (ef.includes('incapacitado')) {
     const por = deps.incapacitado;
@@ -173,8 +174,8 @@ export function inicioTurno(quien: string, estados: string[], det: DetallesEstad
 export function finTurno(quien: string, estados: string[], det: DetallesEstados = {}): AvisoTurno[] {
   return estados.filter((id) => det[id]?.ts).map((id) => {
     const t = det[id]!.ts!;
-    return { estado: id, cuando: 'fin' as const, acciones: ['ts-supera' as const, 'ts-falla' as const],
-      texto: L(`${quien} debe repetir la TS de ${NOMBRE_CAR[t.atr]} CD ${t.cd}${t.desv ? ' con desventaja' : ''} contra ${nombreEstado(id)}${det[id]!.causa ? ` (de ${det[id]!.causa})` : ''}. Si la supera, se quita.`,
+    return { estado: id, cuando: 'fin' as const, acciones: [],
+      texto: L(`${quien} debe repetir la TS de ${NOMBRE_CAR[t.atr]} CD ${t.cd}${t.desv ? ' con desventaja' : ''} contra ${nombreEstado(id)}${det[id]!.causa ? ` (de ${det[id]!.causa})` : ''}. Si la supera, quítale el estado.`,
         `${quien} повторяет спасбросок ${t.atr} Сл ${t.cd}${t.desv ? ' с помехой' : ''} против «${nombreEstado(id)}». При успехе снимается.`) };
   });
 }

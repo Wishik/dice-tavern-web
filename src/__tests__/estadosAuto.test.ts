@@ -41,7 +41,7 @@ import { finTurno, inicioTurno, tsMuerte } from '../estados';
 describe('estados automáticos (fase 2)', () => {
   it('Ardiendo avisa al DM con su daño', () => {
     const r = inicioTurno('Thorin', ['ardiendo'], {});
-    expect(r.avisos[0].acciones).toEqual(['dano', 'apagar']);
+    expect(r.avisos[0].acciones).toEqual(['dano']);
     expect(r.avisos[0].dano).toBe('1d4');
   });
   it('Asfixia: 1 + mod CON minutos (mín. 5 asaltos) y luego agotamiento', () => {
