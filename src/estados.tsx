@@ -1,5 +1,7 @@
-import { useContext, useState } from 'react';
+import { createContext, useContext, useState } from 'react';
 import { L, idioma } from './i18n';
+import type { Atributo, DetalleEstado, ModoDuracion } from './types';
+import { NOMBRE_ATRIBUTO } from './types';
 import { Modal } from './ui';
 import { DiceCtx } from './dice';
 
@@ -25,37 +27,98 @@ export const ESTADOS: { id: string; icono: string; es: string; ru: string; efEs:
   { id: 'paralizado', icono: '⚡', es: 'Paralizado', ru: 'Парализованный', efEs: 'Incapacitado. Fallas las TS de Fuerza y Destreza. Ataques contra ti con ventaja; los que aciertan son críticos.', efRu: 'Недееспособен. Проваливает спасброски СИЛ и ЛОВ. Атаки по нему с преимуществом, все попадания критические.' },
   { id: 'petrificado', icono: '🗿', es: 'Petrificado', ru: 'Окаменевший', efEs: 'Convertido en piedra (peso ×10), incapacitado, no envejeces. Ataques contra ti con ventaja. Fallas TS de FUE y DES. Resistencia a todo el daño, inmune a envenenado.', efRu: 'Превращён в камень (вес ×10), недееспособен, не стареет. Атаки по нему с преимуществом. Проваливает спасброски СИЛ и ЛОВ. Сопротивление всему урону, иммунитет к отравлению.' },
   { id: 'sangrando', icono: '🩸', dano: '1d4', es: 'Sangrando', ru: 'Кровотечение', efEs: '1d4 PG de daño al inicio de cada turno (o lo que diga el efecto). Termina con curación mágica o con Medicina CD 17 tuya o de un aliado a 5 pies (con útiles de sanador, sin tirada).', efRu: '1к4 урона в начале каждого хода (или сколько сказано в эффекте). Прекращается от магического лечения или проверки Медицины Сл 17 (своей или союзника в 5 фт; с набором целителя — без броска).' },
+  { id: 'ralentizado', icono: '🐌', es: 'Ralentizado', ru: 'Замедленный', efEs: 'Todas tus velocidades bajan: resta X pies o a la mitad. Si hay varias reducciones, solo cuenta la mayor.', efRu: 'Все скорости снижаются: минус X футов или вдвое. Если снижений несколько, действует только самое большое.' },
   { id: 'muerto', icono: '⚰️', es: 'Muerto', ru: 'Мёртв', efEs: 'Sus PG han llegado a 0. Si se cura, el estado se quita solo.', efRu: 'Хиты упали до 0. Если его вылечить, статус снимется сам.' },
   { id: 'concentrado', icono: '🎯', es: 'Concentrado', ru: 'Концентрация', efEs: 'Mantiene un conjuro de concentración. Al recibir daño, salvación de CON (CD 10 o la mitad del daño).', efRu: 'Поддерживает заклинание с концентрацией. При уроне — спасбросок ТЕЛ (Сл 10 или половина урона).' },
 ];
 export const nombreEstado = (id: string) => { const e = ESTADOS.find((x) => x.id === id); return e ? (idioma() === 'ru' ? e.ru : e.es) : id; };
 export const iconoEstado = (id: string) => ESTADOS.find((x) => x.id === id)?.icono ?? '•';
 
-/** Duración (en rondas; sin valor = hasta que se quite) y daño personalizado de cada estado activo. */
-export interface DetalleEstado { dur?: number; dano?: string }
+/** Detalles de cada estado activo: duración (modo + valor), causante, TS repetida, daño propio… */
+export type { DetalleEstado };
 export type DetallesEstados = Record<string, DetalleEstado>;
 type SetEstados = (e: string[], agot: number, det: DetallesEstados) => void;
 
 const danoBase = (id: string) => ESTADOS.find((x) => x.id === id)?.dano;
 /** Fórmula de daño que hace el estado ahora (la personalizada si la hay). */
 export const danoEstado = (id: string, det?: DetallesEstados) => det?.[id]?.dano || danoBase(id);
-const ronda = (n: number) => (idioma() === 'ru' ? `${n} р.` : `${n} r.`);
+/** Modo de duración (los datos antiguos con `dur` y sin modo cuentan en asaltos). */
+export const modoDe = (d?: DetalleEstado): ModoDuracion => d?.modo ?? (d?.dur ? 'asaltos' : 'inf');
+const textoDur = (d?: DetalleEstado): string | null => {
+  const m = modoDe(d);
+  if (m === 'inf') return d?.nota || null;
+  const n = d?.dur ?? 0;
+  return m === 'turnos' ? L(`${n} t.`, `${n} х.`) : L(`${n} r.`, `${n} р.`);
+};
 
-/** Pasa una ronda: resta 1 a cada duración y quita los estados que llegan a 0. Devuelve null si no cambia nada. */
-export function pasarRonda(estados: string[], det: DetallesEstados = {}): { estados: string[]; detalles: DetallesEstados } | null {
+/** Estados que pone otro estado (Катя, A5). Al quitar el de origen se quitan; si además se pusieron aparte, se quedan. */
+export const DEPENDIENTES: Record<string, string[]> = {
+  paralizado: ['incapacitado'], aturdido: ['incapacitado'], petrificado: ['incapacitado'],
+  inconsciente: ['derribado', 'incapacitado'], moribundo: ['inconsciente'],
+};
+/** Estados que salen solos por otros: id → estados de origen (los puestos a mano). No incluye los que ya están puestos aparte. */
+export function dependientes(estados: string[], det: DetallesEstados = {}): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const origen of estados) {
+    const sin = det[origen]?.sinDep ?? [];
+    const pila = [...(DEPENDIENTES[origen] ?? [])];
+    const vistos = new Set<string>();
+    while (pila.length) {
+      const d = pila.shift()!;
+      if (vistos.has(d) || sin.includes(d)) continue;
+      vistos.add(d);
+      if (!estados.includes(d)) (out[d] ??= []).includes(origen) || out[d].push(origen);
+      pila.push(...(DEPENDIENTES[d] ?? []));
+    }
+  }
+  return out;
+}
+/** Todos los estados que tiene ahora (puestos + dependientes). */
+export const estadosEfectivos = (estados: string[], det: DetallesEstados = {}) => [...estados, ...Object.keys(dependientes(estados, det))];
+/** El DM quita a la fuerza un estado dependiente: se apunta en sus orígenes para que no vuelva. */
+export function quitarDependiente(id: string, estados: string[], det: DetallesEstados): DetallesEstados {
+  const origenes = dependientes(estados, det)[id] ?? [];
+  const nd = { ...det };
+  for (const o of origenes) nd[o] = { ...(nd[o] ?? {}), sinDep: [...(nd[o]?.sinDep ?? []), id] };
+  return nd;
+}
+
+/** Ralentizado: pies que se restan a una velocidad (solo cuenta la reducción mayor). */
+export function reduccionRalentizado(velocidad: number, det?: DetalleEstado): number {
+  let max = 0;
+  for (const r of det?.ralent ?? []) {
+    const v = r.mitad ? velocidad - Math.floor(velocidad / 2 / 5) * 5 : (r.pies ?? 0);
+    max = Math.max(max, Math.min(velocidad, v));
+  }
+  return max;
+}
+
+/** Resta 1 a las duraciones del modo dado y quita los que llegan a 0. `fin`: estados que terminan. Devuelve null si no cambia nada. */
+function pasar(modo: ModoDuracion, estados: string[], det: DetallesEstados = {}): { estados: string[]; detalles: DetallesEstados; fin: string[] } | null {
   let cambia = false;
   const nd: DetallesEstados = {};
+  const fin: string[] = [];
   let ne = estados;
+  const efectivos = estadosEfectivos(estados, det);
   for (const [id, d] of Object.entries(det)) {
-    if (!estados.includes(id)) { cambia = true; continue; }
-    if (d.dur && d.dur > 0) {
+    if (!efectivos.includes(id)) { cambia = true; continue; }
+    if (modoDe(d) === modo && d.dur && d.dur > 0) {
       cambia = true;
-      if (d.dur - 1 <= 0) { ne = ne.filter((x) => x !== id); continue; }
+      if (d.dur - 1 <= 0) { ne = ne.filter((x) => x !== id); fin.push(id); continue; }
       nd[id] = { ...d, dur: d.dur - 1 };
     } else nd[id] = d;
   }
-  return cambia ? { estados: ne, detalles: nd } : null;
+  return cambia ? { estados: ne, detalles: nd, fin } : null;
 }
+/** Pasa una ronda (asaltos). */
+export const pasarRonda = (estados: string[], det: DetallesEstados = {}) => pasar('asaltos', estados, det);
+/** Termina el turno de la criatura afectada (turnos). */
+export const pasarTurno = (estados: string[], det: DetallesEstados = {}) => pasar('turnos', estados, det);
+/** «Termina Asustado en Thorin». */
+export const avisoFin = (id: string, quien: string) => L(`Termina ${nombreEstado(id)} en ${quien}`, `${nombreEstado(id)} заканчивается у ${quien}`);
+
+/** Nombres de los combatientes, para elegir quién causó un estado (solo dentro del combate). */
+export const CausantesCtx = createContext<string[]>([]);
 
 /** Fila de chips con los estados activos (y el agotamiento). Tocar abre el editor si hay set. */
 /** Al llegar a 0 PG: los enemigos quedan «Muerto» y los jugadores «Moribundo»; al curarse se quita solo. */
@@ -67,17 +130,26 @@ export function estadosPorVida(estados: string[], pg: number, enemigo: boolean):
   return estados.filter((e) => e !== id);
 }
 
+const ATRS: Atributo[] = ['FUE', 'DES', 'CON', 'INT', 'SAB', 'CAR'];
+const textoRalent = (d?: DetalleEstado) => (d?.ralent ?? []).map((r) => (r.mitad ? '½' : `−${r.pies ?? 0}`)).join(' / ');
+
 export function ChipsEstados({ estados, agotamiento, detalles = {}, set, vacio, quien }: { estados: string[]; agotamiento: number; detalles?: DetallesEstados; set?: SetEstados; vacio?: boolean; quien?: string }) {
   const [abierto, setAbierto] = useState(false);
+  const deps = dependientes(estados, detalles);
   const hay = estados.length > 0 || agotamiento > 0;
   if (!hay && !set && !vacio) return null;
   return (
     <>
       <div className={`chips-estados ${set ? 'editable' : ''}`} onClick={set ? () => setAbierto(true) : undefined} role={set ? 'button' : undefined}>
         {estados.map((e) => {
-          const dano = danoEstado(e, detalles); const dur = detalles[e]?.dur;
-          return <span key={e} className={`chip-estado e-${e}`} title={nombreEstado(e)}>{iconoEstado(e)} {nombreEstado(e)}{dano ? ` ${dano}` : ''}{dur ? <small className="dur">⏳{ronda(dur)}</small> : null}</span>;
+          const d = detalles[e];
+          const dano = danoEstado(e, detalles); const dur = textoDur(d);
+          const extra = [e === 'ralentizado' ? textoRalent(d) : '', d?.causa ? L(`por ${d.causa}`, `от ${d.causa}`) : '', d?.ts ? `TS ${d.ts.atr} ${d.ts.cd}` : ''].filter(Boolean).join(' · ');
+          return <span key={e} className={`chip-estado e-${e}`} title={[nombreEstado(e), d?.causa && L(`por ${d.causa}`, `от ${d.causa}`)].filter(Boolean).join(' ')}>{iconoEstado(e)} {nombreEstado(e)}{dano ? ` ${dano}` : ''}{extra && <small className="dur">{extra}</small>}{dur ? <small className="dur">⏳{dur}</small> : null}</span>;
         })}
+        {Object.entries(deps).map(([e, origenes]) => (
+          <span key={e} className={`chip-estado e-${e} dependiente`} title={L('Lo pone otro estado', 'Его даёт другое состояние')}>{iconoEstado(e)} {nombreEstado(e)} <small className="dur">({L('por', 'из-за')} {origenes.map(nombreEstado).join(', ')})</small></span>
+        ))}
         {agotamiento > 0 && <span className="chip-estado e-agotamiento">😩 {L('Agotamiento', 'Истощение')} {agotamiento}</span>}
         {!hay && set && <span className="chip-estado vacio">＋ {L('Estado', 'Состояние')}</span>}
         {hay && set && <button type="button" className="chip-quitar-todos" title={L('Quitar todos los estados', 'Убрать все состояния')} onClick={(ev) => { ev.stopPropagation(); if (confirm(L('¿Quitar todos los estados?', 'Убрать все состояния?'))) set([], 0, {}); }}>✕ {L('Todos', 'Все')}</button>}
@@ -87,17 +159,57 @@ export function ChipsEstados({ estados, agotamiento, detalles = {}, set, vacio, 
   );
 }
 
+/** Duración: Infinito, Turnos (de la criatura afectada), Asaltos (rondas) o Minutos (se pasan a asaltos o a Infinito con nota). */
+function EditorDuracion({ d, cambiar }: { d: DetalleEstado; cambiar: (c: Partial<DetalleEstado>) => void }) {
+  const modo = modoDe(d);
+  const [min, setMin] = useState('');
+  const ponerMinutos = (n: number) => {
+    if (!(n > 0)) return;
+    // 1 minuto = 10 asaltos; hasta 2 minutos se pasa a asaltos; más, Infinito con la duración real de nota (Катя, A1).
+    if (n <= 2) cambiar({ modo: 'asaltos', dur: n * 10, nota: undefined });
+    else cambiar({ modo: 'inf', dur: undefined, nota: L(`${n} minutos`, `${n} мин.`) });
+    setMin('');
+  };
+  return (
+    <div className="ed-estado-fila">
+      <span className="etq-dur">⏳ {L('Duración', 'Длительность')}</span>
+      <span className="segmentado">
+        <button type="button" className={modo === 'inf' ? 'sel' : ''} onClick={() => cambiar({ modo: 'inf', dur: undefined })}>∞</button>
+        <button type="button" className={modo === 'turnos' ? 'sel' : ''} onClick={() => cambiar({ modo: 'turnos', dur: d.dur || 1, nota: undefined })}>{L('Turnos', 'Ходы')}</button>
+        <button type="button" className={modo === 'asaltos' ? 'sel' : ''} onClick={() => cambiar({ modo: 'asaltos', dur: d.dur || 1, nota: undefined })}>{L('Asaltos', 'Раунды')}</button>
+      </span>
+      {modo !== 'inf' && (
+        <span className="contador pequeno">
+          <button type="button" onClick={() => cambiar({ dur: Math.max(1, (d.dur ?? 1) - 1) })}>−</button>
+          <span>{d.dur ?? 1}</span>
+          <button type="button" onClick={() => cambiar({ dur: (d.dur ?? 0) + 1 })}>+</button>
+        </span>
+      )}
+      <span className="ed-minutos">
+        <input className="campo mini" inputMode="numeric" placeholder={L('min', 'мин')} value={min} onChange={(ev) => setMin(ev.target.value.replace(/\D/g, ''))} onKeyDown={(ev) => { if (ev.key === 'Enter') ponerMinutos(Number(min)); }} />
+        <button type="button" className="btn pequeno" disabled={!min} onClick={() => ponerMinutos(Number(min))}>{L('Minutos', 'Минуты')}</button>
+      </span>
+      {modo === 'inf' && <input className="campo nota-dur" placeholder={L('Duración real (nota): 1 hora…', 'Реальная длительность: 1 час…')} value={d.nota ?? ''} onChange={(ev) => cambiar({ nota: ev.target.value || undefined })} />}
+    </div>
+  );
+}
+
 function ModalEstados({ estados, agotamiento, detalles, set, onClose, quien }: { estados: string[]; agotamiento: number; detalles: DetallesEstados; set: SetEstados; onClose: () => void; quien?: string }) {
   const ru = idioma() === 'ru';
   const dados = useContext(DiceCtx);
+  const causantes = useContext(CausantesCtx).filter((n) => n !== quien);
+  const deps = dependientes(estados, detalles);
   const cambiar = (id: string) => {
     if (estados.includes(id)) { const d = { ...detalles }; delete d[id]; set(estados.filter((x) => x !== id), agotamiento, d); }
-    else set([...estados, id], agotamiento, detalles);
+    else if (deps[id]) {
+      if (confirm(L(`${nombreEstado(id)} lo pone ${deps[id].map(nombreEstado).join(', ')}. ¿Quitarlo igualmente?`, `${nombreEstado(id)} даёт ${deps[id].map(nombreEstado).join(', ')}. Всё равно убрать?`))) set(estados, agotamiento, quitarDependiente(id, estados, detalles));
+    }
+    else set([...estados, id], agotamiento, { ...detalles, [id]: { modo: 'inf', ...(id === 'ralentizado' ? { ralent: [{ pies: 10 }] } : {}) } });
   };
-  const detalle = (id: string, cambio: DetalleEstado) => {
-    const d = { ...(detalles[id] ?? {}), ...cambio };
-    if (!d.dur) delete d.dur;
-    if (d.dano === undefined) delete d.dano;
+  const detalle = (id: string, cambio: Partial<DetalleEstado>) => {
+    const d: DetalleEstado = { ...(detalles[id] ?? {}), ...cambio };
+    for (const k of Object.keys(d) as (keyof DetalleEstado)[]) if (d[k] === undefined) delete d[k];
+    if (modoDe(d) === 'inf') delete d.dur;
     set(estados, agotamiento, { ...detalles, [id]: d });
   };
   return (
@@ -106,24 +218,59 @@ function ModalEstados({ estados, agotamiento, detalles, set, onClose, quien }: {
       <ul className="lista-estados">
         {ESTADOS.map((e) => {
           const activo = estados.includes(e.id);
+          const porOtro = !activo && deps[e.id];
           const det = detalles[e.id] ?? {};
           const propio = det.dano !== undefined;
           const formula = danoEstado(e.id, detalles) ?? '';
           return (
-            <li key={e.id} className={activo ? 'activo' : ''}>
+            <li key={e.id} className={activo ? 'activo' : porOtro ? 'activo dependiente' : ''}>
               <button type="button" onClick={() => cambiar(e.id)}>
                 <span className="icono-estado">{e.icono}</span>
-                <span><strong>{ru ? e.ru : e.es}</strong><small>{ru ? e.efRu : e.efEs}</small></span>
-                <span className="marca">{activo ? '✓' : ''}</span>
+                <span><strong>{ru ? e.ru : e.es}{porOtro && <em className="por-otro"> ({L('por', 'из-за')} {porOtro.map(nombreEstado).join(', ')})</em>}</strong><small>{ru ? e.efRu : e.efEs}</small></span>
+                <span className="marca">{activo ? '✓' : porOtro ? '🔒' : ''}</span>
               </button>
               {activo && (
                 <div className="extra-estado">
-                  <span className="etq-dur">⏳ {L('Duración', 'Длительность')}</span>
-                  <span className="contador pequeno">
-                    <button type="button" onClick={() => detalle(e.id, { dur: Math.max(0, (det.dur ?? 0) - 1) })}>−</button>
-                    <span>{det.dur ? ronda(det.dur) : '∞'}</span>
-                    <button type="button" onClick={() => detalle(e.id, { dur: (det.dur ?? 0) + 1 })}>+</button>
-                  </span>
+                  <EditorDuracion d={det} cambiar={(c) => detalle(e.id, c)} />
+                  {causantes.length > 0 && (
+                    <div className="ed-estado-fila">
+                      <span className="etq-dur">👤 {L('Causante', 'Источник')}</span>
+                      <select className="campo" value={det.causa ?? ''} onChange={(ev) => detalle(e.id, { causa: ev.target.value || undefined })}>
+                        <option value="">{L('Ninguno', 'Нет')}</option>
+                        {[...new Set([...causantes, ...(det.causa ? [det.causa] : [])])].map((n) => <option key={n} value={n}>{n}</option>)}
+                      </select>
+                    </div>
+                  )}
+                  <div className="ed-estado-fila">
+                    <label className="check-linea"><input type="checkbox" checked={!!det.ts} onChange={(ev) => detalle(e.id, { ts: ev.target.checked ? { atr: 'SAB', cd: 13 } : undefined })} /> 🎲 {L('Repite TS al final de sus turnos', 'Повторяет спасбросок в конце своих ходов')}</label>
+                    {det.ts && <>
+                      <select className="campo" value={det.ts.atr} onChange={(ev) => detalle(e.id, { ts: { ...det.ts!, atr: ev.target.value as Atributo } })}>
+                        {ATRS.map((a) => <option key={a} value={a}>{NOMBRE_ATRIBUTO[a]}</option>)}
+                      </select>
+                      <span className="etq-dur">CD</span>
+                      <input className="campo mini" inputMode="numeric" value={det.ts.cd} onChange={(ev) => detalle(e.id, { ts: { ...det.ts!, cd: Number(ev.target.value.replace(/\D/g, '')) || 0 } })} />
+                      <label className="check-linea"><input type="checkbox" checked={!!det.ts.desv} onChange={(ev) => detalle(e.id, { ts: { ...det.ts!, desv: ev.target.checked || undefined } })} /> {L('con desventaja', 'с помехой')}</label>
+                    </>}
+                  </div>
+                  {e.id === 'ralentizado' && (
+                    <div className="ed-estado-fila ralent">
+                      {(det.ralent ?? []).map((r, i) => {
+                        const cambiarR = (nr: { pies?: number; mitad?: boolean } | null) => detalle(e.id, { ralent: (det.ralent ?? []).flatMap((x, j) => (j !== i ? [x] : nr ? [nr] : [])) });
+                        return (
+                          <span key={i} className="ralent-fila">
+                            <span className="segmentado">
+                              <button type="button" className={!r.mitad ? 'sel' : ''} onClick={() => cambiarR({ pies: r.pies ?? 10 })}>{L('Restar', 'Минус')}</button>
+                              <button type="button" className={r.mitad ? 'sel' : ''} onClick={() => cambiarR({ mitad: true })}>{L('A la mitad', 'Вдвое')}</button>
+                            </span>
+                            {!r.mitad && <><input className="campo mini" inputMode="numeric" value={r.pies ?? 0} onChange={(ev) => cambiarR({ pies: Number(ev.target.value.replace(/\D/g, '')) || 0 })} /> {L('pies', 'фт')}</>}
+                            <button type="button" className="btn pequeno" title={L('Quitar esta reducción', 'Убрать')} onClick={() => cambiarR(null)}>✕</button>
+                          </span>
+                        );
+                      })}
+                      <button type="button" className="btn pequeno" onClick={() => detalle(e.id, { ralent: [...(det.ralent ?? []), { pies: 10 }] })}>＋ {L('Otra reducción', 'Ещё снижение')}</button>
+                      <small className="nota">{L('Solo cuenta la reducción mayor, en todas las velocidades.', 'Действует только самое большое снижение, на все скорости.')}</small>
+                    </div>
+                  )}
                   {e.dano && (
                     <div className="dano-estado">
                       <span className="segmentado">

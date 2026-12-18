@@ -7,7 +7,7 @@ import { ATRIBUTOS, type EfectoCar } from '../types';
 import { useDatos } from '../data';
 import { L, idioma } from '../i18n';
 import { Modal, Numero, Seccion } from '../ui';
-import { ChipsEstados, estadosPorVida, muereAhora, pasarRonda } from '../estados';
+import { avisoFin, CausantesCtx, ChipsEstados, estadosPorVida, muereAhora, pasarRonda, pasarTurno } from '../estados';
 import { escucharTiradas, useDados } from '../dice';
 import { personajeActivo } from '../tiradasPartida';
 import { detalleTirada } from '../tiradasPartida';
@@ -227,6 +227,8 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
   const { tirar, tirarD20 } = useDados();
   // Tarjetas fijas; vida, maná y opciones se editan en ventanas flotantes.
   const [editIni, setEditIni] = useState<string | null>(null);
+  /** Avisos para el DM: estados que han terminado («Termina Asustado en Thorin»). */
+  const [avisos, setAvisos] = useState<string[]>([]);
   const [destinoPestanas, setDestinoPestanas] = useState<HTMLDivElement | null>(null);
   const [ventana, setVentana] = useState<{ tipo: 'vida' | 'mana' | 'ficha'; id: string } | null>(null);
   useEffect(() => {
@@ -275,15 +277,31 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
     const sig = i < 0 ? 0 : (i + 1) % vivas.length;
     const nuevaRonda = i >= 0 && sig === 0;
     // Sin turno = el combate no ha empezado (ronda 0): «Empezar combate» pone la ronda 1 y el turno del primero.
-    set((x) => ({
-      ...x, turno: vivas[sig].clave, ronda: !x.turno ? 1 : nuevaRonda ? x.ronda + 1 : x.ronda,
-      // Al empezar una ronda nueva se descuenta la duración de los estados y se quitan los que terminan.
-      enemigos: nuevaRonda ? x.enemigos.map((e) => { const r = pasarRonda(e.estados, e.estadosDetalle); return r ? { ...e, estados: r.estados, estadosDetalle: r.detalles } : e; }) : x.enemigos,
-    }));
-    if (nuevaRonda) {
-      const cambios = jugadores.map((m) => [m, pasarRonda(m.pj!.estados, m.pj!.estadosDetalle)] as const).filter(([, r]) => r);
-      if (cambios.length) Promise.all(cambios.map(([m, r]) => cambiarJugador(m.personaje!, { estados: r!.estados, estadosDetalle: r!.detalles }))).then(onRecargar).catch(() => {});
-    }
+    // Al acabar su turno, los estados en «Turnos» de quien lo acaba bajan 1; al empezar ronda nueva, los de «Asaltos».
+    const acaba = i >= 0 ? vivas[i] : null;
+    const fin: string[] = [];
+    const pasarE = (e: Enemigo, deTurno: boolean): Enemigo => {
+      let est = e.estados, det = e.estadosDetalle ?? {};
+      for (const [paso, toca] of [[pasarTurno, deTurno], [pasarRonda, nuevaRonda]] as const) {
+        if (!toca) continue;
+        const r = paso(est, det);
+        if (r) { est = r.estados; det = r.detalles; fin.push(...r.fin.map((id) => avisoFin(id, e.nombre))); }
+      }
+      return est === e.estados && det === (e.estadosDetalle ?? {}) ? e : { ...e, estados: est, estadosDetalle: det };
+    };
+    const nuevosE = k.enemigos.map((e) => pasarE(e, acaba?.tipo === 'grupo' && acaba.enemigos.some((x) => x.id === e.id)));
+    set((x) => ({ ...x, turno: vivas[sig].clave, ronda: !x.turno ? 1 : nuevaRonda ? x.ronda + 1 : x.ronda, enemigos: x.enemigos.map((e) => nuevosE.find((n) => n.id === e.id) ?? e) }));
+    const cambios = jugadores.flatMap((m) => {
+      let est = m.pj!.estados, det = m.pj!.estadosDetalle ?? {}, cambia = false;
+      for (const [paso, toca] of [[pasarTurno, acaba?.tipo === 'pj' && acaba.m.personaje === m.personaje], [pasarRonda, nuevaRonda]] as const) {
+        if (!toca) continue;
+        const r = paso(est, det);
+        if (r) { est = r.estados; det = r.detalles; cambia = true; fin.push(...r.fin.map((id) => avisoFin(id, m.pj!.nombre || m.alias))); }
+      }
+      return cambia ? [{ m, est, det }] : [];
+    });
+    if (cambios.length) Promise.all(cambios.map(({ m, est, det }) => cambiarJugador(m.personaje!, { estados: est, estadosDetalle: det }))).then(onRecargar).catch(() => {});
+    if (fin.length) setAvisos((a) => [...a, ...fin]);
   };
   /** Termina el combate quitando las criaturas (y sacando a los jugadores) de los colores elegidos. El resto se queda sin iniciativa. */
   const terminar = async (quitar: string[]) => {
@@ -355,7 +373,9 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
     </li>
   ); };
 
+  const nombresComb = todasUnidades.map((x) => x.u.nombre);
   return (
+    <CausantesCtx.Provider value={nombresComb}>
     <section className="un-combate">
       <div className="cabecera-combate">
         <div><span className="etq-pequena">{L('Ronda', 'Раунд')}</span> <strong className="ronda">{k.turno ? k.ronda : 0}</strong></div>
@@ -365,6 +385,12 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
           <button className="btn" onClick={tirarJugadores} disabled={!jugadores.some((m) => m.pj!.iniciativaActual === null)}>🎲 {L('Iniciativa personajes', 'Инициатива персонажей')}</button>
         </div>
       </div>
+      {avisos.length > 0 && (
+        <div className="avisos-combate" role="status">
+          {avisos.map((a, i) => <span key={i} className="aviso-fin">⏳ {a}</span>)}
+          <button type="button" className="btn pequeno" onClick={() => setAvisos([])}>✕ {L('Vale', 'Ок')}</button>
+        </div>
+      )}
       <div className="cuerpo-combate">
       <div className="lado-combatientes">
       <div className="lista-combate-scroll">
@@ -402,6 +428,7 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
       })()}
       {ficha && <Modal titulo={ficha.quien} onClose={() => setFicha(null)}><BloqueMonstruo m={ficha.m} quien={ficha.quien} tirar={tirar} /></Modal>}
     </section>
+    </CausantesCtx.Provider>
   );
 }
 

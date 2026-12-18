@@ -1,4 +1,14 @@
 export type Atributo = 'FUE' | 'DES' | 'CON' | 'INT' | 'SAB' | 'CAR';
+/** Cómo cuenta la duración de un estado: hasta que se quite, turnos de la criatura afectada o asaltos (rondas). */
+export type ModoDuracion = 'inf' | 'turnos' | 'asaltos';
+/** Detalles de un estado activo (src/estados.tsx). Sin `modo` y con `dur` = asaltos (datos antiguos). */
+export interface DetalleEstado {
+  dur?: number; modo?: ModoDuracion; /** Duración real cuando no cabe en asaltos («1 hora»). */ nota?: string;
+  dano?: string; /** Quién lo causó (nombre de un combatiente). */ causa?: string;
+  /** Repite la TS al final de cada uno de sus turnos; si la supera, se quita. */ ts?: { atr: Atributo; cd: number; desv?: boolean };
+  /** Estados dependientes que el DM quitó a la fuerza (no se vuelven a poner mientras dure este). */ sinDep?: string[];
+  /** Ralentizado: reducciones (solo cuenta la mayor). */ ralent?: { pies?: number; mitad?: boolean }[];
+}
 export const ATRIBUTOS: Atributo[] = ['FUE', 'DES', 'CON', 'INT', 'SAB', 'CAR'];
 export const NOMBRE_ATRIBUTO: Record<Atributo, string> = {
   FUE: 'Fuerza', DES: 'Destreza', CON: 'Constitución', INT: 'Inteligencia', SAB: 'Sabiduría', CAR: 'Carisma',
@@ -372,7 +382,7 @@ export interface Personaje {
   /** Estados (condiciones) activos: claves de ESTADOS en src/estados.tsx. */
   estados: string[];
   /** Duración y daño personalizado de los estados activos (ver DetallesEstados en src/estados.tsx). */
-  estadosDetalle: Record<string, { dur?: number; dano?: string }>;
+  estadosDetalle: Record<string, DetalleEstado>;
   /** Nivel de agotamiento 0-6. */
   agotamiento: number;
   /** Última tirada de iniciativa (para el orden del combate); null si no hay combate. */
