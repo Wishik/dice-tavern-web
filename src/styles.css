@@ -1583,3 +1583,8 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .aviso-dm-cerrar { position: absolute; top: 6px; right: 6px; border: none; background: none; font-size: 16px; color: var(--tinta-suave); cursor: pointer; }
 .chip-estado.e-agotamiento.muerto { background: #1a1a1a; border-color: #000; color: #fff; font-weight: 700; }
 .aviso-dm.ahora { border-left-color: #7a3fa0; }
+/* 18-dic: fase 6, venenos dentro de Envenenado */
+.aplicar-veneno { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 4px 10px; border-bottom: 1px solid rgba(0,0,0,.12); margin-bottom: 8px; }
+.aplicar-veneno select.campo { flex: 1 1 200px; width: auto; padding: 4px 8px; }
+.venenos-activos { display: flex; flex-direction: column; gap: 6px; }
+.veneno-activo { padding: 6px 8px; border-radius: 8px; background: rgba(60,120,40,.12); border: 1px solid rgba(60,120,40,.35); display: flex; flex-direction: column; gap: 4px; }

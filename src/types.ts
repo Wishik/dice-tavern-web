@@ -10,6 +10,10 @@ export interface DetalleEstado {
   /** Ralentizado: reducciones (solo cuenta la mayor). */ ralent?: { pies?: number; mitad?: boolean }[];
   /** Asfixiándose: asaltos de aire que le quedan; niveles de agotamiento que ha sumado (se quitan con el estado). */ aire?: number; agot?: number;
   /** Moribundo: TS contra la muerte. */ exitos?: number; fallos?: number;
+  /** Envenenado: venenos que está sufriendo, cada uno con sus contadores (Катя, D4). */ venenos?: VenenoActivo[];
+}
+/** Un veneno dentro de Envenenado. `deps`: estados que pone (Cegado, Apresado…). */
+export interface VenenoActivo { nombre: string; modo?: ModoDuracion; dur?: number; nota?: string; ts?: { atr: Atributo; cd: number; desv?: boolean }; dano?: string; deps?: string[];
 }
 export const ATRIBUTOS: Atributo[] = ['FUE', 'DES', 'CON', 'INT', 'SAB', 'CAR'];
 export const NOMBRE_ATRIBUTO: Record<Atributo, string> = {

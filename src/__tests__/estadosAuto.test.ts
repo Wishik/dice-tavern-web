@@ -100,3 +100,34 @@ describe('fase 5', () => {
     expect(a[0].texto).toContain('CD 12');
   });
 });
+
+import { aplicarVeneno } from '../estadosBase';
+describe('fase 6: venenos', () => {
+  it('Malicia va dentro de Envenenado y pone Cegado (por Malicia)', () => {
+    const r = aplicarVeneno('Malicia', [], {});
+    expect(r.estados).toEqual(['envenenado']);
+    expect(dependientes(r.estados, r.det)).toEqual({ cegado: ['Malicia'] });
+  });
+  it('Hiel de basilisco solo pone Paralizado con el veneno de causante', () => {
+    const r = aplicarVeneno('Hiel de basilisco', [], {});
+    expect(r.estados).toEqual(['paralizado']);
+    expect(r.det.paralizado.causa).toBe('Hiel de basilisco');
+  });
+  it('varios venenos se acumulan y acaban por separado; sin ninguno se quita Envenenado', () => {
+    let r = aplicarVeneno('Fuego verde', [], {});
+    r = aplicarVeneno('Malicia', r.estados, r.det);
+    r.det.envenenado.venenos![0].dur = 1;
+    const p = pasarRonda(r.estados, r.det)!;
+    expect(p.fin).toEqual(['Fuego verde']);
+    expect(p.detalles.envenenado.venenos!.map((v) => v.nombre)).toEqual(['Malicia']);
+    p.detalles.envenenado.venenos![0].dur = 1;
+    expect(pasarRonda(p.estados, p.detalles)!.estados).toEqual([]);
+  });
+  it('el mismo veneno dos veces se queda con la duración más larga', () => {
+    let r = aplicarVeneno('Malicia', [], {});
+    r.det.envenenado.venenos![0].dur = 3;
+    r = aplicarVeneno('Malicia', r.estados, r.det);
+    expect(r.det.envenenado.venenos).toHaveLength(1);
+    expect(r.det.envenenado.venenos![0].dur).toBe(10);
+  });
+});

@@ -52,7 +52,8 @@ const textoDur = (d?: DetalleEstado): string | null => {
 };
 
 export { DEPENDIENTES, dependientes, estadosEfectivos } from './estadosBase';
-import { dependientes, estadosEfectivos, velocidadesEfectivas } from './estadosBase';
+import { aplicarVeneno, dependientes, estadosEfectivos, pasarVenenos, VENENOS, velocidadesEfectivas } from './estadosBase';
+import type { VenenoActivo } from './types';
 /** El DM quita a la fuerza un estado dependiente: se apunta en sus orígenes para que no vuelva. */
 export function quitarDependiente(id: string, estados: string[], det: DetallesEstados): DetallesEstados {
   const origenes = dependientes(estados, det)[id] ?? [];
@@ -86,6 +87,12 @@ function pasar(modo: ModoDuracion, estados: string[], det: DetallesEstados = {})
       nd[id] = { ...d, dur: d.dur - 1 };
     } else nd[id] = d;
   }
+  // Venenos dentro de Envenenado: cada uno con su contador; sin ninguno, se quita Envenenado.
+  const v = ne.includes('envenenado') ? pasarVenenos(modo, nd.envenenado) : null;
+  if (v) {
+    cambia = true; fin.push(...v.fin);
+    if (v.vacio) { ne = ne.filter((x) => x !== 'envenenado'); delete nd.envenenado; fin.push('envenenado'); } else nd.envenenado = v.det;
+  }
   return cambia ? { estados: ne, detalles: nd, fin } : null;
 }
 /** Pasa una ronda (asaltos). */
@@ -114,6 +121,8 @@ export function inicioTurno(quien: string, estados: string[], det: DetallesEstad
     avisos.push({ estado: id, cuando: 'inicio', dano: f, acciones: ['dano'],
       texto: id === 'ardiendo' ? L(`${quien} arde: ${f} de daño de fuego.`, `${quien} горит: ${f} урона огнём.`) : L(`${quien} sangra: ${f} de daño.`, `${quien} истекает кровью: ${f} урона.`) });
   }
+  for (const v of ef.includes('envenenado') ? det.envenenado?.venenos ?? [] : []) if (v.dano)
+    avisos.push({ estado: 'envenenado', cuando: 'inicio', dano: v.dano, acciones: ['dano'], texto: L(`${quien} sufre ${v.nombre}: ${v.dano} de daño de veneno.`, `${quien}: ${v.nombre}, ${v.dano} урона ядом.`) });
   if (ef.includes('asustado')) {
     const c = det.asustado?.causa;
     avisos.push({ estado: 'asustado', cuando: 'inicio', acciones: [], texto: c
@@ -154,12 +163,11 @@ export function inicioTurno(quien: string, estados: string[], det: DetallesEstad
 }
 /** Al acabar su turno: TS repetidas de los estados que la tienen. */
 export function finTurno(quien: string, estados: string[], det: DetallesEstados = {}): AvisoTurno[] {
-  return estados.filter((id) => det[id]?.ts).map((id) => {
-    const t = det[id]!.ts!;
-    return { estado: id, cuando: 'fin' as const, acciones: [],
-      texto: L(`${quien} debe repetir la TS de ${NOMBRE_CAR[t.atr]} CD ${t.cd}${t.desv ? ' con desventaja' : ''} contra ${nombreEstado(id)}${det[id]!.causa ? ` (de ${det[id]!.causa})` : ''}. Si la supera, quítale el estado.`,
-        `${quien} повторяет спасбросок ${t.atr} Сл ${t.cd}${t.desv ? ' с помехой' : ''} против «${nombreEstado(id)}». При успехе снимается.`) };
-  });
+  const texto = (nombre: string, t: NonNullable<DetalleEstado['ts']>, causa?: string, nota?: string, veneno = false) => L(`${quien} debe repetir la TS de ${NOMBRE_CAR[t.atr]} CD ${t.cd}${t.desv ? ' con desventaja' : ''} contra ${nombre}${causa ? ` (de ${causa})` : ''}. ${nota && /TS/.test(nota) ? nota.charAt(0).toUpperCase() + nota.slice(1) + '.' : (veneno ? 'Si la supera, quítale el veneno.' : 'Si la supera, quítale el estado.')}`,
+    `${quien} повторяет спасбросок ${t.atr} Сл ${t.cd}${t.desv ? ' с помехой' : ''} против «${nombre}». При успехе сними состояние.`);
+  const out: AvisoTurno[] = estados.filter((id) => det[id]?.ts).map((id) => ({ estado: id, cuando: 'fin' as const, acciones: [], texto: texto(nombreEstado(id), det[id]!.ts!, det[id]!.causa, det[id]!.nota) }));
+  if (estados.includes('envenenado')) for (const v of det.envenenado?.venenos ?? []) if (v.ts) out.push({ estado: 'envenenado', cuando: 'fin', acciones: [], texto: texto(v.nombre, v.ts, undefined, v.nota, true) });
+  return out;
 }
 /** Resultado de una TS contra la muerte (Moribundo). Devuelve los estados y detalles nuevos y si recupera 1 PG. */
 export function tsMuerte(r: 'exito' | 'fallo' | '20' | '1', estados: string[], det: DetallesEstados): { estados: string[]; detalles: DetallesEstados; pg1?: boolean; texto: string } {
@@ -223,7 +231,7 @@ export function ChipsEstados({ estados, agotamiento, detalles = {}, set, vacio, 
         {estados.map((e) => {
           const d = detalles[e];
           const dano = danoEstado(e, detalles); const dur = textoDur(d);
-          const extra = [e === 'ralentizado' ? textoRalent(d) : '', d?.causa ? L(`por ${d.causa}`, `от ${d.causa}`) : '', d?.ts ? `TS ${d.ts.atr} ${d.ts.cd}` : '', d?.aire !== undefined ? L(`aire ${d.aire}`, `воздух ${d.aire}`) : '', e === 'moribundo' && (d?.exitos || d?.fallos) ? `✓${d.exitos ?? 0} ✗${d.fallos ?? 0}` : ''].filter(Boolean).join(' · ');
+          const extra = [e === 'ralentizado' ? textoRalent(d) : '', e === 'envenenado' ? (d?.venenos ?? []).map((v) => v.nombre).join(', ') : '', d?.causa ? L(`por ${d.causa}`, `от ${d.causa}`) : '', d?.ts ? `TS ${d.ts.atr} ${d.ts.cd}` : '', d?.aire !== undefined ? L(`aire ${d.aire}`, `воздух ${d.aire}`) : '', e === 'moribundo' && (d?.exitos || d?.fallos) ? `✓${d.exitos ?? 0} ✗${d.fallos ?? 0}` : ''].filter(Boolean).join(' · ');
           return <span key={e} className={`chip-estado e-${e}`} title={[nombreEstado(e), d?.causa && L(`por ${d.causa}`, `от ${d.causa}`)].filter(Boolean).join(' ')}>{iconoEstado(e)} {nombreEstado(e)}{dano ? ` ${dano}` : ''}{extra && <small className="dur">{extra}</small>}{dur ? <small className="dur">⏳{dur}</small> : null}</span>;
         })}
         {Object.entries(deps).map(([e, origenes]) => (
@@ -239,7 +247,7 @@ export function ChipsEstados({ estados, agotamiento, detalles = {}, set, vacio, 
 }
 
 /** Duración: Infinito, Turnos (de la criatura afectada), Asaltos (rondas) o Minutos (se pasan a asaltos o a Infinito con nota). */
-function EditorDuracion({ d, cambiar }: { d: DetalleEstado; cambiar: (c: Partial<DetalleEstado>) => void }) {
+function EditorDuracion({ d, cambiar }: { d: Pick<DetalleEstado, 'modo' | 'dur' | 'nota'>; cambiar: (c: Partial<DetalleEstado>) => void }) {
   const modo = modoDe(d);
   const [min, setMin] = useState('');
   const ponerMinutos = (n: number) => {
@@ -295,6 +303,14 @@ function ModalEstados({ estados, agotamiento, detalles, set: set0, onClose, quie
   return (
     <Modal titulo={L('Estados', 'Состояния')} onClose={onClose}
       pie={<>{(estados.length > 0 || agotamiento > 0) && <button type="button" className="btn peligro" onClick={() => set([], 0, {})}>{L('Quitar todos', 'Убрать все')}</button>}<button type="button" className="btn primario" onClick={onClose}>{L('Listo', 'Готово')}</button></>}>
+      <div className="aplicar-veneno">
+        <span className="etq-dur">🧪 {L('Aplicar veneno', 'Применить яд')}</span>
+        <select className="campo" value="" onChange={(ev) => { const r = aplicarVeneno(ev.target.value, estados, detalles); set(r.estados, agotamiento, r.det); }}>
+          <option value="">{L('Elige un veneno…', 'Выбери яд…')}</option>
+          <optgroup label={L('Van dentro de Envenenado', 'Внутри «Отравлен»')}>{VENENOS.filter((v) => v.env).map((v) => <option key={v.nombre} value={v.nombre}>{v.nombre}</option>)}</optgroup>
+          <optgroup label={L('Solo ponen su estado', 'Только своё состояние')}>{VENENOS.filter((v) => !v.env).map((v) => <option key={v.nombre} value={v.nombre}>{v.nombre} ({(v.estados ?? []).map(nombreEstado).join(', ')})</option>)}</optgroup>
+        </select>
+      </div>
       <ul className="lista-estados">
         {ESTADOS.map((e) => {
           const activo = estados.includes(e.id);
@@ -332,6 +348,21 @@ function ModalEstados({ estados, agotamiento, detalles, set: set0, onClose, quie
                       <label className="check-linea"><input type="checkbox" checked={!!det.ts.desv} onChange={(ev) => detalle(e.id, { ts: { ...det.ts!, desv: ev.target.checked || undefined } })} /> {L('con desventaja', 'с помехой')}</label>
                     </>}
                   </div>
+                  {e.id === 'envenenado' && (
+                    <div className="venenos-activos">
+                      <span className="etq-dur">🧪 {(det.venenos ?? []).length ? L('Venenos que sufre', 'Действующие яды') : `${L('Origen', 'Источник')}: ${L('Genérico (aplica un veneno arriba)', 'Обычный (яд можно применить вверху)')}`}</span>
+                      {(det.venenos ?? []).map((v, i) => {
+                        const cambiarV = (c: Partial<VenenoActivo> | null) => detalle(e.id, { venenos: (det.venenos ?? []).flatMap((x, j) => (j !== i ? [x] : c ? [{ ...x, ...c, ...(c.modo === 'inf' ? { dur: undefined } : {}) }] : [])) });
+                        return (
+                          <div key={v.nombre} className="veneno-activo">
+                            <div className="ed-estado-fila"><strong>{v.nombre}</strong>{v.deps?.length ? <small> → {v.deps.map(nombreEstado).join(', ')}</small> : null}{v.dano ? <small> · {v.dano} {L('por turno', 'за ход')}</small> : null}{v.ts ? <small> · TS {v.ts.atr} {v.ts.cd}{v.ts.desv ? L(' con desventaja', ' с помехой') : ''}</small> : null}
+                              <button type="button" className="btn pequeno" title={L('Quitar este veneno', 'Убрать этот яд')} onClick={() => cambiarV(null)}>✕</button></div>
+                            <EditorDuracion d={v} cambiar={(c) => cambiarV(c as Partial<VenenoActivo>)} />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                   {e.id === 'ralentizado' && (
                     <div className="ed-estado-fila ralent">
                       {(det.ralent ?? []).map((r, i) => {

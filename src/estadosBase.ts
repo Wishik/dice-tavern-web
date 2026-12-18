@@ -1,5 +1,5 @@
 // Lógica pura de estados (sin React), para usarla también desde rules.ts.
-import type { DetalleEstado } from './types';
+import type { DetalleEstado, VenenoActivo } from './types';
 type DetallesEstados = Record<string, DetalleEstado>;
 
 /** Estados que pone otro estado (Катя, A5). Al quitar el de origen se quitan; si además se pusieron aparte, se quedan. */
@@ -19,6 +19,19 @@ export function dependientes(estados: string[], det: DetallesEstados = {}): Reco
       if (vistos.has(d) || sin.includes(d)) continue;
       vistos.add(d);
       if (!estados.includes(d)) (out[d] ??= []).includes(origen) || out[d].push(origen);
+      pila.push(...(DEPENDIENTES[d] ?? []));
+    }
+  }
+  // Estados que ponen los venenos de Envenenado: origen = el nombre del veneno.
+  if (estados.includes('envenenado')) for (const v of det.envenenado?.venenos ?? []) {
+    const sin = det.envenenado?.sinDep ?? [];
+    const pila = [...(v.deps ?? [])];
+    const vistos = new Set<string>();
+    while (pila.length) {
+      const d = pila.shift()!;
+      if (vistos.has(d) || sin.includes(d)) continue;
+      vistos.add(d);
+      if (!estados.includes(d)) (out[d] ??= []).includes(v.nombre) || out[d].push(v.nombre);
       pila.push(...(DEPENDIENTES[d] ?? []));
     }
   }
@@ -86,4 +99,63 @@ export function velocidadesEfectivas(base: Record<string, number>, estados: stri
     return { nombre, base: v, final: Math.max(0, f) };
   });
   return { lista, motivos };
+}
+
+/** Venenos con duración de la tabla del Sistema de carga v1.2 (Катя, D). `env`: pone Envenenado (va dentro); si no, solo pone sus estados con el veneno de causante. */
+export interface DatosVeneno extends VenenoActivo { env: boolean; estados?: string[] }
+const T = (cd: number, desv?: boolean) => ({ atr: 'CON' as const, cd, ...(desv ? { desv } : {}) });
+const MIN = { modo: 'asaltos' as const, dur: 10 };
+export const VENENOS: DatosVeneno[] = [
+  { nombre: 'Polvo irritante', env: false, estados: ['cegado'], modo: 'turnos', dur: 1 },
+  { nombre: 'Ponzoña lenta', env: true, ...MIN, ts: T(11), dano: '1d6' },
+  { nombre: 'Savia urticante', env: true, modo: 'inf', nota: '10 minutos' },
+  { nombre: 'Adormidera', env: false, estados: ['inconsciente'], modo: 'inf', nota: '1 hora; despierta si recibe daño o si lo sacuden (acción)' },
+  { nombre: 'Veneno debilitante', env: true, ...MIN, ts: T(11) },
+  { nombre: 'Sangre de asesino', env: true, modo: 'inf', nota: '24 horas' },
+  { nombre: 'Sangre negra', env: true, ...MIN, ts: T(13), dano: '2d6' },
+  { nombre: 'Veneno drow', env: true, modo: 'inf', nota: '1 hora; si falló por 5 o más, además Inconsciente' },
+  { nombre: 'Malicia', env: true, deps: ['cegado'], ...MIN, ts: T(14) },
+  { nombre: 'Tintura pálida', env: true, modo: 'inf', nota: '2d6 cada 24 horas; termina tras superar 3 TS (una al día)' },
+  { nombre: 'Cicuta de pantano', env: true, modo: 'inf', nota: '24 horas' },
+  { nombre: 'Mucosidad de reptador', env: true, deps: ['apresado'], ...MIN, ts: T(13) },
+  { nombre: 'Torpor', env: true, deps: ['incapacitado'], modo: 'inf', nota: '4d6 horas' },
+  { nombre: 'Fuego verde', env: true, ...MIN, ts: T(16), dano: '4d6' },
+  { nombre: 'Niebla de lamento', env: true, ...MIN },
+  { nombre: 'Hiel de basilisco', env: false, estados: ['paralizado'], ...MIN, ts: T(16) },
+  { nombre: 'Néctar de sumisión', env: false, estados: ['hechizado'], modo: 'inf', nota: '1 hora; termina si quien se lo dio o sus aliados le causan daño' },
+  { nombre: 'Sueño eterno', env: false, estados: ['inconsciente'], modo: 'inf', nota: 'hasta Restablecimiento menor o una antitoxina' },
+  { nombre: 'Plaga negra', env: true, ...MIN, ts: T(19), dano: '6d6' },
+  { nombre: 'Toque de la viuda', env: false, estados: ['paralizado'], ...MIN, ts: T(19, true) },
+  { nombre: 'Sangre de gorgona', env: false, estados: ['apresado'], modo: 'turnos', dur: 1, ts: T(19), nota: 'al final de su siguiente turno repite la TS: si falla, Petrificado 1 hora; si la supera, termina' },
+  { nombre: 'Aliento de la reina', env: true, modo: 'inf', nota: '1 hora' },
+  { nombre: 'Silencio del rey', env: true, modo: 'inf', nota: 'hasta un descanso largo' },
+];
+const restante = (v: { modo?: string; dur?: number }) => (v.modo === 'inf' || !v.dur ? Infinity : v.modo === 'turnos' ? v.dur * 1.0001 : v.dur);
+/** Aplica un veneno: dentro de Envenenado (el mismo dos veces se queda con la duración más larga) o solo sus estados con el veneno de causante. */
+export function aplicarVeneno(nombre: string, estados: string[], det: DetallesEstados): { estados: string[]; det: DetallesEstados } {
+  const v = VENENOS.find((x) => x.nombre === nombre);
+  if (!v) return { estados, det };
+  const { env, estados: suyos, ...activo } = v;
+  if (!env) {
+    const nd = { ...det };
+    for (const id of suyos ?? []) nd[id] = { modo: v.modo, ...(v.dur ? { dur: v.dur } : {}), ...(v.nota ? { nota: v.nota } : {}), ...(v.ts ? { ts: v.ts } : {}), causa: v.nombre };
+    return { estados: [...new Set([...estados, ...(suyos ?? [])])], det: nd };
+  }
+  const lista = det.envenenado?.venenos ?? [];
+  const ya = lista.find((x) => x.nombre === nombre);
+  const nueva = ya ? lista.map((x) => (x.nombre === nombre && restante(activo) > restante(x) ? { ...activo } : x)) : [...lista, { ...activo }];
+  return { estados: estados.includes('envenenado') ? estados : [...estados, 'envenenado'], det: { ...det, envenenado: { modo: 'inf', ...(det.envenenado ?? {}), venenos: nueva } } };
+}
+/** Resta 1 a los venenos del modo dado; quita los que acaban (y Envenenado si ya no queda ninguno y lo pusieron los venenos). */
+export function pasarVenenos(modo: string, det: DetalleEstado | undefined): { det: DetalleEstado; fin: string[]; vacio: boolean } | null {
+  const l = det?.venenos;
+  if (!l?.length) return null;
+  const fin: string[] = [];
+  const nl = l.flatMap((v) => {
+    if ((v.modo ?? 'inf') !== modo || !v.dur) return [v];
+    if (v.dur - 1 <= 0) { fin.push(v.nombre); return []; }
+    return [{ ...v, dur: v.dur - 1 }];
+  });
+  if (nl.length === l.length && !fin.length && !nl.some((v, i) => v !== l[i])) return null;
+  return { det: { ...det, venenos: nl }, fin, vacio: nl.length === 0 };
 }
