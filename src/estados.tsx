@@ -410,7 +410,7 @@ function ModalEstados({ estados, agotamiento, detalles, set: set0, onClose, quie
             </li>
           );
         })}
-        <li className={agotamiento > 0 ? 'activo' : ''}>
+        {(!buscar.trim() || sinAcentos(L('Agotamiento', 'Истощение')).includes(sinAcentos(buscar.trim()))) && <li className={agotamiento > 0 ? 'activo' : ''}>
           <div className="fila-agotamiento">
             <span className="icono-estado">😩</span>
             <span><strong>{L('Agotamiento', 'Истощение')}</strong><small>{L('Agotado o cansado. Cada nivel: −2 a las tiradas de d20 y −5 pies de velocidad. A nivel 6, mueres. Un descanso largo quita 1 nivel.', 'Каждый уровень: −2 к броскам к20 и −5 фт скорости. На 6-м уровне — смерть. Продолжительный отдых снимает 1 уровень.')}</small></span>
@@ -420,7 +420,7 @@ function ModalEstados({ estados, agotamiento, detalles, set: set0, onClose, quie
               <button type="button" onClick={() => set(estados, Math.min(6, agotamiento + 1), detalles)}>+</button>
             </span>
           </div>
-        </li>
+        </li>}
       </ul>
     </Modal>
   );
