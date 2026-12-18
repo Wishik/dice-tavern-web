@@ -1574,3 +1574,10 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .ed-estado-fila .segmentado { display: inline-flex; margin-top: 0; }
 .ed-estado-fila .segmentado button { flex: 0 0 auto; padding: 6px 10px; }
 .ed-estado-fila .segmentado button.sel { background: var(--oro); color: #2a1a0b; }
+/* 18-dic: estados fase 2, avisos pasivos al DM al empezar/acabar turno */
+.avisos-dm { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; max-height: 30vh; overflow-y: auto; }
+.aviso-dm { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 34px 8px 10px; border-radius: 8px; background: #f6e7c8; color: var(--tinta); border: 1px solid var(--oro); border-left: 5px solid #b5401f; }
+.aviso-dm.fin { border-left-color: #2d4f7a; }
+.aviso-dm-texto { flex: 1 1 260px; font-size: 15px; }
+.aviso-dm-botones { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.aviso-dm-cerrar { position: absolute; top: 6px; right: 6px; border: none; background: none; font-size: 16px; color: var(--tinta-suave); cursor: pointer; }

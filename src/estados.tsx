@@ -117,6 +117,79 @@ export const pasarTurno = (estados: string[], det: DetallesEstados = {}) => pasa
 /** «Termina Asustado en Thorin». */
 export const avisoFin = (id: string, quien: string) => L(`Termina ${nombreEstado(id)} en ${quien}`, `${nombreEstado(id)} заканчивается у ${quien}`);
 
+/** Aviso para el DM al empezar o acabar un turno (Катя: los avisos pasivos solo los ve el DM). */
+export interface AvisoTurno {
+  estado: string; texto: string; cuando: 'inicio' | 'fin';
+  /** Botones: tirar daño, apagar, detener, TS repetida (supera/falla), TS contra la muerte. */
+  acciones: ('dano' | 'apagar' | 'detener' | 'ts-supera' | 'ts-falla' | 'muerte-exito' | 'muerte-fallo' | 'muerte-20' | 'muerte-1')[];
+  dano?: string;
+}
+const NOMBRE_CAR: Record<Atributo, string> = NOMBRE_ATRIBUTO;
+/** Al empezar el turno de una criatura: avisos y cambios (asfixia). */
+export function inicioTurno(quien: string, estados: string[], det: DetallesEstados = {}, agotamiento = 0, modCon = 0): { avisos: AvisoTurno[]; detalles: DetallesEstados; agotamiento: number } {
+  const avisos: AvisoTurno[] = [];
+  let nd = det, agot = agotamiento;
+  const ef = estadosEfectivos(estados, det);
+  const deps = dependientes(estados, det);
+  for (const id of ['ardiendo', 'sangrando'] as const) if (ef.includes(id)) {
+    const f = danoEstado(id, det)!;
+    avisos.push({ estado: id, cuando: 'inicio', dano: f, acciones: ['dano', id === 'ardiendo' ? 'apagar' : 'detener'],
+      texto: id === 'ardiendo' ? L(`${quien} arde: ${f} de daño de fuego.`, `${quien} горит: ${f} урона огнём.`) : L(`${quien} sangra: ${f} de daño.`, `${quien} истекает кровью: ${f} урона.`) });
+  }
+  if (ef.includes('asustado')) {
+    const c = det.asustado?.causa;
+    avisos.push({ estado: 'asustado', cuando: 'inicio', acciones: [], texto: c
+      ? L(`${quien} está Asustado: ¿ve a ${c}? Si lo ve, desventaja en pruebas y ataques. No puede acercarse a ${c}.`, `${quien} испуган: видит ли ${c}? Если да — помеха на проверки и атаки. Не может приближаться к ${c}.`)
+      : L(`${quien} está Asustado: ¿ve la fuente del miedo? Si la ve, desventaja en pruebas y ataques.`, `${quien} испуган: видит ли источник страха? Если да — помеха на проверки и атаки.`) });
+  }
+  if (estados.includes('asfixiandose')) {
+    const d = det.asfixiandose ?? {};
+    // Aguanta la respiración 1 + mod. CON minutos, mínimo 5 asaltos (Катя, C); luego +1 agotamiento al inicio de cada turno.
+    const aire = d.aire ?? Math.max(5, (1 + modCon) * 10);
+    if (aire > 0) {
+      nd = { ...nd, asfixiandose: { ...d, aire: aire - 1 } };
+      avisos.push({ estado: 'asfixiandose', cuando: 'inicio', acciones: [], texto: aire - 1 > 0 ? L(`${quien} aguanta la respiración: le quedan ${aire - 1} asaltos de aire.`, `${quien} задерживает дыхание: осталось ${aire - 1} раундов.`) : L(`${quien} se queda sin aire: desde su próximo turno suma agotamiento.`, `${quien} без воздуха: со следующего хода получает истощение.`) });
+    } else {
+      agot = Math.min(6, agot + 1);
+      nd = { ...nd, asfixiandose: { ...d, aire: 0, agot: (d.agot ?? 0) + 1 } };
+      avisos.push({ estado: 'asfixiandose', cuando: 'inicio', acciones: [], texto: L(`${quien} se asfixia: +1 de agotamiento (ahora ${agot}).`, `${quien} задыхается: +1 истощение (теперь ${agot}).`) });
+    }
+  }
+  if (ef.includes('moribundo')) {
+    const d = det.moribundo ?? {};
+    avisos.push({ estado: 'moribundo', cuando: 'inicio', acciones: ['muerte-exito', 'muerte-fallo', 'muerte-20', 'muerte-1'],
+      texto: L(`${quien} hace una TS contra la muerte (éxitos ${d.exitos ?? 0}/3, fallos ${d.fallos ?? 0}/3).`, `${quien} делает спасбросок от смерти (успехи ${d.exitos ?? 0}/3, провалы ${d.fallos ?? 0}/3).`) });
+  }
+  if (ef.includes('incapacitado')) {
+    const por = deps.incapacitado;
+    avisos.push({ estado: 'incapacitado', cuando: 'inicio', acciones: [], texto: L(`${quien} está Incapacitado${por ? ` (por ${por.map(nombreEstado).join(', ')})` : ''}: sin acciones, acciones adicionales ni reacciones; velocidad 0.`, `${quien} недееспособен${por ? ` (из-за: ${por.map(nombreEstado).join(', ')})` : ''}: нет действий, бонусных действий и реакций; скорость 0.`) });
+  } else for (const id of ['agarrado', 'apresado'] as const) if (ef.includes(id)) {
+    const c = det[id]?.causa;
+    avisos.push({ estado: id, cuando: 'inicio', acciones: [], texto: L(`${quien} está ${nombreEstado(id)}${c ? ` por ${c}` : ''}: velocidad 0.`, `${quien}: ${nombreEstado(id)}${c ? ` (${c})` : ''}, скорость 0.`) });
+  }
+  return { avisos, detalles: nd, agotamiento: agot };
+}
+/** Al acabar su turno: TS repetidas de los estados que la tienen. */
+export function finTurno(quien: string, estados: string[], det: DetallesEstados = {}): AvisoTurno[] {
+  return estados.filter((id) => det[id]?.ts).map((id) => {
+    const t = det[id]!.ts!;
+    return { estado: id, cuando: 'fin' as const, acciones: ['ts-supera' as const, 'ts-falla' as const],
+      texto: L(`${quien} debe repetir la TS de ${NOMBRE_CAR[t.atr]} CD ${t.cd}${t.desv ? ' con desventaja' : ''} contra ${nombreEstado(id)}${det[id]!.causa ? ` (de ${det[id]!.causa})` : ''}. Si la supera, se quita.`,
+        `${quien} повторяет спасбросок ${t.atr} Сл ${t.cd}${t.desv ? ' с помехой' : ''} против «${nombreEstado(id)}». При успехе снимается.`) };
+  });
+}
+/** Resultado de una TS contra la muerte (Moribundo). Devuelve los estados y detalles nuevos y si recupera 1 PG. */
+export function tsMuerte(r: 'exito' | 'fallo' | '20' | '1', estados: string[], det: DetallesEstados): { estados: string[]; detalles: DetallesEstados; pg1?: boolean; texto: string } {
+  if (r === '20') return { estados, detalles: det, pg1: true, texto: L('¡20! Recupera 1 PG.', '20! Восстанавливает 1 хит.') };
+  const d = det.moribundo ?? {};
+  const exitos = (d.exitos ?? 0) + (r === 'exito' ? 1 : 0), fallos = (d.fallos ?? 0) + (r === 'fallo' ? 1 : r === '1' ? 2 : 0);
+  const sin = { ...det }; delete sin.moribundo;
+  if (fallos >= 3) return { estados: [...estados.filter((x) => x !== 'moribundo'), 'muerto'], detalles: sin, texto: L('3 fallos: muere.', '3 провала: умирает.') };
+  // Estabilizado: sigue a 0 PG e Inconsciente, pero ya no hace TS.
+  if (exitos >= 3) return { estados: [...estados.filter((x) => x !== 'moribundo' && x !== 'inconsciente'), 'inconsciente'], detalles: sin, texto: L('3 éxitos: se estabiliza (Inconsciente).', '3 успеха: стабилизирован (без сознания).') };
+  return { estados, detalles: { ...det, moribundo: { ...d, exitos, fallos } }, texto: L(`Éxitos ${exitos}/3, fallos ${fallos}/3.`, `Успехи ${exitos}/3, провалы ${fallos}/3.`) };
+}
+
 /** Nombres de los combatientes, para elegir quién causó un estado (solo dentro del combate). */
 export const CausantesCtx = createContext<string[]>([]);
 
@@ -144,7 +217,7 @@ export function ChipsEstados({ estados, agotamiento, detalles = {}, set, vacio, 
         {estados.map((e) => {
           const d = detalles[e];
           const dano = danoEstado(e, detalles); const dur = textoDur(d);
-          const extra = [e === 'ralentizado' ? textoRalent(d) : '', d?.causa ? L(`por ${d.causa}`, `от ${d.causa}`) : '', d?.ts ? `TS ${d.ts.atr} ${d.ts.cd}` : ''].filter(Boolean).join(' · ');
+          const extra = [e === 'ralentizado' ? textoRalent(d) : '', d?.causa ? L(`por ${d.causa}`, `от ${d.causa}`) : '', d?.ts ? `TS ${d.ts.atr} ${d.ts.cd}` : '', d?.aire !== undefined ? L(`aire ${d.aire}`, `воздух ${d.aire}`) : '', e === 'moribundo' && (d?.exitos || d?.fallos) ? `✓${d.exitos ?? 0} ✗${d.fallos ?? 0}` : ''].filter(Boolean).join(' · ');
           return <span key={e} className={`chip-estado e-${e}`} title={[nombreEstado(e), d?.causa && L(`por ${d.causa}`, `от ${d.causa}`)].filter(Boolean).join(' ')}>{iconoEstado(e)} {nombreEstado(e)}{dano ? ` ${dano}` : ''}{extra && <small className="dur">{extra}</small>}{dur ? <small className="dur">⏳{dur}</small> : null}</span>;
         })}
         {Object.entries(deps).map(([e, origenes]) => (
@@ -200,7 +273,7 @@ function ModalEstados({ estados, agotamiento, detalles, set, onClose, quien }: {
   const causantes = useContext(CausantesCtx).filter((n) => n !== quien);
   const deps = dependientes(estados, detalles);
   const cambiar = (id: string) => {
-    if (estados.includes(id)) { const d = { ...detalles }; delete d[id]; set(estados.filter((x) => x !== id), agotamiento, d); }
+    if (estados.includes(id)) { const d = { ...detalles }; const menos = d[id]?.agot ?? 0; delete d[id]; set(estados.filter((x) => x !== id), Math.max(0, agotamiento - menos), d); }
     else if (deps[id]) {
       if (confirm(L(`${nombreEstado(id)} lo pone ${deps[id].map(nombreEstado).join(', ')}. ¿Quitarlo igualmente?`, `${nombreEstado(id)} даёт ${deps[id].map(nombreEstado).join(', ')}. Всё равно убрать?`))) set(estados, agotamiento, quitarDependiente(id, estados, detalles));
     }

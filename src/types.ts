@@ -8,6 +8,8 @@ export interface DetalleEstado {
   /** Repite la TS al final de cada uno de sus turnos; si la supera, se quita. */ ts?: { atr: Atributo; cd: number; desv?: boolean };
   /** Estados dependientes que el DM quitó a la fuerza (no se vuelven a poner mientras dure este). */ sinDep?: string[];
   /** Ralentizado: reducciones (solo cuenta la mayor). */ ralent?: { pies?: number; mitad?: boolean }[];
+  /** Asfixiándose: asaltos de aire que le quedan; niveles de agotamiento que ha sumado (se quitan con el estado). */ aire?: number; agot?: number;
+  /** Moribundo: TS contra la muerte. */ exitos?: number; fallos?: number;
 }
 export const ATRIBUTOS: Atributo[] = ['FUE', 'DES', 'CON', 'INT', 'SAB', 'CAR'];
 export const NOMBRE_ATRIBUTO: Record<Atributo, string> = {

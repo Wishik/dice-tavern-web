@@ -36,3 +36,28 @@ describe('estados automáticos (fase 1)', () => {
     expect(reduccionRalentizado(10, { ralent: [{ pies: 20 }] })).toBe(10);
   });
 });
+
+import { finTurno, inicioTurno, tsMuerte } from '../estados';
+describe('estados automáticos (fase 2)', () => {
+  it('Ardiendo avisa al DM con su daño', () => {
+    const r = inicioTurno('Thorin', ['ardiendo'], {});
+    expect(r.avisos[0].acciones).toEqual(['dano', 'apagar']);
+    expect(r.avisos[0].dano).toBe('1d4');
+  });
+  it('Asfixia: 1 + mod CON minutos (mín. 5 asaltos) y luego agotamiento', () => {
+    let r = inicioTurno('T', ['asfixiandose'], {}, 0, -2);
+    expect(r.detalles.asfixiandose.aire).toBe(4);
+    r = inicioTurno('T', ['asfixiandose'], { asfixiandose: { aire: 0 } }, 1);
+    expect(r.agotamiento).toBe(2);
+    expect(r.detalles.asfixiandose.agot).toBe(1);
+  });
+  it('TS repetida al final del turno', () => {
+    expect(finTurno('Goblin', ['paralizado'], { paralizado: { ts: { atr: 'CON', cd: 16 } } })).toHaveLength(1);
+  });
+  it('TS contra la muerte', () => {
+    expect(tsMuerte('1', ['moribundo'], { moribundo: { fallos: 1 } }).estados).toEqual(['muerto']);
+    expect(tsMuerte('exito', ['moribundo'], { moribundo: { exitos: 2 } }).estados).toEqual(['inconsciente']);
+    expect(tsMuerte('20', ['moribundo'], {}).pg1).toBe(true);
+    expect(tsMuerte('fallo', ['moribundo'], {}).detalles.moribundo.fallos).toBe(1);
+  });
+});
