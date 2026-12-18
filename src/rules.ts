@@ -4,6 +4,7 @@ import type { Atributo, Item, Moneda, Personaje, RanuraEquipo } from './types';
 import { calcularCarga, esApilable, huecosCinturon, huecosCinturonCalidad, huecosSuelto, porHuecoSuelto, UMBRALES_FUE, type Carga } from './huecos';
 import { ventajaIniciativa, ventajasRasgos, bonoAtaqueArma, bonoAtaqueConjuro, bonoCdConjuro, bonoFuerzaCarga, bonoHabilidad, bonoPrueba, bonoSalvacion, bonosCA, bonosActivos, lineasBonos, aplicaFiltro, type InfoConjuro } from './bonos';
 import { NOMBRE_ATRIBUTO } from './types';
+import { avisosEstados } from './estadosBase';
 import { bonoPropioArma, bonosEquipoEn, compObjetoHab, compObjetoSalv, periciaObjetoHab, clavesArma, extraMaximo, sumaArmas, sumaEquipo } from './bonosObjetos';
 import { L, T, RU_NOMBRE_ATRIBUTO } from './i18n';
 import { tr } from './ru';
@@ -191,7 +192,7 @@ export function compSalvacionAuto(p: Personaje, a: Atributo): string | null {
 export const tieneDote = (p: Personaje, n: string) => p.dotes.some((d) => d.nombre === n);
 export const iniciativa = (p: Personaje) => valorPrueba(p, 'DES') + (p.bonusIniciativa || 0) + sumaEquipo(p, 'iniciativa') + (tieneDote(p, 'Alerta') ? bonoCompetencia(nivelTotal(p)) : 0);
 /** Avisos al tirar iniciativa (los de una prueba de Destreza + ventaja de Instinto salvaje). */
-export const avisosIniciativa = (p: Personaje) => [...avisosTirada(p, 'prueba', 'DES'), ...ventajaIniciativa(p).map((o) => L(`Ventaja por ${o}.`, `Преимущество: ${o}.`))];
+export const avisosIniciativa = (p: Personaje) => [...avisosTirada(p, 'prueba', 'DES', undefined, true), ...ventajaIniciativa(p).map((o) => L(`Ventaja por ${o}.`, `Преимущество: ${o}.`))];
 /** PG máximos extra que dan dotes y rasgos (Duro: el +1 por nivel pasa a +2, o sea +1 más por nivel; Don de la fortaleza; Resistencia dracónica). */
 export function pgExtra(p: Personaje): { texto: string; valor: number }[] {
   const out: { texto: string; valor: number }[] = [];
@@ -626,8 +627,9 @@ export function dadosConjuro(texto: string, nivelConjuro: number, nivelPersonaje
 // ---------------------------------------------------------------- Avisos de ventaja/desventaja
 export type TipoTirada = 'prueba' | 'salvacion' | 'habilidad' | 'ataque';
 /** Motivos por los que podrías tener ventaja o desventaja en una tirada (solo aviso, no se aplica solo). */
-export function avisosTirada(p: Personaje, tipo: TipoTirada, atr: Atributo | null, habilidad?: string): string[] {
-  const out: string[] = [];
+export function avisosTirada(p: Personaje, tipo: TipoTirada, atr: Atributo | null, habilidad?: string, iniciativa = false): string[] {
+  // Primero los estados (Катя: recordatorios al tirar, sin obligar).
+  const out: string[] = avisosEstados(L, p.estados ?? [], p.estadosDetalle ?? {}, p.agotamiento ?? 0, tipo, atr, iniciativa);
   const carga = estadoCarga(p);
   const fisica = atr === 'FUE' || atr === 'DES';
   const nivel = tr(['Ligero', 'Cargado', 'Muy cargado', 'Sobrecargado', 'Aplastado'][carga.nivelEfectos]);

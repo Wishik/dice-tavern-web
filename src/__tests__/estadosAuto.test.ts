@@ -61,3 +61,20 @@ describe('estados automáticos (fase 2)', () => {
     expect(tsMuerte('fallo', ['moribundo'], {}).detalles.moribundo.fallos).toBe(1);
   });
 });
+
+import { avisosEstados } from '../estadosBase';
+const L = (es: string) => es;
+describe('recordatorios al tirar (fase 3)', () => {
+  it('Agarrado: desventaja en ataques; Invisible: ventaja', () => {
+    const a = avisosEstados(L, ['agarrado', 'invisible'], {}, 0, 'ataque', 'FUE');
+    expect(a.some((x) => x.startsWith('Desventaja'))).toBe(true);
+    expect(a.some((x) => x.startsWith('Ventaja'))).toBe(true);
+  });
+  it('Paralizado: fallo automático en TS de FUE y DES (por su Incapacitado no cuenta)', () => {
+    expect(avisosEstados(L, ['paralizado'], {}, 0, 'salvacion', 'DES')[0]).toMatch(/^Fallo automático \(Paralizado\)/);
+    expect(avisosEstados(L, ['paralizado'], {}, 0, 'salvacion', 'SAB')).toEqual([]);
+  });
+  it('Agotamiento: −2 por nivel', () => {
+    expect(avisosEstados(L, [], {}, 2, 'prueba', 'SAB')).toEqual(['Agotamiento 2: −4 a la tirada.']);
+  });
+});

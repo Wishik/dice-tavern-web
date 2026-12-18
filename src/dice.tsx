@@ -85,6 +85,9 @@ export function DiceProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const tirarD20 = useCallback((etiqueta: string, mod: number | string, avisos: string[] = [], alTirar?: (total: number, t: Tirada) => void, tipo?: TipoTirada, limite?: string) => setPendiente({ etiqueta, mod, avisos, alTirar, tipo, limite }), []);
+  const hayV = !!pendiente?.avisos.some((a) => /^(ventaja|преимущество)/i.test(a));
+  const hayD = !!pendiente?.avisos.some((a) => /^(desventaja|помеха)/i.test(a));
+  const anulan = hayV && hayD;
 
   return (
     <DiceCtx.Provider value={{ tirar, tirarD20, historial, limpiar: () => setHistorial([]), trasCerrar }}>
@@ -95,10 +98,11 @@ export function DiceProvider({ children }: { children: ReactNode }) {
             <h3>{pendiente.etiqueta}</h3>
             <p className="formula-grande">1d20 {textoMod(pendiente.mod)}</p>
             {pendiente.avisos.map((a, i) => <p key={i} className="aviso-tirada">⚠️ {a}</p>)}
+            {anulan && <p className="aviso-tirada">⚖️ {L('Hay ventaja y desventaja a la vez: se anulan y la tirada sería normal. Puedes elegir cualquiera.', 'Есть и преимущество, и помеха: они отменяются, бросок обычный. Можно выбрать любой.')}</p>}
             {pendiente.limite && <p className="aviso-tirada">⚠️ {pendiente.limite} {L('No puedes atacar con ventaja.', 'Атаковать с преимуществом нельзя.')}</p>}
             <div className="fila-botones">
               {(['desventaja', 'normal', 'ventaja'] as Modo[]).map((m) => (
-                <button key={m} disabled={m === 'ventaja' && !!pendiente.limite} className={`btn modo-${m}${m === 'normal' ? ' primario' : ''}${m !== 'normal' && pendiente.avisos.some((a) => (m === 'ventaja' ? /^(ventaja|преимущество)/i : /^(desventaja|помеха)/i).test(a)) ? ' sugerido' : ''}`}
+                <button key={m} disabled={m === 'ventaja' && !!pendiente.limite} className={`btn modo-${m}${m === 'normal' ? ' primario' : ''}${(m === 'normal' ? anulan : !anulan && (m === 'ventaja' ? hayV : hayD)) ? ' sugerido' : ''}`}
                   onClick={() => { if (m === 'normal' && pendiente.limite && !confirm(L(`¿Deseas atacar normalmente? ${pendiente.limite}`, `Атаковать обычно? ${pendiente.limite}`))) return; const t = tirar(pendiente.etiqueta, `1d20${typeof pendiente.mod === 'number' ? conSigno(pendiente.mod) : pendiente.mod}`, m, pendiente.tipo); if (t) pendiente.alTirar?.(t.total, t); setPendiente(null); }}>
                   {m === 'normal' ? L('Normal', 'Обычно') : m === 'ventaja' ? L('Ventaja', 'Преимущество') : L('Desventaja', 'Помеха')}
                 </button>

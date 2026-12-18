@@ -51,30 +51,8 @@ const textoDur = (d?: DetalleEstado): string | null => {
   return m === 'turnos' ? L(`${n} t.`, `${n} х.`) : L(`${n} r.`, `${n} р.`);
 };
 
-/** Estados que pone otro estado (Катя, A5). Al quitar el de origen se quitan; si además se pusieron aparte, se quedan. */
-export const DEPENDIENTES: Record<string, string[]> = {
-  paralizado: ['incapacitado'], aturdido: ['incapacitado'], petrificado: ['incapacitado'],
-  inconsciente: ['derribado', 'incapacitado'], moribundo: ['inconsciente'],
-};
-/** Estados que salen solos por otros: id → estados de origen (los puestos a mano). No incluye los que ya están puestos aparte. */
-export function dependientes(estados: string[], det: DetallesEstados = {}): Record<string, string[]> {
-  const out: Record<string, string[]> = {};
-  for (const origen of estados) {
-    const sin = det[origen]?.sinDep ?? [];
-    const pila = [...(DEPENDIENTES[origen] ?? [])];
-    const vistos = new Set<string>();
-    while (pila.length) {
-      const d = pila.shift()!;
-      if (vistos.has(d) || sin.includes(d)) continue;
-      vistos.add(d);
-      if (!estados.includes(d)) (out[d] ??= []).includes(origen) || out[d].push(origen);
-      pila.push(...(DEPENDIENTES[d] ?? []));
-    }
-  }
-  return out;
-}
-/** Todos los estados que tiene ahora (puestos + dependientes). */
-export const estadosEfectivos = (estados: string[], det: DetallesEstados = {}) => [...estados, ...Object.keys(dependientes(estados, det))];
+export { DEPENDIENTES, dependientes, estadosEfectivos } from './estadosBase';
+import { dependientes, estadosEfectivos } from './estadosBase';
 /** El DM quita a la fuerza un estado dependiente: se apunta en sus orígenes para que no vuelva. */
 export function quitarDependiente(id: string, estados: string[], det: DetallesEstados): DetallesEstados {
   const origenes = dependientes(estados, det)[id] ?? [];
