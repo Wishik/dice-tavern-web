@@ -303,14 +303,6 @@ function ModalEstados({ estados, agotamiento, detalles, set: set0, onClose, quie
   return (
     <Modal titulo={L('Estados', 'Состояния')} onClose={onClose}
       pie={<>{(estados.length > 0 || agotamiento > 0) && <button type="button" className="btn peligro" onClick={() => set([], 0, {})}>{L('Quitar todos', 'Убрать все')}</button>}<button type="button" className="btn primario" onClick={onClose}>{L('Listo', 'Готово')}</button></>}>
-      <div className="aplicar-veneno">
-        <span className="etq-dur">🧪 {L('Aplicar veneno', 'Применить яд')}</span>
-        <select className="campo" value="" onChange={(ev) => { const r = aplicarVeneno(ev.target.value, estados, detalles); set(r.estados, agotamiento, r.det); }}>
-          <option value="">{L('Elige un veneno…', 'Выбери яд…')}</option>
-          <optgroup label={L('Van dentro de Envenenado', 'Внутри «Отравлен»')}>{VENENOS.filter((v) => v.env).map((v) => <option key={v.nombre} value={v.nombre}>{v.nombre}</option>)}</optgroup>
-          <optgroup label={L('Solo ponen su estado', 'Только своё состояние')}>{VENENOS.filter((v) => !v.env).map((v) => <option key={v.nombre} value={v.nombre}>{v.nombre} ({(v.estados ?? []).map(nombreEstado).join(', ')})</option>)}</optgroup>
-        </select>
-      </div>
       <ul className="lista-estados">
         {ESTADOS.map((e) => {
           const activo = estados.includes(e.id);
@@ -350,7 +342,13 @@ function ModalEstados({ estados, agotamiento, detalles, set: set0, onClose, quie
                   </div>
                   {e.id === 'envenenado' && (
                     <div className="venenos-activos">
-                      <span className="etq-dur">🧪 {(det.venenos ?? []).length ? L('Venenos que sufre', 'Действующие яды') : `${L('Origen', 'Источник')}: ${L('Genérico (aplica un veneno arriba)', 'Обычный (яд можно применить вверху)')}`}</span>
+                      <div className="ed-estado-fila">
+                        <span className="etq-dur">🧪 {L('Envenenado por', 'Отравлен')}</span>
+                        <select className="campo" value="" onChange={(ev) => { const r = aplicarVeneno(ev.target.value, estados, detalles); set(r.estados, agotamiento, r.det); }}>
+                          <option value="">{(det.venenos ?? []).length ? L('＋ Añadir otro veneno…', '＋ Ещё яд…') : L('Genérico (elige un veneno…)', 'Обычный (выбери яд…)')}</option>
+                          {VENENOS.map((v) => <option key={v.nombre} value={v.nombre}>{v.nombre}{v.estados?.length ? ` (${v.estados.map(nombreEstado).join(', ')})` : ''}</option>)}
+                        </select>
+                      </div>
                       {(det.venenos ?? []).map((v, i) => {
                         const cambiarV = (c: Partial<VenenoActivo> | null) => detalle(e.id, { venenos: (det.venenos ?? []).flatMap((x, j) => (j !== i ? [x] : c ? [{ ...x, ...c, ...(c.modo === 'inf' ? { dur: undefined } : {}) }] : [])) });
                         return (

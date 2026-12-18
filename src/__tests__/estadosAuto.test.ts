@@ -74,9 +74,9 @@ describe('recordatorios al tirar (fase 3)', () => {
     expect(avisosEstados(L, ['paralizado'], {}, 'salvacion', 'DES')[0]).toMatch(/^Fallo automático \(Paralizado\)/);
     expect(avisosEstados(L, ['paralizado'], {}, 'salvacion', 'SAB')).toEqual([]);
   });
-  it('Cegado solo en Percepción e Investigación', () => {
-    expect(avisosEstados(L, ['cegado'], {}, 'habilidad', 'SAB', false, 'perspicacia')).toEqual([]);
-    expect(avisosEstados(L, ['cegado'], {}, 'habilidad', 'SAB', false, 'percepcion')).toHaveLength(1);
+  it('Cegado no va en pruebas, sí en ataques', () => {
+    expect(avisosEstados(L, ['cegado'], {}, 'habilidad', 'SAB', false, 'percepcion')).toEqual([]);
+    expect(avisosEstados(L, ['cegado'], {}, 'ataque', 'FUE')).toHaveLength(1);
   });
   it('velocidades: todas, cada una por su lado', () => {
     const v = velocidadesEfectivas({ andando: 30, nadando: 10 }, ['ralentizado'], { ralentizado: { ralent: [{ pies: 10 }] } }, 1, L);
@@ -108,10 +108,11 @@ describe('fase 6: venenos', () => {
     expect(r.estados).toEqual(['envenenado']);
     expect(dependientes(r.estados, r.det)).toEqual({ cegado: ['Malicia'] });
   });
-  it('Hiel de basilisco solo pone Paralizado con el veneno de causante', () => {
+  it('Hiel de basilisco también va dentro de Envenenado y pone Paralizado (por Hiel), sin la desventaja de Envenenado', () => {
     const r = aplicarVeneno('Hiel de basilisco', [], {});
-    expect(r.estados).toEqual(['paralizado']);
-    expect(r.det.paralizado.causa).toBe('Hiel de basilisco');
+    expect(r.estados).toEqual(['envenenado']);
+    expect(dependientes(r.estados, r.det).paralizado).toEqual(['Hiel de basilisco']);
+    expect(avisosEstados(L, r.estados, r.det, 'ataque', 'FUE').some((x) => x.includes('Envenenado'))).toBe(false);
   });
   it('varios venenos se acumulan y acaban por separado; sin ninguno se quita Envenenado', () => {
     let r = aplicarVeneno('Fuego verde', [], {});

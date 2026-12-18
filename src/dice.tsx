@@ -43,8 +43,11 @@ export const PenalD20Ctx = createContext<{ n: number; motivo: string }>({ n: 0, 
 export const useDados = () => {
   const c = useContext(DiceCtx)!;
   const pen = useContext(PenalD20Ctx);
-  if (!pen.n) return c;
-  return { ...c, tirarD20: ((etiqueta, mod, avisos = [], ...rest) => c.tirarD20(etiqueta, typeof mod === 'number' ? mod - pen.n : `${mod}-${pen.n}`, [...avisos, pen.motivo], ...rest)) as Ctx['tirarD20'] };
+  // Agotamiento (todas las d20) y Deslumbrado (ataques, viene en los avisos) se restan solos.
+  return { ...c, tirarD20: ((etiqueta, mod, avisos = [], ...rest) => {
+    const n = pen.n + (avisos.some((a) => /^(Deslumbrado: ya se resta|Ослеплён светом: −2)/.test(a)) ? 2 : 0);
+    c.tirarD20(etiqueta, !n ? mod : typeof mod === 'number' ? mod - n : `${mod}-${n}`, pen.n ? [...avisos, pen.motivo] : avisos, ...rest);
+  }) as Ctx['tirarD20'] };
 };
 
 const d = (caras: number) => 1 + Math.floor(Math.random() * caras);
@@ -95,8 +98,6 @@ export function DiceProvider({ children }: { children: ReactNode }) {
   const hayV = !!pendiente?.avisos.some((a) => /^(ventaja|преимущество)/i.test(a));
   const hayD = !!pendiente?.avisos.some((a) => /^(desventaja|помеха)/i.test(a));
   const anulan = hayV && hayD;
-  // Fallo automático por un estado (Paralizado…): no se tira, solo se avisa (Катя, 18-dic).
-  const falloAuto = pendiente?.avisos.find((a) => /^(fallo automático|автоматический провал)/i.test(a));
 
   return (
     <DiceCtx.Provider value={{ tirar, tirarD20, historial, limpiar: () => setHistorial([]), trasCerrar }}>
@@ -109,7 +110,6 @@ export function DiceProvider({ children }: { children: ReactNode }) {
             {pendiente.avisos.map((a, i) => <p key={i} className="aviso-tirada">⚠️ {a}</p>)}
             {anulan && <p className="aviso-tirada">⚖️ {L('Hay ventaja y desventaja a la vez: se anulan y la tirada sería normal. Puedes elegir cualquiera.', 'Есть и преимущество, и помеха: они отменяются, бросок обычный. Можно выбрать любой.')}</p>}
             {pendiente.limite && <p className="aviso-tirada">⚠️ {pendiente.limite} {L('No puedes atacar con ventaja.', 'Атаковать с преимуществом нельзя.')}</p>}
-            {falloAuto ? <div className="fila-botones"><button className="btn primario" onClick={() => setPendiente(null)}>{L('Vale', 'Ок')}</button></div> :
             <div className="fila-botones">
               {(['desventaja', 'normal', 'ventaja'] as Modo[]).map((m) => (
                 <button key={m} disabled={m === 'ventaja' && !!pendiente.limite} className={`btn modo-${m}${m === 'normal' ? ' primario' : ''}${(m === 'normal' ? anulan : !anulan && (m === 'ventaja' ? hayV : hayD)) ? ' sugerido' : ''}`}
@@ -117,7 +117,7 @@ export function DiceProvider({ children }: { children: ReactNode }) {
                   {m === 'normal' ? L('Normal', 'Обычно') : m === 'ventaja' ? L('Ventaja', 'Преимущество') : L('Desventaja', 'Помеха')}
                 </button>
               ))}
-            </div>}
+            </div>
           </div>
         </div>
       )}

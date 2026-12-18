@@ -40,6 +40,8 @@ export function dependientes(estados: string[], det: DetallesEstados = {}): Reco
 /** Todos los estados que tiene ahora (puestos + dependientes). */
 export const estadosEfectivos = (estados: string[], det: DetallesEstados = {}) => [...estados, ...Object.keys(dependientes(estados, det))];
 
+/** Deslumbrado: −2 al ataque, que se resta solo (dice.useDados lo busca por este texto). */
+export const AVISO_DESLUMBRADO = (L: L2) => L('Deslumbrado: ya se resta −2 a la tirada de ataque.', 'Ослеплён светом: −2 к атаке уже учтено.');
 type Tipo = 'prueba' | 'salvacion' | 'habilidad' | 'ataque';
 type L2 = (es: string, ru: string) => string;
 /** Recordatorios de los estados al tirar (Катя: avisos activos; solo indican, nunca obligan). Los que empiezan por «Ventaja»/«Desventaja» marcan el modo sugerido. */
@@ -54,19 +56,16 @@ export function avisosEstados(L: L2, estados: string[], det: DetallesEstados, ti
     if (ef.has('apresado')) out.push(L('Desventaja: estás Apresado.', 'Помеха: ты опутан.'));
     if (ef.has('cegado')) out.push(L('Desventaja: estás Cegado.', 'Помеха: ты ослеплён.'));
     if (ef.has('derribado')) out.push(L('Desventaja: estás Derribado.', 'Помеха: ты сбит с ног.'));
-    if (ef.has('deslumbrado')) out.push(L('Estás Deslumbrado: −2 a la tirada de ataque.', 'Ослеплён светом: −2 к атаке.'));
+    if (ef.has('deslumbrado')) out.push(AVISO_DESLUMBRADO(L));
     if (ef.has('invisible')) out.push(L('Ventaja: eres Invisible (contra quien no te vea).', 'Преимущество: ты невидим (против тех, кто тебя не видит).'));
   }
   if (tipo === 'ataque' || prueba) {
-    if (ef.has('envenenado')) out.push(L('Desventaja: estás Envenenado.', 'Помеха: ты отравлен.'));
+    // Envenenado: desventaja si es genérico o si algún veneno lo da (los que solo ponen otro estado, como Hiel de basilisco, no).
+    const vs = det.envenenado?.venenos ?? [];
+    if (ef.has('envenenado') && (!vs.length || vs.some((v) => !v.sinEfecto))) out.push(L(`Desventaja: estás Envenenado${vs.length ? ` (${vs.filter((v) => !v.sinEfecto).map((v) => v.nombre).join(', ')})` : ''}.`, 'Помеха: ты отравлен.'));
     if (ef.has('asustado')) out.push(L(`Desventaja si ves ${c('asustado') ? `a ${c('asustado')}` : 'la fuente del miedo'}: estás Asustado.`, `Помеха, если видишь ${c('asustado') ?? 'источник страха'}: ты испуган.`));
   }
-  // Solo en las pruebas que dependen de la vista o del oído (la app no sabe más; Катя, 18-dic).
-  if (prueba && !iniciativa && (habilidad === 'percepcion' || habilidad === 'investigacion')) {
-    if (ef.has('cegado')) out.push(L('Cegado: fallas las pruebas que requieran la vista.', 'Ослеплён: проваливаешь проверки зрения.'));
-    else if (ef.has('deslumbrado')) out.push(L('Desventaja si la prueba requiere la vista: estás Deslumbrado.', 'Помеха на проверки зрения: ты ослеплён светом.'));
-    if (ef.has('ensordecido') && habilidad === 'percepcion') out.push(L('Ensordecido: fallas las pruebas que requieran el oído.', 'Оглох: проваливаешь проверки слуха.'));
-  }
+  // Cegado, Deslumbrado y Ensordecido NO van en pruebas (no se sabe cuáles dependen de la vista o el oído; Катя, 18-dic).
   if (iniciativa) {
     if (ef.has('incapacitado')) out.push(L('Desventaja: estás Incapacitado.', 'Помеха: ты недееспособен.'));
     if (ef.has('invisible')) out.push(L('Ventaja: eres Invisible.', 'Преимущество: ты невидим.'));
@@ -74,7 +73,7 @@ export function avisosEstados(L: L2, estados: string[], det: DetallesEstados, ti
   if (tipo === 'salvacion') {
     const falla = ['paralizado', 'aturdido', 'inconsciente', 'petrificado'].filter((id) => ef.has(id));
     const NOM: Record<string, [string, string]> = { paralizado: ['Paralizado', 'парализован'], aturdido: ['Aturdido', 'ошеломлён'], inconsciente: ['Inconsciente', 'без сознания'], petrificado: ['Petrificado', 'окаменел'] };
-    if ((atr === 'FUE' || atr === 'DES') && falla.length) out.push(L(`Fallo automático (${falla.map((x) => NOM[x][0]).join(', ')}): no hace falta tirar.`, `Автоматический провал (${falla.map((x) => NOM[x][1]).join(', ')}): бросать не нужно.`));
+    if ((atr === 'FUE' || atr === 'DES') && falla.length) out.push(L(`Fallo automático (${falla.map((x) => NOM[x][0]).join(', ')}): esta tirada es un fallo automático.`, `Автоматический провал (${falla.map((x) => NOM[x][1]).join(', ')}).`));
     if (atr === 'DES' && ef.has('apresado')) out.push(L('Desventaja: estás Apresado.', 'Помеха: ты опутан.'));
   }
   return out;
@@ -135,12 +134,9 @@ const restante = (v: { modo?: string; dur?: number }) => (v.modo === 'inf' || !v
 export function aplicarVeneno(nombre: string, estados: string[], det: DetallesEstados): { estados: string[]; det: DetallesEstados } {
   const v = VENENOS.find((x) => x.nombre === nombre);
   if (!v) return { estados, det };
-  const { env, estados: suyos, ...activo } = v;
-  if (!env) {
-    const nd = { ...det };
-    for (const id of suyos ?? []) nd[id] = { modo: v.modo, ...(v.dur ? { dur: v.dur } : {}), ...(v.nota ? { nota: v.nota } : {}), ...(v.ts ? { ts: v.ts } : {}), causa: v.nombre };
-    return { estados: [...new Set([...estados, ...(suyos ?? [])])], det: nd };
-  }
+  // Todos van dentro del único estado Envenenado (Катя, 18-dic); los que no envenenan solo ponen su estado («Paralizado (por Hiel de basilisco)»).
+  const { env, estados: suyos, ...resto } = v;
+  const activo: VenenoActivo = { ...resto, deps: [...(resto.deps ?? []), ...(suyos ?? [])], ...(env ? {} : { sinEfecto: true }) };
   const lista = det.envenenado?.venenos ?? [];
   const ya = lista.find((x) => x.nombre === nombre);
   const nueva = ya ? lista.map((x) => (x.nombre === nombre && restante(activo) > restante(x) ? { ...activo } : x)) : [...lista, { ...activo }];
