@@ -28,3 +28,9 @@ describe('estado de bebida (v1.3)', () => {
     expect(pasarBebida(d, 10).det?.ebrio).toBeUndefined();
   });
 });
+describe('recordatorios de bebida en cualquier TS', () => {
+  it('Coraje sale en una TS de DES', () => {
+    const d = anadirBebida(undefined, 'Ron').det;
+    expect(avisosEstados(L, ['bebida'], { bebida: d }, 'salvacion', 'DES')[0]).toMatch(/contra Asustado, tienes ventaja/);
+  });
+});

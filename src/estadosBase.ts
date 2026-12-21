@@ -101,6 +101,9 @@ export function avisosEstados(L: L2, estados: string[], det: DetallesEstados, ti
     const beb = estados.includes('bebida') ? det.bebida?.bebidas ?? [] : [];
     const venta = atr === 'SAB' ? beb.find((b) => b.efectos.includes('lucidez')) : atr === 'CAR' ? beb.find((b) => b.efectos.includes('encanto')) : undefined;
     if (venta) out.push(L(`Tienes ventaja por ${venta.nombre}.`, `Преимущество: ${venta.nombre}.`));
+    // Coraje, Templado y Protegido: recordatorio en cualquier TS (Катя, 21-dic); los quita el DM al usarlos.
+    const CONTRA: [EfectoBebida, string][] = [['coraje', 'Asustado'], ['templado', 'el frío extremo'], ['protegido', 'una enfermedad']];
+    for (const [ef, contra] of CONTRA) { const b = beb.find((x) => x.efectos.includes(ef)); if (b) out.push(L(`Si es contra ${contra}, tienes ventaja (${NOMBRE_EFECTO_BEBIDA[ef]}, ${b.nombre}).`, `Если против: ${contra} — преимущество (${b.nombre}).`)); }
     const com = opcionComida(det.comida?.comida);
     if (atr === 'CON' && com?.ventaja) out.push(L(`Si es contra el Agotamiento, tienes ventaja (${com.es}).`, `Если против истощения — преимущество (${com.es}).`));
   }

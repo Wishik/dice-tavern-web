@@ -55,7 +55,7 @@ const textoDur = (d?: DetalleEstado): string | null => {
 };
 
 export { DEPENDIENTES, dependientes, estadosEfectivos } from './estadosBase';
-import { anadirBebida, ASALTOS_HORA, BEBIDAS, contadorAlcohol, efectosBebida, NOMBRE_EFECTO_BEBIDA, pasarBebida, quitarBebida, TEXTO_EFECTO_BEBIDA } from './estadosBase';
+import { anadirBebida, BEBIDAS, contadorAlcohol, efectosBebida, NOMBRE_EFECTO_BEBIDA, quitarBebida, TEXTO_EFECTO_BEBIDA } from './estadosBase';
 import { aplicarComida, cambiarContador, maxDesnutrido, nombreComida, OPCIONES_COMIDA } from './estadosBase';
 import { aplicarVeneno, dependientes, estadosEfectivos, pasarVenenos, VENENOS, velocidadesEfectivas } from './estadosBase';
 import type { OpcionComida, VenenoActivo } from './types';
@@ -97,13 +97,6 @@ function pasar(modo: ModoDuracion, estados: string[], det: DetallesEstados = {})
   if (v) {
     cambia = true; fin.push(...v.fin);
     if (v.vacio) { ne = ne.filter((x) => x !== 'envenenado'); delete nd.envenenado; fin.push('envenenado'); } else nd.envenenado = v.det;
-  }
-  // Bebidas: 10 asaltos = 1 minuto; cada una dura 1 hora (600 asaltos).
-  if (modo === 'asaltos' && ne.includes('bebida') && nd.bebida) {
-    const b = pasarBebida(nd.bebida, 1);
-    if (b.fin.length || b.det?.ebrio !== nd.bebida.ebrio || b.det?.incBebida !== nd.bebida.incBebida) fin.push(...b.fin);
-    cambia = true;
-    if (b.det) nd.bebida = b.det; else { delete nd.bebida; ne = ne.filter((x) => x !== 'bebida'); fin.push('bebida'); }
   }
   return cambia ? { estados: ne, detalles: nd, fin } : null;
 }
@@ -379,7 +372,6 @@ function ModalEstados({ estados, agotamiento, detalles, set: set0, onClose, quie
                       // Vigorizado: al acabar se pierden los PG temporales que queden de esa bebida.
                       if (pgFin && temp && temp.valor > 0 && temp.valor <= pgFin) temp.set(0);
                     };
-                    const pasarT = (n: number) => { const r = pasarBebida(det, n); ponerBebida(r.det, r.pgFin); setAvisosBebida([]); };
                     const c = contadorAlcohol(det);
                     return (
                       <div className="bebida-estado">
@@ -400,12 +392,10 @@ function ModalEstados({ estados, agotamiento, detalles, set: set0, onClose, quie
                         {avisosBebida.map((a) => <p key={a} className="aviso-suave">🎲 {a}</p>)}
                         <div className="ed-estado-fila">
                           <strong>{L(`Contador de alcohol: ${c}`, `Счётчик алкоголя: ${c}`)}</strong>
-                          <button type="button" className="btn pequeno" onClick={() => pasarT(100)}>⏳ +10 min</button>
-                          <button type="button" className="btn pequeno" onClick={() => pasarT(ASALTOS_HORA)}>⏳ +1 {L('hora', 'час')}</button>
                         </div>
                         {(det.bebidas ?? []).map((b) => (
                           <div key={b.id} className="ed-estado-fila bebida-activa">
-                            <span>{b.nombre} · {L('Grado', 'Крепость')} {b.grado} · ⏳{b.asaltos >= ASALTOS_HORA * 2 ? `${Math.ceil(b.asaltos / ASALTOS_HORA)} h` : `${Math.ceil(b.asaltos / 10)} min`}{b.pg ? ` · +${b.pg} PG temp.` : ''}</span>
+                            <span>{b.nombre} · {L('Grado', 'Крепость')} {b.grado}{b.pg ? ` · +${b.pg} PG temp.` : ''}</span>
                             {b.efectos.map((x) => <span key={x} className="chip-efecto" title={TEXTO_EFECTO_BEBIDA[x]}>{NOMBRE_EFECTO_BEBIDA[x]} <button type="button" title={L('Quitar este efecto', 'Убрать эффект')} onClick={() => ponerBebida(quitarBebida(det, b.id, x), x === 'vigorizado' ? b.pg : 0)}>✕</button></span>)}
                             <button type="button" className="btn pequeno" title={L('Quitar esta bebida', 'Убрать напиток')} onClick={() => ponerBebida(quitarBebida(det, b.id), b.pg)}>✕</button>
                           </div>
@@ -414,7 +404,7 @@ function ModalEstados({ estados, agotamiento, detalles, set: set0, onClose, quie
                           <label className="check-linea"><input type="checkbox" disabled={c < 3 && !det.ebrio} checked={!!det.ebrio} onChange={(ev) => ponerBebida({ ...det, ebrio: ev.target.checked || undefined })} /> 🥴 {L('Ebrio (falló la TS): Envenenado por Alcohol', 'Пьян (провал спасброска): отравлен алкоголем')}</label>
                           <label className="check-linea"><input type="checkbox" disabled={c < 6 && !det.incBebida} checked={!!det.incBebida} onChange={(ev) => ponerBebida({ ...det, incBebida: ev.target.checked || undefined })} /> 💤 {L('Inconsciente por la bebida', 'Без сознания от выпивки')}</label>
                         </div>
-                        <small className="nota">{L('Cada bebida dura 1 hora (en combate, 10 asaltos = 1 minuto). Ebrio se quita bajo 3 e Inconsciente bajo 6; hasta entonces no se le puede despertar.', 'Каждый напиток действует 1 час. «Пьян» снимается ниже 3, «без сознания» — ниже 6.')}</small>
+                        <small className="nota">{L('Cada bebida dura 1 hora: cuando pase, quítala con su ✕ (su Grado se resta del contador). Ebrio se quita bajo 3 e Inconsciente bajo 6; hasta entonces no se le puede despertar.', 'Каждый напиток действует 1 час: потом убери его ✕. «Пьян» снимается ниже 3, «без сознания» — ниже 6.')}</small>
                       </div>
                     );
                   })()}
