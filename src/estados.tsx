@@ -31,6 +31,8 @@ export const ESTADOS: { id: string; icono: string; es: string; ru: string; efEs:
   { id: 'ralentizado', icono: '🐌', es: 'Ralentizado', ru: 'Замедленный', efEs: 'Todas tus velocidades bajan: resta X pies o a la mitad. Si hay varias reducciones, solo cuenta la mayor.', efRu: 'Все скорости снижаются: минус X футов или вдвое. Если снижений несколько, действует только самое большое.' },
   { id: 'muerto', icono: '⚰️', es: 'Muerto', ru: 'Мёртв', efEs: 'Sus PG han llegado a 0. Si se cura, el estado se quita solo.', efRu: 'Хиты упали до 0. Если его вылечить, статус снимется сам.' },
   { id: 'concentrado', icono: '🎯', es: 'Concentrado', ru: 'Концентрация', efEs: 'Mantiene un conjuro de concentración. Al recibir daño, salvación de CON (CD 10 o la mitad del daño).', efRu: 'Поддерживает заклинание с концентрацией. При уроне — спасбросок ТЕЛ (Сл 10 или половина урона).' },
+  { id: 'bebida', icono: '🍺', es: 'Bebida', ru: 'Выпивка', efEs: 'Estado de bebida: lo pone el DM. Las bebidas se acumulan; cada una dura 1 hora y suma su Grado al contador de alcohol. Desde 3, TS de CON para Ebrio; desde 6, para Inconsciente.', efRu: 'Состояние выпивки: ставит мастер. Напитки складываются; каждый действует 1 час и добавляет свою крепость к счётчику алкоголя.' },
+  { id: 'comida', icono: '🍖', es: 'Comida', ru: 'Питание', efEs: 'Estado de comida: lo pone el DM según lo que haya comido (de Desnutrido a Alimentado +++). Solo cuenta la mejor opción. Sus efectos se aplican al terminar un descanso largo.', efRu: 'Состояние питания: ставит мастер по тому, что съедено (от «Истощён голодом» до «Сыт +++»). Считается лучший вариант. Эффекты — после продолжительного отдыха.' },
 ];
 export const nombreEstado = (id: string) => { const e = ESTADOS.find((x) => x.id === id); return e ? (idioma() === 'ru' ? e.ru : e.es) : id; };
 export const iconoEstado = (id: string) => ESTADOS.find((x) => x.id === id)?.icono ?? '•';
@@ -53,8 +55,10 @@ const textoDur = (d?: DetalleEstado): string | null => {
 };
 
 export { DEPENDIENTES, dependientes, estadosEfectivos } from './estadosBase';
+import { anadirBebida, ASALTOS_HORA, BEBIDAS, contadorAlcohol, efectosBebida, NOMBRE_EFECTO_BEBIDA, pasarBebida, quitarBebida, TEXTO_EFECTO_BEBIDA } from './estadosBase';
+import { aplicarComida, cambiarContador, maxDesnutrido, nombreComida, OPCIONES_COMIDA } from './estadosBase';
 import { aplicarVeneno, dependientes, estadosEfectivos, pasarVenenos, VENENOS, velocidadesEfectivas } from './estadosBase';
-import type { VenenoActivo } from './types';
+import type { OpcionComida, VenenoActivo } from './types';
 /** El DM quita a la fuerza un estado dependiente: se apunta en sus orígenes para que no vuelva. */
 export function quitarDependiente(id: string, estados: string[], det: DetallesEstados): DetallesEstados {
   const origenes = dependientes(estados, det)[id] ?? [];
@@ -93,6 +97,13 @@ function pasar(modo: ModoDuracion, estados: string[], det: DetallesEstados = {})
   if (v) {
     cambia = true; fin.push(...v.fin);
     if (v.vacio) { ne = ne.filter((x) => x !== 'envenenado'); delete nd.envenenado; fin.push('envenenado'); } else nd.envenenado = v.det;
+  }
+  // Bebidas: 10 asaltos = 1 minuto; cada una dura 1 hora (600 asaltos).
+  if (modo === 'asaltos' && ne.includes('bebida') && nd.bebida) {
+    const b = pasarBebida(nd.bebida, 1);
+    if (b.fin.length || b.det?.ebrio !== nd.bebida.ebrio || b.det?.incBebida !== nd.bebida.incBebida) fin.push(...b.fin);
+    cambia = true;
+    if (b.det) nd.bebida = b.det; else { delete nd.bebida; ne = ne.filter((x) => x !== 'bebida'); fin.push('bebida'); }
   }
   return cambia ? { estados: ne, detalles: nd, fin } : null;
 }
@@ -227,7 +238,7 @@ export function avisosCambio(quien: string, antes: { estados: string[]; det: Det
 const ATRS: Atributo[] = ['FUE', 'DES', 'CON', 'INT', 'SAB', 'CAR'];
 const textoRalent = (d?: DetalleEstado) => (d?.ralent ?? []).map((r) => (r.mitad ? '½' : `−${r.pies ?? 0}`)).join(' / ');
 
-export function ChipsEstados({ estados, agotamiento, detalles = {}, set, vacio, quien }: { estados: string[]; agotamiento: number; detalles?: DetallesEstados; set?: SetEstados; vacio?: boolean; quien?: string }) {
+export function ChipsEstados({ estados, agotamiento, detalles = {}, set, vacio, quien, modCon, temp }: { estados: string[]; agotamiento: number; detalles?: DetallesEstados; set?: SetEstados; vacio?: boolean; quien?: string; /** Para el máximo de Desnutrido (3 + mod. CON). */ modCon?: number; /** PG temporales (Vigorizado de la bebida). */ temp?: { valor: number; set: (n: number) => void } }) {
   const [abierto, setAbierto] = useState(false);
   const deps = dependientes(estados, detalles);
   const hay = estados.length > 0 || agotamiento > 0;
@@ -238,8 +249,9 @@ export function ChipsEstados({ estados, agotamiento, detalles = {}, set, vacio, 
         {estados.map((e) => {
           const d = detalles[e];
           const dano = danoEstado(e, detalles); const dur = textoDur(d);
-          const extra = [e === 'ralentizado' ? textoRalent(d) : '', e === 'envenenado' ? (d?.venenos ?? []).map((v) => v.nombre).join(', ') : '', d?.causa ? L(`por ${d.causa}`, `от ${d.causa}`) : '', d?.ts ? `TS ${d.ts.atr} ${d.ts.cd}` : '', d?.aire !== undefined ? L(`aire ${d.aire}`, `воздух ${d.aire}`) : '', e === 'moribundo' && (d?.exitos || d?.fallos) ? `✓${d.exitos ?? 0} ✗${d.fallos ?? 0}` : ''].filter(Boolean).join(' · ');
-          return <span key={e} className={`chip-estado e-${e}`} title={[nombreEstado(e), d?.causa && L(`por ${d.causa}`, `от ${d.causa}`)].filter(Boolean).join(' ')}>{iconoEstado(e)} {nombreEstado(e)}{dano ? ` ${dano}` : ''}{extra && <small className="dur">{extra}</small>}{dur ? <small className="dur">⏳{dur}</small> : null}</span>;
+          const extra = [e === 'ralentizado' ? textoRalent(d) : '', e === 'envenenado' ? (d?.venenos ?? []).map((v) => v.nombre).join(', ') : '', d?.causa ? L(`por ${d.causa}`, `от ${d.causa}`) : '', d?.ts ? `TS ${d.ts.atr} ${d.ts.cd}` : '', d?.aire !== undefined ? L(`aire ${d.aire}`, `воздух ${d.aire}`) : '', e === 'moribundo' && (d?.exitos || d?.fallos) ? `✓${d.exitos ?? 0} ✗${d.fallos ?? 0}` : '', e === 'comida' && d?.comida === 'nada' ? `${d.contador ?? 1}/${maxDesnutrido(modCon)}` : '', e === 'bebida' ? [L(`alcohol ${contadorAlcohol(d)}`, `алкоголь ${contadorAlcohol(d)}`), ...efectosBebida(d).map((x) => NOMBRE_EFECTO_BEBIDA[x]), d?.ebrio ? L('Ebrio', 'Пьян') : '', d?.incBebida ? L('Inconsciente', 'Без сознания') : ''].filter(Boolean).join(' · ') : ''].filter(Boolean).join(' · ');
+          const nom = e === 'comida' ? nombreComida(d) : nombreEstado(e);
+          return <span key={e} className={`chip-estado e-${e}`} title={[nom, d?.causa && L(`por ${d.causa}`, `от ${d.causa}`)].filter(Boolean).join(' ')}>{iconoEstado(e)} {nom}{dano ? ` ${dano}` : ''}{extra && <small className="dur">{extra}</small>}{dur ? <small className="dur">⏳{dur}</small> : null}</span>;
         })}
         {Object.entries(deps).map(([e, origenes]) => (
           <span key={e} className={`chip-estado e-${e} dependiente`} title={L('Lo pone otro estado', 'Его даёт другое состояние')}>{iconoEstado(e)} {nombreEstado(e)} <small className="dur">({L('por', 'из-за')} {origenes.map(nombreEstado).join(', ')})</small></span>
@@ -248,7 +260,7 @@ export function ChipsEstados({ estados, agotamiento, detalles = {}, set, vacio, 
         {set && <span className="chip-estado vacio">＋ {L('Estado', 'Состояние')}</span>}
         {hay && set && <button type="button" className="chip-quitar-todos" title={L('Quitar todos los estados', 'Убрать все состояния')} onClick={(ev) => { ev.stopPropagation(); if (confirm(L('¿Quitar todos los estados?', 'Убрать все состояния?'))) set([], 0, {}); }}>✕ {L('Todos', 'Все')}</button>}
       </div>
-      {abierto && set && <ModalEstados estados={estados} agotamiento={agotamiento} detalles={detalles} quien={quien} onClose={() => setAbierto(false)} set={set} />}
+      {abierto && set && <ModalEstados estados={estados} agotamiento={agotamiento} detalles={detalles} quien={quien} modCon={modCon} temp={temp} onClose={() => setAbierto(false)} set={set} />}
     </>
   );
 }
@@ -288,7 +300,10 @@ function EditorDuracion({ d, cambiar }: { d: Pick<DetalleEstado, 'modo' | 'dur' 
   );
 }
 
-function ModalEstados({ estados, agotamiento, detalles, set: set0, onClose, quien }: { estados: string[]; agotamiento: number; detalles: DetallesEstados; set: SetEstados; onClose: () => void; quien?: string }) {
+/** Estados con su propio panel: sin duración, causante ni TS repetida. */
+const SIN_EXTRAS = ['comida', 'bebida'];
+
+function ModalEstados({ estados, agotamiento, detalles, set: set0, onClose, quien, modCon = 0, temp }: { estados: string[]; agotamiento: number; detalles: DetallesEstados; set: SetEstados; onClose: () => void; quien?: string; modCon?: number; temp?: { valor: number; set: (n: number) => void } }) {
   // Agotamiento 6 = Muerto (que quita los demás estados; quien llama pone los PG a 0).
   const set: SetEstados = (e, a, d) => {
     if (a >= 6) return set0(['muerto'], a, {});
@@ -297,6 +312,7 @@ function ModalEstados({ estados, agotamiento, detalles, set: set0, onClose, quie
     set0(limpiarEstados(e, d), a, d);
   };
   const [buscar, setBuscar] = useState('');
+  const [avisosBebida, setAvisosBebida] = useState<string[]>([]);
   const ru = idioma() === 'ru';
   const dados = useContext(DiceCtx);
   const causantes = useContext(CausantesCtx).filter((n) => n !== quien);
@@ -329,13 +345,13 @@ function ModalEstados({ estados, agotamiento, detalles, set: set0, onClose, quie
             <li key={e.id} className={activo ? 'activo' : porOtro ? 'activo dependiente' : ''}>
               <button type="button" onClick={() => cambiar(e.id)}>
                 <span className="icono-estado">{e.icono}</span>
-                <span><strong>{ru ? e.ru : e.es}{porOtro && <em className="por-otro"> ({L('por', 'из-за')} {porOtro.map(nombreEstado).join(', ')})</em>}</strong><small>{ru ? e.efRu : e.efEs}</small></span>
+                <span><strong>{activo && e.id === 'comida' ? nombreComida(det) : ru ? e.ru : e.es}{porOtro && <em className="por-otro"> ({L('por', 'из-за')} {porOtro.map(nombreEstado).join(', ')})</em>}</strong><small>{ru ? e.efRu : e.efEs}</small></span>
                 <span className="marca">{activo ? '✓' : porOtro ? '🔒' : ''}</span>
               </button>
               {activo && (
                 <div className="extra-estado">
-                  <EditorDuracion d={det} cambiar={(c) => detalle(e.id, c)} />
-                  {causantes.length > 0 && (
+                  {!SIN_EXTRAS.includes(e.id) && <EditorDuracion d={det} cambiar={(c) => detalle(e.id, c)} />}
+                  {causantes.length > 0 && !SIN_EXTRAS.includes(e.id) && (
                     <div className="ed-estado-fila">
                       <span className="etq-dur">👤 {L('Causante', 'Источник')}</span>
                       <select className="campo" value={det.causa ?? ''} onChange={(ev) => detalle(e.id, { causa: ev.target.value || undefined })}>
@@ -344,7 +360,7 @@ function ModalEstados({ estados, agotamiento, detalles, set: set0, onClose, quie
                       </select>
                     </div>
                   )}
-                  <div className="ed-estado-fila">
+                  {!SIN_EXTRAS.includes(e.id) && <div className="ed-estado-fila">
                     <label className="check-linea"><input type="checkbox" checked={!!det.ts} onChange={(ev) => detalle(e.id, { ts: ev.target.checked ? { atr: 'SAB', cd: 13 } : undefined })} /> 🎲 {L('Repite TS al final de sus turnos', 'Повторяет спасбросок в конце своих ходов')}</label>
                     {det.ts && <>
                       <select className="campo" value={det.ts.atr} onChange={(ev) => detalle(e.id, { ts: { ...det.ts!, atr: ev.target.value as Atributo } })}>
@@ -354,7 +370,85 @@ function ModalEstados({ estados, agotamiento, detalles, set: set0, onClose, quie
                       <input className="campo mini" inputMode="numeric" value={det.ts.cd} onChange={(ev) => detalle(e.id, { ts: { ...det.ts!, cd: Number(ev.target.value.replace(/\D/g, '')) || 0 } })} />
                       <label className="check-linea"><input type="checkbox" checked={!!det.ts.desv} onChange={(ev) => detalle(e.id, { ts: { ...det.ts!, desv: ev.target.checked || undefined } })} /> {L('con desventaja', 'с помехой')}</label>
                     </>}
-                  </div>
+                  </div>}
+                  {e.id === 'bebida' && (() => {
+                    const ponerBebida = (nd: DetalleEstado | null, pgFin = 0) => {
+                      const d = { ...detalles };
+                      if (nd) d.bebida = nd; else delete d.bebida;
+                      set(nd ? estados : estados.filter((x) => x !== 'bebida'), agotamiento, d);
+                      // Vigorizado: al acabar se pierden los PG temporales que queden de esa bebida.
+                      if (pgFin && temp && temp.valor > 0 && temp.valor <= pgFin) temp.set(0);
+                    };
+                    const pasarT = (n: number) => { const r = pasarBebida(det, n); ponerBebida(r.det, r.pgFin); setAvisosBebida([]); };
+                    const c = contadorAlcohol(det);
+                    return (
+                      <div className="bebida-estado">
+                        <div className="ed-estado-fila">
+                          <span className="etq-dur">🍺 {L('Bebe', 'Пьёт')}</span>
+                          <select className="campo" value="" onChange={(ev) => {
+                            const b = BEBIDAS.find((x) => x.nombre === ev.target.value); if (!b) return;
+                            const pg = b.pg ? (dados?.tirar(`${quien ? quien + ': ' : ''}${b.nombre} (${L('PG temporales', 'временные ПЗ')})`, b.pg)?.total ?? 0) : 0;
+                            const r = anadirBebida(det, b.nombre, pg || undefined);
+                            ponerBebida(r.det);
+                            if (pg && temp) temp.set(Math.max(temp.valor, pg));
+                            setAvisosBebida(r.avisos);
+                          }}>
+                            <option value="">{L('＋ Añadir bebida…', '＋ Добавить напиток…')}</option>
+                            {BEBIDAS.map((b) => <option key={b.nombre} value={b.nombre}>{b.nombre} · {L('Grado', 'Крепость')} {b.grado}{b.efectos.length ? ` · ${b.efectos.map((x) => NOMBRE_EFECTO_BEBIDA[x]).join(', ')}` : ''}</option>)}
+                          </select>
+                        </div>
+                        {avisosBebida.map((a) => <p key={a} className="aviso-suave">🎲 {a}</p>)}
+                        <div className="ed-estado-fila">
+                          <strong>{L(`Contador de alcohol: ${c}`, `Счётчик алкоголя: ${c}`)}</strong>
+                          <button type="button" className="btn pequeno" onClick={() => pasarT(100)}>⏳ +10 min</button>
+                          <button type="button" className="btn pequeno" onClick={() => pasarT(ASALTOS_HORA)}>⏳ +1 {L('hora', 'час')}</button>
+                        </div>
+                        {(det.bebidas ?? []).map((b) => (
+                          <div key={b.id} className="ed-estado-fila bebida-activa">
+                            <span>{b.nombre} · {L('Grado', 'Крепость')} {b.grado} · ⏳{b.asaltos >= ASALTOS_HORA * 2 ? `${Math.ceil(b.asaltos / ASALTOS_HORA)} h` : `${Math.ceil(b.asaltos / 10)} min`}{b.pg ? ` · +${b.pg} PG temp.` : ''}</span>
+                            {b.efectos.map((x) => <span key={x} className="chip-efecto" title={TEXTO_EFECTO_BEBIDA[x]}>{NOMBRE_EFECTO_BEBIDA[x]} <button type="button" title={L('Quitar este efecto', 'Убрать эффект')} onClick={() => ponerBebida(quitarBebida(det, b.id, x), x === 'vigorizado' ? b.pg : 0)}>✕</button></span>)}
+                            <button type="button" className="btn pequeno" title={L('Quitar esta bebida', 'Убрать напиток')} onClick={() => ponerBebida(quitarBebida(det, b.id), b.pg)}>✕</button>
+                          </div>
+                        ))}
+                        <div className="ed-estado-fila">
+                          <label className="check-linea"><input type="checkbox" disabled={c < 3 && !det.ebrio} checked={!!det.ebrio} onChange={(ev) => ponerBebida({ ...det, ebrio: ev.target.checked || undefined })} /> 🥴 {L('Ebrio (falló la TS): Envenenado por Alcohol', 'Пьян (провал спасброска): отравлен алкоголем')}</label>
+                          <label className="check-linea"><input type="checkbox" disabled={c < 6 && !det.incBebida} checked={!!det.incBebida} onChange={(ev) => ponerBebida({ ...det, incBebida: ev.target.checked || undefined })} /> 💤 {L('Inconsciente por la bebida', 'Без сознания от выпивки')}</label>
+                        </div>
+                        <small className="nota">{L('Cada bebida dura 1 hora (en combate, 10 asaltos = 1 minuto). Ebrio se quita bajo 3 e Inconsciente bajo 6; hasta entonces no se le puede despertar.', 'Каждый напиток действует 1 час. «Пьян» снимается ниже 3, «без сознания» — ниже 6.')}</small>
+                      </div>
+                    );
+                  })()}
+                  {e.id === 'comida' && (() => {
+                    const ponerComida = (r: { det: DetalleEstado | null; agotMenos: number }) => {
+                      const d = { ...detalles };
+                      if (r.det) d.comida = r.det; else delete d.comida;
+                      set(r.det ? estados : estados.filter((x) => x !== 'comida'), Math.max(0, agotamiento - r.agotMenos), d);
+                    };
+                    const max = maxDesnutrido(modCon);
+                    return (
+                      <div className="comida-estado">
+                        <div className="ed-estado-fila">
+                          <span className="etq-dur">🍽️ {L('Ha comido', 'Съел')}</span>
+                          <select className="campo" value="" onChange={(ev) => { if (ev.target.value) ponerComida(aplicarComida(det, ev.target.value as OpcionComida, modCon)); }}>
+                            <option value="">{det.comida ? L('Cambiar…', 'Изменить…') : L('Elige…', 'Выбери…')}</option>
+                            {OPCIONES_COMIDA.map((o) => <option key={o.id} value={o.id}>{o.es} → {o.estado}</option>)}
+                          </select>
+                        </div>
+                        {det.comida === 'nada' ? <>
+                          <div className="ed-estado-fila">
+                            <span className="etq-dur">{L('Contador', 'Счётчик')}</span>
+                            <span className="contador">
+                              <button type="button" onClick={() => ponerComida(cambiarContador(det, (det.contador ?? 1) - 1, max))}>−</button>
+                              <span>{det.contador ?? 1}/{max}</span>
+                              <button type="button" onClick={() => ponerComida(cambiarContador(det, (det.contador ?? 1) + 1, max))}>+</button>
+                            </span>
+                          </div>
+                          <small className="nota">{L(`+1 por cada día sin comer; comer lo baja (no da los efectos de Alimentado). Máximo ${max} (3 + mod. de CON). A 0 se quita. Si termina un descanso largo al máximo, gana 1 nivel de Agotamiento (se quitan en cuanto el contador baja del máximo).`, `+1 за каждый день без еды; еда снижает. Макс. ${max}. На максимуме каждый продолжительный отдых даёт 1 уровень истощения.`)}{det.agot ? L(` Agotamiento por Desnutrido: ${det.agot}.`, ` Истощение от голода: ${det.agot}.`) : ''}</small>
+                        </> : det.comida ? <small className="nota">{(() => { const o = OPCIONES_COMIDA.find((x) => x.id === det.comida)!; return [o.dg ? L(`${o.dg > 0 ? '+' : ''}${o.dg} dado${Math.abs(o.dg) > 1 ? 's' : ''} de golpe en el siguiente descanso largo`, `${o.dg > 0 ? '+' : ''}${o.dg} к. хитов при отдыхе`) : L('Sin efecto', 'Без эффекта'), o.ventaja ? L('ventaja en la siguiente TS contra el Agotamiento hasta entonces', 'преимущество на спасбросок против истощения') : ''].filter(Boolean).join('; ') + L('. Se quita al terminar el descanso largo.', '. Снимается после продолжительного отдыха.'); })()}</small>
+                          : <small className="nota">{L('Elige lo que ha comido.', 'Выбери, что съедено.')}</small>}
+                      </div>
+                    );
+                  })()}
                   {e.id === 'envenenado' && (
                     <div className="venenos-activos">
                       <div className="ed-estado-fila">

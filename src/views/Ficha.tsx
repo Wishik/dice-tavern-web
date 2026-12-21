@@ -189,7 +189,7 @@ export function Ficha({ id, onVolver, volverTexto, ajeno, soloPestanas, destinoP
         </header>}
         {!soloPestanas && (p.estados?.length > 0 || p.agotamiento > 0 || (p.efectosCar?.length ?? 0) > 0) && (
           <div className="franja-estados">
-            <ChipsEstados estados={p.estados} agotamiento={p.agotamiento} detalles={p.estadosDetalle} quien={p.nombre} set={(e, a, d) => upd((x) => { if (muereAhora(x.estados ?? [], e)) { x.pg.actual = 0; x.pg.temp = 0; } x.estados = e; x.agotamiento = a; x.estadosDetalle = d; })} />
+            <ChipsEstados estados={p.estados} agotamiento={p.agotamiento} detalles={p.estadosDetalle} quien={p.nombre} modCon={modificador(car(p, 'CON'))} temp={{ valor: p.pg.temp ?? 0, set: (n) => upd((x) => { x.pg.temp = n; }) }} set={(e, a, d) => upd((x) => { if (muereAhora(x.estados ?? [], e)) { x.pg.actual = 0; x.pg.temp = 0; } x.estados = e; x.agotamiento = a; x.estadosDetalle = d; })} />
             {chipsEfectosCar(p)}
           </div>
         )}

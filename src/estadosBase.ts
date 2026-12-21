@@ -1,5 +1,5 @@
 // Lógica pura de estados (sin React), para usarla también desde rules.ts.
-import type { DetalleEstado, VenenoActivo } from './types';
+import type { BebidaActiva, DetalleEstado, EfectoBebida, OpcionComida, VenenoActivo } from './types';
 type DetallesEstados = Record<string, DetalleEstado>;
 
 /** Estados que pone otro estado (Катя, A5). Al quitar el de origen se quitan; si además se pusieron aparte, se quedan. */
@@ -22,9 +22,13 @@ export function dependientes(estados: string[], det: DetallesEstados = {}): Reco
       pila.push(...(DEPENDIENTES[d] ?? []));
     }
   }
-  // Estados que ponen los venenos de Envenenado: origen = el nombre del veneno.
-  if (estados.includes('envenenado')) for (const v of det.envenenado?.venenos ?? []) {
-    const sin = det.envenenado?.sinDep ?? [];
+  // Estados que ponen los venenos de Envenenado (origen = el nombre del veneno) y la bebida (origen «Alcohol»).
+  const otros: { nombre: string; deps?: string[]; sin: string[] }[] = [
+    ...(estados.includes('envenenado') ? (det.envenenado?.venenos ?? []).map((v) => ({ nombre: v.nombre, deps: v.deps, sin: det.envenenado?.sinDep ?? [] })) : []),
+    ...(estados.includes('bebida') && (det.bebida?.ebrio || det.bebida?.incBebida) ? [{ nombre: 'Alcohol', deps: [...(det.bebida.ebrio ? ['envenenado'] : []), ...(det.bebida.incBebida ? ['inconsciente'] : [])], sin: det.bebida.sinDep ?? [] }] : []),
+  ];
+  for (const v of otros) {
+    const sin = v.sin;
     const pila = [...(v.deps ?? [])];
     const vistos = new Set<string>();
     while (pila.length) {
@@ -94,6 +98,11 @@ export function avisosEstados(L: L2, estados: string[], det: DetallesEstados, ti
     const NOM: Record<string, [string, string]> = { paralizado: ['Paralizado', 'парализован'], aturdido: ['Aturdido', 'ошеломлён'], inconsciente: ['Inconsciente', 'без сознания'], petrificado: ['Petrificado', 'окаменел'] };
     if ((atr === 'FUE' || atr === 'DES') && falla.length) out.push(L(`Fallo automático (${falla.map((x) => NOM[x][0]).join(', ')}): esta tirada es un fallo automático.`, `Автоматический провал (${falla.map((x) => NOM[x][1]).join(', ')}).`));
     if (atr === 'DES' && ef.has('apresado')) out.push(L('Desventaja: estás Apresado.', 'Помеха: ты опутан.'));
+    const beb = estados.includes('bebida') ? det.bebida?.bebidas ?? [] : [];
+    const venta = atr === 'SAB' ? beb.find((b) => b.efectos.includes('lucidez')) : atr === 'CAR' ? beb.find((b) => b.efectos.includes('encanto')) : undefined;
+    if (venta) out.push(L(`Tienes ventaja por ${venta.nombre}.`, `Преимущество: ${venta.nombre}.`));
+    const com = opcionComida(det.comida?.comida);
+    if (atr === 'CON' && com?.ventaja) out.push(L(`Si es contra el Agotamiento, tienes ventaja (${com.es}).`, `Если против истощения — преимущество (${com.es}).`));
   }
   return out;
 }
@@ -173,4 +182,127 @@ export function pasarVenenos(modo: string, det: DetalleEstado | undefined): { de
   });
   if (nl.length === l.length && !fin.length && !nl.some((v, i) => v !== l[i])) return null;
   return { det: { ...det, venenos: nl }, fin, vacio: nl.length === 0 };
+}
+
+// ---------------------------------------------------------------- Estado de comida (Sistema de carga v1.3)
+/** De peor a mejor. `baja`: cuánto baja el contador de Desnutrido; `dg`: dados de golpe de más o de menos en el siguiente descanso largo. */
+export const OPCIONES_COMIDA: { id: OpcionComida; es: string; estado: string; baja: number; dg: number; ventaja?: boolean }[] = [
+  { id: 'nada', es: 'Nada', estado: 'Desnutrido', baja: -1, dg: 0 },
+  { id: 'pan', es: 'Pan duro y gachas', estado: 'Mal alimentado', baja: 0, dg: -1 },
+  { id: 'raciones', es: 'Raciones de viaje', estado: 'Alimentado', baja: 1, dg: 0 },
+  { id: 'embutido', es: 'Embutido, queso y frutos secos', estado: 'Alimentado +', baja: 2, dg: 1 },
+  { id: 'selectas', es: 'Provisiones selectas', estado: 'Alimentado ++', baja: 3, dg: 1, ventaja: true },
+  { id: 'manjares', es: 'Manjares', estado: 'Alimentado +++', baja: 4, dg: 2, ventaja: true },
+];
+const rangoComida = (o?: OpcionComida) => (o ? OPCIONES_COMIDA.findIndex((x) => x.id === o) : -1);
+export const opcionComida = (o?: OpcionComida) => OPCIONES_COMIDA.find((x) => x.id === o);
+/** Máximo del contador de Desnutrido: 3 + mod. de CON (mínimo 1). */
+export const maxDesnutrido = (modCon = 0) => Math.max(1, 3 + modCon);
+/** Nombre del estado según la opción («Desnutrido», «Alimentado ++»…). */
+export const nombreComida = (d?: DetalleEstado) => opcionComida(d?.comida)?.estado ?? 'Comida';
+
+/**
+ * Aplica lo que ha comido. Devuelve el detalle nuevo (null = se quita el estado) y los niveles de Agotamiento que hay que quitar
+ * (los que dio Desnutrido, en cuanto el contador baja del máximo).
+ */
+export function aplicarComida(d: DetalleEstado | undefined, o: OpcionComida, modCon = 0): { det: DetalleEstado | null; agotMenos: number } {
+  const max = maxDesnutrido(modCon);
+  if (d?.comida === 'nada') {
+    const op = opcionComida(o)!;
+    return cambiarContador(d, o === 'nada' ? (d.contador ?? 1) + 1 : (d.contador ?? 1) - op.baja, max);
+  }
+  if (o === 'nada') return { det: { ...(d ?? {}), modo: 'inf', comida: 'nada', contador: 1 }, agotMenos: 0 };
+  // Si es peor que la que tiene, se ignora.
+  if (rangoComida(o) <= rangoComida(d?.comida)) return { det: d ?? null, agotMenos: 0 };
+  return { det: { ...(d ?? {}), modo: 'inf', comida: o }, agotMenos: 0 };
+}
+/** El DM sube o baja el contador de Desnutrido a mano (0 = se quita). */
+export function cambiarContador(d: DetalleEstado, n: number, max: number): { det: DetalleEstado | null; agotMenos: number } {
+  const c = Math.min(max, n);
+  const agotMenos = c < max ? d.agot ?? 0 : 0;
+  if (c <= 0) return { det: null, agotMenos: d.agot ?? 0 };
+  return { det: { ...d, contador: c, ...(agotMenos ? { agot: 0 } : {}) }, agotMenos };
+}
+/**
+ * Al terminar un descanso largo: los dados de golpe de más o de menos, y el estado se quita salvo Desnutrido;
+ * Desnutrido al máximo da 1 nivel de Agotamiento (dependiente).
+ */
+export function comidaDescansoLargo(d: DetalleEstado | undefined, modCon = 0): { det: DetalleEstado | null; dg: number; agotMas: number } {
+  if (!d?.comida) return { det: null, dg: 0, agotMas: 0 };
+  if (d.comida === 'nada') {
+    const alMax = (d.contador ?? 1) >= maxDesnutrido(modCon);
+    return { det: alMax ? { ...d, agot: (d.agot ?? 0) + 1 } : d, dg: 0, agotMas: alMax ? 1 : 0 };
+  }
+  return { det: null, dg: opcionComida(d.comida)?.dg ?? 0, agotMas: 0 };
+}
+
+// ---------------------------------------------------------------- Estado de bebida (Sistema de carga v1.3)
+export const NOMBRE_EFECTO_BEBIDA: Record<EfectoBebida, string> = { coraje: 'Coraje', vigorizado: 'Vigorizado', templado: 'Templado', fuego: 'Fuego enano', lucidez: 'Lucidez élfica', encanto: 'Encanto feérico', protegido: 'Protegido' };
+export const TEXTO_EFECTO_BEBIDA: Record<EfectoBebida, string> = {
+  coraje: 'Ventaja en la siguiente TS contra Asustado (la quita el DM al usarla).',
+  vigorizado: 'PG temporales (no se suman a otros: se queda la cantidad más alta). Al acabar se pierden los que queden.',
+  templado: 'Ventaja en la siguiente TS contra el frío extremo (la quita el DM al usarla).',
+  fuego: 'Resistencia al daño de frío.',
+  lucidez: 'Ventaja en la siguiente TS de SAB (aviso al tirar; se quita al tirar).',
+  encanto: 'Ventaja en la siguiente TS de CAR (aviso al tirar; se quita al tirar).',
+  protegido: 'Ventaja en la siguiente TS contra una enfermedad (24 horas; la quita el DM al usarla).',
+};
+/** Bebidas de la pestaña Equipo de aventurero: Grado, efectos y dado de PG temporales (Vigorizado). */
+export const BEBIDAS: { nombre: string; grado: number; efectos: EfectoBebida[]; pg?: string }[] = [
+  { nombre: 'Agua', grado: 0, efectos: [] }, { nombre: 'Leche', grado: 0, efectos: [] }, { nombre: 'Zumo de frutas', grado: 0, efectos: [] },
+  { nombre: 'Infusión de hierbas', grado: 0, efectos: ['protegido'] }, { nombre: 'Té de importación', grado: 0, efectos: [] },
+  { nombre: 'Cerveza aguada', grado: 1, efectos: [] }, { nombre: 'Cerveza común', grado: 1, efectos: [] }, { nombre: 'Sidra', grado: 1, efectos: [] },
+  { nombre: 'Cerveza de abadía', grado: 1, efectos: ['vigorizado'], pg: '1d4' }, { nombre: 'Hidromiel', grado: 1, efectos: ['vigorizado'], pg: '1d4' },
+  { nombre: 'Cerveza enana', grado: 2, efectos: ['vigorizado'], pg: '1d6' },
+  { nombre: 'Vino peleón', grado: 1, efectos: [] }, { nombre: 'Vino de mesa', grado: 1, efectos: [] }, { nombre: 'Vino especiado', grado: 1, efectos: ['templado'] },
+  { nombre: 'Vino de reserva', grado: 1, efectos: [] }, { nombre: 'Vino fino', grado: 1, efectos: [] }, { nombre: 'Vino élfico', grado: 1, efectos: ['lucidez'] },
+  { nombre: 'Aguardiente', grado: 2, efectos: ['coraje'] }, { nombre: 'Ron', grado: 2, efectos: ['coraje'] }, { nombre: 'Ginebra', grado: 2, efectos: ['coraje'] },
+  { nombre: 'Whisky', grado: 2, efectos: ['coraje'] }, { nombre: 'Licor añejo', grado: 2, efectos: ['coraje'] }, { nombre: 'Brandy', grado: 2, efectos: ['coraje'] },
+  { nombre: 'Licor enano de fuego', grado: 3, efectos: ['coraje', 'fuego'] }, { nombre: 'Licor de las hadas', grado: 3, efectos: ['coraje', 'encanto'] },
+];
+/** 1 hora en asaltos (10 asaltos = 1 minuto). La infusión protege 24 horas. */
+export const ASALTOS_HORA = 600;
+export const contadorAlcohol = (d?: DetalleEstado) => (d?.bebidas ?? []).reduce((n, b) => n + b.grado, 0);
+export const efectosBebida = (d?: DetalleEstado) => [...new Set((d?.bebidas ?? []).flatMap((b) => b.efectos))];
+
+/** Ebrio se quita bajo 3 e Inconsciente por la bebida bajo 6; sin bebidas se quita el estado (det null). */
+function ajustarBebida(d: DetalleEstado): DetalleEstado | null {
+  const c = contadorAlcohol(d);
+  if (!(d.bebidas ?? []).length) return null;
+  const nd = { ...d };
+  if (c < 3) delete nd.ebrio;
+  if (c < 6) delete nd.incBebida;
+  return nd;
+}
+/** Añade una bebida. Devuelve el detalle y los avisos de TS (Ebrio desde 3, Inconsciente desde 6, si aún no lo está). */
+export function anadirBebida(d: DetalleEstado | undefined, nombre: string, pg?: number, id = Math.random().toString(36).slice(2)): { det: DetalleEstado; avisos: string[] } {
+  const b = BEBIDAS.find((x) => x.nombre === nombre);
+  const nueva: BebidaActiva = { id, nombre, grado: b?.grado ?? 0, efectos: b?.efectos ?? [], asaltos: b?.efectos.includes('protegido') ? 24 * ASALTOS_HORA : ASALTOS_HORA, ...(pg ? { pg } : {}) };
+  const det: DetalleEstado = { ...(d ?? {}), modo: 'inf', bebidas: [...(d?.bebidas ?? []), nueva] };
+  const c = contadorAlcohol(det);
+  const avisos: string[] = [];
+  if (c >= 3 && !det.ebrio) avisos.push(`Contador de alcohol ${c}: TS de CON CD ${8 + c}. Si falla, márcale Ebrio.`);
+  if (c >= 6 && !det.incBebida) avisos.push(`Contador de alcohol ${c}: TS de CON CD ${8 + c}. Si falla, márcale Inconsciente por la bebida.`);
+  return { det, avisos };
+}
+/** Pasa el tiempo (en asaltos). Devuelve el detalle (null = se quita), las bebidas que terminan y los PG temporales de Vigorizado que se pierden. */
+export function pasarBebida(d: DetalleEstado, asaltos: number): { det: DetalleEstado | null; fin: string[]; pgFin: number } {
+  const quedan: BebidaActiva[] = [], fin: string[] = [];
+  let pgFin = 0;
+  for (const b of d.bebidas ?? []) {
+    if (b.asaltos - asaltos > 0) quedan.push({ ...b, asaltos: b.asaltos - asaltos });
+    else { fin.push(b.nombre); pgFin = Math.max(pgFin, b.pg ?? 0); }
+  }
+  return { det: ajustarBebida({ ...d, bebidas: quedan }), fin, pgFin };
+}
+/** Quita una bebida (✕) o solo un efecto suyo (los que quita el DM al usarlos). */
+export function quitarBebida(d: DetalleEstado, id: string, efecto?: EfectoBebida): DetalleEstado | null {
+  const bebidas = (d.bebidas ?? []).flatMap((b) => (b.id !== id ? [b] : efecto ? [{ ...b, efectos: b.efectos.filter((e) => e !== efecto) }] : []));
+  return ajustarBebida({ ...d, bebidas });
+}
+/** Tras tirar una TS de SAB o CAR: se quitan Lucidez élfica o Encanto feérico (de todas las bebidas). */
+export function gastarVentajaBebida(d: DetalleEstado, atr: string): DetalleEstado {
+  const ef: EfectoBebida | null = atr === 'SAB' ? 'lucidez' : atr === 'CAR' ? 'encanto' : null;
+  if (!ef) return d;
+  return { ...d, bebidas: (d.bebidas ?? []).map((b) => ({ ...b, efectos: b.efectos.filter((e) => e !== ef) })) };
 }

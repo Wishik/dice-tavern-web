@@ -395,6 +395,7 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
       const m = f.m, pj = m.pj!, id = m.personaje!;
       return [{ id: 'pj:' + id, nombre: pj.nombre || m.alias, ca: pj.ca, caMotivo: estadosEfectivos(pj.estados, pj.estadosDetalle ?? {}).includes('deslumbrado') ? L('−2 Deslumbrado', '−2 ослеплён светом') : undefined, pasiva: pj.pasiva, tamano: pj.tamano, pg: pj.pg.actual, max: pj.pg.max, temp: pj.pg.temp ?? 0,
         setVida: (pg, temp) => { const e = estadosPorVida(pj.estados, pg, false, pj.pg.max); avisarCambio('pj:' + id, pj.nombre || m.alias, pj.estados, pj.estadosDetalle ?? {}, pj.pg.actual + (pj.pg.temp ?? 0), e, pj.estadosDetalle ?? {}, pg + temp); jugador(m, { pg: { ...pj.pg, actual: pg, temp }, estados: e }); },
+        setTemp: (n) => jugador(m, { pg: { ...pj.pg, temp: n } }),
         pm: pj.pm.max > 0 ? pj.pm.actual : undefined, pmMax: pj.pm.max, setMana: (n) => jugador(m, { pm: { ...pj.pm, actual: n } }),
         estados: pj.estados, agotamiento: pj.agotamiento, detalles: pj.estadosDetalle,
         setEstados: (e, a, d) => { avisarCambio('pj:' + id, pj.nombre || m.alias, pj.estados, pj.estadosDetalle ?? {}, 0, e, d ?? {}, 0); jugador(m, { estados: e, agotamiento: a, estadosDetalle: d, ...(muereAhora(pj.estados, e) ? { pg: { ...pj.pg, actual: 0, temp: 0 } } : {}) }); },
@@ -410,6 +411,7 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
       const desl = estadosEfectivos(e.estados, e.estadosDetalle ?? {}).includes('deslumbrado');
       return { id: 'e:' + e.id, nombre: e.nombre, ca: desl ? Math.max(0, e.ca - 2) : e.ca, caMotivo: desl ? L('−2 Deslumbrado', '−2 ослеплён светом') : undefined, pasiva: pp === undefined || pp === '' ? undefined : Number(pp), tamano: e.tamano ?? (mo ? (idioma() === 'ru' ? mo.tam[1] : mo.tam[0]) : undefined), pg: e.pg, max: e.pgMax, temp: e.temp ?? 0, caido: e.pg <= 0,
         setVida: (pg, temp) => { avisarCambio('e:' + e.id, e.nombre, e.estados, e.estadosDetalle ?? {}, e.pg + (e.temp ?? 0), estadosPorVida(e.estados, pg, true, e.pgMax), e.estadosDetalle ?? {}, pg + temp); cambiarEnemigo(e.id, (x) => ({ ...x, pg, temp, estados: estadosPorVida(x.estados, pg, true, x.pgMax) })); },
+        setTemp: (n) => cambiarEnemigo(e.id, (x) => ({ ...x, temp: n })),
         estados: e.estados, agotamiento: e.agotamiento ?? 0, detalles: e.estadosDetalle,
         setEstados: (es, a, d) => { avisarCambio('e:' + e.id, e.nombre, e.estados, e.estadosDetalle ?? {}, 0, es, d ?? {}, 0); cambiarEnemigo(e.id, (x) => ({ ...x, estados: es, agotamiento: a, estadosDetalle: d, ...(muereAhora(x.estados, es) ? { pg: 0, temp: 0 } : {}) })) },
         defensas: [...(mo ? defensasMonstruo(mo) : []), ...defensasEstados(e.estados, e.estadosDetalle ?? {})], e, mo,
@@ -561,7 +563,7 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
 /** Vida con barra, PG temporales y botones de daño / curación. El daño gasta primero los temporales. */
 type SetEst = (e: string[], a: number, d: Enemigo['estadosDetalle']) => void;
 interface Unidad {
-  id: string; nombre: string; ca: number; /** Motivo si un estado cambia la CA («−2 Deslumbrado»). */ caMotivo?: string; pasiva?: number; tamano?: string; pg: number; max: number; temp: number; caido?: boolean; setVida: (pg: number, temp: number) => void;
+  id: string; nombre: string; ca: number; /** Motivo si un estado cambia la CA («−2 Deslumbrado»). */ caMotivo?: string; pasiva?: number; tamano?: string; pg: number; max: number; temp: number; caido?: boolean; setVida: (pg: number, temp: number) => void; /** Solo los PG temporales (sin tocar los estados). */ setTemp: (n: number) => void;
   pm?: number; pmMax?: number; setMana?: (n: number) => void;
   estados: string[]; agotamiento: number; detalles: Enemigo['estadosDetalle']; setEstados: SetEst;
   defensas: Defensa[]; quitar: () => void; quitarTexto: string;
@@ -606,7 +608,7 @@ function TarjetaComb({ u, abrir }: { u: Unidad; abrir: (t: 'vida' | 'mana' | 'fi
         </button>}
         <button className="quitar-enemigo" title={u.quitarTexto} aria-label={u.quitarTexto} onClick={u.quitar}>✕</button>
       </div>
-      {hayEstados && <div className="tc-estados"><ChipsEstados estados={u.estados} agotamiento={u.agotamiento} detalles={u.detalles} quien={u.nombre} set={u.setEstados} /></div>}
+      {hayEstados && <div className="tc-estados"><ChipsEstados estados={u.estados} agotamiento={u.agotamiento} detalles={u.detalles} quien={u.nombre} modCon={u.m?.pj?.modCon ?? (u.mo ? Math.floor((u.mo.car[2] - 10) / 2) : 0)} temp={{ valor: u.temp, set: u.setTemp }} set={u.setEstados} /></div>}
     </div>
   );
 }
@@ -892,7 +894,7 @@ function FichaCriatura({ u, tirar, set }: { u: Unidad; tirar: (etq: string, form
           <p className="nota">{L('Temporales', 'Временные')}: <Numero valor={u.temp} min={0} ancho={60} set={(n) => u.setVida(u.pg, n)} /></p>
         </Seccion>
         <Seccion titulo={L('Estados', 'Состояния')}>
-          <ChipsEstados estados={u.estados} agotamiento={u.agotamiento} detalles={u.detalles} quien={u.nombre} vacio set={u.setEstados} />
+          <ChipsEstados estados={u.estados} agotamiento={u.agotamiento} detalles={u.detalles} quien={u.nombre} modCon={u.m?.pj?.modCon ?? (u.mo ? Math.floor((u.mo.car[2] - 10) / 2) : 0)} temp={{ valor: u.temp, set: u.setTemp }} vacio set={u.setEstados} />
         </Seccion>
       </div>
       {u.mo

@@ -76,8 +76,11 @@ export function defensasPersonaje(p: Personaje): Defensa[] {
 
 /** Defensas que dan los estados (Катя, 18-dic): Petrificado = resistencia a todo el daño e inmune a Envenenado. */
 export function defensasEstados(estados: string[], det: DetallesEstados = {}): Defensa[] {
-  if (!estadosEfectivos(estados, det).includes('petrificado')) return [];
-  return [
+  // Licor enano de fuego (Fuego enano, v1.3): resistencia al frío mientras dure.
+  const fuego = estados.includes('bebida') ? (det.bebida?.bebidas ?? []).find((b) => b.efectos.includes('fuego')) : undefined;
+  const out: Defensa[] = fuego ? [{ tipo: 'resistencia', que: 'Frío', origen: fuego.nombre }] : [];
+  if (!estadosEfectivos(estados, det).includes('petrificado')) return out;
+  return [...out,
     { tipo: 'resistencia', que: 'Todo el daño', origen: 'Petrificado' },
     { tipo: 'inmunidad', que: 'Envenenado (y venenos)', origen: 'Petrificado' },
   ];

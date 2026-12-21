@@ -63,7 +63,7 @@ export function TabMaster() {
           <MasMenos n={cantPm} setN={setCantPm} menos={() => upd((x) => { x.pm.actual = Math.max(0, x.pm.actual - cantPm); })} mas={() => upd((x) => { x.pm.actual = Math.min(x.pm.max, x.pm.actual + cantPm); })} tMenos={L('Quitar maná', 'Убрать ману')} tMas={L('Devolver maná', 'Вернуть ману')} />
         </Seccion>}
         <Seccion titulo="Estados" className="ancho-completo">
-          <ChipsEstados estados={p.estados} agotamiento={p.agotamiento} detalles={p.estadosDetalle} quien={p.nombre} vacio set={(e, a, d) => upd((x) => { if (muereAhora(x.estados, e)) { x.pg.actual = 0; x.pg.temp = 0; } x.estados = e; x.agotamiento = a; x.estadosDetalle = d; })} />
+          <ChipsEstados estados={p.estados} agotamiento={p.agotamiento} detalles={p.estadosDetalle} quien={p.nombre} modCon={modificador(car(p, 'CON'))} temp={{ valor: p.pg.temp ?? 0, set: (n) => upd((x) => { x.pg.temp = n; }) }} vacio set={(e, a, d) => upd((x) => { if (muereAhora(x.estados, e)) { x.pg.actual = 0; x.pg.temp = 0; } x.estados = e; x.agotamiento = a; x.estadosDetalle = d; })} />
         </Seccion>
       </div>
       <Seccion titulo={L('Efectos en características y habilidades', 'Эффекты на характеристики и навыки')}>

@@ -1,3 +1,4 @@
+import { gastarVentajaBebida } from '../estadosBase';
 import { dadosEn } from '../bonos';
 import { useFicha } from './Ficha';
 import { Check, PuntoRojo, Seccion } from '../ui';
@@ -151,7 +152,7 @@ export function SeccionSalvaciones() {
                 })()}
                 <span className="lt-nombre">{T(RU_NOMBRE_ATRIBUTO, NOMBRE_ATRIBUTO[a])}</span>
                 <BotonBonus donde={`salv:${a}`} />
-                <button className={`lt-valor ${claseTemporal(temporalesEn(p, `salv:${a}`))}`} onClick={() => tirarD20(L(`Salvación de ${NOMBRE_ATRIBUTO[a]}`, `Спасбросок: ${T(RU_NOMBRE_ATRIBUTO, NOMBRE_ATRIBUTO[a])}`), conDados(v, dadosEn(p, `salv:${a}`)), avisosTirada(p, 'salvacion', a), () => upd((x) => gastarUnUso(x, [`salv:${a}`])), 'salvacion')}>{textoMod(conDados(v, dadosEn(p, `salv:${a}`)))}</button>
+                <button className={`lt-valor ${claseTemporal(temporalesEn(p, `salv:${a}`))}`} onClick={() => tirarD20(L(`Salvación de ${NOMBRE_ATRIBUTO[a]}`, `Спасбросок: ${T(RU_NOMBRE_ATRIBUTO, NOMBRE_ATRIBUTO[a])}`), conDados(v, dadosEn(p, `salv:${a}`)), avisosTirada(p, 'salvacion', a), () => upd((x) => { gastarUnUso(x, [`salv:${a}`]); if (x.estadosDetalle?.bebida) x.estadosDetalle = { ...x.estadosDetalle, bebida: gastarVentajaBebida(x.estadosDetalle.bebida, a) }; }), 'salvacion')}>{textoMod(conDados(v, dadosEn(p, `salv:${a}`)))}</button>
               </li>
             );
           })}

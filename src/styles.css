@@ -1596,3 +1596,9 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .motivo-cambio.malus { color: #b3261e; }
 .motivo-cambio.bonus { color: #2f6b2f; }
 .buscar-estados { width: 100%; margin: 0 0 8px; }
+.bebida-estado .bebida-activa { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; border-top: 1px dashed #cdb68a; padding-top: 6px; }
+.bebida-estado .bebida-activa > span:first-child { flex: 1 1 100%; }
+.chip-efecto { display: inline-flex; align-items: center; gap: 4px; background: #fffaf0; border: 1px solid #a3865a; border-radius: 999px; padding: 1px 4px 1px 10px; font-size: 13px; }
+.chip-efecto button { border: 0; background: transparent; color: #7d1a12; cursor: pointer; font-size: 12px; padding: 2px 4px; }
+.bebida-estado .bebida-activa > .btn.pequeno { margin-left: auto; }
+.bebida-estado .aviso-suave { color: #8a4b12; font-weight: 600; margin: 4px 0; }

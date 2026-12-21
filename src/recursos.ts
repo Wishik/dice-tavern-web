@@ -5,6 +5,7 @@ import { clasesDe, conSubclase, datosClase, esMulticlase, nivelEn, nivelTotal, v
 import type { Clase } from './data';
 import type { Personaje, RecursoExtra } from './types';
 import { bonoCompetencia, car, modificador } from './rules';
+import { comidaDescansoLargo } from './estadosBase';
 
 /**
  * Recurso de clase o raza con usos limitados. Todos se recuperan con un descanso largo;
@@ -238,14 +239,23 @@ export function descansoLargo(x: Personaje) {
   x.pg.temp = 0;
   x.estados = (x.estados ?? []).filter((e) => e !== 'maltrecho');
   x.pm.actual = x.pm.max;
-  x.dgUsados = Math.max(0, x.dgUsados - dgRecuperados(x.nivel));
+  // Estado de comida (v1.3): dados de golpe de más o de menos; se quita salvo Desnutrido (que al máximo da Agotamiento).
+  const det = { ...(x.estadosDetalle ?? {}) };
+  const com = comidaDescansoLargo(det.comida, modificador(car(x, 'CON')));
+  x.dgUsados = Math.max(0, x.dgUsados - Math.max(0, dgRecuperados(x.nivel) + com.dg));
   // Los recursos añadidos a mano conservan lo gastado: se recuperan a mano.
   const usados: Record<string, number> = {};
   for (const r of x.recursosExtra ?? []) if (x.recursosUsados?.[r.id]) usados[r.id] = x.recursosUsados[r.id];
   x.recursosUsados = usados;
   x.potenciadores = [];
   x.descansosCortos = 0;
-  x.agotamiento = Math.max(0, (x.agotamiento ?? 0) - 1);
+  // Los niveles que dan otros estados (Desnutrido, asfixia) no se quitan descansando.
+  const dependiente = Object.values(det).reduce((n, d) => n + (d.agot ?? 0), 0);
+  x.agotamiento = Math.max(Math.min(dependiente, x.agotamiento ?? 0), (x.agotamiento ?? 0) - 1) + com.agotMas;
+  if ((x.estados ?? []).includes('comida')) {
+    if (com.det) det.comida = com.det; else { delete det.comida; x.estados = x.estados.filter((e) => e !== 'comida'); }
+    x.estadosDetalle = det;
+  }
   x.muerte = { exitos: 0, fallos: 0 };
   recargarConjuros(x, 'largo');
   if (x.pg.actual > 0) x.estados = (x.estados ?? []).filter((e) => e !== 'inconsciente' && e !== 'moribundo');

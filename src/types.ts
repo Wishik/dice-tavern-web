@@ -11,7 +11,13 @@ export interface DetalleEstado {
   /** Asfixiándose: asaltos de aire que le quedan; niveles de agotamiento que ha sumado (se quitan con el estado). */ aire?: number; agot?: number;
   /** Moribundo: TS contra la muerte. */ exitos?: number; fallos?: number;
   /** Envenenado: venenos que está sufriendo, cada uno con sus contadores (Катя, D4). */ venenos?: VenenoActivo[];
+  /** Estado de comida (v1.3): la mejor opción comida; Desnutrido lleva contador (máx. 3 + mod. CON). */ comida?: OpcionComida; contador?: number;
+  /** Estado de bebida (v1.3): bebidas activas (se acumulan), Ebrio e Inconsciente por la bebida (los marca el DM tras la TS). */ bebidas?: BebidaActiva[]; ebrio?: boolean; incBebida?: boolean;
 }
+export type EfectoBebida = 'coraje' | 'vigorizado' | 'templado' | 'fuego' | 'lucidez' | 'encanto' | 'protegido';
+/** Una bebida dentro del estado Bebida: su Grado cuenta para el contador de alcohol mientras dure (asaltos: 600 = 1 hora). */
+export interface BebidaActiva { id: string; nombre: string; grado: number; efectos: EfectoBebida[]; asaltos: number; /** Vigorizado: PG temporales que dio. */ pg?: number }
+export type OpcionComida = 'nada' | 'pan' | 'raciones' | 'embutido' | 'selectas' | 'manjares';
 /** Un veneno dentro de Envenenado. `deps`: estados que pone (Cegado, Apresado…). */
 export interface VenenoActivo { nombre: string; modo?: ModoDuracion; dur?: number; nota?: string; ts?: { atr: Atributo; cd: number; desv?: boolean }; dano?: string; deps?: string[]; /** No da la desventaja de Envenenado (solo pone su estado, p. ej. Hiel de basilisco). */ sinEfecto?: boolean;
 }
