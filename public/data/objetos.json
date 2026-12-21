@@ -1122,8 +1122,9 @@
   "descripcion": "Sustituye a los componentes materiales sin coste de los conjuros arcanos.",
   "seccion": "Extras de objetos",
   "detalles": {
-   "Se añade a": "cualquier objeto que lleves equipado (espada, yelmo, anillo, amuleto, bastón…)\nLímite: 1 de esta clase por persona. Lo fabrican: herramientas de joyero o de soplador de vidrio"
-  }
+   "Se añade a": "cualquier objeto (espada, yelmo, anillo, amuleto, bastón), o se lleva suelto. Tamaño (suelto): Diminuto\nActivo: solo 1 de esta clase por persona, aunque tenga varios. Lo fabrican: herramientas de joyero o de soplador de vidrio"
+  },
+  "tamano": "diminuto"
  },
  {
   "nombre": "Canalizador druídico",
@@ -1139,8 +1140,9 @@
   "descripcion": "Sustituye a los componentes materiales sin coste de los conjuros de druida y explorador.",
   "seccion": "Extras de objetos",
   "detalles": {
-   "Se añade a": "cualquier objeto que lleves equipado Límite: 1 de esta clase por persona. Lo fabrican: útiles de herborista o herramientas de ebanista"
-  }
+   "Se añade a": "cualquier objeto (bastón, amuleto, escudo), o se lleva suelto. Tamaño (suelto): Diminuto\nActivo: solo 1 de esta clase por persona, aunque tenga varios. Lo fabrican: útiles de herborista o herramientas de ebanista"
+  },
+  "tamano": "diminuto"
  },
  {
   "nombre": "Símbolo sagrado",
@@ -1156,8 +1158,9 @@
   "descripcion": "Sustituye a los componentes materiales sin coste de los conjuros de clérigo y paladín.",
   "seccion": "Extras de objetos",
   "detalles": {
-   "Se añade a": "cualquier objeto que lleves equipado (amuleto, escudo, anillo, arma…)\nLímite: 1 de esta clase por persona. Lo fabrican: herramientas de joyero o suministros de pintor"
-  }
+   "Se añade a": "cualquier objeto (amuleto, escudo, anillo, arma), o se lleva suelto. Tamaño (suelto): Diminuto\nActivo: solo 1 de esta clase por persona, aunque tenga varios. Lo fabrican: herramientas de joyero o suministros de pintor"
+  },
+  "tamano": "diminuto"
  },
  {
   "nombre": "Abrojos",
@@ -4107,7 +4110,7 @@
   "detalles": {
    "Clase": "Noble",
    "Conserva": "1 semana",
-   "Efecto": "Alimenta; 1 dado de golpe extra en el siguiente descanso largo; ventaja en la siguiente TS contra el Cansancio en las 24 horas siguientes"
+   "Efecto": "Alimenta; 1 dado de golpe extra en el siguiente descanso largo; ventaja en la siguiente TS contra el Agotamiento hasta el siguiente descanso largo"
   }
  },
  {
@@ -4127,7 +4130,7 @@
   "detalles": {
    "Clase": "Realeza",
    "Conserva": "3 días",
-   "Efecto": "Alimenta; 2 dados de golpe extra en el siguiente descanso largo; ventaja en la siguiente TS contra el Cansancio en las 24 horas siguientes"
+   "Efecto": "Alimenta; 2 dados de golpe extra en el siguiente descanso largo; ventaja en la siguiente TS contra el Agotamiento hasta el siguiente descanso largo"
   }
  },
  {

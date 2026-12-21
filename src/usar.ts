@@ -221,6 +221,8 @@ export interface ResultadoUso {
   recipienteVacio?: string;
   /** Piezas recuperadas que han ido al suelo. */
   recuperadas?: number;
+  /** Cuánto ha gastado, para el historial («1 dosis», «2 piezas»). */
+  gastado?: string;
 }
 
 /** Quita del todo un objeto (por id) de donde esté. */
@@ -258,10 +260,12 @@ export function aplicarUso(p: Personaje, id: string, a: AccionUso, azar: () => n
     const c = una(p, it0);
     if (a.lanzar) {
       quitarPorId(p, c.id);
+      res.gastado = 'lanzado entero';
       res.lineas.push(`Lo lanzas: ${c.nombre.toLowerCase()} se rompe y se pierde todo su contenido.`);
       return res;
     }
     c.liquido!.dosis -= g.n;
+    res.gastado = `${g.n} dosis`;
     res.lineas.push(`Gastas ${g.n} dosis de ${o.nombre.toLowerCase()}${c.liquido!.dosis > 0 ? `; quedan ${c.liquido!.dosis}` : ''}.`);
     if (c.liquido!.dosis <= 0) { delete c.liquido; res.recipienteVacio = c.id; res.lineas.push(`${c.nombre} queda vacío.`); }
     return res;
@@ -269,11 +273,13 @@ export function aplicarUso(p: Personaje, id: string, a: AccionUso, azar: () => n
   if (usaCombustible(it0)) {
     const c = una(p, it0);
     c.queda = Math.max(0, (c.queda ?? 0) - 0.25);
+    res.gastado = '¼ de aceite';
     res.lineas.push(`Gasta ¼ de aceite (15 minutos). Le quedan ${fmtHoras(c.queda)}.`);
     return res;
   }
   if (g.tipo === 'piezas') {
     it0.cantidad -= g.n;
+    res.gastado = `${g.n} ${g.unidad}`;
     res.lineas.push(`Gastas ${g.n} ${g.unidad}${it0.cantidad > 0 ? `; te quedan ${it0.cantidad}` : ''}.`);
     if (/^s[ií]/i.test(it0.detalles?.['Recuperable'] ?? '') || it0.recuperableM === 'si') {
       let k = 0; for (let i = 0; i < g.n; i++) if (Math.floor(azar() * 6) + 1 >= 4) k++;
@@ -291,7 +297,7 @@ export function aplicarUso(p: Personaje, id: string, a: AccionUso, azar: () => n
     }
     return res;
   }
-  if (g.tipo === 'usos') { gastarUsos(p, it0, g.n, res); return res; }
+  if (g.tipo === 'usos') { res.gastado = porCuartos(it0) || a.cuarto ? '¼ de uso' : `${g.n} ${g.n === 1 ? 'uso' : 'usos'}`; gastarUsos(p, it0, g.n, res); return res; }
   res.lineas.push('No gasta nada.');
   return res;
 }

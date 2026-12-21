@@ -27,6 +27,7 @@ import { ENGANCHES, ENGANCHE_FAROL, cabeEnEnganche, tieneFarol } from '../huecos
 import { valorHabilidad } from '../rules';
 import { admiteObjetos, dosisLibres, envasar, esFragil, esLiquidoBase, esRecipiente, itemLiquido, listaDe, meterDentro, motivoNoCabe, porId, precioDosis, precioEnvasado, precioGranel, recipienteHabitual, recipientesBase, recipientesPara, separarUno, trasvasar, verter, precioPC } from '../contenedores';
 import { ModalRellenar } from './Rellenar';
+import { CLASES_CANAL, PRECIO_CANAL, activarCanal, cadaItem, canalesDe, claseCanal, debeActivarse, nombreConCanales, unirCanal, type ClaseCanal } from '../canalizadores';
 import { ModalRecargar, ModalUsar } from './ModalUsar';
 import { aplicarUso, estaDesafinado, estaRota, precioReparar, reparar, tieneUsar, usaCombustible, type DondeUso } from '../usar';
 import { costeMateriales, fabricables } from '../fabricar';
@@ -250,6 +251,7 @@ export function textoBonos(it: Item): string {
   }).filter(Boolean).join(', ');
 }
 const resumenItem = (it: Item) => <>
+  {!!it.canalizadores?.length && <span className="cant canal"> · {it.canalizadores.map((c) => c.clase).join(' · ')}</span>}
   {it.cantidad > 1 && <span className="cant"> ×{it.cantidad}</span>}
   {it.liquido && <span className="cant"> · 💧 {td(it.liquido.item.nombre)} {it.liquido.dosis}/{it.dosisMax ?? '?'}</span>}
   {!!it.contenido?.length && it.tipo !== 'mochila' && <span className="cant"> · {L(`${it.contenido.reduce((s2, y) => s2 + y.cantidad, 0)} dentro`, `внутри: ${it.contenido.reduce((s2, y) => s2 + y.cantidad, 0)}`)}</span>}
@@ -438,7 +440,7 @@ export function ModalItem({ lugar: lugar0, onClose, equiparYa, soloEquipar }: { 
     </Modal>
   );
   return (
-    <Modal titulo={td(it.nombre)} onClose={onClose}
+    <Modal titulo={nombreConCanales(it, td(it.nombre))} onClose={onClose}
       pie={<div className="acciones-item">
         {tieneUsar(it) && <button className="btn primario" onClick={() => setUsar(true)}>{L('Usar', 'Использовать')}</button>}
         {it.detalles?.['Fabricar'] && <button className="btn" onClick={() => setFabricar(true)}>🔨 {L('Fabricar', 'Изготовить')}</button>}
@@ -466,6 +468,7 @@ export function ModalItem({ lugar: lugar0, onClose, equiparYa, soloEquipar }: { 
       </>}
       <ListaDatos datos={datosObjeto(it)} />
       {it.descripcion && <TextoLargo texto={it.descripcion} />}
+      <BloqueCanales it={it} sacar={() => (x) => sacarDe(lugar)(x, 1)} onUnido={onClose} />
       <div className="rejilla-campos">
         <Etiqueta texto="Nombre"><input className="campo" value={it.nombre} onChange={(e) => set((y) => { y.nombre = e.target.value; })} /></Etiqueta>
         <Etiqueta texto="Cantidad"><Numero valor={it.cantidad} min={1} max={maxEn(it, lugar.zona)} set={(n) => set((y) => { y.cantidad = Math.min(n, maxEn(y, lugar.zona)); })} /></Etiqueta>
@@ -531,6 +534,40 @@ export function ModalItem({ lugar: lugar0, onClose, equiparYa, soloEquipar }: { 
       })()}
       {dejar && <ModalDejar it={it} sacar={sacarDe(lugar)} onClose={() => { setDejar(false); onClose(); }} />}
     </Modal>
+  );
+}
+
+// ------------------------------------------------------------ Canalizadores (v1.3)
+/** Canalizadores de este objeto: el suelto (interruptor Activo y «Unir a un objeto») o los unidos a él. */
+function BloqueCanales({ it, sacar, onUnido }: { it: Item; sacar: () => (x: Personaje) => Item | null; onUnido: () => void }) {
+  const { p, upd } = useFicha();
+  const [unir, setUnir] = useState(false);
+  const suelto = claseCanal(it);
+  const vistos = canalesDe(p).filter((c) => (suelto ? c.id === it.id : !c.suelto && c.item.id === it.id));
+  if (!vistos.length) return null;
+  const estado = (c: typeof vistos[number]) => c.activo && c.equipado ? <span className="exito">✨ {L('Funciona: cuenta como foco.', 'Работает: считается фокусировкой.')}</span>
+    : !c.activo ? <span className="nota">{L('No está activo (solo funciona 1 de cada clase).', 'Не активен (работает только 1 каждого вида).')}</span>
+    : <span className="aviso-suave">{c.suelto ? L('No funciona: tiene que estar en una mano.', 'Не работает: должен быть в руке.') : L('No funciona: el objeto tiene que estar equipado (en las manos o en su hueco).', 'Не работает: предмет должен быть надет (в руках или в своём слоте).')}</span>;
+  const candidatos: Item[] = [];
+  if (suelto) cadaItem(p, (y) => { if (y.id !== it.id && !claseCanal(y) && !candidatos.some((z) => z.id === y.id) && y.tipo !== 'consumible') candidatos.push(y); });
+  return (
+    <div className="bloque-canales">
+      {vistos.map((c) => (
+        <div key={c.id} className="fila-canal">
+          <label className="casilla"><input type="checkbox" checked={c.activo} onChange={(e) => upd((x) => activarCanal(x, c.id, e.target.checked))} /> 🔮 <strong>{c.clase}</strong> · {L('Activo', 'Активен')}</label>
+          {estado(c)}
+        </div>
+      ))}
+      {suelto && <button className="btn" onClick={() => setUnir(true)}>🔗 {L('Unir a un objeto', 'Прикрепить к предмету')}</button>}
+      {unir && (
+        <Modal titulo={L(`Unir ${suelto} a…`, `Прикрепить: ${suelto}`)} onClose={() => setUnir(false)}>
+          <p className="nota">{L('El objeto lo mostrará junto a su nombre y no cambia de tamaño. Si el objeto se pierde, se vende o se destruye, el canalizador se va con él.', 'Предмет покажет его рядом с названием, размер не меняется. Если предмет потерян, продан или уничтожен, канал пропадает вместе с ним.')}</p>
+          {!candidatos.length ? <p className="nota">{L('No llevas ningún otro objeto.', 'Других предметов нет.')}</p> : <div className="lista-opciones">
+            {candidatos.map((y) => <button key={y.id} className="btn" onClick={() => { upd((x) => { const c = sacar()(x); const host = porId(x, y.id); const l = host ? listaDe(x, y.id) : null; if (c && host) unirCanal(l ? separarUno(l, host) : host, c); }); setUnir(false); onUnido(); }}>{nombreConCanales(y, td(y.nombre))}</button>)}
+          </div>}
+        </Modal>
+      )}
+    </div>
   );
 }
 
@@ -706,6 +743,8 @@ function ModalAnadir({ destino, onClose }: { destino: Destino; onClose: () => vo
   /** Objeto de la base elegido (para cambiarle la calidad). */
   const [elegido, setElegido] = useState<ObjetoBase | null>(null);
   const [liquido, setLiquido] = useState<ObjetoBase | null>(null);
+  /** Canalizador que se añade con el objeto (v1.3: «Añadir extra»). */
+  const [extra, setExtra] = useState<ClaseCanal | ''>('');
   /** Objeto creado ahora (no sale de la base): al añadirlo se guarda en la biblioteca de la partida. */
   const [nuevo, setNuevo] = useState(false);
   const { biblioteca } = useAlijos();
@@ -720,8 +759,16 @@ function ModalAnadir({ destino, onClose }: { destino: Destino; onClose: () => vo
   if (borrador) return (
     <Modal titulo={L(`Añadir a ${nombreDestino}`, `Добавить: ${nombreDestino}`)} onClose={onClose}
       pie={<button className="btn primario" disabled={!borrador.nombre.trim()} onClick={() => {
-        const b = { ...borrador, cantidad: destino.zona === 'mochila' ? borrador.cantidad : 1 };
+        const b: Item = { ...borrador, cantidad: destino.zona === 'mochila' ? borrador.cantidad : 1 };
         if (!cabe(p, b, destino)) return;
+        // Canalizador suelto: activo si no hay otro activo de su clase. «Añadir extra»: va unido al objeto y se suma su precio.
+        const cl = claseCanal(b);
+        if (cl) b.activo = debeActivarse(p, cl);
+        if (extra && !cl) {
+          b.canalizadores = [...(b.canalizadores ?? []), { id: uid(), clase: extra, activo: debeActivarse(p, extra) }];
+          const total = precioPC(b.precio) + precioPC(PRECIO_CANAL[extra]);
+          if (total) b.precio = textoPC(total).replace(/\s+/g, '');
+        }
         // Los objetos creados (o editados) se marcan «propio» y van solos a la biblioteca de la partida.
         upd((x) => poner(x, nuevo || b.bonos?.length ? { ...b, propio: true } : b, destino));
         onClose();
@@ -740,6 +787,15 @@ function ModalAnadir({ destino, onClose }: { destino: Destino; onClose: () => vo
           <div className="segmentado">
             {elegido.calidades.map((c) => <button key={c.id} type="button" className={(borrador.calidad ?? elegido.calidad) === c.id ? 'activo' : ''} onClick={() => setBorrador({ ...itemDeBase({ ...elegido, calidad: c.id }, borrador.id, borrador.cantidad), nombre: borrador.nombre === elegido.nombre ? elegido.nombre : borrador.nombre, calidad: c.id })}>{c.nombre} · {c.precio}</button>)}
           </div>
+        </Etiqueta>
+      )}
+      {!claseCanal(borrador) && borrador.tipo !== 'consumible' && (
+        <Etiqueta texto={L('Añadir extra', 'Добавить дополнение')}>
+          <select className="campo" value={extra} onChange={(e) => setExtra(e.target.value as ClaseCanal | '')}>
+            <option value="">{L('Ninguno', 'Нет')}</option>
+            {CLASES_CANAL.map((c) => <option key={c} value={c}>{c} (+{PRECIO_CANAL[c]})</option>)}
+          </select>
+          {extra && <small className="nota">{L(`Precio: ${borrador.precio || '0'} + ${PRECIO_CANAL[extra]}. Va unido al objeto (no cambia su tamaño).`, `Цена: ${borrador.precio || '0'} + ${PRECIO_CANAL[extra]}.`)}</small>}
         </Etiqueta>
       )}
       {borrador.tipo === 'arma' && <AtributosArma it={borrador} />}

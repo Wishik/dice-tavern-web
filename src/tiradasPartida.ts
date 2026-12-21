@@ -16,6 +16,12 @@ export function registrarTirada(t: Tirada) {
     .then(() => {}, () => {});
 }
 
+/** «Usar» un consumible (v1.3): una línea en el historial con qué ha usado, cuánto y la tirada si la hay. */
+export function registrarUso(texto: string, total = 0) {
+  if (!activo || !supabase) return;
+  supabase.rpc('registrar_tirada', { pj: activo, etiqueta: texto, formula: '', total, detalle: '', modo: 'uso', critico: null }).then(() => {}, () => {});
+}
+
 export interface TiradaPartida { id: number; personaje?: string | null; quien: string; etiqueta: string; formula: string; total: number; detalle: string; modo: string; critico: string | null; creada: string }
 
 export async function tiradasPartida(partida: string): Promise<TiradaPartida[]> {

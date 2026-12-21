@@ -32,9 +32,10 @@ export function HistorialTiradas({ partida, pjs, master, desde }: { partida: str
         : <ul className="historial">{todas.map((t) => (
           <li key={(t.master ? 'm' : 'j') + t.id} className={`${t.critico ? `critico-${t.critico}` : ''} ${t.master ? 'de-master' : ''}`}>
             <small className="hora">{hora(t.creada)}</small>
+            {t.modo === 'uso' ? <span className="ht-texto ht-uso"><b>{t.quien || '?'}</b> {t.etiqueta}</span> : <>
             <span className="ht-texto"><b>{t.master ? '👑' : (t.quien || '?')}</b> · {t.etiqueta}{t.modo !== 'normal' && <small> ({t.modo === 'ventaja' ? L('ventaja', 'преимущество') : L('desventaja', 'помеха')})</small>}
               <small className="ht-detalle">{t.formula}: {t.detalle}</small></span>
-            <strong>{t.total}</strong>
+            <strong>{t.total}</strong></>}
           </li>))}</ul>}
     </section>
   );

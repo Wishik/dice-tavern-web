@@ -7,6 +7,7 @@ import { td } from '../datosRu';
 import { estadosPorVida } from '../estados';
 import { porId } from '../contenedores';
 import type { Personaje } from '../types';
+import { registrarUso } from '../tiradasPartida';
 import { accionesDe, aceitePara, aplicarUso, atributoDePrueba, cdDe, competenteHerramienta, comprobarUso, costeAcciones, dadosDe, dejarRecipienteEnSuelo, esUntar, estaDesafinado, modPrueba, objetoDeUso, recargarLampara, untarEn, type AccionUso, type DondeUso, type ResultadoUso } from '../usar';
 import { avisosTirada, conSigno } from '../rules';
 
@@ -80,19 +81,22 @@ export function ModalUsar({ id, donde, onClose }: { id: string; donde: DondeUso;
     const r = aplicarUso(structuredClone(p), id, a, az());
     upd((x) => { aplicarUso(x, id, a, az()); });
     const mas: string[] = [];
+    /** Para el historial de tiradas (v1.3): «ha usado Poción de curación (1 dosis): cura 9». */
+    const log: string[] = [];
     if (a.lanzar) mas.push(L('El recipiente se rompe al lanzarlo: no se pregunta nada.', 'Сосуд разбивается при броске.'));
     if (dados.cura) {
       const t = tirar(`${fijo.o.nombre}: ${L('curación', 'лечение')}`, dados.cura);
       if (t) {
         if (yoMismo) {
           upd((x: Personaje) => { const antes = x.pg.actual; x.pg.actual = Math.min(x.pg.max, Math.max(0, x.pg.actual) + t.total); if (antes <= 0 && x.pg.actual > 0) x.estados = estadosPorVida(x.estados, x.pg.actual, false, x.pg.max); });
+          log.push(`cura ${t.total}`);
           mas.push(L(`Recuperas ${t.total} puntos de golpe.`, `Ты восстанавливаешь ${t.total} ПЗ.`));
-        } else mas.push(L(`La otra criatura recupera ${t.total} puntos de golpe.`, `Другое существо восстанавливает ${t.total} ПЗ.`));
+        } else { log.push(`cura ${t.total} a otra criatura`); mas.push(L(`La otra criatura recupera ${t.total} puntos de golpe.`, `Другое существо восстанавливает ${t.total} ПЗ.`)); }
       }
     }
     if (dados.temporales) {
       const t = tirar(`${fijo.o.nombre}: ${L('PG temporales', 'временные ПЗ')}`, dados.temporales);
-      if (t) { upd((x: Personaje) => { x.pg.temp = Math.max(x.pg.temp ?? 0, t.total); }); mas.push(L(`Ganas ${t.total} puntos de golpe temporales (1 hora; no se suman a los que ya tengas: se queda el mayor).`, `+${t.total} временных ПЗ.`)); }
+      if (t) { log.push(`${t.total} PG temporales`); upd((x: Personaje) => { x.pg.temp = Math.max(x.pg.temp ?? 0, t.total); }); mas.push(L(`Ganas ${t.total} puntos de golpe temporales (1 hora; no se suman a los que ya tengas: se queda el mayor).`, `+${t.total} временных ПЗ.`)); }
     }
     if (untar) {
       upd((x) => { untarEn(x, destino, a, fijo.o.nombre); });
@@ -108,6 +112,9 @@ export function ModalUsar({ id, donde, onClose }: { id: string; donde: DondeUso;
       ];
       tirarD20(`${td(it.nombre)}: ${a.nombre} (${prueba})`, modPrueba(p, prueba), avisos, undefined, 'habilidad');
     }
+    if (prueba) log.push(`prueba de ${prueba}`);
+    if (untar) { const d = armas.find((y) => y.id === destino); if (d) log.push(`untado en ${d.nombre}`); }
+    if (r.gastado || a.gasta) registrarUso(`ha usado ${fijo.o.nombre}${r.gastado ? ` (${r.gastado})` : ''}${log.length ? `: ${log.join(', ')}` : ''}`);
     setExtra(mas);
     setRes(r);
   };

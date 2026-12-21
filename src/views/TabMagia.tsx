@@ -20,6 +20,7 @@ import { bonosEquipoEn } from '../bonosObjetos';
 import { copias, esMejorable, olvidarUbicacion, fijarTextoMejorado, fijarUbicacion, nombreMejorado, quitarCopias, resolverMejorados, textoMejorado } from '../conjurosMejorados';
 import { TERRENOS, subclaseEn, FUENTES, cantidadEleccion, eleccionesPendientes, opcionesEleccion, concesionesActivas, type Concesion, type Fuente } from '../conjurosRasgos';
 import { avisoHechizado } from '../estadosBase';
+import { canalesDe } from '../canalizadores';
 
 const nombreNivel = (i: number) => i === 0 ? L('Trucos', 'Заговоры') : `${L('Nivel', 'Уровень')} ${i}`;
 const CLASES_LANZADORAS = ['Bardo', 'Brujo', 'Clérigo', 'Druida', 'Explorador', 'Hechicero', 'Mago', 'Paladín'];
@@ -255,6 +256,7 @@ export function TabMagia() {
   return (
     <div className="tab">
       <Seccion titulo={L('Lanzamiento', 'Колдовство')} className="lanzamiento">
+        {(() => { const cs = canalesDe(p).filter((c) => c.activo); return cs.length > 0 && <p className="nota focos">🔮 {cs.map((c) => `${c.clase}${c.suelto ? '' : ` (${L('en', 'на')} ${td(c.item.nombre)})`}: ${c.equipado ? L('funciona como foco', 'работает как фокусировка') : L('no equipado', 'не надет')}`).join(' · ')}</p>; })()}
         <h4 className="subtitulo-campos">{L('Conjuros por turno', 'Заклинаний за ход')}</h4>
         <div className="fila-2 alineada">
           <Etiqueta texto="Estándar"><Texto valor={p.conjurosTurno.estandar || '1'} set={(s) => upd((x) => { x.conjurosTurno.estandar = s; })} /></Etiqueta>

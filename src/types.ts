@@ -107,6 +107,10 @@ export interface Item {
   liquido?: { item: Item; dosis: number };
   /** Ropa: forro acorazado (+350po). */
   acorazada?: boolean;
+  /** Canalizadores unidos a este objeto (src/canalizadores.ts). */
+  canalizadores?: { id: string; clase: 'Canalizador arcano' | 'Canalizador druídico' | 'Símbolo sagrado'; activo?: boolean }[];
+  /** Canalizador suelto: el activo de su clase. */
+  activo?: boolean;
 }
 export type Enganche = 'antorchas' | 'cantimplora' | 'yesquero' | 'cuerda' | 'petate' | 'manta' | 'tienda' | 'farol';
 export interface Bolsillo { item: Item | null; oculto?: boolean; /** CD para encontrarlo (la fija o la tirada de Juego de manos, la más alta). */ cd?: number }
