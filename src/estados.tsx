@@ -32,6 +32,7 @@ export const ESTADOS: { id: string; icono: string; es: string; ru: string; efEs:
   { id: 'muerto', icono: '⚰️', es: 'Muerto', ru: 'Мёртв', efEs: 'Sus PG han llegado a 0. Si se cura, el estado se quita solo.', efRu: 'Хиты упали до 0. Если его вылечить, статус снимется сам.' },
   { id: 'concentrado', icono: '🎯', es: 'Concentrado', ru: 'Концентрация', efEs: 'Mantiene un conjuro de concentración. Al recibir daño, salvación de CON (CD 10 o la mitad del daño).', efRu: 'Поддерживает заклинание с концентрацией. При уроне — спасбросок ТЕЛ (Сл 10 или половина урона).' },
   { id: 'bebida', icono: '🍺', es: 'Bebida', ru: 'Выпивка', efEs: 'Estado de bebida: lo pone el DM. Las bebidas se acumulan; cada una dura 1 hora y suma su Grado al contador de alcohol. Desde 3, TS de CON para Ebrio; desde 6, para Inconsciente.', efRu: 'Состояние выпивки: ставит мастер. Напитки складываются; каждый действует 1 час и добавляет свою крепость к счётчику алкоголя.' },
+  { id: 'deshidratado', icono: '🏜️', es: 'Deshidratado', ru: 'Обезвожен', efEs: 'Lo pone el DM con su contador: +1 por cada día sin beber lo que necesita (20 dosis; 40 con calor extremo), −2 por cada día que sí. Máximo 1 + mod. de CON. Al máximo, cada descanso largo da 1 nivel de Agotamiento (se quitan al bajar del máximo). A 0 se quita.', efRu: 'Ставит мастер со счётчиком: +1 за день без воды, −2 за день с водой. Макс. 1 + мод. ТЕЛ. На максимуме каждый продолжительный отдых даёт 1 уровень истощения.' },
   { id: 'comida', icono: '🍖', es: 'Comida', ru: 'Питание', efEs: 'Estado de comida: lo pone el DM según lo que haya comido (de Desnutrido a Alimentado +++). Solo cuenta la mejor opción. Sus efectos se aplican al terminar un descanso largo.', efRu: 'Состояние питания: ставит мастер по тому, что съедено (от «Истощён голодом» до «Сыт +++»). Считается лучший вариант. Эффекты — после продолжительного отдыха.' },
 ];
 export const nombreEstado = (id: string) => { const e = ESTADOS.find((x) => x.id === id); return e ? (idioma() === 'ru' ? e.ru : e.es) : id; };
@@ -56,7 +57,7 @@ const textoDur = (d?: DetalleEstado): string | null => {
 
 export { DEPENDIENTES, dependientes, estadosEfectivos } from './estadosBase';
 import { anadirBebida, BEBIDAS, contadorAlcohol, nombreBebida, NOMBRE_EFECTO_BEBIDA, quitarBebida, TEXTO_EFECTO_BEBIDA } from './estadosBase';
-import { aplicarComida, cambiarContador, maxDesnutrido, nombreComida, OPCIONES_COMIDA } from './estadosBase';
+import { aplicarComida, cambiarContador, maxDeshidratado, maxDesnutrido, nombreComida, OPCIONES_COMIDA } from './estadosBase';
 import { aplicarVeneno, dependientes, estadosEfectivos, pasarVenenos, VENENOS, velocidadesEfectivas } from './estadosBase';
 import type { OpcionComida, VenenoActivo } from './types';
 /** El DM quita a la fuerza un estado dependiente: se apunta en sus orígenes para que no vuelva. */
@@ -242,8 +243,8 @@ export function ChipsEstados({ estados, agotamiento, detalles = {}, set, vacio, 
         {estados.map((e) => {
           const d = detalles[e];
           const dano = danoEstado(e, detalles); const dur = textoDur(d);
-          const extra = [e === 'ralentizado' ? textoRalent(d) : '', e === 'envenenado' ? (d?.venenos ?? []).map((v) => v.nombre).join(', ') : '', d?.causa ? L(`por ${d.causa}`, `от ${d.causa}`) : '', d?.ts ? `TS ${d.ts.atr} ${d.ts.cd}` : '', d?.aire !== undefined ? L(`aire ${d.aire}`, `воздух ${d.aire}`) : '', e === 'moribundo' && (d?.exitos || d?.fallos) ? `✓${d.exitos ?? 0} ✗${d.fallos ?? 0}` : '', e === 'comida' && d?.comida === 'nada' ? `${d.contador ?? 1}/${maxDesnutrido(modCon)}` : '', e === 'bebida' ? [d?.ebrio ? L('Ebrio', 'Пьян') : '', d?.incBebida ? L('Inconsciente', 'Без сознания') : ''].filter(Boolean).join(' · ') : ''].filter(Boolean).join(' · ');
-          const nom = e === 'comida' ? nombreComida(d) : e === 'bebida' ? nombreBebida(d) : nombreEstado(e);
+          const extra = [e === 'ralentizado' ? textoRalent(d) : '', e === 'envenenado' ? (d?.venenos ?? []).map((v) => v.nombre).join(', ') : '', d?.causa ? L(`por ${d.causa}`, `от ${d.causa}`) : '', d?.ts ? `TS ${d.ts.atr} ${d.ts.cd}` : '', d?.aire !== undefined ? L(`aire ${d.aire}`, `воздух ${d.aire}`) : '', e === 'moribundo' && (d?.exitos || d?.fallos) ? `✓${d.exitos ?? 0} ✗${d.fallos ?? 0}` : '', '', e === 'bebida' ? [d?.ebrio ? L('Ebrio', 'Пьян') : '', d?.incBebida ? L('Inconsciente', 'Без сознания') : ''].filter(Boolean).join(' · ') : ''].filter(Boolean).join(' · ');
+          const nom = e === 'comida' ? nombreComida(d) + (d?.comida === 'nada' ? ` (${d.contador ?? 1}/${maxDesnutrido(modCon)})` : '') : e === 'deshidratado' ? `${nombreEstado(e)} (${d?.contador ?? 1}/${maxDeshidratado(modCon)})` : e === 'bebida' ? nombreBebida(d) : nombreEstado(e);
           return <span key={e} className={`chip-estado e-${e}`} title={[nom, d?.causa && L(`por ${d.causa}`, `от ${d.causa}`)].filter(Boolean).join(' ')}>{iconoEstado(e)} {nom}{dano ? ` ${dano}` : ''}{extra && <small className="dur">{extra}</small>}{dur ? <small className="dur">⏳{dur}</small> : null}</span>;
         })}
         {Object.entries(deps).map(([e, origenes]) => (
@@ -294,7 +295,7 @@ function EditorDuracion({ d, cambiar }: { d: Pick<DetalleEstado, 'modo' | 'dur' 
 }
 
 /** Estados con su propio panel: sin duración, causante ni TS repetida. */
-const SIN_EXTRAS = ['comida', 'bebida'];
+const SIN_EXTRAS = ['comida', 'bebida', 'deshidratado'];
 
 function ModalEstados({ estados, agotamiento, detalles, set: set0, onClose, quien, modCon = 0, temp }: { estados: string[]; agotamiento: number; detalles: DetallesEstados; set: SetEstados; onClose: () => void; quien?: string; modCon?: number; temp?: { valor: number; set: (n: number) => void } }) {
   // Agotamiento 6 = Muerto (que quita los demás estados; quien llama pone los PG a 0).
@@ -315,7 +316,7 @@ function ModalEstados({ estados, agotamiento, detalles, set: set0, onClose, quie
     else if (deps[id]) {
       if (confirm(L(`${nombreEstado(id)} lo pone ${deps[id].map(nombreEstado).join(', ')}. ¿Quitarlo igualmente?`, `${nombreEstado(id)} даёт ${deps[id].map(nombreEstado).join(', ')}. Всё равно убрать?`))) set(estados, agotamiento, quitarDependiente(id, estados, detalles));
     }
-    else set([...estados, id], agotamiento, { ...detalles, [id]: { modo: 'inf', ...(id === 'ralentizado' ? { ralent: [{ pies: 10 }] } : {}) } });
+    else set([...estados, id], agotamiento, { ...detalles, [id]: { modo: 'inf', ...(id === 'ralentizado' ? { ralent: [{ pies: 10 }] } : {}), ...(id === 'deshidratado' ? { contador: 1 } : {}) } });
   };
   const detalle = (id: string, cambio: Partial<DetalleEstado>) => {
     const d: DetalleEstado = { ...(detalles[id] ?? {}), ...cambio };
@@ -405,6 +406,32 @@ function ModalEstados({ estados, agotamiento, detalles, set: set0, onClose, quie
                           <label className="check-linea"><input type="checkbox" disabled={c < 6 && !det.incBebida} checked={!!det.incBebida} onChange={(ev) => ponerBebida({ ...det, incBebida: ev.target.checked || undefined })} /> 💤 {L('Inconsciente por la bebida', 'Без сознания от выпивки')}</label>
                         </div>
                         <small className="nota">{L('Cada bebida dura 1 hora: cuando pase, quítala con su ✕ (su Grado se resta del contador). Ebrio se quita bajo 3 e Inconsciente bajo 6; hasta entonces no se le puede despertar.', 'Каждый напиток действует 1 час: потом убери его ✕. «Пьян» снимается ниже 3, «без сознания» — ниже 6.')}</small>
+                      </div>
+                    );
+                  })()}
+                  {e.id === 'deshidratado' && (() => {
+                    const max = maxDeshidratado(modCon);
+                    const poner = (n: number) => {
+                      const r = cambiarContador(det, n, max);
+                      const d = { ...detalles };
+                      if (r.det) d.deshidratado = r.det; else delete d.deshidratado;
+                      set(r.det ? estados : estados.filter((x) => x !== 'deshidratado'), Math.max(0, agotamiento - r.agotMenos), d);
+                    };
+                    return (
+                      <div className="comida-estado">
+                        <div className="ed-estado-fila">
+                          <span className="etq-dur">{L('Contador', 'Счётчик')}</span>
+                          <span className="contador">
+                            <button type="button" onClick={() => poner((det.contador ?? 1) - 1)}>−</button>
+                            <span>{det.contador ?? 1}/{max}</span>
+                            <button type="button" onClick={() => poner((det.contador ?? 1) + 1)}>+</button>
+                          </span>
+                        </div>
+                        <div className="ed-estado-fila">
+                          <button type="button" className="btn pequeno" onClick={() => poner((det.contador ?? 1) + 1)}>{L('+1 · un día sin beber', '+1 · день без воды')}</button>
+                          <button type="button" className="btn pequeno" onClick={() => poner((det.contador ?? 1) - 2)}>{L('−2 · un día bien hidratado', '−2 · день с водой')}</button>
+                        </div>
+                        <small className="nota">{L(`Máximo ${max} (1 + mod. de CON). A 0 se quita. Si termina un descanso largo al máximo, gana 1 nivel de Agotamiento (se quitan en cuanto el contador baja del máximo).`, `Макс. ${max}. На максимуме каждый продолжительный отдых даёт 1 уровень истощения.`)}{det.agot ? L(` Agotamiento por Deshidratado: ${det.agot}.`, ` Истощение от обезвоживания: ${det.agot}.`) : ''}</small>
                       </div>
                     );
                   })()}

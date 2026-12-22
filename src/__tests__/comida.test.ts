@@ -36,3 +36,15 @@ describe('estado de comida (v1.3)', () => {
     expect(q.estadosDetalle!.comida.agot).toBe(2);
   });
 });
+import { maxDeshidratado } from '../estadosBase';
+describe('Deshidratado (v1.4)', () => {
+  it('máximo 1 + CON y agotamiento al descansar al máximo', () => {
+    expect(maxDeshidratado(-2)).toBe(1); expect(maxDeshidratado(1)).toBe(2);
+    const p = nuevoPersonaje('z'); p.agotamiento = 0; p.estados = ['deshidratado']; p.estadosDetalle = { deshidratado: { modo: 'inf', contador: 1 } };
+    descansoLargo(p); // CON 10 → máx 1
+    expect(p.agotamiento).toBe(1);
+    expect(p.estados).toContain('deshidratado');
+    const r = cambiarContador(p.estadosDetalle!.deshidratado, -1, 1);
+    expect(r.det).toBeNull(); expect(r.agotMenos).toBe(1);
+  });
+});

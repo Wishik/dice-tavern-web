@@ -316,3 +316,13 @@ export function gastarVentajaBebida(d: DetalleEstado, atr: string): DetalleEstad
   if (!ef) return d;
   return { ...d, bebidas: (d.bebidas ?? []).map((b) => ({ ...b, efectos: b.efectos.filter((e) => e !== ef) })) };
 }
+
+// ---------------------------------------------------------------- Deshidratado (Sistema de carga v1.4)
+/** Máximo del contador de Deshidratado: 1 + mod. de CON (mínimo 1). */
+export const maxDeshidratado = (modCon = 0) => Math.max(1, 1 + modCon);
+/** Descanso largo con el contador al máximo: +1 nivel de Agotamiento dependiente. No se quita descansando. */
+export function deshidratadoDescansoLargo(d: DetalleEstado | undefined, modCon = 0): { det: DetalleEstado | undefined; agotMas: number } {
+  if (!d) return { det: d, agotMas: 0 };
+  const alMax = (d.contador ?? 1) >= maxDeshidratado(modCon);
+  return { det: alMax ? { ...d, agot: (d.agot ?? 0) + 1 } : d, agotMas: alMax ? 1 : 0 };
+}

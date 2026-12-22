@@ -5,7 +5,7 @@ import { clasesDe, conSubclase, datosClase, esMulticlase, nivelEn, nivelTotal, v
 import type { Clase } from './data';
 import type { Personaje, RecursoExtra } from './types';
 import { bonoCompetencia, car, modificador } from './rules';
-import { comidaDescansoLargo } from './estadosBase';
+import { comidaDescansoLargo, deshidratadoDescansoLargo } from './estadosBase';
 
 /**
  * Recurso de clase o raza con usos limitados. Todos se recuperan con un descanso largo;
@@ -252,6 +252,12 @@ export function descansoLargo(x: Personaje) {
   // Los niveles que dan otros estados (Desnutrido, asfixia) no se quitan descansando.
   const dependiente = Object.values(det).reduce((n, d) => n + (d.agot ?? 0), 0);
   x.agotamiento = Math.max(Math.min(dependiente, x.agotamiento ?? 0), (x.agotamiento ?? 0) - 1) + com.agotMas;
+  if ((x.estados ?? []).includes('deshidratado')) {
+    const de = deshidratadoDescansoLargo(det.deshidratado, modificador(car(x, 'CON')));
+    if (de.det) det.deshidratado = de.det;
+    x.agotamiento += de.agotMas;
+    x.estadosDetalle = det;
+  }
   if ((x.estados ?? []).includes('comida')) {
     if (com.det) det.comida = com.det; else { delete det.comida; x.estados = x.estados.filter((e) => e !== 'comida'); }
     x.estadosDetalle = det;
