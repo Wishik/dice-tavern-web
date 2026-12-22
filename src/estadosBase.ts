@@ -266,6 +266,13 @@ export const BEBIDAS: { nombre: string; grado: number; efectos: EfectoBebida[]; 
 /** 1 hora en asaltos (10 asaltos = 1 minuto). La infusión protege 24 horas. */
 export const ASALTOS_HORA = 600;
 export const contadorAlcohol = (d?: DetalleEstado) => (d?.bebidas ?? []).reduce((n, b) => n + b.grado, 0);
+/** Nombre del estado Bebida (Катя, 22-dic): «Bebida», o sus efectos («Vigorizado · Coraje +2») y «(alcohol N)» si hay alcohol. */
+export function nombreBebida(d?: DetalleEstado): string {
+  const ef = efectosBebida(d).map((x) => NOMBRE_EFECTO_BEBIDA[x]);
+  const base = !ef.length ? 'Bebida' : ef.slice(0, 2).join(' · ') + (ef.length > 2 ? ` +${ef.length - 2}` : '');
+  const c = contadorAlcohol(d);
+  return c > 0 ? `${base} (alcohol ${c})` : base;
+}
 export const efectosBebida = (d?: DetalleEstado) => [...new Set((d?.bebidas ?? []).flatMap((b) => b.efectos))];
 
 /** Ebrio se quita bajo 3 e Inconsciente por la bebida bajo 6; sin bebidas se quita el estado (det null). */

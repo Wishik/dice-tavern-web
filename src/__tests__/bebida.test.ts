@@ -34,3 +34,15 @@ describe('recordatorios de bebida en cualquier TS', () => {
     expect(avisosEstados(L, ['bebida'], { bebida: d }, 'salvacion', 'DES')[0]).toMatch(/contra Asustado, tienes ventaja/);
   });
 });
+import { nombreBebida } from '../estadosBase';
+describe('nombre del estado Bebida', () => {
+  it('cambia con efectos y alcohol', () => {
+    expect(nombreBebida(anadirBebida(undefined, 'Agua').det)).toBe('Bebida');
+    expect(nombreBebida(anadirBebida(undefined, 'Cerveza común').det)).toBe('Bebida (alcohol 1)');
+    expect(nombreBebida(anadirBebida(undefined, 'Infusión de hierbas').det)).toBe('Protegido');
+    let d = anadirBebida(undefined, 'Cerveza enana').det; d = anadirBebida(d, 'Licor enano de fuego').det;
+    expect(nombreBebida(d)).toBe('Vigorizado · Coraje +1 (alcohol 5)');
+    d = anadirBebida(d, 'Vino élfico').det;
+    expect(nombreBebida(d)).toBe('Vigorizado · Coraje +2 (alcohol 6)');
+  });
+});
