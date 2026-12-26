@@ -10,6 +10,9 @@ import { Ficha } from './Ficha';
 import { ChipsEstados } from '../estados';
 import { PanelCombate } from './Combate';
 import { AvisosDM } from './AvisosDM';
+import { PanelDescansos } from './PanelDescansos';
+import { cambiarCampana } from '../campanaDatos';
+import { ponerCampana } from '../campana';
 import { PanelSuelo } from './SueloMaster';
 import { PanelBotin, PanelBotines } from './BotinMaster';
 import { Conocimientos } from './Conocimientos';
@@ -55,6 +58,11 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
     return () => { clearInterval(t); document.removeEventListener('visibilitychange', v); fuera(); };
   }, [id]);
 
+  // La campaña (descanso, clima, inactivos) la ven también las hojas que se abren desde aquí.
+  const campana = d?.partida.combate?.campana;
+  useEffect(() => { ponerCampana(id, campana); }, [id, campana]);
+  useEffect(() => () => ponerCampana(undefined, undefined), [id]);
+
   if (error && !d) return <div className="contenido"><p className="error">{error}</p><button className="btn" onClick={onVolver}>‹ {L('Volver', 'Назад')}</button></div>;
   if (!d) return <div className="cargando">{L('Abriendo la partida…', 'Открываем партию…')}</div>;
   const { partida, miembros } = d;
@@ -82,6 +90,7 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
   );
 
   // Máster: a la izquierda los jugadores (como antes), a la derecha los combates con el historial de tiradas debajo.
+  const inactivos = partida.combate?.campana?.inactivos ?? [];
   const avisosDM = soyMaster && <AvisosDM miembros={miembros} onCambio={recargar} />;
   const zonaCombate = soyMaster && <PanelCombate partida={partida} miembros={miembros} onRecargar={recargar} usuarioId={usuario.id} />;
   const zonaSuelo = soyMaster && <><PanelSuelo partida={partida} miembros={miembros} /><PanelBotines partida={partida} miembros={miembros} /></>;
@@ -165,6 +174,7 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
           </section>
         )}
 
+        {soyMaster && <PanelDescansos partida={partida} miembros={miembros} onCambio={recargar} />}
         <h2 className="titulo-seccion espacio-arriba">{L('Jugadores', 'Игроки')} ({miembros.filter((m) => m.usuario !== partida.master || m.personaje).length})</h2>
         <div className="rejilla-personajes">
           {ordenar(miembros).map((m) => {
@@ -184,7 +194,13 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
                     {m.pj && m.pj.pg?.max > 0 && <div className="barra-vida mini"><div style={{ width: `${Math.max(0, Math.min(100, (100 * m.pj.pg.actual) / m.pj.pg.max))}%` }} /></div>}
                   </div>
                 </button>
-                {soyMaster && !esMaster && m.usuario !== partida.master && <button className="btn peligro pequeno expulsar-lista" onClick={() => expulsar(m)}>{L('Expulsar', 'Исключить')}</button>}
+                {soyMaster && m.personaje && m.pj && <div className="botones-miembro">
+                  <button className={`btn pequeno interruptor-activo ${inactivos.includes(m.personaje) ? 'inactivo' : 'activo'}`} title={L('Un jugador inactivo queda congelado: los descansos, el Amanecer, la Conserva, los contadores y el clima no le afectan.', 'Неактивный игрок заморожен: отдых, рассвет, сроки хранения, счётчики и климат его не касаются.')}
+                    onClick={() => { const id = m.personaje!; accion(() => cambiarCampana(partida.id, (c) => ({ ...c, inactivos: (c.inactivos ?? []).includes(id) ? (c.inactivos ?? []).filter((x) => x !== id) : [...(c.inactivos ?? []), id] }))); }}>
+                    {inactivos.includes(m.personaje) ? `💤 ${L('Inactivo', 'Неактивен')}` : `✅ ${L('Activo', 'Активен')}`}</button>
+                  {!esMaster && m.usuario !== partida.master && <button className="btn peligro pequeno" onClick={() => expulsar(m)}>{L('Expulsar', 'Исключить')}</button>}
+                </div>}
+                {soyMaster && !(m.personaje && m.pj) && !esMaster && m.usuario !== partida.master && <button className="btn peligro pequeno expulsar-lista" onClick={() => expulsar(m)}>{L('Expulsar', 'Исключить')}</button>}
               </div>
             );
           })}

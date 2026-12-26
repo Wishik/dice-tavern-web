@@ -1,3 +1,4 @@
+import { campanaCache, recordarCampana, type Campana } from './campanaDatos';
 import { textoClasesBreve } from './multiclase';
 import { defensasPersonaje, type Defensa } from './defensas';
 import { supabase } from './store';
@@ -27,7 +28,7 @@ export interface TiradaMaster { id: string; combate?: string; quien: string; eti
 /** Un combate. Los jugadores van al primero salvo que estén en `pjs` de otro. */
 export interface CombateUno { id: string; nombre?: string; ronda: number; turno: string | null; enemigos: Enemigo[]; pjs?: string[]; /** El historial de tiradas empieza aquí (se pone al terminar el combate). */ desde?: string; /** Color de bando de cada jugador (por id de personaje). */ colores?: Record<string, string> }
 /** Lo guardado en la partida: el primer combate en la raíz (como antes) y los demás en `otros`. */
-export interface Combate { ronda: number; turno: string | null; enemigos: Enemigo[]; nombre?: string; desde?: string; pjs?: string[]; colores?: Record<string, string>; tiradas?: TiradaMaster[]; otros?: CombateUno[]; /** Criaturas creadas por el máster para esta partida. */ criaturas?: Monstruo[]; /** Más personajes del máster (además del de su fila de miembros). */ pjsMaster?: string[]; /** Conjuros, dotes, rasgos y recursos de la campaña. */ biblioteca?: BibliotecaExtra }
+export interface Combate { ronda: number; turno: string | null; enemigos: Enemigo[]; nombre?: string; desde?: string; pjs?: string[]; colores?: Record<string, string>; tiradas?: TiradaMaster[]; otros?: CombateUno[]; /** Campaña (v1.5): descansos, clima, calendario, inactivos (src/campanaDatos.ts). */ campana?: Campana; /** Criaturas creadas por el máster para esta partida. */ criaturas?: Monstruo[]; /** Más personajes del máster (además del de su fila de miembros). */ pjsMaster?: string[]; /** Conjuros, dotes, rasgos y recursos de la campaña. */ biblioteca?: BibliotecaExtra }
 export interface Miembro {
   usuario: string;
   alias: string;
@@ -103,6 +104,7 @@ export async function cargarPartida(id: string): Promise<{ partida: Partida; mie
   // Personajes extra del máster (rivales, PNJ con hoja…): se guardan en la partida y salen como filas suyas.
   const extra = ((p.data as Partida).combate?.pjsMaster ?? []).filter((x) => !filas.some((f) => f.personaje === x));
   pjsMasterCache.set(id, (p.data as Partida).combate?.pjsMaster ?? []);
+  recordarCampana(id, (p.data as Partida).combate?.campana);
   extra.forEach((x) => filas.push({ usuario: (p.data as Partida).master, personaje: x }));
   const ids = [...new Set(filas.map((f) => f.usuario))];
   const pjs = filas.map((f) => f.personaje).filter(Boolean) as string[];
@@ -151,7 +153,10 @@ const pjsMasterCache = new Map<string, string[]>();
 export async function guardarCombate(partida: string, combate: Combate | null) {
   // El panel de combate no conoce los personajes extra del máster: se conservan siempre.
   const extra = pjsMasterCache.get(partida);
-  const datos = extra?.length ? { ...(combate ?? { ronda: 1, turno: null, enemigos: [] }), pjsMaster: extra } : combate;
+  let datos = extra?.length ? { ...(combate ?? { ronda: 1, turno: null, enemigos: [] }), pjsMaster: extra } : combate;
+  // La campaña (descansos, clima, calendario) la guarda su panel: aquí se conserva la última conocida.
+  const camp = campanaCache(partida);
+  if (camp) datos = { ...(datos ?? { ronda: 1, turno: null, enemigos: [] }), campana: camp };
   const { error } = await sb().from('partidas').update({ combate: datos }).eq('id', partida);
   if (error) throw err(error.message);
 }

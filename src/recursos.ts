@@ -234,6 +234,19 @@ export function recargarConjuros(x: Personaje, desc: 'corto' | 'largo') {
 /** Dados de golpe que se recuperan con un descanso largo: la mitad del máximo, redondeando abajo (mínimo 1). */
 export const dgRecuperados = (nivel: number) => Math.max(1, Math.floor(nivel / 2));
 
+/** Desnutrido y Deshidratado al máximo: +1 nivel de Agotamiento dependiente en cada descanso largo, efectivo o no (no se quitan descansando). */
+export function avanzarContadores(x: Personaje) {
+  const det = { ...(x.estadosDetalle ?? {}) };
+  const modCon = modificador(car(x, 'CON'));
+  for (const [id, max] of [['desnutrido', maxDesnutrido(modCon)], ['deshidratado', maxDeshidratado(modCon)]] as const) {
+    if (!(x.estados ?? []).includes(id)) continue;
+    const r = contadorDescansoLargo(det[id], max);
+    if (r.det) det[id] = r.det;
+    x.agotamiento = (x.agotamiento ?? 0) + r.agotMas;
+  }
+  x.estadosDetalle = det;
+}
+
 /** Descanso largo: PG y maná al máximo, mitad de los DG, todos los recursos de clase, −1 agotamiento. */
 export function descansoLargo(x: Personaje, ajusteDg = 0) {
   x.pg.actual = x.pg.max;
@@ -252,15 +265,8 @@ export function descansoLargo(x: Personaje, ajusteDg = 0) {
   // Los niveles que dan otros estados (Desnutrido, asfixia) no se quitan descansando.
   const dependiente = Object.values(det).reduce((n, d) => n + (d.agot ?? 0), 0);
   x.agotamiento = Math.max(Math.min(dependiente, x.agotamiento ?? 0), (x.agotamiento ?? 0) - 1);
-  // Desnutrido y Deshidratado al máximo: +1 nivel de Agotamiento dependiente (no se quitan descansando).
-  const modCon = modificador(car(x, 'CON'));
-  for (const [id, max] of [['desnutrido', maxDesnutrido(modCon)], ['deshidratado', maxDeshidratado(modCon)]] as const) {
-    if (!(x.estados ?? []).includes(id)) continue;
-    const r = contadorDescansoLargo(det[id], max);
-    if (r.det) det[id] = r.det;
-    x.agotamiento += r.agotMas;
-  }
   x.estadosDetalle = det;
+  avanzarContadores(x);
   // Comida y bebida (v1.5): avanzan; Intoxicado −2 y el alcohol a 0.
   finDescanso(x, { intox: 2, alcohol: 'cero' });
   x.muerte = { exitos: 0, fallos: 0 };

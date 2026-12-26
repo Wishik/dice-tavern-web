@@ -1,3 +1,5 @@
+import { useCampana } from '../campana';
+import { dadoEnDescanso, previstos } from '../descansosDM';
 import { clasesDe, nivelTotal, textoClases } from '../multiclase';
 import { dadosEquipo } from '../bonosObjetos';
 import { ListaEfectosCar } from '../efectosCar';
@@ -55,6 +57,13 @@ export function TabAtributos() {
   const ca = calcularCA(p);
   const [desglose, setDesglose] = useState<Atributo | 'CA' | null>(null);
   const pgDef = pgPorDefecto(p, dado) + (p.pgExtra ?? 0);
+  // Campaña (v1.5): en un descanso corto del DM los dados de golpe dan PG previstos; los descansos de la hoja solo en modo editar.
+  const camp = useCampana();
+  const activo = !camp.c?.inactivos?.includes(p.id);
+  const descCorto = camp.partida && activo && camp.c?.descanso?.tipo === 'corto' ? camp.c.descanso : null;
+  const prev = previstos(p, descCorto?.id);
+  const sinDescansos = !!camp.partida && bloqueado;
+  const tituloSin = L('En la campaña los descansos los lleva el DM. Para descansar desde la hoja, activa el modo editar (lápiz en la lista de personajes).', 'В кампании отдыхами управляет мастер. Чтобы отдыхать из листа, включи режим правки (карандаш в списке персонажей).');
 
   return (
     <div className="tab">
@@ -78,6 +87,7 @@ export function TabAtributos() {
           {!bloqueado && pgDef > 0 && p.nivel === 1 && p.pg.max !== pgDef && (
             <button className="btn enlace pequeno" onClick={() => upd((x) => { cambiarPgMax(x, pgDef); x.pgDefNivel1 = pgDef; })}>↺ {L('Por defecto', 'По умолчанию')}: {pgDef}</button>
           )}
+          {descCorto && prev.dados > 0 && <p className="nota pequena centro pg-previstos">❤️ +{prev.pg} {L('PG previstos', 'хитов ожидается')} ({prev.dados} DG) · {L('se suman al terminar el descanso', 'прибавятся в конце отдыха')}</p>}
           <div className="barra-vida"><div style={{ width: `${p.pg.max ? Math.max(0, Math.min(100, (p.pg.actual / p.pg.max) * 100)) : 0}%` }} /></div>
         </Seccion>
         {p.pm.max > 0 && (
@@ -104,18 +114,25 @@ export function TabAtributos() {
           <div className="dg">
             {(dadosDG.length ? dadosDG : [dado]).map((d) => (
               <button key={d || 'D'} className="btn dado-pequeno" disabled={!d || !dgQuedan} title={L('Gastar un dado de golpe y tirarlo', 'Потратить кость хитов и бросить её')}
-                onClick={() => { if (!d || !dgQuedan) return; tirar(L(`Dado de golpe (${d})`, `Кость хитов (${d})`), `1${d}${extraDg ? `+${extraDg}` : ''}`); upd((x) => { x.dgUsados = Math.min(x.nivel, x.dgUsados + 1); }); }}>{d ? `1${d}` : 'D'}</button>
+                onClick={() => {
+                  if (!d || !dgQuedan) return;
+                  if (descCorto?.pausa) { alert(L('El descanso corto está en pausa: espera a que el DM lo reanude.', 'Короткий отдых на паузе: подожди, пока мастер его продолжит.')); return; }
+                  const t = tirar(L(`Dado de golpe (${d})`, `Кость хитов (${d})`), `1${d}${extraDg ? `+${extraDg}` : ''}`);
+                  upd((x) => { x.dgUsados = Math.min(x.nivel, x.dgUsados + 1); if (descCorto && t) dadoEnDescanso(x, descCorto.id, t.total, descCorto.comida?.[x.id]); });
+                }}>{d ? `1${d}` : 'D'}</button>
             ))}
             <span>{dgQuedan} / {p.nivel}</span>
           </div>
           <div className="fila-botones pequena">
-            <button className="btn" disabled={!cortosQuedan} title={cortosQuedan ? '' : L('Ya no quedan descansos cortos: haz un descanso largo.', 'Короткие отдыхи закончились: нужен долгий отдых.')}
+            <button className="btn" disabled={!cortosQuedan || sinDescansos} title={sinDescansos ? tituloSin : cortosQuedan ? '' : L('Ya no quedan descansos cortos: haz un descanso largo.', 'Короткие отдыхи закончились: нужен долгий отдых.')}
               onClick={() => setCorto(true)}>☀️ {L('Descanso corto', 'Короткий отдых')} ({cortosQuedan}/{MAX_DESCANSOS_CORTOS})</button>
-            <button className="btn" onClick={() => {
+            <button className="btn" disabled={sinDescansos} title={sinDescansos ? tituloSin : undefined} onClick={() => {
               const notas = (p.recursosExtra ?? []).filter((r) => recuperaExtra(r) !== 'corto').map((r) => `\n• ${L(r.es, r.ru)}${r.notas ? `: ${r.notas}` : ''}`).join('');
               if (confirm(L(`¿Descanso largo? Recuperas todos los PG y el maná, ${dgRecuperados(p.nivel)} DG, todos los recursos de clase y quitas 1 nivel de agotamiento.`, `Долгий отдых? Восстановятся все хиты и мана, ${dgRecuperados(p.nivel)} КХ, все ресурсы класса, и снимется 1 уровень истощения.`) + (notas ? L('\n\nTus recursos (recupéralos a mano con +):', '\n\nТвои ресурсы (восстанавливай вручную кнопкой +):') + notas : ''))) upd(descansoLargo);
             }}>🌙 {L('Descanso largo', 'Долгий отдых')}</button>
           </div>
+          {sinDescansos && <p className="nota pequena">{L('Los descansos los lleva el DM.', 'Отдыхами управляет мастер.')}</p>}
+          {descCorto && <p className="nota pequena">{descCorto.pausa ? L('⏸ Descanso corto en pausa.', '⏸ Короткий отдых на паузе.') : L('☀️ Descanso corto en marcha: los DG suman PG previstos.', '☀️ Идёт короткий отдых: КХ дают ожидаемые хиты.')}</p>}
         </Seccion>
       </div>
       {corto && (() => {

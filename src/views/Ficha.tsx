@@ -4,6 +4,8 @@ import { setPersonajeActivo } from '../tiradasPartida';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { Atributo, Personaje } from '../types';
 import { alCambiar, backend } from '../store';
+import { campanaActual, ponerCampana } from '../campana';
+import { leerCampana } from '../campanaDatos';
 import { useDatos, type Clase, type Conjuro, type Dote, type Razas, type Trasfondo } from '../data';
 import { calcularAvisos, manaMaximo, type Avisos } from '../avisos';
 import { DadoIcono, PanelDados, PenalD20Ctx, useDados } from '../dice';
@@ -112,6 +114,19 @@ export function Ficha({ id, onVolver, volverTexto, ajeno, soloPestanas, destinoP
     const fuera = alCambiar('ficha', [{ tabla: 'personajes', filtro: `id=eq.${id}` }], mirar);
     return () => { clearInterval(t); document.removeEventListener('visibilitychange', mirar); fuera(); };
   }, [id]);
+  // Campaña (v1.5): descanso en marcha, clima e inactivos. La hoja propia la busca y la escucha; la del máster (ajena) la pone la partida.
+  useEffect(() => {
+    if (ajeno || backend.modo !== 'nube') return;
+    const previa = campanaActual();
+    let vivo = true, fuera = () => {};
+    partidaDe(id).then((partida) => {
+      if (!vivo || !partida) return;
+      const leer = () => leerCampana(partida).then((c) => { if (vivo) ponerCampana(partida, c); }).catch(() => {});
+      leer();
+      fuera = alCambiar('campana', [{ tabla: 'partidas', filtro: `id=eq.${partida}` }], leer);
+    });
+    return () => { vivo = false; fuera(); ponerCampana(previa.partida, previa.c); };
+  }, [id, ajeno]);
   useEffect(() => { try { localStorage.setItem('dicetavern.tab', tab); } catch { /* sin almacenamiento */ } }, [tab]);
 
   const guardar = useCallback(async () => {

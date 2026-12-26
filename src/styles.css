@@ -1602,3 +1602,13 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .chip-efecto button { border: 0; background: transparent; color: #7d1a12; cursor: pointer; font-size: 12px; padding: 2px 4px; }
 .bebida-estado .bebida-activa > .btn.pequeno { margin-left: auto; }
 .bebida-estado .aviso-suave { color: #8a4b12; font-weight: 600; margin: 4px 0; }
+
+/* v1.5: descansos del DM y jugadores activos/inactivos */
+.botones-miembro { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; padding: 0 12px 10px; }
+.interruptor-activo.activo { border-color: #4caf50; }
+.interruptor-activo.inactivo { opacity: .8; border-color: #888; }
+.panel-descansos h3 { margin: 0 0 8px; }
+.panel-descansos .fila-botones { display: flex; gap: 8px; flex-wrap: wrap; }
+.lista-descanso { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 4px; }
+.fila-modo-largo { display: grid; gap: 4px; margin: 8px 0; }
+.pg-previstos { color: #6fcf73; }

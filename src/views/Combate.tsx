@@ -1,3 +1,4 @@
+import { cambiarCampana, campanaCache, recordarCampana } from '../campanaDatos';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ListaDefensas } from './Defensas';
 import { defensasEstados, type Defensa } from '../defensas';
@@ -336,6 +337,12 @@ function UnCombate({ k, nombre, otros, monstruos, jugadores, todos, partidaId, t
     // Al acabar su turno: TS repetidas y los estados en «Turnos» bajan 1. Ronda nueva: los de «Asaltos».
     // Al empezar el turno del siguiente: avisos pasivos para el DM (daño, asfixia, TS contra la muerte…).
     const acaba = i >= 0 ? vivas[i] : null, empieza = vivas[sig];
+    // v1.5: si empieza un combate durante un descanso, el descanso se pausa solo.
+    const camp = campanaCache(partidaId);
+    if (!k.turno && camp?.descanso && !camp.descanso.pausa) {
+      recordarCampana(partidaId, { ...camp, descanso: { ...camp.descanso, pausa: true } });
+      cambiarCampana(partidaId, (c) => (c.descanso ? { ...c, descanso: { ...c.descanso, pausa: true } } : c)).catch(() => {});
+    }
     const fin: string[] = [];
     const nuevos: AvisoDM[] = [];
     const procesar = (uid: string, nombreU: string, est0: string[], det0: DetallesEstados, agot0: number, modCon: number, vel: Record<string, number>, deTurno: boolean, empiezaYa: boolean) => {
