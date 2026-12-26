@@ -1,5 +1,6 @@
 import { supabase } from './store';
 import type { ClaseComida } from './types';
+import type { Fecha } from './clima';
 
 /**
  * Datos de la campaña (Sistema de carga v1.5): descanso en marcha, descansos cortos del día, jugadores inactivos,
@@ -22,10 +23,7 @@ export interface Campana {
   inactivos?: string[];
   clima?: string;
   calendario?: { inicio: Fecha; hoy: Fecha };
-  /** CD de clima de cada personaje (sube 1 con cada fallo). */
-  cdClima?: Record<string, number>;
 }
-export interface Fecha { semana: number; dia: number; mes: number; anio: number; texto?: string }
 
 const cache = new Map<string, Campana>();
 export const campanaCache = (partida: string) => cache.get(partida);

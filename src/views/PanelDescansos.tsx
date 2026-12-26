@@ -9,6 +9,7 @@ import type { Miembro, Partida } from '../partidas';
 import type { ClaseComida, Personaje } from '../types';
 import { cambiarCampana, type Campana } from '../campanaDatos';
 import { amanecer as amanecerPj } from '../amanecer';
+import { CLIMAS, climaNormal, diasEntre, esNormal, estacion, pedirTSClima, sumarDias, textoFecha, DIAS_MES, MESES, SEMANA, type Fecha } from '../clima';
 import { CLAVE_DESCANSO, finCorto, finLargo, type ModoLargo } from '../descansosDM';
 
 /** Máximo de descansos cortos al día (fijo, también para el DM). */
@@ -71,15 +72,29 @@ export function PanelDescansos({ partida, miembros, onCambio }: { partida: Parti
   });
   const finalizarCorto = () => hacer(async () => {
     if (!d) return;
-    for (const m of activos) await cambiarHoja(m.personaje!, (x) => finCorto(x, d.id, buscarClase(clases, x.clase), efectivo[m.personaje!] ?? true));
+    for (const m of activos) await cambiarHoja(m.personaje!, (x) => { pedirTSClima(x, c.clima); finCorto(x, d.id, buscarClase(clases, x.clase), efectivo[m.personaje!] ?? true); });
     await cambiar((x) => ({ ...x, descanso: null }));
     setVentana(null);
   });
   const finalizarLargo = () => hacer(async () => {
     if (!d) return;
-    for (const m of activos) await cambiarHoja(m.personaje!, (x) => finLargo(x, buscarClase(clases, x.clase), modos[m.personaje!] ?? 'efectivo', d.ajustes?.[m.personaje!] ?? 0));
-    await cambiar((x) => ({ ...x, descanso: null }));
+    for (const m of activos) await cambiarHoja(m.personaje!, (x) => { pedirTSClima(x, c.clima); finLargo(x, buscarClase(clases, x.clase), modos[m.personaje!] ?? 'efectivo', d.ajustes?.[m.personaje!] ?? 0); });
+    // Se suma 1 día al calendario, efectivo o no.
+    await cambiar((x) => ({ ...x, descanso: null, ...(x.calendario ? { calendario: { ...x.calendario, hoy: sumarDias(x.calendario.hoy, 1) } } : {}) }));
     setVentana(null);
+  });
+  const [fecha, setFecha] = useState<{ cual: 'hoy' | 'inicio'; f: Fecha } | null>(null);
+  const guardarFecha = (cual: 'hoy' | 'inicio', f: Fecha) => hacer(async () => {
+    await cambiar((x) => ({ ...x, calendario: cual === 'inicio' && !x.calendario ? { inicio: f, hoy: f } : { inicio: x.calendario!.inicio, hoy: x.calendario!.hoy, [cual]: f } }));
+    setFecha(null);
+  });
+  const cambiarClima = (nuevo: string) => hacer(async () => {
+    // Al volver a Normal: la CD vuelve a la inicial y se pregunta si quitar los niveles de Agotamiento (calor/frío).
+    if (esNormal(nuevo) && !esNormal(c.clima)) {
+      const quitar = confirm(L('¿Quitar los niveles de Agotamiento (calor) y (frío) de los jugadores activos?', 'Снять уровни истощения от жары и холода у активных игроков?'));
+      for (const m of activos) await cambiarHoja(m.personaje!, (x) => climaNormal(x, quitar));
+    }
+    await cambiar((x) => ({ ...x, clima: nuevo }));
   });
   const abrirFin = () => { setEfectivo({}); setModos({}); setVentana(d?.tipo === 'corto' ? 'finCorto' : 'finLargo'); };
 
@@ -119,6 +134,34 @@ export function PanelDescansos({ partida, miembros, onCambio }: { partida: Parti
           )}
         </>
       )}
+
+      <div className="fila-clima">
+        <label className="etiqueta"><span>{L('Clima', 'Климат')}</span>
+          <select className="campo" value={c.clima ?? 'normal'} disabled={ocupado} onChange={(e) => cambiarClima(e.target.value)}>
+            {CLIMAS.map((x) => <option key={x.id} value={x.id}>{L(x.es, x.ru)}</option>)}
+          </select>
+        </label>
+        {!esNormal(c.clima) && <p className="nota pequena">{L('Al finalizar cada descanso, al DM le sale la TS de CON de clima de cada jugador activo (CD 10, o 12 en los extremos; +1 por cada fallo).', 'В конце каждого отдыха мастер получит спасбросок ТЕЛ от климата для каждого активного игрока.')}</p>}
+      </div>
+      <div className="calendario">
+        <h4>📅 {L('Calendario', 'Календарь')}</h4>
+        {c.calendario ? <>
+          <p><b>{L('Hoy', 'Сегодня')}:</b> {textoFecha(c.calendario.hoy)} · {estacion(c.calendario.hoy.mes)}</p>
+          <p className="nota"><b>{L('Inicio', 'Начало')}:</b> {textoFecha(c.calendario.inicio)} · {L(`Lleváis ${diasEntre(c.calendario.inicio, c.calendario.hoy)} días`, `Прошло дней: ${diasEntre(c.calendario.inicio, c.calendario.hoy)}`)}</p>
+          <div className="fila-botones"><button className="btn pequeno" onClick={() => setFecha({ cual: 'hoy', f: c.calendario!.hoy })}>✏️ {L('Cambiar hoy', 'Изменить сегодня')}</button><button className="btn pequeno" onClick={() => setFecha({ cual: 'inicio', f: c.calendario!.inicio })}>✏️ {L('Cambiar inicio', 'Изменить начало')}</button></div>
+        </> : <button className="btn pequeno" onClick={() => setFecha({ cual: 'inicio', f: { semana: 0, dia: 1, mes: 0, anio: 1492, texto: '' } })}>{L('Elegir fecha de inicio', 'Выбрать дату начала')}</button>}
+      </div>
+      {fecha && <Modal titulo={fecha.cual === 'hoy' ? L('Fecha de hoy', 'Сегодняшняя дата') : L('Fecha de inicio', 'Дата начала')} onClose={() => setFecha(null)}
+        pie={<button className="btn primario" onClick={() => guardarFecha(fecha.cual, fecha.f)}>{L('Guardar', 'Сохранить')}</button>}>
+        <div className="fila-fecha">
+          <select className="campo" value={fecha.f.semana} onChange={(e) => setFecha({ ...fecha, f: { ...fecha.f, semana: +e.target.value } })}>{SEMANA.map((x, i) => <option key={x} value={i}>{x}</option>)}</select>
+          <select className="campo" value={fecha.f.dia} onChange={(e) => setFecha({ ...fecha, f: { ...fecha.f, dia: +e.target.value } })}>{Array.from({ length: DIAS_MES[fecha.f.mes] }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select>
+          <select className="campo" value={fecha.f.mes} onChange={(e) => setFecha({ ...fecha, f: { ...fecha.f, mes: +e.target.value, dia: Math.min(fecha.f.dia, DIAS_MES[+e.target.value]) } })}>{MESES.map((x, i) => <option key={x} value={i}>{x}</option>)}</select>
+          <input className="campo mini" inputMode="numeric" value={fecha.f.anio} onChange={(e) => setFecha({ ...fecha, f: { ...fecha.f, anio: Number(e.target.value.replace(/[^\d-]/g, '')) || 0 } })} />
+        </div>
+        <label className="etiqueta"><span>{L('Texto detrás del año (opcional)', 'Текст после года (необязательно)')}</span>
+          <input className="campo" value={fecha.f.texto ?? ''} placeholder={L('p. ej. del Valle', 'напр. Долины')} onChange={(e) => setFecha({ ...fecha, f: { ...fecha.f, texto: e.target.value } })} /></label>
+      </Modal>}
 
       {ventana === 'inicioCorto' && <Modal titulo={L('Descanso corto', 'Короткий отдых')} onClose={() => setVentana(null)} pie={<button className="btn primario" onClick={() => setVentana(null)}>{L('Vale', 'Ок')}</button>}>
         <p>{L('Empieza el descanso corto: preparar el campamento, comer y descansar.', 'Начинается короткий отдых: разбить лагерь, поесть и отдохнуть.')}</p>

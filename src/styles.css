@@ -1613,3 +1613,8 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .fila-modo-largo { display: grid; gap: 4px; margin: 8px 0; }
 .pg-previstos { color: #6fcf73; }
 .resumen-amanecer ul { margin: 4px 0 10px; padding-left: 18px; }
+.fila-clima { margin-top: 10px; }
+.calendario { margin-top: 10px; border-top: 1px solid rgba(0,0,0,.12); padding-top: 8px; }
+.calendario h4 { margin: 0 0 4px; }
+.calendario p { margin: 2px 0; }
+.fila-fecha { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }

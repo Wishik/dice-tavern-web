@@ -22,7 +22,7 @@ export interface DetalleEstado {
 export type ClaseComida = 'pobre' | 'comun' | 'comerciante' | 'noble' | 'realeza';
 export type EfectoBebida = 'coraje' | 'vigorizado' | 'templado' | 'fuegoEnano' | 'lucidez' | 'encanto' | 'protegido';
 /** TS que el DM resuelve con Superada/Fallada (v1.5). */
-export interface AvisoTS { id: string; tipo: 'ebrio' | 'inconsciente' | 'malEstado'; cd: number | null; texto: string; /** Comida en mal estado: su nombre y los puntos de Intoxicado si falla. */ comida?: string; puntos?: number }
+export interface AvisoTS { id: string; tipo: 'ebrio' | 'inconsciente' | 'malEstado' | 'clima'; /** Clima: calor o frío. */ clima?: 'calor' | 'frio'; cd: number | null; texto: string; /** Comida en mal estado: su nombre y los puntos de Intoxicado si falla. */ comida?: string; puntos?: number }
 /** Día de comida y bebida (de Amanecer a Amanecer). */
 export interface DiaComida { comidas: { nombre: string; puntos: number }[]; /** Usos de bebida sin alcohol. */ bebido: number; /** Días seguidos sin llegar a lo necesario (pero con la mitad o más). */ sinLlegar?: number }
 /** Un veneno dentro de Envenenado. `deps`: estados que pone (Cegado, Apresado…). */

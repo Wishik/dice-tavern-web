@@ -27,6 +27,8 @@ export const diaDe = (p: P): DiaComida => det(p)._dia?.dia ?? { comidas: [], beb
 const ponerDia = (p: P, d: DiaComida) => { det(p)._dia = { dia: d }; };
 /** TS pendientes del DM. */
 export const pendientes = (p: { estadosDetalle?: Personaje['estadosDetalle'] }): AvisoTS[] => p.estadosDetalle?._dm?.pend ?? [];
+/** Añade una TS para el DM (Superada / Fallada). */
+export const pedirTS = (p: P, a: Omit<AvisoTS, 'id'>) => ponerPend(p, [...pendientes(p), { id: id36(), ...a }]);
 const ponerPend = (p: P, l: AvisoTS[]) => { if (l.length) det(p)._dm = { pend: l }; else delete det(p)._dm; };
 
 const ORDINAL = ['1.ª', '2.ª', '3.ª', '4.ª', '5.ª', '6.ª', '7.ª', '8.ª', '9.ª'];
@@ -99,6 +101,14 @@ export function resolverAviso(p: P, id: string, superada: boolean): string {
   if (!a) return '';
   if (a.tipo === 'ebrio') { if (!superada) ponerEstado(p, 'ebrio', { causa: 'Alcohol' }); return superada ? 'supera la TS contra Ebrio' : 'falla la TS: queda Ebrio'; }
   if (a.tipo === 'inconsciente') { if (!superada) det(p).alcohol = { ...(det(p).alcohol ?? { modo: 'inf' }), inc: true }; return superada ? 'supera la TS contra Inconsciente' : 'falla la TS: queda Inconsciente por el alcohol'; }
+  if (a.tipo === 'clima') {
+    if (superada) return `supera la TS de clima (${a.clima === 'calor' ? 'calor' : 'frío'})`;
+    const id = a.clima === 'calor' ? 'agotCalor' : 'agotFrio';
+    ponerEstado(p, id, { agot: (det(p)[id]?.agot ?? 0) + 1 });
+    p.agotamiento = (p.agotamiento ?? 0) + 1;
+    det(p)._clima = { contador: (det(p)._clima?.contador ?? 0) + 1 };
+    return `falla la TS de clima: Agotamiento (${a.clima === 'calor' ? 'calor' : 'frío'}) +1`;
+  }
   if (superada) { comer(p, `${a.comida} (en mal estado)`, 'pobre'); return `supera la TS: ${a.comida} cuenta como comida Pobre`; }
   fallarMalEstado(p, a.comida ?? 'comida', a.puntos ?? 1);
   return `falla la TS: Intoxicado +${a.puntos ?? 1}`;
