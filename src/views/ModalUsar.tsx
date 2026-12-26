@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { cargarPartida, curarOtro } from '../partidas';
 import { useFicha } from './Ficha';
 import { Modal } from '../ui';
 import { useDados } from '../dice';
@@ -8,7 +9,7 @@ import { estadosPorVida } from '../estados';
 import { esRecipiente, porId } from '../contenedores';
 import { bebidaDe, claseComida, CLASES_COMIDA } from '../estadosBase';
 import { beber, comer, comerMalEstado } from '../comidaBebida';
-import { descansoEnMarcha, esPequena } from '../campana';
+import { campanaActual, descansoEnMarcha, esPequena } from '../campana';
 import type { Personaje } from '../types';
 import { registrarUso } from '../tiradasPartida';
 import { comidaDe, gastoDe, accionesDe, aceitePara, aplicarUso, atributoDePrueba, cdDe, competenteHerramienta, comprobarUso, costeAcciones, dadosDe, dejarRecipienteEnSuelo, esUntar, estaDesafinado, modPrueba, objetoDeUso, recargarLampara, untarEn, type AccionUso, type DondeUso, type ResultadoUso } from '../usar';
@@ -24,7 +25,15 @@ export function ModalUsar({ id, donde, onClose }: { id: string; donde: DondeUso;
   const [destino, setDestino] = useState('');
   const it = porId(p, id);
   const [acc, setAcc] = useState<AccionUso | null>(null);
-  const [yoMismo, setYoMismo] = useState(true);
+  // «Usar sobre otro» (v1.5): yo, otro personaje de la partida (se le aplica en su hoja) u otra criatura.
+  const [objetivo, setObjetivo] = useState('yo');
+  const yoMismo = objetivo === 'yo';
+  const [companeros, setCompaneros] = useState<{ id: string; nombre: string }[]>([]);
+  useEffect(() => {
+    const partida = campanaActual().partida;
+    if (!partida) return;
+    cargarPartida(partida).then((d) => setCompaneros(d.miembros.filter((m) => m.personaje && m.pj && m.personaje !== p.id).map((m) => ({ id: m.personaje!, nombre: m.pj!.nombre || `@${m.alias}` })))).catch(() => {});
+  }, []);
   const [res, setRes] = useState<ResultadoUso | null>(null);
   const [extra, setExtra] = useState<string[]>([]);
   const [vacioHecho, setVacioHecho] = useState(false);
@@ -45,6 +54,8 @@ export function ModalUsar({ id, donde, onClose }: { id: string; donde: DondeUso;
   );
 
   const dados = dadosDe(fijo.item, a);
+  /** Pociones, elixires, antitoxina y lo que cure: se pueden usar sobre otro. */
+  const sobreOtro = !!dados.cura || !!dados.temporales || /poci[oó]n|elixir|antitoxina/i.test(fijo.o.nombre);
   const cd = cdDe(p, a);
   // v1.5: comida y bebida aplican sus estados. Sin alcohol, durante un descanso se gastan 2 usos; las criaturas Pequeñas comen media ración.
   const comida = comidaDe(fijo.item);
@@ -110,6 +121,8 @@ export function ModalUsar({ id, donde, onClose }: { id: string; donde: DondeUso;
       return;
     }
     const mas: string[] = [];
+    const companero = companeros.find((c) => c.id === objetivo);
+    if (sobreOtro && !yoMismo && !dados.cura && !dados.temporales) mas.push(L(`Se lo das a ${companero?.nombre ?? 'otra criatura'}: el efecto es para quien lo recibe.`, `Применено к ${companero?.nombre ?? 'другому существу'}.`));
     /** Para el historial de tiradas (v1.3): «ha usado Poción de curación (1 uso): cura 9». */
     const log: string[] = [];
     if (a.lanzar) mas.push(L('El recipiente se rompe al lanzarlo: no se pregunta nada.', 'Сосуд разбивается при броске.'));
@@ -120,12 +133,18 @@ export function ModalUsar({ id, donde, onClose }: { id: string; donde: DondeUso;
           upd((x: Personaje) => { const antes = x.pg.actual; x.pg.actual = Math.min(x.pg.max, Math.max(0, x.pg.actual) + t.total); if (antes <= 0 && x.pg.actual > 0) x.estados = estadosPorVida(x.estados, x.pg.actual, false, x.pg.max); });
           log.push(`cura ${t.total}`);
           mas.push(L(`Recuperas ${t.total} puntos de golpe.`, `Ты восстанавливаешь ${t.total} ПЗ.`));
+        } else if (companero) {
+          log.push(`cura ${t.total} a ${companero.nombre}`);
+          mas.push(L(`${companero.nombre} recupera ${t.total} puntos de golpe.`, `${companero.nombre} восстанавливает ${t.total} ПЗ.`));
+          curarOtro(companero.id, t.total).catch((e) => alert(L(`No se pudo curar a ${companero.nombre}: ${(e as Error).message}`, `Не удалось вылечить: ${(e as Error).message}`)));
         } else { log.push(`cura ${t.total} a otra criatura`); mas.push(L(`La otra criatura recupera ${t.total} puntos de golpe.`, `Другое существо восстанавливает ${t.total} ПЗ.`)); }
       }
     }
     if (dados.temporales) {
       const t = tirar(`${fijo.o.nombre}: ${L('PG temporales', 'временные ПЗ')}`, dados.temporales);
-      if (t) { log.push(`${t.total} PG temporales`); upd((x: Personaje) => { x.pg.temp = Math.max(x.pg.temp ?? 0, t.total); }); mas.push(L(`Ganas ${t.total} puntos de golpe temporales (1 hora; no se suman a los que ya tengas: se queda el mayor).`, `+${t.total} временных ПЗ.`)); }
+      if (t && companero) { log.push(`${t.total} PG temporales a ${companero.nombre}`); curarOtro(companero.id, 0, t.total).catch((e) => alert((e as Error).message)); mas.push(L(`${companero.nombre} gana ${t.total} PG temporales.`, `${companero.nombre}: +${t.total} врем. ПЗ.`)); }
+      else if (t && !yoMismo) { log.push(`${t.total} PG temporales a otra criatura`); mas.push(L(`La otra criatura gana ${t.total} PG temporales.`, `+${t.total} врем. ПЗ.`)); }
+      else if (t) { log.push(`${t.total} PG temporales`); upd((x: Personaje) => { x.pg.temp = Math.max(x.pg.temp ?? 0, t.total); }); mas.push(L(`Ganas ${t.total} puntos de golpe temporales (1 hora; no se suman a los que ya tengas: se queda el mayor).`, `+${t.total} временных ПЗ.`)); }
     }
     if (untar) {
       upd((x) => { untarEn(x, destino, a, fijo.o.nombre); });
@@ -143,6 +162,7 @@ export function ModalUsar({ id, donde, onClose }: { id: string; donde: DondeUso;
     }
     if (prueba) log.push(`prueba de ${prueba}`);
     if (untar) { const d = armas.find((y) => y.id === destino); if (d) log.push(`untado en ${d.nombre}`); }
+    if (sobreOtro && !yoMismo && !dados.cura && !dados.temporales) log.push(`sobre ${companero?.nombre ?? 'otra criatura'}`);
     if (r.gastado || a.gasta) registrarUso(`ha usado ${fijo.o.nombre}${r.gastado ? ` (${r.gastado})` : ''}${log.length ? `: ${log.join(', ')}` : ''}`);
     setExtra(mas);
     setRes(r);
@@ -159,7 +179,12 @@ export function ModalUsar({ id, donde, onClose }: { id: string; donde: DondeUso;
         {coste.resumen && <p><strong>{coste.resumen}</strong></p>}
       </div>
       {cd !== null && <p className="nota">{L(`Quien lo sufra hace la TS con CD ${cd}${/CD\s*\d+/.test(a.texto) ? '' : ' (8 + tu Destreza + tu bonificador por competencia)'}.`, `СЛ спасброска: ${cd}.`)}</p>}
-      {dados.cura && <label className="casilla"><input type="checkbox" checked={yoMismo} onChange={(e) => setYoMismo(e.target.checked)} /> {L(`Me la bebo yo (se suman los PG: ${dados.cura})`, `Пью сам (${dados.cura})`)}</label>}
+      {sobreOtro && <label className="etiqueta"><span>{L('¿Sobre quién?', 'На кого?')}</span>
+        <select className="campo" value={objetivo} onChange={(e) => setObjetivo(e.target.value)}>
+          <option value="yo">{L('Sobre mí', 'На себя')}{dados.cura ? ` (${dados.cura})` : ''}</option>
+          {companeros.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+          <option value="otra">{L('Otra criatura', 'Другое существо')}</option>
+        </select></label>}
       {untar && <label className="etiqueta">{L('¿Dónde lo untas?', 'Куда нанести?')}
         <select className="campo" value={destino} onChange={(e) => setDestino(e.target.value)}>
           <option value="">{L('— Elige —', '— Выбери —')}</option>

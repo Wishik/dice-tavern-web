@@ -166,6 +166,23 @@ export async function cambiarJugador(pj: string, cambios: Record<string, unknown
   if (error) throw err(error.message);
 }
 
+/** Un jugador cambia la vida o los estados de otro personaje de su partida («Usar sobre otro», v1.5; función miembro_guardar). */
+export async function miembroGuardar(pj: string, cambios: Partial<Pick<Personaje, 'pg' | 'estados' | 'estadosDetalle'>>) {
+  const { error } = await sb().rpc('miembro_guardar', { pj, cambios: { ...cambios, actualizado: new Date().toISOString() } });
+  if (error) throw err(error.message);
+}
+/** «Usar sobre otro»: cura y/o da PG temporales a otro personaje de la partida. */
+export async function curarOtro(pj: string, cura: number, temp = 0) {
+  const r = await sb().from('personajes').select('datos').eq('id', pj).maybeSingle();
+  if (r.error) throw err(r.error.message);
+  if (!r.data) throw err('No se encontró ese personaje.');
+  const x = normalizar((r.data as { datos: Personaje }).datos);
+  const antes = x.pg.actual;
+  const pg = { ...x.pg, actual: Math.min(x.pg.max, Math.max(0, x.pg.actual) + cura), temp: Math.max(x.pg.temp ?? 0, temp) };
+  const estados = antes <= 0 && pg.actual > 0 ? (x.estados ?? []).filter((e) => e !== 'inconsciente' && e !== 'moribundo' && e !== 'estable') : x.estados;
+  await miembroGuardar(pj, { pg, estados });
+}
+
 /** El máster cambia objetos de un jugador (mochila, cinturón y equipo): p. ej. renombrar o igualar un objeto creado. */
 export async function cambiarObjetosJugador(pj: string, f: (it: Item) => Item) {
   const r = await sb().from('personajes').select('datos').eq('id', pj).maybeSingle();

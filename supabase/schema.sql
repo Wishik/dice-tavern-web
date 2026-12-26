@@ -138,6 +138,19 @@ begin
 end $$;
 grant execute on function public.master_guardar(text, jsonb) to authenticated;
 
+-- «Usar sobre otro»: un jugador puede cambiar la vida y los estados de otro personaje de su misma partida.
+create or replace function public.miembro_guardar(pj text, cambios jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.personaje_en_mi_partida(pj, false) then raise exception 'ese personaje no está en tu partida'; end if;
+  update public.personajes
+     set datos = datos || coalesce((select jsonb_object_agg(key, value) from jsonb_each(cambios)
+                                    where key in ('pg','estados','estadosDetalle','actualizado')), '{}'::jsonb),
+         actualizado = now()
+   where id = pj;
+end $$;
+grant execute on function public.miembro_guardar(text, jsonb) to authenticated;
+
 -- Historial de tiradas de la partida: los jugadores registran sus tiradas, solo el máster las ve.
 create table if not exists public.tiradas (
   id bigserial primary key,
