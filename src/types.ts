@@ -11,13 +11,20 @@ export interface DetalleEstado {
   /** Asfixiándose: asaltos de aire que le quedan; niveles de agotamiento que ha sumado (se quitan con el estado). */ aire?: number; agot?: number;
   /** Moribundo: TS contra la muerte. */ exitos?: number; fallos?: number;
   /** Envenenado: venenos que está sufriendo, cada uno con sus contadores (Катя, D4). */ venenos?: VenenoActivo[];
-  /** Estado de comida (v1.3): la mejor opción comida; Desnutrido lleva contador (máx. 3 + mod. CON). */ comida?: OpcionComida; contador?: number;
-  /** Estado de bebida (v1.3): bebidas activas (se acumulan), Ebrio e Inconsciente por la bebida (los marca el DM tras la TS). */ bebidas?: BebidaActiva[]; ebrio?: boolean; incBebida?: boolean;
+  /** Contador (Desnutrido, Deshidratado, Alcohol). */ contador?: number;
+  /** Comida (v1.5): clase de la última comida, descansos terminados desde entonces (se quita al 2.º) y ventaja contra el Agotamiento pendiente. */ clase?: ClaseComida; descansos?: number; ventaja?: boolean;
+  /** Efectos de bebida: de qué bebida viene; Vigorizado: PG temporales que dio. */ fuente?: string; pg?: number;
+  /** Intoxicado: puntos. */ puntos?: number;
+  /** Alcohol: Inconsciente por el alcohol (TS fallada). */ inc?: boolean;
+  /** «_dm»: TS que tiene que resolver el DM (Superada/Fallada). */ pend?: AvisoTS[];
+  /** «_dia»: lo comido y bebido desde el último Amanecer. */ dia?: DiaComida;
 }
-export type EfectoBebida = 'coraje' | 'vigorizado' | 'templado' | 'fuego' | 'lucidez' | 'encanto' | 'protegido';
-/** Una bebida dentro del estado Bebida: su Grado cuenta para el contador de alcohol mientras dure (asaltos: 600 = 1 hora). */
-export interface BebidaActiva { id: string; nombre: string; grado: number; efectos: EfectoBebida[]; asaltos: number; /** Vigorizado: PG temporales que dio. */ pg?: number }
-export type OpcionComida = 'nada' | 'pan' | 'raciones' | 'embutido' | 'selectas' | 'manjares';
+export type ClaseComida = 'pobre' | 'comun' | 'comerciante' | 'noble' | 'realeza';
+export type EfectoBebida = 'coraje' | 'vigorizado' | 'templado' | 'fuegoEnano' | 'lucidez' | 'encanto' | 'protegido';
+/** TS que el DM resuelve con Superada/Fallada (v1.5). */
+export interface AvisoTS { id: string; tipo: 'ebrio' | 'inconsciente' | 'malEstado'; cd: number | null; texto: string; /** Comida en mal estado: su nombre y los puntos de Intoxicado si falla. */ comida?: string; puntos?: number }
+/** Día de comida y bebida (de Amanecer a Amanecer). */
+export interface DiaComida { comidas: { nombre: string; puntos: number }[]; /** Usos de bebida sin alcohol. */ bebido: number; /** Días seguidos sin llegar a lo necesario (pero con la mitad o más). */ sinLlegar?: number }
 /** Un veneno dentro de Envenenado. `deps`: estados que pone (Cegado, Apresado…). */
 export interface VenenoActivo { nombre: string; modo?: ModoDuracion; dur?: number; nota?: string; ts?: { atr: Atributo; cd: number; desv?: boolean }; dano?: string; deps?: string[]; /** No da la desventaja de Envenenado (solo pone su estado, p. ej. Hiel de basilisco). */ sinEfecto?: boolean;
 }
@@ -120,6 +127,9 @@ export interface Item {
   acorazada?: boolean;
   /** Canalizadores unidos a este objeto (src/canalizadores.ts). */
   canalizadores?: { id: string; clase: 'Canalizador arcano' | 'Canalizador druídico' | 'Símbolo sagrado'; activo?: boolean }[];
+  /** Comida: días desde que se compró (contador oculto; +1 en cada Amanecer) y días que lleva en mal estado. */
+  dias?: number;
+  diasMal?: number;
   /** Canalizador suelto: el activo de su clase. */
   activo?: boolean;
 }

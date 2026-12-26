@@ -5,7 +5,8 @@ import { clasesDe, conSubclase, datosClase, esMulticlase, nivelEn, nivelTotal, v
 import type { Clase } from './data';
 import type { Personaje, RecursoExtra } from './types';
 import { bonoCompetencia, car, modificador } from './rules';
-import { comidaDescansoLargo, deshidratadoDescansoLargo } from './estadosBase';
+import { contadorDescansoLargo, maxDeshidratado, maxDesnutrido } from './estadosBase';
+import { finDescanso } from './comidaBebida';
 
 /**
  * Recurso de clase o raza con usos limitados. Todos se recuperan con un descanso largo;
@@ -234,15 +235,14 @@ export function recargarConjuros(x: Personaje, desc: 'corto' | 'largo') {
 export const dgRecuperados = (nivel: number) => Math.max(1, Math.floor(nivel / 2));
 
 /** Descanso largo: PG y maná al máximo, mitad de los DG, todos los recursos de clase, −1 agotamiento. */
-export function descansoLargo(x: Personaje) {
+export function descansoLargo(x: Personaje, ajusteDg = 0) {
   x.pg.actual = x.pg.max;
   x.pg.temp = 0;
   x.estados = (x.estados ?? []).filter((e) => e !== 'maltrecho');
   x.pm.actual = x.pm.max;
-  // Estado de comida (v1.3): dados de golpe de más o de menos; se quita salvo Desnutrido (que al máximo da Agotamiento).
   const det = { ...(x.estadosDetalle ?? {}) };
-  const com = comidaDescansoLargo(det.comida, modificador(car(x, 'CON')));
-  x.dgUsados = Math.max(0, x.dgUsados - Math.max(0, dgRecuperados(x.nivel) + com.dg));
+  // v1.5: los dados de más o de menos los da la media de comida del Amanecer (ajusteDg), si el descanso es efectivo y no está Desnutrido.
+  x.dgUsados = Math.max(0, x.dgUsados - Math.max(0, dgRecuperados(x.nivel) + (ajusteDg && !(x.estados ?? []).includes('desnutrido') ? ajusteDg : 0)));
   // Los recursos añadidos a mano conservan lo gastado: se recuperan a mano.
   const usados: Record<string, number> = {};
   for (const r of x.recursosExtra ?? []) if (x.recursosUsados?.[r.id]) usados[r.id] = x.recursosUsados[r.id];
@@ -251,17 +251,18 @@ export function descansoLargo(x: Personaje) {
   x.descansosCortos = 0;
   // Los niveles que dan otros estados (Desnutrido, asfixia) no se quitan descansando.
   const dependiente = Object.values(det).reduce((n, d) => n + (d.agot ?? 0), 0);
-  x.agotamiento = Math.max(Math.min(dependiente, x.agotamiento ?? 0), (x.agotamiento ?? 0) - 1) + com.agotMas;
-  if ((x.estados ?? []).includes('deshidratado')) {
-    const de = deshidratadoDescansoLargo(det.deshidratado, modificador(car(x, 'CON')));
-    if (de.det) det.deshidratado = de.det;
-    x.agotamiento += de.agotMas;
-    x.estadosDetalle = det;
+  x.agotamiento = Math.max(Math.min(dependiente, x.agotamiento ?? 0), (x.agotamiento ?? 0) - 1);
+  // Desnutrido y Deshidratado al máximo: +1 nivel de Agotamiento dependiente (no se quitan descansando).
+  const modCon = modificador(car(x, 'CON'));
+  for (const [id, max] of [['desnutrido', maxDesnutrido(modCon)], ['deshidratado', maxDeshidratado(modCon)]] as const) {
+    if (!(x.estados ?? []).includes(id)) continue;
+    const r = contadorDescansoLargo(det[id], max);
+    if (r.det) det[id] = r.det;
+    x.agotamiento += r.agotMas;
   }
-  if ((x.estados ?? []).includes('comida')) {
-    if (com.det) det.comida = com.det; else { delete det.comida; x.estados = x.estados.filter((e) => e !== 'comida'); }
-    x.estadosDetalle = det;
-  }
+  x.estadosDetalle = det;
+  // Comida y bebida (v1.5): avanzan; Intoxicado −2 y el alcohol a 0.
+  finDescanso(x, { intox: 2, alcohol: 'cero' });
   x.muerte = { exitos: 0, fallos: 0 };
   recargarConjuros(x, 'largo');
   if (x.pg.actual > 0) x.estados = (x.estados ?? []).filter((e) => e !== 'inconsciente' && e !== 'moribundo');
@@ -287,6 +288,8 @@ export function descansoCorto(x: Personaje, clase: Clase | null | undefined): st
   const pacto = manaPacto(x, clase);
   if (pacto > 0 && x.pm.actual < x.pm.max) { x.pm.actual = Math.min(x.pm.max, x.pm.actual + pacto); hecho.push('pacto'); }
   recargarConjuros(x, 'corto');
+  // Comida y bebida (v1.5): avanzan; Intoxicado −1 y el alcohol −3.
+  finDescanso(x, { intox: 1, alcohol: 'menos3' });
   return hecho;
 }
 

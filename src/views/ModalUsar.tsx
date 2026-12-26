@@ -5,10 +5,13 @@ import { useDados } from '../dice';
 import { L } from '../i18n';
 import { td } from '../datosRu';
 import { estadosPorVida } from '../estados';
-import { porId } from '../contenedores';
+import { esRecipiente, porId } from '../contenedores';
+import { bebidaDe, claseComida, CLASES_COMIDA } from '../estadosBase';
+import { beber, comer, comerMalEstado } from '../comidaBebida';
+import { descansoEnMarcha, esPequena } from '../campana';
 import type { Personaje } from '../types';
 import { registrarUso } from '../tiradasPartida';
-import { accionesDe, aceitePara, aplicarUso, atributoDePrueba, cdDe, competenteHerramienta, comprobarUso, costeAcciones, dadosDe, dejarRecipienteEnSuelo, esUntar, estaDesafinado, modPrueba, objetoDeUso, recargarLampara, untarEn, type AccionUso, type DondeUso, type ResultadoUso } from '../usar';
+import { comidaDe, gastoDe, accionesDe, aceitePara, aplicarUso, atributoDePrueba, cdDe, competenteHerramienta, comprobarUso, costeAcciones, dadosDe, dejarRecipienteEnSuelo, esUntar, estaDesafinado, modPrueba, objetoDeUso, recargarLampara, untarEn, type AccionUso, type DondeUso, type ResultadoUso } from '../usar';
 import { avisosTirada, conSigno } from '../rules';
 
 /** Azar repetible: la misma secuencia para la simulación y para el cambio de verdad. */
@@ -43,6 +46,12 @@ export function ModalUsar({ id, donde, onClose }: { id: string; donde: DondeUso;
 
   const dados = dadosDe(fijo.item, a);
   const cd = cdDe(p, a);
+  // v1.5: comida y bebida aplican sus estados. Sin alcohol, durante un descanso se gastan 2 usos; las criaturas Pequeñas comen media ración.
+  const comida = comidaDe(fijo.item);
+  const bebida = esRecipiente(fijo.item) && fijo.item.liquido ? bebidaDe(fijo.item.liquido.item.nombre) : null;
+  const enDescanso = descansoEnMarcha();
+  const nGasto = comida ? (esPequena(p.tamano) ? 0.5 : 1) : bebida ? (bebida.grado === 0 && enDescanso ? 2 : 1) : undefined;
+  const sinDescanso = comida && !comida.racion && enDescanso === false ? L('Solo puedes comer raciones de viaje fuera de un descanso.', 'Вне отдыха можно есть только походный паёк.') : null;
 
   // 3) Resultado.
   if (res) {
@@ -70,7 +79,7 @@ export function ModalUsar({ id, donde, onClose }: { id: string; donde: DondeUso;
   }
 
   // 2) Comprobaciones y confirmar.
-  const bloqueo = it ? comprobarUso(p, it, a) : L('El objeto ya no está.', 'Предмета уже нет.');
+  const bloqueo = sinDescanso ?? (it ? comprobarUso(p, it, a, nGasto) : L('El objeto ya no está.', 'Предмета уже нет.'));
   const coste = costeAcciones(fijo.item, a, donde);
   // Untar veneno: en un arma que lleves (manos o cinturón) o en un contenedor de munición (hasta 3 piezas).
   const untar = esUntar(a);
@@ -78,8 +87,28 @@ export function ModalUsar({ id, donde, onClose }: { id: string; donde: DondeUso;
   const confirmar = (prueba?: string) => {
     if (untar && !destino) { alert(L('Elige en qué arma o munición lo untas.', 'Выбери оружие или боеприпасы.')); return; }
     const az = azarFijo();
-    const r = aplicarUso(structuredClone(p), id, a, az());
-    upd((x) => { aplicarUso(x, id, a, az()); });
+    const usosBebida = bebida && it ? Math.min(nGasto ?? 1, gastoDe(it).queda) : 0;
+    const r = aplicarUso(structuredClone(p), id, a, az(), bebida ? usosBebida : nGasto);
+    upd((x) => { aplicarUso(x, id, a, az(), bebida ? usosBebida : nGasto); });
+    if (comida) {
+      const clase = claseComida(comida.clase) ?? 'comun';
+      const hacer = (x: Personaje) => (comida.diasMal ? comerMalEstado(x, fijo.o.nombre, p.nombre, comida.diasMal) : comer(x, fijo.o.nombre, clase));
+      const texto = hacer(structuredClone(p));
+      upd((x) => { hacer(x); });
+      registrarUso(texto);
+      setExtra([comida.diasMal ? L('Le sale al DM la TS de CON (Superada o Fallada).', 'Мастер решит спасбросок ТЕЛ.') : L(`Estado: ${CLASES_COMIDA[clase].estado} (${texto.match(/\((.*)\)$/)?.[1] ?? ''}).`, texto)]);
+      setRes(r);
+      return;
+    }
+    if (bebida) {
+      const pg = bebida.pg ? tirar(`${fijo.o.nombre}: ${L('Vigorizado (PG temporales)', 'временные ПЗ')}`, bebida.pg)?.total : undefined;
+      const efectos = beber(structuredClone(p), fijo.o.nombre, p.nombre, usosBebida, pg);
+      upd((x) => { beber(x, fijo.o.nombre, p.nombre, usosBebida, pg); });
+      registrarUso(`ha bebido ${fijo.o.nombre} (${r.gastado ?? '1 uso'})${efectos.length ? `: ${efectos.join(', ')}` : ''}`);
+      setExtra(efectos.length ? [L(`Efectos: ${efectos.join(', ')}.`, efectos.join(', '))] : []);
+      setRes(r);
+      return;
+    }
     const mas: string[] = [];
     /** Para el historial de tiradas (v1.3): «ha usado Poción de curación (1 uso): cura 9». */
     const log: string[] = [];

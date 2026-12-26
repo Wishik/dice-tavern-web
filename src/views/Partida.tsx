@@ -9,6 +9,7 @@ import { ListaDatos, Modal, TextoLargo } from '../ui';
 import { Ficha } from './Ficha';
 import { ChipsEstados } from '../estados';
 import { PanelCombate } from './Combate';
+import { AvisosDM } from './AvisosDM';
 import { PanelSuelo } from './SueloMaster';
 import { PanelBotin, PanelBotines } from './BotinMaster';
 import { Conocimientos } from './Conocimientos';
@@ -81,6 +82,7 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
   );
 
   // Máster: a la izquierda los jugadores (como antes), a la derecha los combates con el historial de tiradas debajo.
+  const avisosDM = soyMaster && <AvisosDM miembros={miembros} onCambio={recargar} />;
   const zonaCombate = soyMaster && <PanelCombate partida={partida} miembros={miembros} onRecargar={recargar} usuarioId={usuario.id} />;
   const zonaSuelo = soyMaster && <><PanelSuelo partida={partida} miembros={miembros} /><PanelBotines partida={partida} miembros={miembros} /></>;
   const zonaConocimientos = soyMaster && <Conocimientos />;
@@ -92,6 +94,7 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
 
   return (
     <div className={`pantalla-lista ${ancho ? 'partida-escritorio' : ''} ${verCombateMovil && vista === 'combate' ? 'combate-fijo-movil' : ''}`}>
+      {avisosDM}
       <header className="barra">
         <button className="btn enlace volver" onClick={onVolver}>‹ {L('Inicio', 'Главная')}</button>
         <div className="titulo-ficha"><strong>{partida.nombre}</strong><span>{soyMaster ? L('Eres el máster', 'Ты мастер') : L('Partida', 'Партия')}</span></div>

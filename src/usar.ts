@@ -158,9 +158,10 @@ export function faltaPara(p: Personaje, it: Item): string[] {
 }
 
 /** Primera comprobación (bloquea): si tienes suficiente. Devuelve el motivo o null. */
-export function comprobarUso(p: Personaje, it: Item, a: AccionUso): string | null {
+export function comprobarUso(p: Personaje, it: Item, a: AccionUso, nGasto?: number): string | null {
   if (!a.gasta) return null;
-  const g = gastoDe(it);
+  const g0 = gastoDe(it);
+  const g = nGasto && g0.tipo === 'liquido' ? { ...g0, n: Math.min(nGasto, Math.max(1, g0.queda)) } : g0;
   const o = objetoDeUso(it);
   if (usaCombustible(it) && g.queda < 0.25) return `«${it.nombre}» no tiene aceite: recárgala con un frasco de aceite.`;
   if (g.tipo === 'liquido' && g.queda < g.n) return `No tienes ${o.nombre.toLowerCase()} suficiente: necesitas ${g.n} ${g.n === 1 ? 'uso' : 'usos'} y tienes ${g.queda}.`;
@@ -244,12 +245,13 @@ function una(p: Personaje, it: Item): Item {
  * Aplica el Gasto de un uso (se llama ya confirmado). `azar` devuelve [0, 1) (para las tiradas de recuperar).
  * No tira la curación ni el daño: eso lo hace la pantalla con los dados de la app.
  */
-export function aplicarUso(p: Personaje, id: string, a: AccionUso, azar: () => number = Math.random): ResultadoUso {
+export function aplicarUso(p: Personaje, id: string, a: AccionUso, azar: () => number = Math.random, nGasto?: number): ResultadoUso {
   const it0 = porId(p, id);
   if (!it0) return { lineas: ['El objeto ya no está.'] };
   const res: ResultadoUso = { lineas: [] };
   if (!a.gasta) { res.lineas.push('No gasta nada.'); return res; }
-  const g = gastoDe(it0);
+  const g0 = gastoDe(it0);
+  const g = nGasto ? { ...g0, n: nGasto } : g0;
   const o = objetoDeUso(it0);
   // Lo que necesita de otro objeto (escribir gasta 1 uso de tinta).
   if (/^(papel|pergamino$)/i.test(o.nombre)) {
@@ -297,7 +299,7 @@ export function aplicarUso(p: Personaje, id: string, a: AccionUso, azar: () => n
     }
     return res;
   }
-  if (g.tipo === 'usos') { res.gastado = porCuartos(it0) || a.cuarto ? '¼ de uso' : `${g.n} ${g.n === 1 ? 'uso' : 'usos'}`; gastarUsos(p, it0, g.n, res); return res; }
+  if (g.tipo === 'usos') { res.gastado = porCuartos(it0) || a.cuarto ? '¼ de uso' : g.n === 0.5 ? 'media ración' : `${g.n} ${g.n === 1 ? 'uso' : 'usos'}`; gastarUsos(p, it0, g.n, res); return res; }
   res.lineas.push('No gasta nada.');
   return res;
 }
@@ -377,3 +379,9 @@ export function untarEn(p: Personaje, destinoId: string, a: AccionUso, nombre: s
 }
 /** ¿La acción unta algo en un arma? */
 export const esUntar = (a: AccionUso) => /^untar/i.test(a.texto) && /arma|munici/i.test(a.texto);
+
+/** Comida de la v1.5 (tiene Clase y Puntos): su clase, si es ración de viaje y los días que lleva en mal estado. */
+export function comidaDe(it: Item): { clase: string; racion: boolean; diasMal: number } | null {
+  if (!it.detalles?.['Puntos'] || !it.detalles?.['Clase'] || esRecipiente(it)) return null;
+  return { clase: it.detalles['Clase'], racion: /^raci[oó]n de viaje/i.test(it.subtipo ?? it.nombre), diasMal: it.diasMal ?? 0 };
+}

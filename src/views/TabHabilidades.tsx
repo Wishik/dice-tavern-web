@@ -1,4 +1,4 @@
-import { gastarVentajaBebida } from '../estadosBase';
+import { gastarVentaja, lineasSalvacion, type Ventaja } from '../comidaBebida';
 import { dadosEn } from '../bonos';
 import { useFicha } from './Ficha';
 import { Check, PuntoRojo, Seccion } from '../ui';
@@ -152,7 +152,18 @@ export function SeccionSalvaciones() {
                 })()}
                 <span className="lt-nombre">{T(RU_NOMBRE_ATRIBUTO, NOMBRE_ATRIBUTO[a])}</span>
                 <BotonBonus donde={`salv:${a}`} />
-                <button className={`lt-valor ${claseTemporal(temporalesEn(p, `salv:${a}`))}`} onClick={() => tirarD20(L(`Salvación de ${NOMBRE_ATRIBUTO[a]}`, `Спасбросок: ${T(RU_NOMBRE_ATRIBUTO, NOMBRE_ATRIBUTO[a])}`), conDados(v, dadosEn(p, `salv:${a}`)), avisosTirada(p, 'salvacion', a), () => upd((x) => { gastarUnUso(x, [`salv:${a}`]); if (x.estadosDetalle?.bebida) x.estadosDetalle = { ...x.estadosDetalle, bebida: gastarVentajaBebida(x.estadosDetalle.bebida, a) }; }), 'salvacion')}>{textoMod(conDados(v, dadosEn(p, `salv:${a}`)))}</button>
+                <button className={`lt-valor ${claseTemporal(temporalesEn(p, `salv:${a}`))}`} onClick={() => tirarD20(L(`Salvación de ${NOMBRE_ATRIBUTO[a]}`, `Спасбросок: ${T(RU_NOMBRE_ATRIBUTO, NOMBRE_ATRIBUTO[a])}`), conDados(v, dadosEn(p, `salv:${a}`)), avisosTirada(p, 'salvacion', a), () => upd((x) => { gastarUnUso(x, [`salv:${a}`]); if (a === 'SAB' || a === 'CAR') gastarVentaja(x, a as Ventaja); }), 'salvacion')}>{textoMod(conDados(v, dadosEn(p, `salv:${a}`)))}</button>
+              </li>
+            );
+          })}
+          {lineasSalvacion(p).map((l) => {
+            const v = valorSalvacion(p, l.atr);
+            return (
+              <li key={l.id} className="linea-ventaja">
+                <span />
+                <span className="lt-nombre">{l.texto} <small>· {L('ventaja', 'преимущество')}: {l.por}</small></span>
+                <span />
+                <button className="lt-valor" onClick={() => tirarD20(l.texto, conDados(v, dadosEn(p, `salv:${l.atr}`)), [L(`Ventaja: ${l.por} (se gasta con esta tirada).`, `Преимущество: ${l.por}.`), ...avisosTirada(p, 'salvacion', l.atr)], () => upd((x) => { gastarUnUso(x, [`salv:${l.atr}`]); gastarVentaja(x, l.id); }), 'salvacion')}>{textoMod(conDados(v, dadosEn(p, `salv:${l.atr}`)))}</button>
               </li>
             );
           })}

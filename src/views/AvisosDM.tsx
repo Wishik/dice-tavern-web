@@ -1,0 +1,43 @@
+import { useState } from 'react';
+import { Modal } from '../ui';
+import { L } from '../i18n';
+import { pendientes, resolverAviso } from '../comidaBebida';
+import { cambiarJugador, type Miembro } from '../partidas';
+
+/**
+ * TS que le salen SOLO al DM (Sistema de carga v1.5): Ebrio, Inconsciente por el alcohol y comida en mal estado.
+ * El jugador tira en la mesa y el DM marca Superada o Fallada; la app aplica el resultado en la hoja del jugador.
+ */
+export function AvisosDM({ miembros, onCambio }: { miembros: Miembro[]; onCambio: () => void }) {
+  const [oculto, setOculto] = useState<string>('');
+  const [ocupado, setOcupado] = useState(false);
+  const lista = miembros.flatMap((m) => (m.pj && m.personaje ? pendientes(m.pj).map((a) => ({ m, a })) : []));
+  const clave = lista.map((x) => x.a.id).join(',');
+  if (!lista.length || oculto === clave) return null;
+  const resolver = async (m: Miembro, id: string, superada: boolean) => {
+    if (!m.pj || !m.personaje) return;
+    const x = { estados: [...m.pj.estados], estadosDetalle: structuredClone(m.pj.estadosDetalle ?? {}), agotamiento: m.pj.agotamiento, pg: { ...m.pj.pg } };
+    resolverAviso(x, id, superada);
+    setOcupado(true);
+    try { await cambiarJugador(m.personaje, { estados: x.estados, estadosDetalle: x.estadosDetalle, agotamiento: x.agotamiento }); onCambio(); }
+    catch (e) { alert(String((e as Error).message ?? e)); }
+    finally { setOcupado(false); }
+  };
+  return (
+    <Modal titulo={L('🎲 Tiradas de salvación para el DM', '🎲 Спасброски для мастера')} onClose={() => setOculto(clave)}
+      pie={<button className="btn" onClick={() => setOculto(clave)}>{L('Más tarde', 'Позже')}</button>}>
+      <p className="nota">{L('El jugador tira en la mesa; marca el resultado y la app lo aplica en su hoja.', 'Игрок бросает за столом; отметь результат.')}</p>
+      <ul className="lista-avisos-dm">
+        {lista.map(({ m, a }) => (
+          <li key={a.id} className="aviso-dm">
+            <p><strong>{a.texto}</strong>{a.tipo === 'malEstado' && <small> · {L(`si falla: Intoxicado +${a.puntos ?? 1} y cuenta como Nada (−1); si la supera, cuenta como comida Pobre`, `провал: интоксикация +${a.puntos ?? 1}`)}</small>}</p>
+            <div className="fila-botones">
+              <button className="btn" disabled={ocupado} onClick={() => resolver(m, a.id, true)}>✓ {L('Superada', 'Успех')}</button>
+              <button className="btn peligro" disabled={ocupado} onClick={() => resolver(m, a.id, false)}>✗ {L('Fallada', 'Провал')}</button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Modal>
+  );
+}

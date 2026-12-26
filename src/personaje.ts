@@ -1,6 +1,7 @@
 import { ATRIBUTOS, TIPO_RANURA, type Atributo, type Item, type Montura, type Personaje, type RanuraEquipo } from './types';
 import { migrarRaza } from './aliasRazas';
 import { migrarLiquido } from './contenedores';
+import { migrarComidaBebida } from './comidaBebida';
 import { HABILIDADES, repartirPilas, uid } from './rules';
 
 export function nuevoPersonaje(nombre = ''): Personaje {
@@ -63,6 +64,7 @@ export function normalizar(p: Partial<Personaje>): Personaje {
     for (const k of ['contenido', 'atado', 'bolsillos', 'item', 'items']) if (o[k]) recorrer(o[k], prof + 1);
     if (o.atado && typeof o.atado === 'object') for (const l of Object.values(o.atado)) recorrer(l, prof + 1);
   };
+  if (out.estadosDetalle?.bebida || typeof (out.estadosDetalle?.comida as { comida?: unknown } | undefined)?.comida === 'string') { out.estados = [...(out.estados ?? [])]; out.estadosDetalle = { ...out.estadosDetalle }; migrarComidaBebida(out); }
   recorrer(out.mochila); recorrer(out.cinturon); recorrer(Object.values(out.equipo ?? {})); recorrer(out.suelo);
   // El antiguo «Ajuste» de la CA pasa a ser un bonus con nombre (se puede cambiar o quitar).
   if (out.bonusCA) { out.bonosExtra = [...(out.bonosExtra ?? []), { id: `ajusteCA${Date.now().toString(36)}`, donde: 'CA', valor: out.bonusCA, origen: 'Ajuste' }]; out.bonusCA = 0; }

@@ -31,6 +31,10 @@ import { CLASES_CANAL, PRECIO_CANAL, activarCanal, cadaItem, canalesDe, claseCan
 import { ModalRecargar, ModalUsar } from './ModalUsar';
 import { aplicarUso, estaDesafinado, estaRota, precioReparar, reparar, tieneUsar, usaCombustible, type DondeUso } from '../usar';
 import { costeMateriales, fabricables } from '../fabricar';
+import { useDados } from '../dice';
+import { registrarUso } from '../tiradasPartida';
+import { bebidaDe } from '../estadosBase';
+import { beber } from '../comidaBebida';
 
 /** Saca n unidades del objeto de la hoja (todo si n ≥ cantidad) y devuelve esa parte. */
 const sacarDe = (lugar: Lugar) => (x: Personaje, n: number): Item | null => {
@@ -254,6 +258,8 @@ const resumenItem = (it: Item) => <>
   {!!it.canalizadores?.length && <span className="cant canal"> · {it.canalizadores.map((c) => c.clase).join(' · ')}</span>}
   {it.cantidad > 1 && <span className="cant"> ×{it.cantidad}</span>}
   {it.liquido && <span className="cant"> · 💧 {td(it.liquido.item.nombre)} {it.liquido.usos}/{usosCaben(it)}</span>}
+  {!!it.diasMal && <span className="cant mal-estado"> {L('(en mal estado)', '(испорчено)')}</span>}
+  {it.queda != null && (it.gasto?.n ?? 1) > 1 && it.queda < (it.gasto?.n ?? 1) && !!it.detalles?.['Puntos'] && <span className="cant"> · {L(`una empezada (${it.queda}/${it.gasto?.n})`, `начатый (${it.queda}/${it.gasto?.n})`)}</span>}
   {!!it.contenido?.length && it.tipo !== 'mochila' && <span className="cant"> · {L(`${it.contenido.reduce((s2, y) => s2 + y.cantidad, 0)} dentro`, `внутри: ${it.contenido.reduce((s2, y) => s2 + y.cantidad, 0)}`)}</span>}
   {esContenedor(it) && <span className="cant"> · 🏹 {it.municion ?? 0}/{CAP_CONTENEDOR}</span>}
   {it.precio && <span className="precio">{it.precio}</span>}
@@ -1171,7 +1177,9 @@ function ModalComprarLiquido({ o, base, destino, onClose }: { o: ObjetoBase; bas
   const { p, upd } = useFicha();
   const habitual = recipienteHabitual(o, base);
   const recs = recipientesBase(base, o);
-  const [modo, setModo] = useState<'envasado' | 'granel'>('envasado');
+  const [modo, setModo] = useState<'envasado' | 'granel' | 'servida'>('envasado');
+  const { tirar } = useDados();
+  const bebida = o.liquido ? bebidaDe(o.nombre) : null;
   const [pagarYa, setPagarYa] = useState(true);
   const [rNombre, setRNombre] = useState((habitual ?? recs.find((r) => /cantimplora/i.test(r.nombre)) ?? recs[0])?.nombre ?? '');
   const [n, setN] = useState(1);
@@ -1183,9 +1191,18 @@ function ModalComprarLiquido({ o, base, destino, onClose }: { o: ObjetoBase; bas
   const r0 = recs.find((x) => x.nombre === rNombre) ?? null;
   const r = r0 && r0.calidades ? { ...r0, calidad: material && r0.calidades.some((m) => m.id === material) ? material : r0.calidad } : r0;
   const libres = c ? usosLibres(c, o) : 0;
-  const total = modo === 'envasado' ? (r ? precioEnvasado(o, r, base) * n : 0) : precioGranel(o, Math.min(usos, libres), base);
+  const total = modo === 'servida' ? precioGranel(o, 1, base) : modo === 'envasado' ? (r ? precioEnvasado(o, r, base) * n : 0) : precioGranel(o, Math.min(usos, libres), base);
   const comprar = () => {
     if (pagarYa && total > 0 && !simular(p, (x) => pagar(x, total))) { alert(L(`No te llega: cuesta ${textoPC(total)} y llevas ${textoPC(valorTotalPC(p))}.`, `Не хватает: стоит ${textoPC(total)}, у тебя ${textoPC(valorTotalPC(p))}.`)); return; }
+    if (modo === 'servida') {
+      // Bebida servida (v1.5): 1 uso que se bebe al momento, sin recipiente.
+      const pg = bebida?.pg ? tirar(`${o.nombre}: ${L('Vigorizado (PG temporales)', 'временные ПЗ')}`, bebida.pg)?.total : undefined;
+      const ef = beber(structuredClone(p), o.nombre, p.nombre, 1, pg);
+      upd((x) => { if (pagarYa && total > 0) pagar(x, total); beber(x, o.nombre, p.nombre, 1, pg); });
+      registrarUso(`ha bebido ${o.nombre} servida (1 uso)${ef.length ? `: ${ef.join(', ')}` : ''}`);
+      onClose();
+      return;
+    }
     if (modo === 'envasado') {
       if (!r) return;
       const item = envasar(o, r, n);
@@ -1207,8 +1224,11 @@ function ModalComprarLiquido({ o, base, destino, onClose }: { o: ObjetoBase; bas
       <div className="segmentado">
         <button className={modo === 'envasado' ? 'activo' : ''} onClick={() => setModo('envasado')}>{L('Envasado (recipiente nuevo)', 'В новой таре')}</button>
         <button className={modo === 'granel' ? 'activo' : ''} onClick={() => setModo('granel')}>{L('A granel (en uno tuyo)', 'Вразлив (в свой сосуд)')}</button>
+        {bebida && <button className={modo === 'servida' ? 'activo' : ''} onClick={() => setModo('servida')}>{L('Servida (beberla ya)', 'Выпить сразу')}</button>}
       </div>
-      {modo === 'envasado' ? (
+      {modo === 'servida' ? (
+        <p className="nota">{L('En la taberna: pagas 1 uso y te lo bebes en el momento, sin recipiente. Cuenta como haberlo usado (estados, alcohol, hidratación e historial).', 'В таверне: платишь за 1 порцию и выпиваешь сразу.')}</p>
+      ) : modo === 'envasado' ? (
         <div className="rejilla-campos">
           <Etiqueta texto={L('Recipiente', 'Сосуд')}><select className="campo" value={rNombre} onChange={(e) => setRNombre(e.target.value)}>{recs.map((x) => <option key={x.nombre} value={x.nombre}>{td(x.nombre)} · {usosEnBase(x, o)} {L(usosEnBase(x, o) === 1 ? 'uso' : 'usos', 'исп.')} · {textoPC(precioEnvasado(o, x, base))}{habitual?.nombre === x.nombre ? L(' (el habitual)', ' (обычный)') : ''}</option>)}</select></Etiqueta>
           {r0?.calidades && <Etiqueta texto={L('Material', 'Материал')}><select className="campo" value={r?.calidad ?? ''} onChange={(e) => setMaterial(e.target.value)}>{r0.calidades.map((m) => <option key={m.id} value={m.id}>{m.nombre} · {m.precio}{m.detalles?.['Frágil'] ? L(' (frágil)', ' (хрупкий)') : ''}</option>)}</select></Etiqueta>}
