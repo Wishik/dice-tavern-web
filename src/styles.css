@@ -1612,3 +1612,4 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .lista-descanso { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 4px; }
 .fila-modo-largo { display: grid; gap: 4px; margin: 8px 0; }
 .pg-previstos { color: #6fcf73; }
+.resumen-amanecer ul { margin: 4px 0 10px; padding-left: 18px; }

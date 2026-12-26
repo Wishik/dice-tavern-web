@@ -8,6 +8,7 @@ import { uid } from '../rules';
 import type { Miembro, Partida } from '../partidas';
 import type { ClaseComida, Personaje } from '../types';
 import { cambiarCampana, type Campana } from '../campanaDatos';
+import { amanecer as amanecerPj } from '../amanecer';
 import { CLAVE_DESCANSO, finCorto, finLargo, type ModoLargo } from '../descansosDM';
 
 /** Máximo de descansos cortos al día (fijo, también para el DM). */
@@ -58,9 +59,14 @@ export function PanelDescansos({ partida, miembros, onCambio }: { partida: Parti
     setVentana(tipo === 'corto' ? 'inicioCorto' : 'inicioLargo');
   });
   const pausar = (pausa: boolean) => hacer(() => cambiar((x) => (x.descanso ? { ...x, descanso: { ...x.descanso, pausa } } : x)));
+  const [resumen, setResumen] = useState<{ nombre: string; lineas: string[] }[]>([]);
   const amanecer = () => hacer(async () => {
-    // Cierra el día: los descansos cortos vuelven a 2. (La media de comida, la bebida y la Conserva: fase 5.)
-    await cambiar((x) => (x.descanso ? { ...x, descanso: { ...x.descanso, amanecer: true }, cortosHoy: 0 } : x));
+    // Cierra el día de cada jugador activo (media de comida → Desnutrido y dados; bebida → Deshidratado; Conserva +1 día).
+    // Los descansos cortos vuelven a 2.
+    const ajustes: Record<string, number> = {}, res: { nombre: string; lineas: string[] }[] = [];
+    for (const m of activos) await cambiarHoja(m.personaje!, (x) => { const r = amanecerPj(x, c.clima); ajustes[m.personaje!] = r.ajusteDg; res.push({ nombre: nombre(m), lineas: r.lineas }); });
+    await cambiar((x) => (x.descanso ? { ...x, descanso: { ...x.descanso, amanecer: true, ajustes }, cortosHoy: 0 } : x));
+    setResumen(res);
     setVentana('amanecer');
   });
   const finalizarCorto = () => hacer(async () => {
@@ -123,6 +129,7 @@ export function PanelDescansos({ partida, miembros, onCambio }: { partida: Parti
       </Modal>}
       {ventana === 'amanecer' && <Modal titulo={L('Amanecer', 'Рассвет')} onClose={() => setVentana(null)} pie={<button className="btn primario" onClick={() => setVentana(null)}>{L('Vale', 'Ок')}</button>}>
         <p>{L('Ha terminado la noche. Empieza el día: desayuno y preparación para partir.', 'Ночь закончилась. Начинается день: завтрак и сборы в путь.')}</p>
+        {resumen.map((r) => <div key={r.nombre} className="resumen-amanecer"><b>{r.nombre}</b><ul>{r.lineas.map((l) => <li key={l}>{l}</li>)}</ul></div>)}
       </Modal>}
       {ventana === 'finCorto' && <Modal titulo={L('Finalizar descanso corto', 'Закончить короткий отдых')} onClose={() => setVentana(null)}
         pie={<button className="btn primario" disabled={ocupado} onClick={finalizarCorto}>☀️ {L('Finalizar', 'Закончить')}</button>}>
