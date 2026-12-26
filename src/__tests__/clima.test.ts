@@ -20,6 +20,13 @@ describe('clima (v1.5)', () => {
     expect(p.agotamiento).toBe(0);
     expect(avisoClima(p, 'calido')!.cd).toBe(10);
   });
+  it('ropa: la adecuada evita la TS (no en extremos); la equivocada da desventaja', () => {
+    const p = pj();
+    p.equipo.ropa = { id: 'r', nombre: 'Ropa de clima frío', subtipo: 'Ropa de clima frío' } as never;
+    expect(avisoClima(p, 'frio')).toBeNull();
+    expect(avisoClima(p, 'frioExtremo')!.texto).not.toContain('desventaja');
+    expect(avisoClima(p, 'calido')!.texto).toContain('desventaja (ropa equivocada');
+  });
   it('Fuego enano: sin TS con Frío, ventaja con Frío extremo', () => {
     const p = pj(); ponerEstado(p, 'fuegoEnano', {});
     expect(avisoClima(p, 'frio')).toBeNull();

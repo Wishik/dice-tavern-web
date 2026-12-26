@@ -11,18 +11,30 @@ export const CLIMAS = [
 ] as const;
 export const esNormal = (c?: string) => !c || c === 'normal';
 
+/** Clima de la ropa puesta: 'calido', 'frio' o 'templado' (disfraz y túnica cuentan como templado); null sin ropa. */
+export function climaRopa(p: Personaje): 'calido' | 'frio' | 'templado' | null {
+  const r = p.equipo?.ropa;
+  if (!r) return null;
+  const t = `${r.subtipo ?? ''} ${r.nombre}`.toLowerCase();
+  return /c[aá]lido/.test(t) ? 'calido' : /fr[ií]o/.test(t) ? 'frio' : 'templado';
+}
+
 /** TS de CON de clima al terminar un descanso (CD 10, o 12 en los extremos; +1 por cada fallo). null si no la hace. */
 export function avisoClima(p: Personaje, clima: string | undefined): Omit<AvisoTS, 'id'> | null {
   if (esNormal(clima)) return null;
   const frio = clima === 'frio' || clima === 'frioExtremo';
   const est = p.estados ?? [];
   if (clima === 'frio' && est.includes('fuegoEnano')) return null;
+  // Ropa (Катя, 26-dic): la adecuada evita la TS en Cálido o Frío (no en los extremos); la equivocada (o sin ropa) da desventaja.
+  const ropa = climaRopa(p);
+  const adecuada = ropa === (frio ? 'frio' : 'calido');
+  if (adecuada && (clima === 'calido' || clima === 'frio')) return null;
   const cd = (clima === 'calidoExtremo' || clima === 'frioExtremo' ? 12 : 10) + (p.estadosDetalle?._clima?.contador ?? 0);
   const ventaja = frio ? [est.includes('fuegoEnano') && 'Fuego enano', est.includes('templado') && 'Templado'].filter(Boolean) : [];
   const quien = p.nombre || 'Personaje';
   return {
     tipo: 'clima', clima: frio ? 'frio' : 'calor', cd,
-    texto: `${quien}: TS de CON CD ${cd} contra el ${frio ? 'frío' : 'calor'}${ventaja.length ? `, con ventaja (${ventaja.join(', ')})` : ''}. La ropa de clima adecuada también puede darla.`,
+    texto: `${quien}: TS de CON CD ${cd} contra el ${frio ? 'frío' : 'calor'}${ventaja.length ? `, con ventaja (${ventaja.join(', ')})` : ''}${adecuada ? '' : `, con desventaja (${ropa ? 'ropa equivocada para el clima' : 'sin ropa'})`}.`,
   };
 }
 /** Manda al DM la TS de clima (antes de terminar el descanso, porque Fuego enano y Templado se acaban con él). */
