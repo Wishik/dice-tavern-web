@@ -25,7 +25,7 @@ import { ModalVaciar } from './Rellenar';
 import { MONEDAS_OBJ, bolsasMonedero, contarMonedas, convertirEn, esBolsaGrande, esBolsaMonedero, infoMoneda, pagar, recibir, textoPC, valorTotalPC } from '../monedero';
 import { ENGANCHES, ENGANCHE_FAROL, cabeEnEnganche, tieneFarol } from '../huecos';
 import { valorHabilidad } from '../rules';
-import { admiteObjetos, dosisLibres, envasar, esFragil, esLiquidoBase, esRecipiente, itemLiquido, listaDe, meterDentro, motivoNoCabe, porId, precioDosis, precioEnvasado, precioGranel, recipienteHabitual, recipientesBase, recipientesPara, separarUno, trasvasar, verter, precioPC } from '../contenedores';
+import { admiteObjetos, usosLibres, usosCaben, usosEnBase, fmtL, textoLiquido, envasar, esFragil, esLiquidoBase, esRecipiente, itemLiquido, listaDe, meterDentro, motivoNoCabe, porId, precioUso, precioEnvasado, precioGranel, recipienteHabitual, recipientesBase, recipientesPara, separarUno, trasvasar, verter, precioPC } from '../contenedores';
 import { ModalRellenar } from './Rellenar';
 import { CLASES_CANAL, PRECIO_CANAL, activarCanal, cadaItem, canalesDe, claseCanal, debeActivarse, nombreConCanales, unirCanal, type ClaseCanal } from '../canalizadores';
 import { ModalRecargar, ModalUsar } from './ModalUsar';
@@ -253,7 +253,7 @@ export function textoBonos(it: Item): string {
 const resumenItem = (it: Item) => <>
   {!!it.canalizadores?.length && <span className="cant canal"> · {it.canalizadores.map((c) => c.clase).join(' · ')}</span>}
   {it.cantidad > 1 && <span className="cant"> ×{it.cantidad}</span>}
-  {it.liquido && <span className="cant"> · 💧 {td(it.liquido.item.nombre)} {it.liquido.dosis}/{it.dosisMax ?? '?'}</span>}
+  {it.liquido && <span className="cant"> · 💧 {td(it.liquido.item.nombre)} {it.liquido.usos}/{usosCaben(it)}</span>}
   {!!it.contenido?.length && it.tipo !== 'mochila' && <span className="cant"> · {L(`${it.contenido.reduce((s2, y) => s2 + y.cantidad, 0)} dentro`, `внутри: ${it.contenido.reduce((s2, y) => s2 + y.cantidad, 0)}`)}</span>}
   {esContenedor(it) && <span className="cant"> · 🏹 {it.municion ?? 0}/{CAP_CONTENEDOR}</span>}
   {it.precio && <span className="precio">{it.precio}</span>}
@@ -461,7 +461,7 @@ export function ModalItem({ lugar: lugar0, onClose, equiparYa, soloEquipar }: { 
         <button className="btn peligro" onClick={() => { if (confirm(L(`¿Tirar ${it.nombre}?${it.tipo === 'mochila' && (lugar.zona === 'equipo' ? p.mochila.length : it.contenido?.length) ? ' Se pierde también todo lo que lleva dentro.' : ''}`, `Выбросить «${it.nombre}»?${it.tipo === 'mochila' && (lugar.zona === 'equipo' ? p.mochila.length : it.contenido?.length) ? ' Всё содержимое тоже пропадёт.' : ''}`))) { upd((x) => { quitar(x, lugar); }); onClose(); } }}>{L('Tirar', 'Выбросить')}</button>
       </div>}>
       {it.liquido && <>
-        <p className="nota"><strong>💧 {td(it.liquido.item.nombre)}</strong> · {it.liquido.dosis}/{it.dosisMax} {L('dosis', 'доз')}</p>
+        <p className="nota"><strong>💧 {td(it.liquido.item.nombre)}</strong> · {it.liquido.usos}/{usosCaben(it)} {L('usos', 'исп.')}</p>
         <ListaDatos datos={datosObjeto(it.liquido.item)} />
         {it.liquido.item.descripcion && <TextoLargo texto={it.liquido.item.descripcion} />}
         <p className="nota pequena">{L('Recipiente', 'Сосуд')}: {td(it.nombre)}</p>
@@ -1129,11 +1129,11 @@ function BloqueContenido({ it, monedero }: { it: Item; monedero: boolean }) {
   const dentro = it.contenido ?? [];
   /** Cuántas unidades de y caben (todas las que se pueda). */
   const cuantasCaben = (y: Item) => { let n = 0; while (n < y.cantidad && !motivoNoCabe(it, { ...y, cantidad: n + 1 }, monedero)) n++; return n; };
-  const destinos = it.liquido ? recipientesPara(p, it.liquido.item.nombre).filter((c) => c.id !== it.id) : [];
+  const destinos = it.liquido ? recipientesPara(p, it.liquido.item).filter((c) => c.id !== it.id) : [];
   return (
     <div className="municion">
       {esRecipiente(it) && <>
-        <span>💧 {it.liquido ? L(`${td(it.liquido.item.nombre)}: ${it.liquido.dosis}/${it.dosisMax} dosis${it.cantidad > 1 ? ' (cada uno)' : ''}`, `${td(it.liquido.item.nombre)}: ${it.liquido.dosis}/${it.dosisMax} доз${it.cantidad > 1 ? ' (в каждом)' : ''}`) : L(`Vacío (caben ${it.dosisMax} dosis de un solo líquido)`, `Пусто (влезает ${it.dosisMax} доз одной жидкости)`)}</span>
+        <span>💧 {it.liquido ? L(`${td(it.liquido.item.nombre)}: ${it.liquido.usos}/${usosCaben(it)} usos${it.cantidad > 1 ? ' (cada uno)' : ''}`, `${td(it.liquido.item.nombre)}: ${it.liquido.usos}/${usosCaben(it)} исп.${it.cantidad > 1 ? ' (в каждом)' : ''}`) : L(`Vacío (caben ${fmtL(it.litros ?? 0)} de un solo líquido)`, `Пусто (${fmtL(it.litros ?? 0)} одной жидкости)`)}</span>
         {it.liquido && <>
           <button className="btn" onClick={() => setPasar(true)}>{L('Trasvasar', 'Перелить')}</button>
           <button className="btn" onClick={() => { if (confirm(L(`¿Vaciar ${it.cantidad > 1 ? 'uno de ellos' : 'el recipiente'}? Se pierde el líquido.`, 'Вылить? Жидкость пропадёт.'))) upd((x) => { const c = porId(x, it.id); const l = listaDe(x, it.id); if (!c || !l) return; const u = separarUno(l, c); delete u.liquido; }); }}>{L('Vaciar', 'Вылить')}</button>
@@ -1159,7 +1159,7 @@ function BloqueContenido({ it, monedero }: { it: Item; monedero: boolean }) {
             : <div className="lista-opciones">{destinos.map((c) => <button key={c.id} className="btn" onClick={() => {
               upd((x) => { const de = porId(x, it.id), a = porId(x, c.id); const l1 = listaDe(x, it.id), l2 = listaDe(x, c.id); if (!de || !a || !l1 || !l2) return; trasvasar(separarUno(l1, de), separarUno(l2, a)); });
               setPasar(false);
-            }}>{td(c.nombre)} {c.liquido ? `(${c.liquido.dosis}/${c.dosisMax})` : L(`(vacío, ${c.dosisMax})`, `(пусто, ${c.dosisMax})`)}</button>)}</div>}
+            }}>{td(c.nombre)} ({textoLiquido(c)})</button>)}</div>}
         </Modal>
       )}
     </div>
@@ -1170,17 +1170,20 @@ function BloqueContenido({ it, monedero }: { it: Item; monedero: boolean }) {
 function ModalComprarLiquido({ o, base, destino, onClose }: { o: ObjetoBase; base: ObjetoBase[]; destino: Destino; onClose: () => void }) {
   const { p, upd } = useFicha();
   const habitual = recipienteHabitual(o, base);
-  const recs = recipientesBase(base);
+  const recs = recipientesBase(base, o);
   const [modo, setModo] = useState<'envasado' | 'granel'>('envasado');
   const [pagarYa, setPagarYa] = useState(true);
   const [rNombre, setRNombre] = useState((habitual ?? recs.find((r) => /cantimplora/i.test(r.nombre)) ?? recs[0])?.nombre ?? '');
   const [n, setN] = useState(1);
-  const candidatos = recipientesPara(p, o.nombre);
+  const candidatos = recipientesPara(p, o);
   const [cId, setCId] = useState(candidatos[0]?.id ?? '');
   const c = candidatos.find((x) => x.id === cId) ?? null;
-  const [dosis, setDosis] = useState(1);
-  const r = recs.find((x) => x.nombre === rNombre) ?? null;
-  const total = modo === 'envasado' ? (r ? precioEnvasado(o, r, base) * n : 0) : precioGranel(o, Math.min(dosis, c ? dosisLibres(c) : 0), base);
+  const [usos, setUsos] = useState(1);
+  const [material, setMaterial] = useState('');
+  const r0 = recs.find((x) => x.nombre === rNombre) ?? null;
+  const r = r0 && r0.calidades ? { ...r0, calidad: material && r0.calidades.some((m) => m.id === material) ? material : r0.calidad } : r0;
+  const libres = c ? usosLibres(c, o) : 0;
+  const total = modo === 'envasado' ? (r ? precioEnvasado(o, r, base) * n : 0) : precioGranel(o, Math.min(usos, libres), base);
   const comprar = () => {
     if (pagarYa && total > 0 && !simular(p, (x) => pagar(x, total))) { alert(L(`No te llega: cuesta ${textoPC(total)} y llevas ${textoPC(valorTotalPC(p))}.`, `Не хватает: стоит ${textoPC(total)}, у тебя ${textoPC(valorTotalPC(p))}.`)); return; }
     if (modo === 'envasado') {
@@ -1190,32 +1193,33 @@ function ModalComprarLiquido({ o, base, destino, onClose }: { o: ObjetoBase; bas
       upd((x) => { if (pagarYa && total > 0) pagar(x, total); poner(x, item, destino); });
     } else {
       if (!c) return;
-      const d = Math.min(dosis, dosisLibres(c));
+      const d = Math.min(usos, libres);
       upd((x) => { const cc = porId(x, c.id); const l = listaDe(x, c.id); if (!cc || !l) return; if (pagarYa && total > 0) pagar(x, total); verter(separarUno(l, cc), itemLiquido(o), d); });
     }
     onClose();
   };
-  const porDosis = precioDosis(o, base);
+  const porUso = precioUso(o, base);
   return (
     <Modal titulo={`💧 ${td(o.nombre)}`} onClose={onClose} pie={<button className="btn primario" disabled={modo === 'granel' && !c} onClick={comprar}>{pagarYa && total > 0 ? L(`Comprar por ${textoPC(total)}`, `Купить за ${textoPC(total)}`) : L('Añadir', 'Добавить')}</button>}>
       <ListaDatos datos={datosObjeto(o)} />
       {o.descripcion && <TextoLargo texto={o.descripcion} />}
-      <p className="nota">{L(`Un líquido va siempre dentro de un recipiente y se mide en dosis. A granel: ${porDosis ? `${textoPC(Math.ceil(porDosis))}${porDosis % 1 ? ' aprox.' : ''} por dosis` : 'gratis'}.`, `Жидкость всегда в сосуде и меряется дозами. Вразлив: ${porDosis ? `${textoPC(Math.ceil(porDosis))} за дозу` : 'бесплатно'}.`)}</p>
+      <p className="nota">{L(`Un líquido va siempre dentro de un recipiente y se gasta en usos (un uso: ${fmtL(itemLiquido(o).litrosUso ?? 0.1)}). A granel: ${porUso ? `${textoPC(Math.ceil(porUso))}${porUso % 1 ? ' aprox.' : ''} por uso` : 'gratis'}.`, `Жидкость всегда в сосуде и тратится использованиями. Вразлив: ${porUso ? `${textoPC(Math.ceil(porUso))} за использование` : 'бесплатно'}.`)}</p>
       <div className="segmentado">
         <button className={modo === 'envasado' ? 'activo' : ''} onClick={() => setModo('envasado')}>{L('Envasado (recipiente nuevo)', 'В новой таре')}</button>
         <button className={modo === 'granel' ? 'activo' : ''} onClick={() => setModo('granel')}>{L('A granel (en uno tuyo)', 'Вразлив (в свой сосуд)')}</button>
       </div>
       {modo === 'envasado' ? (
         <div className="rejilla-campos">
-          <Etiqueta texto={L('Recipiente', 'Сосуд')}><select className="campo" value={rNombre} onChange={(e) => setRNombre(e.target.value)}>{recs.map((x) => <option key={x.nombre} value={x.nombre}>{td(x.nombre)} · {x.dosisMax} {L('dosis', 'доз')} · {textoPC(precioEnvasado(o, x, base))}{habitual?.nombre === x.nombre ? L(' (el habitual)', ' (обычный)') : ''}</option>)}</select></Etiqueta>
+          <Etiqueta texto={L('Recipiente', 'Сосуд')}><select className="campo" value={rNombre} onChange={(e) => setRNombre(e.target.value)}>{recs.map((x) => <option key={x.nombre} value={x.nombre}>{td(x.nombre)} · {usosEnBase(x, o)} {L(usosEnBase(x, o) === 1 ? 'uso' : 'usos', 'исп.')} · {textoPC(precioEnvasado(o, x, base))}{habitual?.nombre === x.nombre ? L(' (el habitual)', ' (обычный)') : ''}</option>)}</select></Etiqueta>
+          {r0?.calidades && <Etiqueta texto={L('Material', 'Материал')}><select className="campo" value={r?.calidad ?? ''} onChange={(e) => setMaterial(e.target.value)}>{r0.calidades.map((m) => <option key={m.id} value={m.id}>{m.nombre} · {m.precio}{m.detalles?.['Frágil'] ? L(' (frágil)', ' (хрупкий)') : ''}</option>)}</select></Etiqueta>}
           <Etiqueta texto={L('Cuántos', 'Сколько')}><Numero valor={n} min={1} max={99} set={setN} /></Etiqueta>
         </div>
       ) : candidatos.length === 0 ? (
         <p className="error">{L('No tienes ningún recipiente vacío, o con este mismo líquido, que tenga sitio. Compra uno o elige Envasado. (Las bolsas y los sacos no sirven para líquidos.)', 'Нет пустого сосуда или с этой же жидкостью и местом. Купи сосуд или выбери «В новой таре».')}</p>
       ) : (
         <div className="rejilla-campos">
-          <Etiqueta texto={L('Dónde lo viertes', 'Куда наливаешь')}><select className="campo" value={cId} onChange={(e) => setCId(e.target.value)}>{candidatos.map((x) => <option key={x.id} value={x.id}>{td(x.nombre)} · {x.liquido ? `${x.liquido.dosis}/${x.dosisMax}` : L(`vacío, ${x.dosisMax}`, `пусто, ${x.dosisMax}`)}</option>)}</select></Etiqueta>
-          <Etiqueta texto={L(`Dosis (máx. ${c ? dosisLibres(c) : 0})`, `Доз (макс. ${c ? dosisLibres(c) : 0})`)}><Numero valor={Math.min(dosis, c ? dosisLibres(c) : 1)} min={1} max={c ? dosisLibres(c) : 1} set={setDosis} /></Etiqueta>
+          <Etiqueta texto={L('Dónde lo viertes', 'Куда наливаешь')}><select className="campo" value={cId} onChange={(e) => setCId(e.target.value)}>{candidatos.map((x) => <option key={x.id} value={x.id}>{td(x.nombre)} · {textoLiquido(x)}</option>)}</select></Etiqueta>
+          <Etiqueta texto={L(`Usos (máx. ${libres})`, `Использований (макс. ${libres})`)}><Numero valor={Math.min(usos, libres || 1)} min={1} max={libres || 1} set={setUsos} /></Etiqueta>
         </div>
       )}
       <label className="casilla"><input type="checkbox" checked={pagarYa} onChange={(e) => setPagarYa(e.target.checked)} /> {L(`Pagarlo ahora con tus monedas (llevas ${textoPC(valorTotalPC(p))})`, `Заплатить сейчас (у тебя ${textoPC(valorTotalPC(p))})`)}</label>
@@ -1248,9 +1252,9 @@ function ModalFabricar({ toolId, onClose }: { toolId: string; onClose: () => voi
   const o = elegido;
   const liquido = esLiquidoBase(o);
   const habitual = liquido ? recipienteHabitual(o, base) : null;
-  const dosis = habitual?.dosisMax ?? 1;
+  const usosHab = habitual ? usosEnBase(habitual, o) : 1;
   // Líquidos: en un recipiente vacío que ya lleves (ahorras el recipiente) o en uno nuevo (el habitual).
-  const propios = liquido ? recipientesPara(p, o.nombre).filter((c) => !c.liquido && dosisLibres(c) >= dosis && (c.cantidad || 1) >= 1) : [];
+  const propios = liquido ? recipientesPara(p, o).filter((c) => !c.liquido && usosLibres(c, o) >= usosHab && (c.cantidad || 1) >= 1) : [];
   const ahorro = habitual ? precioPC(habitual.precio) : 0;
   const hacer = (d: 'mochila' | 'cinturon' | 'suelo' | { recipiente: string }) => {
     const enPropio = typeof d === 'object';
@@ -1264,7 +1268,7 @@ function ModalFabricar({ toolId, onClose }: { toolId: string; onClose: () => voi
       aplicarUso(x, toolId, { nombre: 'Fabricar', texto: '', lanzar: false, tiempo: null, gasta: true });
       if (enPropio) {
         const c = porId(x, d.recipiente); const l = listaDe(x, d.recipiente);
-        if (c && l) verter(separarUno(l, c), itemLiquido(o), dosis);
+        if (c && l) verter(separarUno(l, c), itemLiquido(o), usosHab);
       } else if (d === 'suelo') x.suelo = [...(x.suelo ?? []), nuevo];
       else poner(x, nuevo, { zona: d });
     });

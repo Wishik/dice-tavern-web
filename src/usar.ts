@@ -75,7 +75,7 @@ export function accionesDe(it: Item): AccionUso[] {
   const liquido = esRecipiente(it) && !!it.liquido;
   const comida = /alimenta/i.test(ef ?? '');
   const nombre = liquido ? 'Beber' : comida ? 'Comer' : 'Usar';
-  return [{ nombre, texto: ef && ef !== '—' ? ef : '', lanzar: false, tiempo: liquido && (it.dosisMax ?? 0) > 1 ? 'acción' : null, gasta: liquido || (o.gasto?.tipo ?? 'piezas') !== 'ninguno' }];
+  return [{ nombre, texto: ef && ef !== '—' ? ef : '', lanzar: false, tiempo: liquido && (it.litros ?? 0) > 0.1 ? 'acción' : null, gasta: liquido || (o.gasto?.tipo ?? 'piezas') !== 'ninguno' }];
 }
 
 /** Herramientas: «Forzar una puerta (Atletismo); Sellar una puerta (Destreza)» → una acción por cada parte, con sus pruebas. */
@@ -129,15 +129,15 @@ export const tieneUsar = (it: Item) => {
 };
 
 /** Lo que gasta un uso y lo que queda. */
-export function gastoDe(it: Item): { tipo: 'ninguno' | 'usos' | 'piezas' | 'dosis'; n: number; queda: number; unidad: string } {
+export function gastoDe(it: Item): { tipo: 'ninguno' | 'usos' | 'piezas' | 'liquido'; n: number; queda: number; unidad: string } {
   const o = objetoDeUso(it);
   const g = o.gasto ?? { tipo: it.tipo === 'consumible' || it.tipo === 'pocion' ? 'piezas' as const : 'ninguno' as const, n: 1 };
   const n = Math.max(1, g.n ?? 1);
-  if (esRecipiente(it) && it.liquido) return { tipo: 'dosis', n: g.tipo === 'dosis' ? n : 1, queda: it.liquido.dosis, unidad: 'dosis' };
+  if (esRecipiente(it) && it.liquido) return { tipo: 'liquido', n: 1, queda: it.liquido.usos, unidad: 'usos' };
   if (usaCombustible(it)) return { tipo: 'usos', n: 0.25, queda: it.queda ?? 0, unidad: 'horas de aceite' };
   if (g.tipo === 'piezas') return { tipo: 'piezas', n, queda: it.cantidad, unidad: (g.texto ?? '').match(/\d+\s+(\p{L}+)\s+por/u)?.[1] ?? 'unidades' };
-  if (g.tipo === 'usos') return { tipo: 'usos', n: porCuartos(it) ? 0.25 : 1, queda: (it.queda ?? (porCuartos(it) ? 1 : n)) + (it.cantidad - 1) * (porCuartos(it) ? 1 : n), unidad: 'usos' };
-  return { tipo: g.tipo === 'dosis' ? 'dosis' : 'ninguno', n, queda: Infinity, unidad: '' };
+  if (g.tipo === 'usos' && !it.litrosUso) return { tipo: 'usos', n: porCuartos(it) ? 0.25 : 1, queda: (it.queda ?? (porCuartos(it) ? 1 : n)) + (it.cantidad - 1) * (porCuartos(it) ? 1 : n), unidad: 'usos' };
+  return { tipo: 'ninguno', n, queda: Infinity, unidad: '' };
 }
 
 /** Objetos que necesita otro para usarse (la pluma, tinta; el papel, tinta y pluma). */
@@ -163,7 +163,7 @@ export function comprobarUso(p: Personaje, it: Item, a: AccionUso): string | nul
   const g = gastoDe(it);
   const o = objetoDeUso(it);
   if (usaCombustible(it) && g.queda < 0.25) return `«${it.nombre}» no tiene aceite: recárgala con un frasco de aceite.`;
-  if (g.tipo === 'dosis' && g.queda < g.n) return `No tienes ${o.nombre.toLowerCase()} suficiente: necesitas ${g.n} dosis y tienes ${g.queda}.`;
+  if (g.tipo === 'liquido' && g.queda < g.n) return `No tienes ${o.nombre.toLowerCase()} suficiente: necesitas ${g.n} ${g.n === 1 ? 'uso' : 'usos'} y tienes ${g.queda}.`;
   if (g.tipo === 'piezas' && g.queda < g.n) return `No tienes ${o.nombre.toLowerCase()} suficientes: necesitas ${g.n} y tienes ${g.queda}.`;
   if (estaRota(it)) return `«${it.nombre}» está rota: repárala primero (${textoPC(precioReparar(it))}).`;
   if (g.tipo === 'usos' && g.queda <= 0 && !estaDesafinado(it)) return `A «${it.nombre}» no le quedan usos.`;
@@ -221,7 +221,7 @@ export interface ResultadoUso {
   recipienteVacio?: string;
   /** Piezas recuperadas que han ido al suelo. */
   recuperadas?: number;
-  /** Cuánto ha gastado, para el historial («1 dosis», «2 piezas»). */
+  /** Cuánto ha gastado, para el historial («1 uso», «2 piezas»). */
   gastado?: string;
 }
 
@@ -264,10 +264,10 @@ export function aplicarUso(p: Personaje, id: string, a: AccionUso, azar: () => n
       res.lineas.push(`Lo lanzas: ${c.nombre.toLowerCase()} se rompe y se pierde todo su contenido.`);
       return res;
     }
-    c.liquido!.dosis -= g.n;
-    res.gastado = `${g.n} dosis`;
-    res.lineas.push(`Gastas ${g.n} dosis de ${o.nombre.toLowerCase()}${c.liquido!.dosis > 0 ? `; quedan ${c.liquido!.dosis}` : ''}.`);
-    if (c.liquido!.dosis <= 0) { delete c.liquido; res.recipienteVacio = c.id; res.lineas.push(`${c.nombre} queda vacío.`); }
+    c.liquido!.usos -= g.n;
+    res.gastado = `${g.n} ${g.n === 1 ? 'uso' : 'usos'}`;
+    res.lineas.push(`Gastas ${res.gastado} de ${o.nombre.toLowerCase()}${c.liquido!.usos > 0 ? `; quedan ${c.liquido!.usos}` : ''}.`);
+    if (c.liquido!.usos <= 0) { delete c.liquido; res.recipienteVacio = c.id; res.lineas.push(`${c.nombre} queda vacío.`); }
     return res;
   }
   if (usaCombustible(it0)) {
@@ -325,20 +325,22 @@ function gastarUsos(p: Personaje, it: Item, n: number, res: ResultadoUso) {
   res.lineas.push(/rompe/i.test(al) ? `«${u.nombre}» se rompe: repararla cuesta el 75 % de su precio.` : /desafina/i.test(al) ? `«${u.nombre}» se desafina: tiras con desventaja hasta afinarlo (75 % de su precio).` : `«${u.nombre}» se agota (${al.toLowerCase()}).`);
 }
 
-/** Recargar una lámpara o linterna con un frasco de aceite (5 dosis): vuelve a 6 horas. Devuelve el error o null. */
+/** Recargar una lámpara o linterna con aceite: cada uso (0,25 L) da 3 horas, hasta 6. Devuelve el error o null. */
 export function recargarLampara(p: Personaje, lampId: string, frascoId: string): string | null {
   const lamp = porId(p, lampId), f = porId(p, frascoId);
   if (!lamp || !f) return 'No encuentro la lámpara o el aceite.';
-  if (!f.liquido || !/^aceite/i.test(f.liquido.item.nombre) || f.liquido.dosis < 5) return 'Hace falta un frasco con 5 dosis de aceite.';
-  const fr = una(p, f);
-  fr.liquido!.dosis -= 5;
-  if (fr.liquido!.dosis <= 0) delete fr.liquido;
+  if (!f.liquido || !/^aceite/i.test(f.liquido.item.nombre) || f.liquido.usos < 1) return 'Hace falta un recipiente con aceite.';
   const l = una(p, lamp);
-  l.queda = HORAS_FRASCO;
+  const n = Math.min(f.liquido.usos, Math.max(1, Math.ceil((HORAS_FRASCO - (l.queda ?? 0)) / HORAS_USO_ACEITE)));
+  const fr = una(p, f);
+  fr.liquido!.usos -= n;
+  if (fr.liquido!.usos <= 0) delete fr.liquido;
+  l.queda = Math.min(HORAS_FRASCO, (l.queda ?? 0) + n * HORAS_USO_ACEITE);
   return null;
 }
-/** Aceite con el que recargar (recipientes con al menos 5 dosis de aceite). */
-export const aceitePara = (p: Personaje) => todoLoQueLleva(p).filter((y) => y.liquido && /^aceite/i.test(y.liquido.item.nombre) && y.liquido.dosis >= 5);
+const HORAS_USO_ACEITE = 3;
+/** Aceite con el que recargar (recipientes con al menos 1 uso de aceite). */
+export const aceitePara = (p: Personaje) => todoLoQueLleva(p).filter((y) => y.liquido && /^aceite/i.test(y.liquido.item.nombre) && y.liquido.usos >= 1);
 
 /** Dejar en el suelo un recipiente (o cualquier objeto): si es frágil, 90 % de romperse. Devuelve si se ha roto. */
 export function dejarRecipienteEnSuelo(p: Personaje, id: string, azar: () => number = Math.random): boolean {

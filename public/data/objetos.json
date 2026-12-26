@@ -1217,21 +1217,22 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
-   "n": 5,
-   "texto": "Dosis: 5 por uso"
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1 por uso (0,25 L, 3 horas de lámpara; un frasco lleva 2 usos)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar (salvo si se lanza:\nentonces se rompe)",
   "recipiente": "Frasco (se recupera al rellenar una lámpara; se rompe al lanzarlo)",
   "precio": "1pp",
-  "precioTexto": "1pp con su frasco; sin recipiente (a granel, 5 dosis), 8pc",
+  "precioTexto": "1pp con su frasco; sin recipiente (a granel, 2 usos), 8pc",
   "descripcion": "Empapar a una criatura: lanzarlo a 20 pies, en lugar de un ataque (TS de Destreza del objetivo). Si falla, hasta que se seque (1 minuto) el siguiente daño de fuego que reciba aumenta en 5 y empieza a Arder.\nEmpapar un espacio: derramarlo en un cuadrado de 5 pies. Si se enciende, arde 2 asaltos y causa 5 de daño de fuego a quien entre o acabe su turno en él.\nCombustible: 6 horas de luz en una lámpara o linterna (no hace falta que sean seguidas).",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
    "Recipiente": "Frasco (se recupera al rellenar una lámpara; se rompe al lanzarlo)"
   },
-  "precioGranel": "8pc"
+  "precioGranel": "8pc",
+  "litrosUso": 0.25
  },
  {
   "nombre": "Ácido",
@@ -1240,21 +1241,22 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía (si se lanza, el recipiente se rompe)",
   "recipiente": "Vial (se rompe al lanzarlo)",
   "precio": "25po",
-  "precioTexto": "25po con su vial; sin recipiente (a granel, 1 dosis), 24po",
+  "precioTexto": "25po con su vial; sin recipiente (a granel, 1 uso), 24po",
   "descripcion": "Lanzarlo contra una criatura u objeto a 20 pies, en lugar de un ataque (TS de Destreza del objetivo). Si falla, recibe 2d6 de daño de ácido.",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
    "Recipiente": "Vial (se rompe al lanzarlo)"
   },
-  "precioGranel": "24po"
+  "precioGranel": "24po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Agua bendita",
@@ -1263,21 +1265,23 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
-   "n": 5,
-   "texto": "Dosis: 5 por uso"
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1 (el frasco entero; solo se puede lanzar desde su frasco)"
   },
   "alAgotarse": "Se vacía (si se lanza, el recipiente se rompe)",
   "recipiente": "Frasco (se rompe al lanzarla)",
   "precio": "25po",
-  "precioTexto": "25po con su frasco; sin recipiente (a granel, 5 dosis), 24po 9pp 8pc",
+  "precioTexto": "25po con su frasco; sin recipiente (a granel, 5 uso), 24po 9pp 8pc",
   "descripcion": "Lanzarla contra una criatura a 20 pies, en lugar de un ataque (TS de Destreza del objetivo). Si es un infernal o un muerto viviente y falla, recibe 2d8 de daño radiante.",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
    "Recipiente": "Frasco (se rompe al lanzarla)"
   },
-  "precioGranel": "24po 9pp 8pc"
+  "precioGranel": "24po 9pp 8pc",
+  "litrosUso": 0.5,
+  "soloEn": "Frasco"
  },
  {
   "nombre": "Antitoxina",
@@ -1286,21 +1290,22 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "50po",
-  "precioTexto": "50po con su vial; sin recipiente (a granel, 1 dosis), 49po",
+  "precioTexto": "50po con su vial; sin recipiente (a granel, 1 uso), 49po",
   "descripcion": "Beberla (acción adicional). Durante 1 hora tienes ventaja en las TS para evitar o terminar el estado Envenenado.",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
    "Recipiente": "Vial (se recupera)"
   },
-  "precioGranel": "49po"
+  "precioGranel": "49po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Antorcha",
@@ -1354,14 +1359,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "2500po",
-  "precioTexto": "2500po con su vial; sin recipiente (a granel, 1 dosis), 2499po",
+  "precioTexto": "2500po con su vial; sin recipiente (a granel, 1 uso), 2499po",
   "descripcion": "Beberlo (acción): +2 a la característica de su variante durante 24 horas. No se acumula con otro elixir.",
   "seccion": "Consumibles",
   "detalles": {
@@ -1369,7 +1374,8 @@
    "Recipiente": "Vial (se recupera)",
    "Característica": "FUE"
   },
-  "precioGranel": "2499po"
+  "precioGranel": "2499po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Elixir de Destreza",
@@ -1378,14 +1384,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "2500po",
-  "precioTexto": "2500po con su vial; sin recipiente (a granel, 1 dosis), 2499po",
+  "precioTexto": "2500po con su vial; sin recipiente (a granel, 1 uso), 2499po",
   "descripcion": "Beberlo (acción): +2 a la característica de su variante durante 24 horas. No se acumula con otro elixir.",
   "seccion": "Consumibles",
   "detalles": {
@@ -1393,7 +1399,8 @@
    "Recipiente": "Vial (se recupera)",
    "Característica": "DES"
   },
-  "precioGranel": "2499po"
+  "precioGranel": "2499po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Elixir de Constitución",
@@ -1402,14 +1409,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "2500po",
-  "precioTexto": "2500po con su vial; sin recipiente (a granel, 1 dosis), 2499po",
+  "precioTexto": "2500po con su vial; sin recipiente (a granel, 1 uso), 2499po",
   "descripcion": "Beberlo (acción): +2 a la característica de su variante durante 24 horas. No se acumula con otro elixir.",
   "seccion": "Consumibles",
   "detalles": {
@@ -1417,7 +1424,8 @@
    "Recipiente": "Vial (se recupera)",
    "Característica": "CON"
   },
-  "precioGranel": "2499po"
+  "precioGranel": "2499po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Elixir de Inteligencia",
@@ -1426,14 +1434,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "2500po",
-  "precioTexto": "2500po con su vial; sin recipiente (a granel, 1 dosis), 2499po",
+  "precioTexto": "2500po con su vial; sin recipiente (a granel, 1 uso), 2499po",
   "descripcion": "Beberlo (acción): +2 a la característica de su variante durante 24 horas. No se acumula con otro elixir.",
   "seccion": "Consumibles",
   "detalles": {
@@ -1441,7 +1449,8 @@
    "Recipiente": "Vial (se recupera)",
    "Característica": "INT"
   },
-  "precioGranel": "2499po"
+  "precioGranel": "2499po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Elixir de Sabiduría",
@@ -1450,14 +1459,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "2500po",
-  "precioTexto": "2500po con su vial; sin recipiente (a granel, 1 dosis), 2499po",
+  "precioTexto": "2500po con su vial; sin recipiente (a granel, 1 uso), 2499po",
   "descripcion": "Beberlo (acción): +2 a la característica de su variante durante 24 horas. No se acumula con otro elixir.",
   "seccion": "Consumibles",
   "detalles": {
@@ -1465,7 +1474,8 @@
    "Recipiente": "Vial (se recupera)",
    "Característica": "SAB"
   },
-  "precioGranel": "2499po"
+  "precioGranel": "2499po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Elixir de Carisma",
@@ -1474,14 +1484,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "2500po",
-  "precioTexto": "2500po con su vial; sin recipiente (a granel, 1 dosis), 2499po",
+  "precioTexto": "2500po con su vial; sin recipiente (a granel, 1 uso), 2499po",
   "descripcion": "Beberlo (acción): +2 a la característica de su variante durante 24 horas. No se acumula con otro elixir.",
   "seccion": "Consumibles",
   "detalles": {
@@ -1489,7 +1499,8 @@
    "Recipiente": "Vial (se recupera)",
    "Característica": "CAR"
   },
-  "precioGranel": "2499po"
+  "precioGranel": "2499po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Fuego de alquimista",
@@ -1498,21 +1509,23 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
-   "n": 5,
-   "texto": "Dosis: 5 por uso"
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1 (el frasco entero; solo se puede lanzar desde su frasco)"
   },
   "alAgotarse": "Se vacía (si se lanza, el recipiente se rompe)",
   "recipiente": "Frasco (se rompe al lanzarlo)",
   "precio": "50po",
-  "precioTexto": "50po con su frasco; sin recipiente (a granel, 5 dosis), 49po 9pp 8pc",
+  "precioTexto": "50po con su frasco; sin recipiente (a granel, 5 uso), 49po 9pp 8pc",
   "descripcion": "Lanzarlo contra una criatura u objeto a 20 pies, en lugar de un ataque (TS de Destreza del objetivo). Si falla, recibe 1d4 de daño de fuego y empieza a Arder.",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
    "Recipiente": "Frasco (se rompe al lanzarlo)"
   },
-  "precioGranel": "49po 9pp 8pc"
+  "precioGranel": "49po 9pp 8pc",
+  "litrosUso": 0.5,
+  "soloEn": "Frasco"
  },
  {
   "nombre": "Papel",
@@ -1542,21 +1555,22 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "5po",
-  "precioTexto": "5po con su vial; sin recipiente (a granel, 1 dosis), 4po",
+  "precioTexto": "5po con su vial; sin recipiente (a granel, 1 uso), 4po",
   "descripcion": "Ponértelo (1 minuto): durante 1 hora tienes ventaja en las pruebas de Carisma (Persuasión).",
   "seccion": "Consumibles",
   "detalles": {
    "Tamaño": "Pequeño",
    "Recipiente": "Vial (se recupera)"
   },
-  "precioGranel": "4po"
+  "precioGranel": "4po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Pergamino",
@@ -1816,9 +1830,9 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
@@ -1831,7 +1845,8 @@
    "Recipiente": "Vial (se recupera)",
    "Cura": "2d4 + 2"
   },
-  "precioGranel": "29po"
+  "precioGranel": "29po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Poción de curación ligera",
@@ -1840,9 +1855,9 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
@@ -1855,7 +1870,8 @@
    "Recipiente": "Vial (se recupera)",
    "Cura": "2d8 + 4"
   },
-  "precioGranel": "49po"
+  "precioGranel": "49po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Poción de curación",
@@ -1864,9 +1880,9 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
@@ -1879,7 +1895,8 @@
    "Recipiente": "Vial (se recupera)",
    "Cura": "4d8 + 8"
   },
-  "precioGranel": "149po"
+  "precioGranel": "149po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Poción de curación mayor",
@@ -1888,9 +1905,9 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
@@ -1903,7 +1920,8 @@
    "Recipiente": "Vial (se recupera)",
    "Cura": "6d8 + 16"
   },
-  "precioGranel": "324po"
+  "precioGranel": "324po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Poción de supercuración",
@@ -1912,9 +1930,9 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
@@ -1927,7 +1945,8 @@
    "Recipiente": "Vial (se recupera)",
    "Cura": "8d8 + 32"
   },
-  "precioGranel": "699po"
+  "precioGranel": "699po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Puntas de hierro",
@@ -2002,14 +2021,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía (si se lanza, el recipiente se rompe)",
   "recipiente": "Vial (se rompe al lanzarlo)",
   "precio": "50po",
-  "precioTexto": "50po con su vial; sin recipiente (a granel, 1 dosis), 49po",
+  "precioTexto": "50po con su vial; sin recipiente (a granel, 1 uso), 49po",
   "descripcion": "Lanzarlo a 20 pies, en lugar de un ataque. El vial se rompe y afecta a todas las criaturas de un cubo de 5 pies centrado en el punto de impacto: cada una hace una TS de Constitución CD 11; si falla: Cegado hasta el final de su siguiente turno.\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2020,7 +2039,8 @@
    "Efecto": "CD 11: Cegado hasta el final de su siguiente turno",
    "Recuperable": "No"
   },
-  "precioGranel": "49po"
+  "precioGranel": "49po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Jugo de ortiga negra",
@@ -2029,14 +2049,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "50po",
-  "precioTexto": "50po con su vial; sin recipiente (a granel, 1 dosis), 49po",
+  "precioTexto": "50po con su vial; sin recipiente (a granel, 1 uso), 49po",
   "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 11; si falla: 2d6 de daño de veneno (mitad si supera).\nNecesita sangre: untado en un objeto no hace nada.\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2047,7 +2067,8 @@
    "Efecto": "CD 11: 2d6 de daño de veneno (mitad si supera)",
    "Recuperable": "No"
   },
-  "precioGranel": "49po"
+  "precioGranel": "49po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Ponzoña lenta",
@@ -2056,14 +2077,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "75po",
-  "precioTexto": "75po con su vial; sin recipiente (a granel, 1 dosis), 74po",
+  "precioTexto": "75po con su vial; sin recipiente (a granel, 1 uso), 74po",
   "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 11; si falla: 1d6 de daño de veneno al inicio de cada uno de sus turnos durante 1 minuto; repite.\nNecesita sangre: untado en un objeto no hace nada.\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2074,7 +2095,8 @@
    "Efecto": "CD 11: 1d6 de daño de veneno al inicio de cada uno de sus turnos durante 1 minuto; repite",
    "Recuperable": "No"
   },
-  "precioGranel": "74po"
+  "precioGranel": "74po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Savia urticante",
@@ -2083,14 +2105,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "75po",
-  "precioTexto": "75po con su vial; sin recipiente (a granel, 1 dosis), 74po",
+  "precioTexto": "75po con su vial; sin recipiente (a granel, 1 uso), 74po",
   "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 11; si falla: 2d4 de daño de veneno y Envenenado 10 minutos (mitad y sin estado si supera).\nUntarlo en un objeto (acción). Dura hasta que alguien lo toque sin protección o 24 horas, lo que pase antes: quien lo toque hace una TS de Constitución CD 11; si falla: 2d4 de daño de veneno y Envenenado 10 minutos (mitad y sin estado si supera).\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2101,7 +2123,8 @@
    "Efecto": "CD 11: 2d4 de daño de veneno y Envenenado 10 minutos (mitad y sin estado si supera)",
    "Recuperable": "No"
   },
-  "precioGranel": "74po"
+  "precioGranel": "74po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Adormidera",
@@ -2110,14 +2133,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "75po",
-  "precioTexto": "75po con su vial; sin recipiente (a granel, 1 dosis), 74po",
+  "precioTexto": "75po con su vial; sin recipiente (a granel, 1 uso), 74po",
   "descripcion": "Echarlo en comida o bebida (acción). Hace efecto al tomarlo: el objetivo hace una TS de Constitución CD 11; si falla: Inconsciente 1 hora; despierta si recibe daño o si otra criatura lo sacude con una acción.\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2128,7 +2151,8 @@
    "Efecto": "CD 11: Inconsciente 1 hora; despierta si recibe daño o si otra criatura lo sacude con una acción",
    "Recuperable": "No"
   },
-  "precioGranel": "74po"
+  "precioGranel": "74po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Veneno básico",
@@ -2137,14 +2161,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "100po",
-  "precioTexto": "100po con su vial; sin recipiente (a granel, 1 dosis), 99po",
+  "precioTexto": "100po con su vial; sin recipiente (a granel, 1 uso), 99po",
   "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Durante 1 minuto, cada impacto causa 1d4 de daño de veneno adicional.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2155,7 +2179,8 @@
    "Efecto": "Sin TS: durante 1 minuto, cada impacto causa 1d4 de daño de veneno adicional",
    "Recuperable": "No"
   },
-  "precioGranel": "99po"
+  "precioGranel": "99po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Veneno debilitante",
@@ -2164,14 +2189,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "125po",
-  "precioTexto": "125po con su vial; sin recipiente (a granel, 1 dosis), 124po",
+  "precioTexto": "125po con su vial; sin recipiente (a granel, 1 uso), 124po",
   "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 11; si falla: Envenenado 1 minuto; repite.\nNecesita sangre: untado en un objeto no hace nada.\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2182,7 +2207,8 @@
    "Efecto": "CD 11: Envenenado 1 minuto; repite",
    "Recuperable": "No"
   },
-  "precioGranel": "124po"
+  "precioGranel": "124po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Sangre de asesino",
@@ -2191,14 +2217,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "150po",
-  "precioTexto": "150po con su vial; sin recipiente (a granel, 1 dosis), 149po",
+  "precioTexto": "150po con su vial; sin recipiente (a granel, 1 uso), 149po",
   "descripcion": "Echarlo en comida o bebida (acción). Hace efecto al tomarlo: el objetivo hace una TS de Constitución CD 11; si falla: 3d6 de daño de veneno y Envenenado 24 horas (mitad y sin estado si supera).\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2209,7 +2235,8 @@
    "Efecto": "CD 11: 3d6 de daño de veneno y Envenenado 24 horas (mitad y sin estado si supera)",
    "Recuperable": "No"
   },
-  "precioGranel": "149po"
+  "precioGranel": "149po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Suero de la verdad",
@@ -2218,14 +2245,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "150po",
-  "precioTexto": "150po con su vial; sin recipiente (a granel, 1 dosis), 149po",
+  "precioTexto": "150po con su vial; sin recipiente (a granel, 1 uso), 149po",
   "descripcion": "Echarlo en comida o bebida (acción). Hace efecto al tomarlo: el objetivo hace una TS de Constitución CD 11; si falla: durante 1 hora no puede mentir a sabiendas.\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2236,7 +2263,8 @@
    "Efecto": "CD 11: durante 1 hora no puede mentir a sabiendas",
    "Recuperable": "No"
   },
-  "precioGranel": "149po"
+  "precioGranel": "149po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Veneno de serpiente",
@@ -2245,14 +2273,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "250po",
-  "precioTexto": "250po con su vial; sin recipiente (a granel, 1 dosis), 249po",
+  "precioTexto": "250po con su vial; sin recipiente (a granel, 1 uso), 249po",
   "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 13; si falla: 6d6 de daño de veneno (mitad si supera).\nNecesita sangre: untado en un objeto no hace nada.\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2263,7 +2291,8 @@
    "Efecto": "CD 13: 6d6 de daño de veneno (mitad si supera)",
    "Recuperable": "No"
   },
-  "precioGranel": "249po"
+  "precioGranel": "249po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Sangre negra",
@@ -2272,14 +2301,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "300po",
-  "precioTexto": "300po con su vial; sin recipiente (a granel, 1 dosis), 299po",
+  "precioTexto": "300po con su vial; sin recipiente (a granel, 1 uso), 299po",
   "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 13; si falla: 2d6 de daño de veneno al inicio de cada uno de sus turnos durante 1 minuto; repite.\nNecesita sangre: untado en un objeto no hace nada.\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2290,7 +2319,8 @@
    "Efecto": "CD 13: 2d6 de daño de veneno al inicio de cada uno de sus turnos durante 1 minuto; repite",
    "Recuperable": "No"
   },
-  "precioGranel": "299po"
+  "precioGranel": "299po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Veneno drow",
@@ -2299,14 +2329,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "300po",
-  "precioTexto": "300po con su vial; sin recipiente (a granel, 1 dosis), 299po",
+  "precioTexto": "300po con su vial; sin recipiente (a granel, 1 uso), 299po",
   "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 13; si falla: Envenenado 1 hora; si falla por 5 o más, además Inconsciente (despierta si recibe daño o si otra criatura lo sacude con una acción).\nNecesita sangre: untado en un objeto no hace nada.\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2317,7 +2347,8 @@
    "Efecto": "CD 13: Envenenado 1 hora; si falla por 5 o más, además Inconsciente (despierta si recibe daño o si otra criatura lo sacude con una acción)",
    "Recuperable": "No"
   },
-  "precioGranel": "299po"
+  "precioGranel": "299po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Malicia",
@@ -2326,14 +2357,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía (si se lanza, el recipiente se rompe)",
   "recipiente": "Vial (se rompe al lanzarlo)",
   "precio": "350po",
-  "precioTexto": "350po con su vial; sin recipiente (a granel, 1 dosis), 349po",
+  "precioTexto": "350po con su vial; sin recipiente (a granel, 1 uso), 349po",
   "descripcion": "Lanzarlo a 20 pies, en lugar de un ataque. El vial se rompe y afecta a todas las criaturas de un cubo de 5 pies centrado en el punto de impacto: cada una hace una TS de Constitución CD 14; si falla: Envenenado y Cegado 1 minuto; repite.\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2344,7 +2375,8 @@
    "Efecto": "CD 14: Envenenado y Cegado 1 minuto; repite",
    "Recuperable": "No"
   },
-  "precioGranel": "349po"
+  "precioGranel": "349po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Tintura pálida",
@@ -2353,14 +2385,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "350po",
-  "precioTexto": "350po con su vial; sin recipiente (a granel, 1 dosis), 349po",
+  "precioTexto": "350po con su vial; sin recipiente (a granel, 1 uso), 349po",
   "descripcion": "Echarlo en comida o bebida (acción). Hace efecto al tomarlo: el objetivo hace una TS de Constitución CD 14; si falla: 2d6 de daño de veneno cada 24 horas y Envenenado; esos PG no se curan hasta superar 3 TS (una al día).\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2371,7 +2403,8 @@
    "Efecto": "CD 14: 2d6 de daño de veneno cada 24 horas y Envenenado; esos PG no se curan hasta superar 3 TS (una al día)",
    "Recuperable": "No"
   },
-  "precioGranel": "349po"
+  "precioGranel": "349po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Cicuta de pantano",
@@ -2380,14 +2413,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "400po",
-  "precioTexto": "400po con su vial; sin recipiente (a granel, 1 dosis), 399po",
+  "precioTexto": "400po con su vial; sin recipiente (a granel, 1 uso), 399po",
   "descripcion": "Echarlo en comida o bebida (acción). Hace efecto al tomarlo: el objetivo hace una TS de Constitución CD 14; si falla: 6d6 de daño de veneno y Envenenado 24 horas (mitad y sin estado si supera).\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2398,7 +2431,8 @@
    "Efecto": "CD 14: 6d6 de daño de veneno y Envenenado 24 horas (mitad y sin estado si supera)",
    "Recuperable": "No"
   },
-  "precioGranel": "399po"
+  "precioGranel": "399po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Mucosidad de reptador",
@@ -2407,14 +2441,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "500po",
-  "precioTexto": "500po con su vial; sin recipiente (a granel, 1 dosis), 499po",
+  "precioTexto": "500po con su vial; sin recipiente (a granel, 1 uso), 499po",
   "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 13; si falla: Envenenado y Apresado 1 minuto; repite.\nUntarlo en un objeto (acción). Dura hasta que alguien lo toque sin protección o 24 horas, lo que pase antes: quien lo toque hace una TS de Constitución CD 13; si falla: Envenenado y Apresado 1 minuto; repite.\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2425,7 +2459,8 @@
    "Efecto": "CD 13: Envenenado y Apresado 1 minuto; repite",
    "Recuperable": "No"
   },
-  "precioGranel": "499po"
+  "precioGranel": "499po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Raíz del olvido",
@@ -2434,14 +2469,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "500po",
-  "precioTexto": "500po con su vial; sin recipiente (a granel, 1 dosis), 499po",
+  "precioTexto": "500po con su vial; sin recipiente (a granel, 1 uso), 499po",
   "descripcion": "Echarlo en comida o bebida (acción). Hace efecto al tomarlo: el objetivo hace una TS de Constitución CD 14; si falla: olvida todo lo ocurrido en la última hora.\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2452,7 +2487,8 @@
    "Efecto": "CD 14: olvida todo lo ocurrido en la última hora",
    "Recuperable": "No"
   },
-  "precioGranel": "499po"
+  "precioGranel": "499po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Torpor",
@@ -2461,14 +2497,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "600po",
-  "precioTexto": "600po con su vial; sin recipiente (a granel, 1 dosis), 599po",
+  "precioTexto": "600po con su vial; sin recipiente (a granel, 1 uso), 599po",
   "descripcion": "Echarlo en comida o bebida (acción). Hace efecto al tomarlo: el objetivo hace una TS de Constitución CD 14; si falla: Envenenado e Incapacitado durante 4d6 horas.\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2479,7 +2515,8 @@
    "Efecto": "CD 14: Envenenado e Incapacitado durante 4d6 horas",
    "Recuperable": "No"
   },
-  "precioGranel": "599po"
+  "precioGranel": "599po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Veneno de guiverno",
@@ -2488,14 +2525,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "1500po",
-  "precioTexto": "1500po con su vial; sin recipiente (a granel, 1 dosis), 1499po",
+  "precioTexto": "1500po con su vial; sin recipiente (a granel, 1 uso), 1499po",
   "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 16; si falla: 10d6 de daño de veneno (mitad si supera).\nNecesita sangre: untado en un objeto no hace nada.\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2506,7 +2543,8 @@
    "Efecto": "CD 16: 10d6 de daño de veneno (mitad si supera)",
    "Recuperable": "No"
   },
-  "precioGranel": "1499po"
+  "precioGranel": "1499po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Polvo de tumba",
@@ -2515,14 +2553,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "1500po",
-  "precioTexto": "1500po con su vial; sin recipiente (a granel, 1 dosis), 1499po",
+  "precioTexto": "1500po con su vial; sin recipiente (a granel, 1 uso), 1499po",
   "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 16; si falla: 6d6 de daño de veneno y sus PG máximos bajan esa cantidad hasta un descanso largo (mitad y sin reducción si supera).\nUntarlo en un objeto (acción). Dura hasta que alguien lo toque sin protección o 24 horas, lo que pase antes: quien lo toque hace una TS de Constitución CD 16; si falla: 6d6 de daño de veneno y sus PG máximos bajan esa cantidad hasta un descanso largo (mitad y sin reducción si supera).\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2533,7 +2571,8 @@
    "Efecto": "CD 16: 6d6 de daño de veneno y sus PG máximos bajan esa cantidad hasta un descanso largo (mitad y sin reducción si supera)",
    "Recuperable": "No"
   },
-  "precioGranel": "1499po"
+  "precioGranel": "1499po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Fuego verde",
@@ -2542,14 +2581,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "2000po",
-  "precioTexto": "2000po con su vial; sin recipiente (a granel, 1 dosis), 1999po",
+  "precioTexto": "2000po con su vial; sin recipiente (a granel, 1 uso), 1999po",
   "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 16; si falla: 4d6 de daño de veneno al inicio de cada uno de sus turnos durante 1 minuto; repite.\nNecesita sangre: untado en un objeto no hace nada.\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2560,7 +2599,8 @@
    "Efecto": "CD 16: 4d6 de daño de veneno al inicio de cada uno de sus turnos durante 1 minuto; repite",
    "Recuperable": "No"
   },
-  "precioGranel": "1999po"
+  "precioGranel": "1999po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Niebla de lamento",
@@ -2569,14 +2609,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía (si se lanza, el recipiente se rompe)",
   "recipiente": "Vial (se rompe al lanzarlo)",
   "precio": "2000po",
-  "precioTexto": "2000po con su vial; sin recipiente (a granel, 1 dosis), 1999po",
+  "precioTexto": "2000po con su vial; sin recipiente (a granel, 1 uso), 1999po",
   "descripcion": "Lanzarlo a 20 pies, en lugar de un ataque. El vial se rompe y afecta a todas las criaturas de un cubo de 10 pies centrado en el punto de impacto: cada una hace una TS de Constitución CD 16; si falla: 6d6 de daño de veneno y Envenenado 1 minuto (mitad y sin estado si supera).\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2587,7 +2627,8 @@
    "Efecto": "CD 16: 6d6 de daño de veneno y Envenenado 1 minuto (mitad y sin estado si supera)",
    "Recuperable": "No"
   },
-  "precioGranel": "1999po"
+  "precioGranel": "1999po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Hiel de basilisco",
@@ -2596,14 +2637,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "2500po",
-  "precioTexto": "2500po con su vial; sin recipiente (a granel, 1 dosis), 2499po",
+  "precioTexto": "2500po con su vial; sin recipiente (a granel, 1 uso), 2499po",
   "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 16; si falla: Paralizado 1 minuto; repite.\nNecesita sangre: untado en un objeto no hace nada.\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2614,7 +2655,8 @@
    "Efecto": "CD 16: Paralizado 1 minuto; repite",
    "Recuperable": "No"
   },
-  "precioGranel": "2499po"
+  "precioGranel": "2499po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Lágrimas de medianoche",
@@ -2623,14 +2665,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "2500po",
-  "precioTexto": "2500po con su vial; sin recipiente (a granel, 1 dosis), 2499po",
+  "precioTexto": "2500po con su vial; sin recipiente (a granel, 1 uso), 2499po",
   "descripcion": "Echarlo en comida o bebida (acción). Hace efecto al tomarlo: el objetivo hace una TS de Constitución CD 17; si falla: sin efecto hasta la siguiente medianoche; entonces, 12d6 de daño de veneno (mitad si supera).\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2641,7 +2683,8 @@
    "Efecto": "CD 17: sin efecto hasta la siguiente medianoche; entonces, 12d6 de daño de veneno (mitad si supera)",
    "Recuperable": "No"
   },
-  "precioGranel": "2499po"
+  "precioGranel": "2499po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Néctar de sumisión",
@@ -2650,14 +2693,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "3000po",
-  "precioTexto": "3000po con su vial; sin recipiente (a granel, 1 dosis), 2999po",
+  "precioTexto": "3000po con su vial; sin recipiente (a granel, 1 uso), 2999po",
   "descripcion": "Echarlo en comida o bebida (acción). Hace efecto al tomarlo: el objetivo hace una TS de Constitución CD 16; si falla: Hechizado 1 hora por quien se lo dio; termina si este o sus aliados le causan daño.\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2668,7 +2711,8 @@
    "Efecto": "CD 16: Hechizado 1 hora por quien se lo dio; termina si este o sus aliados le causan daño",
    "Recuperable": "No"
   },
-  "precioGranel": "2999po"
+  "precioGranel": "2999po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Veneno de gusano púrpura",
@@ -2677,14 +2721,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "6000po",
-  "precioTexto": "6000po con su vial; sin recipiente (a granel, 1 dosis), 5999po",
+  "precioTexto": "6000po con su vial; sin recipiente (a granel, 1 uso), 5999po",
   "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 19; si falla: 16d6 de daño de veneno (mitad si supera).\nNecesita sangre: untado en un objeto no hace nada.\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2695,7 +2739,8 @@
    "Efecto": "CD 19: 16d6 de daño de veneno (mitad si supera)",
    "Recuperable": "No"
   },
-  "precioGranel": "5999po"
+  "precioGranel": "5999po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Sueño eterno",
@@ -2704,14 +2749,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "8000po",
-  "precioTexto": "8000po con su vial; sin recipiente (a granel, 1 dosis), 7999po",
+  "precioTexto": "8000po con su vial; sin recipiente (a granel, 1 uso), 7999po",
   "descripcion": "Echarlo en comida o bebida (acción). Hace efecto al tomarlo: el objetivo hace una TS de Constitución CD 20; si falla: Inconsciente hasta que lo curen con Restablecimiento menor o una antitoxina.\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2722,7 +2767,8 @@
    "Efecto": "CD 20: Inconsciente hasta que lo curen con Restablecimiento menor o una antitoxina",
    "Recuperable": "No"
   },
-  "precioGranel": "7999po"
+  "precioGranel": "7999po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Plaga negra",
@@ -2731,14 +2777,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "10000po",
-  "precioTexto": "10000po con su vial; sin recipiente (a granel, 1 dosis), 9999po",
+  "precioTexto": "10000po con su vial; sin recipiente (a granel, 1 uso), 9999po",
   "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 19; si falla: 6d6 de daño de veneno al inicio de cada uno de sus turnos durante 1 minuto; repite. Esos PG no se curan con magia hasta un descanso largo.\nNecesita sangre: untado en un objeto no hace nada.\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2749,7 +2795,8 @@
    "Efecto": "CD 19: 6d6 de daño de veneno al inicio de cada uno de sus turnos durante 1 minuto; repite. Esos PG no se curan con magia hasta un descanso largo",
    "Recuperable": "No"
   },
-  "precioGranel": "9999po"
+  "precioGranel": "9999po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Toque de la viuda",
@@ -2758,14 +2805,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "10000po",
-  "precioTexto": "10000po con su vial; sin recipiente (a granel, 1 dosis), 9999po",
+  "precioTexto": "10000po con su vial; sin recipiente (a granel, 1 uso), 9999po",
   "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 19; si falla: Paralizado 1 minuto; repite con desventaja.\nUntarlo en un objeto (acción). Dura hasta que alguien lo toque sin protección o 24 horas, lo que pase antes: quien lo toque hace una TS de Constitución CD 19; si falla: Paralizado 1 minuto; repite con desventaja.\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2776,7 +2823,8 @@
    "Efecto": "CD 19: Paralizado 1 minuto; repite con desventaja",
    "Recuperable": "No"
   },
-  "precioGranel": "9999po"
+  "precioGranel": "9999po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Sangre de gorgona",
@@ -2785,14 +2833,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "12000po",
-  "precioTexto": "12000po con su vial; sin recipiente (a granel, 1 dosis), 11999po",
+  "precioTexto": "12000po con su vial; sin recipiente (a granel, 1 uso), 11999po",
   "descripcion": "Untarlo en un arma o en hasta 3 piezas de munición (acción adicional). Dura 1 minuto y se gasta en el primer impacto: el objetivo hace una TS de Constitución CD 19; si falla: Apresado; al final de su siguiente turno repite la TS: si falla, Petrificado 1 hora; si la supera, el efecto termina.\nNecesita sangre: untado en un objeto no hace nada.\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2803,7 +2851,8 @@
    "Efecto": "CD 19: Apresado; al final de su siguiente turno repite la TS: si falla, Petrificado 1 hora; si la supera, el efecto termina",
    "Recuperable": "No"
   },
-  "precioGranel": "11999po"
+  "precioGranel": "11999po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Aliento de la reina",
@@ -2812,14 +2861,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía (si se lanza, el recipiente se rompe)",
   "recipiente": "Vial (se rompe al lanzarlo)",
   "precio": "15000po",
-  "precioTexto": "15000po con su vial; sin recipiente (a granel, 1 dosis), 14999po",
+  "precioTexto": "15000po con su vial; sin recipiente (a granel, 1 uso), 14999po",
   "descripcion": "Lanzarlo a 20 pies, en lugar de un ataque. El vial se rompe y afecta a todas las criaturas de un cubo de 20 pies centrado en el punto de impacto: cada una hace una TS de Constitución CD 19; si falla: 12d6 de daño de veneno y Envenenado 1 hora (mitad y sin estado si supera).\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2830,7 +2879,8 @@
    "Efecto": "CD 19: 12d6 de daño de veneno y Envenenado 1 hora (mitad y sin estado si supera)",
    "Recuperable": "No"
   },
-  "precioGranel": "14999po"
+  "precioGranel": "14999po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Agua del Leteo",
@@ -2839,14 +2889,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "15000po",
-  "precioTexto": "15000po con su vial; sin recipiente (a granel, 1 dosis), 14999po",
+  "precioTexto": "15000po con su vial; sin recipiente (a granel, 1 uso), 14999po",
   "descripcion": "Echarlo en comida o bebida (acción). Hace efecto al tomarlo: el objetivo hace una TS de Constitución CD 20; si falla: olvida para siempre a una persona o un hecho concreto que elige quien se lo dio (lo cura Restablecimiento mayor).\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2857,7 +2907,8 @@
    "Efecto": "CD 20: olvida para siempre a una persona o un hecho concreto que elige quien se lo dio (lo cura Restablecimiento mayor)",
    "Recuperable": "No"
   },
-  "precioGranel": "14999po"
+  "precioGranel": "14999po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Silencio del rey",
@@ -2866,14 +2917,14 @@
   "tipo": "consumible",
   "tamano": "pequeno",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 por uso"
+   "texto": "Usos: 1 (el vial entero)"
   },
   "alAgotarse": "Se vacía: queda el recipiente, que se puede rellenar",
   "recipiente": "Vial (se recupera)",
   "precio": "20000po",
-  "precioTexto": "20000po con su vial; sin recipiente (a granel, 1 dosis), 19999po",
+  "precioTexto": "20000po con su vial; sin recipiente (a granel, 1 uso), 19999po",
   "descripcion": "Echarlo en comida o bebida (acción). Hace efecto al tomarlo: el objetivo hace una TS de Constitución CD 20; si falla: sin efecto durante 24 horas; entonces, 20d6 de daño de veneno y Envenenado hasta un descanso largo (mitad y sin estado si supera).\nLa antitoxina da ventaja en esta TS.",
   "seccion": "Consumibles",
   "detalles": {
@@ -2884,7 +2935,8 @@
    "Efecto": "CD 20: sin efecto durante 24 horas; entonces, 20d6 de daño de veneno y Envenenado hasta un descanso largo (mitad y sin estado si supera)",
    "Recuperable": "No"
   },
-  "precioGranel": "19999po"
+  "precioGranel": "19999po",
+  "litrosUso": 0.1
  },
  {
   "nombre": "Bolsa",
@@ -3006,14 +3058,14 @@
   "descripcion": "Admite líquidos y objetos sumergidos (ver reglas generales). Sellada es estanca.",
   "seccion": "Contenedores",
   "detalles": {
-   "Capacidad": "15 huecos o 750 dosis",
+   "Capacidad": "15 huecos o 75 L",
    "Ocupa": "16 huecos",
    "Tamaño": "Gargantuesco"
   },
   "capacidad": 15,
-  "dosisMax": 750,
   "clase": "rigido",
-  "ocupa": 16
+  "ocupa": 16,
+  "litros": 75
  },
  {
   "nombre": "Barril",
@@ -3029,14 +3081,14 @@
   "descripcion": "Admite líquidos y objetos sumergidos (ver reglas generales). Sellado es estanco.",
   "seccion": "Contenedores",
   "detalles": {
-   "Capacidad": "30 huecos o 1.500 dosis",
+   "Capacidad": "30 huecos o 150 L",
    "Ocupa": "31 huecos",
    "Tamaño": "Gargantuesco"
   },
   "capacidad": 30,
-  "dosisMax": 1500,
   "clase": "rigido",
-  "ocupa": 31
+  "ocupa": 31,
+  "litros": 150
  },
  {
   "nombre": "Barrilete",
@@ -3052,13 +3104,13 @@
   "descripcion": "Admite líquidos y objetos sumergidos (ver reglas generales). Sellado es estanco.",
   "seccion": "Contenedores",
   "detalles": {
-   "Capacidad": "1 hueco o 50 dosis",
+   "Capacidad": "1 hueco o 5 L",
    "Ocupa": "2 huecos",
    "Tamaño": "Grande"
   },
   "capacidad": 1,
-  "dosisMax": 50,
-  "clase": "rigido"
+  "clase": "rigido",
+  "litros": 5
  },
  {
   "nombre": "Cesta",
@@ -3257,11 +3309,11 @@
   "precio": "2po",
   "seccion": "Recipientes",
   "detalles": {
-   "Capacidad": "7 dosis de líquido (unos 0,7 L). Cuello estrecho: solo objetos diminutos (hasta 14)",
+   "Capacidad": "0,75 L (3 usos de agua o vino, 1 de cerveza, 7 de licor). Cuello estrecho: solo objetos diminutos (hasta 15)",
    "Tamaño": "Pequeño"
   },
-  "dosisMax": 7,
-  "boca": "estrecha"
+  "boca": "estrecha",
+  "litros": 0.75
  },
  {
   "nombre": "Cantimplora",
@@ -3274,14 +3326,14 @@
    "texto": "Ninguno"
   },
   "precio": "2pp",
-  "descripcion": "Un día sin beber estas 20 dosis de agua provoca deshidratación (ver reglas del manual).",
+  "descripcion": "Lleva el agua de 1 día de una criatura Mediana (8 usos).",
   "seccion": "Recipientes",
   "detalles": {
-   "Capacidad": "20 dosis de líquido (2 L, agua para 1 día). Boca estrecha: solo objetos diminutos (hasta 40)",
+   "Capacidad": "2 L (8 usos de agua o vino, 4 de cerveza, 20 de licor; el agua de 1 día de una criatura Mediana). Boca estrecha: solo objetos diminutos (hasta 40)",
    "Tamaño": "Mediano"
   },
-  "dosisMax": 20,
-  "boca": "estrecha"
+  "boca": "estrecha",
+  "litros": 2
  },
  {
   "nombre": "Cubo",
@@ -3296,11 +3348,11 @@
   "precio": "5pc",
   "seccion": "Recipientes",
   "detalles": {
-   "Capacidad": "50 dosis de líquido (5 L). Boca ancha: hasta 1 objeto mediano, 5 pequeños o 100 diminutos",
+   "Capacidad": "5 L (20 usos de agua o vino, 10 de cerveza, 50 de licor). Boca ancha: hasta 1 objeto mediano, 5 pequeños o 100 diminutos",
    "Tamaño": "Mediano"
   },
-  "dosisMax": 50,
-  "boca": "ancha"
+  "boca": "ancha",
+  "litros": 5
  },
  {
   "nombre": "Frasco",
@@ -3315,11 +3367,11 @@
   "precio": "2pc",
   "seccion": "Recipientes",
   "detalles": {
-   "Capacidad": "5 dosis de líquido (0,5 L). Boca estrecha: solo objetos diminutos (hasta 10)",
+   "Capacidad": "0,5 L (2 usos de agua, vino o aceite, 1 de cerveza, 5 de licor; o 1 uso de fuego de alquimista o de agua bendita, que solo se pueden lanzar desde su frasco). Boca estrecha: solo objetos diminutos (hasta 10)",
    "Tamaño": "Pequeño"
   },
-  "dosisMax": 5,
-  "boca": "estrecha"
+  "boca": "estrecha",
+  "litros": 0.5
  },
  {
   "nombre": "Jarro",
@@ -3334,11 +3386,11 @@
   "precio": "2pc",
   "seccion": "Recipientes",
   "detalles": {
-   "Capacidad": "40 dosis de líquido (4 L). Boca mediana: objetos pequeños o diminutos (hasta 4 pequeños u 80 diminutos)",
+   "Capacidad": "4 L (16 usos de agua o vino, 8 de cerveza, 40 de licor). Boca mediana: objetos pequeños o diminutos (hasta 4 pequeños u 80 diminutos)",
    "Tamaño": "Mediano"
   },
-  "dosisMax": 40,
-  "boca": "mediana"
+  "boca": "mediana",
+  "litros": 4
  },
  {
   "nombre": "Odre",
@@ -3351,14 +3403,14 @@
    "texto": "Ninguno"
   },
   "precio": "2pp",
-  "descripcion": "Funciona exactamente igual que la cantimplora, pero es otro objeto (nombre y subtipo propios).\nUn día sin beber estas 20 dosis de agua provoca deshidratación (ver reglas del manual).",
+  "descripcion": "Funciona exactamente igual que la cantimplora, pero es otro objeto (nombre y subtipo propios).\nLleva el agua de 1 día de una criatura Mediana (8 usos).",
   "seccion": "Recipientes",
   "detalles": {
-   "Capacidad": "20 dosis de líquido (2 L, agua para 1 día). Boca estrecha: solo objetos diminutos (hasta 40)",
+   "Capacidad": "2 L (8 usos de agua o vino, 4 de cerveza, 20 de licor; el agua de 1 día de una criatura Mediana). Boca estrecha: solo objetos diminutos (hasta 40)",
    "Tamaño": "Mediano"
   },
-  "dosisMax": 20,
-  "boca": "estrecha"
+  "boca": "estrecha",
+  "litros": 2
  },
  {
   "nombre": "Olla de hierro",
@@ -3373,11 +3425,11 @@
   "precio": "2po",
   "seccion": "Recipientes",
   "detalles": {
-   "Capacidad": "40 dosis de líquido (4 L). Boca ancha: hasta 4 objetos pequeños u 80 diminutos (uno mediano no cabe)",
+   "Capacidad": "4 L (16 usos de agua o vino, 8 de cerveza, 40 de licor). Boca ancha: hasta 4 objetos pequeños u 80 diminutos (uno mediano no cabe)",
    "Tamaño": "Mediano"
   },
-  "dosisMax": 40,
-  "boca": "ancha"
+  "boca": "ancha",
+  "litros": 4
  },
  {
   "nombre": "Vial",
@@ -3392,11 +3444,11 @@
   "precio": "1po",
   "seccion": "Recipientes",
   "detalles": {
-   "Capacidad": "1 dosis de líquido (unos 100 ml). Boca estrecha: solo objetos diminutos (hasta 2)",
+   "Capacidad": "0,1 L: 1 uso de poción, veneno, ácido, antitoxina, perfume o elixir (siempre 1 uso); con otros líquidos, 1 uso de licor. Boca estrecha: solo objetos diminutos (hasta 2)",
    "Tamaño": "Pequeño"
   },
-  "dosisMax": 1,
-  "boca": "estrecha"
+  "boca": "estrecha",
+  "litros": 0.1
  },
  {
   "nombre": "Ropa de clima cálido",
@@ -4034,124 +4086,26 @@
   "seccion": "Munición"
  },
  {
-  "nombre": "Pan duro y gachas",
-  "tipoM": "Consumible",
-  "subtipo": "Pan duro y gachas",
-  "tipo": "consumible",
-  "tamano": "pequeno",
-  "precio": "1pp",
-  "gasto": {
-   "tipo": "piezas",
-   "n": 1,
-   "texto": "Piezas: 1 por día"
-  },
-  "alAgotarse": "Desaparece",
-  "seccion": "Comida",
-  "detalles": {
-   "Clase": "Pobre",
-   "Conserva": "3 días",
-   "Efecto": "Alimenta"
-  }
- },
- {
-  "nombre": "Raciones de viaje",
-  "tipoM": "Consumible",
-  "subtipo": "Raciones de viaje",
-  "tipo": "consumible",
-  "tamano": "pequeno",
-  "precio": "5pp",
-  "gasto": {
-   "tipo": "piezas",
-   "n": 1,
-   "texto": "Piezas: 1 por día"
-  },
-  "alAgotarse": "Desaparece",
-  "seccion": "Comida",
-  "detalles": {
-   "Clase": "Común",
-   "Conserva": "1 mes",
-   "Efecto": "Alimenta"
-  }
- },
- {
-  "nombre": "Embutido, queso y frutos secos",
-  "tipoM": "Consumible",
-  "subtipo": "Embutido, queso y frutos secos",
-  "tipo": "consumible",
-  "tamano": "pequeno",
-  "precio": "1po",
-  "gasto": {
-   "tipo": "piezas",
-   "n": 1,
-   "texto": "Piezas: 1 por día"
-  },
-  "alAgotarse": "Desaparece",
-  "seccion": "Comida",
-  "detalles": {
-   "Clase": "Comerciante",
-   "Conserva": "2 semanas",
-   "Efecto": "Alimenta; al terminar el siguiente descanso largo recuperas 1 dado de golpe extra"
-  }
- },
- {
-  "nombre": "Provisiones selectas",
-  "tipoM": "Consumible",
-  "subtipo": "Provisiones selectas",
-  "tipo": "consumible",
-  "tamano": "pequeno",
-  "precio": "5po",
-  "gasto": {
-   "tipo": "piezas",
-   "n": 1,
-   "texto": "Piezas: 1 por día"
-  },
-  "alAgotarse": "Desaparece",
-  "seccion": "Comida",
-  "detalles": {
-   "Clase": "Noble",
-   "Conserva": "1 semana",
-   "Efecto": "Alimenta; 1 dado de golpe extra en el siguiente descanso largo; ventaja en la siguiente TS contra el Agotamiento hasta el siguiente descanso largo"
-  }
- },
- {
-  "nombre": "Manjares",
-  "tipoM": "Consumible",
-  "subtipo": "Manjares",
-  "tipo": "consumible",
-  "tamano": "pequeno",
-  "precio": "20po",
-  "gasto": {
-   "tipo": "piezas",
-   "n": 1,
-   "texto": "Piezas: 1 por día"
-  },
-  "alAgotarse": "Desaparece",
-  "seccion": "Comida",
-  "detalles": {
-   "Clase": "Realeza",
-   "Conserva": "3 días",
-   "Efecto": "Alimenta; 2 dados de golpe extra en el siguiente descanso largo; ventaja en la siguiente TS contra el Agotamiento hasta el siguiente descanso largo"
-  }
- },
- {
   "nombre": "Agua",
   "tipoM": "Consumible",
   "subtipo": "Agua",
   "tipo": "consumible",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 (trago) por uso"
+   "texto": "Usos: 1 (0,25 L, copa)"
   },
   "seccion": "Bebida",
   "liquido": true,
-  "precioTexto": "Gratis (fuentes, ríos, pozos) por uso (a granel)",
+  "precioTexto": "Gratis (fuentes, ríos, pozos)",
   "detalles": {
    "Clase": "Pobre",
    "Grado": "0",
-   "Efecto": "Hidrata: hacen falta 20 dosis al día (una cantimplora u odre llenos); un día sin ellas provoca deshidratación"
+   "Efecto": "Hidrata",
+   "Un uso": "0,25 L (copa)"
   },
-  "precio": "0pc"
+  "precio": "0pc",
+  "litrosUso": 0.25
  },
  {
   "nombre": "Leche",
@@ -4160,9 +4114,9 @@
   "tipo": "consumible",
   "precio": "1pc",
   "gasto": {
-   "tipo": "dosis",
-   "n": 2,
-   "texto": "Dosis: 2 (copa) por uso"
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1 (0,25 L, copa)"
   },
   "seccion": "Bebida",
   "liquido": true,
@@ -4170,8 +4124,10 @@
   "detalles": {
    "Clase": "Común",
    "Grado": "0",
-   "Efecto": "—"
-  }
+   "Efecto": "Hidrata",
+   "Un uso": "0,25 L (copa)"
+  },
+  "litrosUso": 0.25
  },
  {
   "nombre": "Zumo de frutas",
@@ -4180,9 +4136,9 @@
   "tipo": "consumible",
   "precio": "2pc",
   "gasto": {
-   "tipo": "dosis",
-   "n": 2,
-   "texto": "Dosis: 2 (copa) por uso"
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1 (0,25 L, copa)"
   },
   "seccion": "Bebida",
   "liquido": true,
@@ -4190,8 +4146,10 @@
   "detalles": {
    "Clase": "Común",
    "Grado": "0",
-   "Efecto": "—"
-  }
+   "Efecto": "Hidrata",
+   "Un uso": "0,25 L (copa)"
+  },
+  "litrosUso": 0.25
  },
  {
   "nombre": "Infusión de hierbas",
@@ -4200,9 +4158,9 @@
   "tipo": "consumible",
   "precio": "3pc",
   "gasto": {
-   "tipo": "dosis",
-   "n": 2,
-   "texto": "Dosis: 2 (copa) por uso"
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1 (0,25 L, copa)"
   },
   "seccion": "Bebida",
   "liquido": true,
@@ -4210,8 +4168,10 @@
   "detalles": {
    "Clase": "Común",
    "Grado": "0",
-   "Efecto": "Ventaja en la siguiente TS contra una enfermedad en las 24 horas siguientes"
-  }
+   "Efecto": "Hidrata; Protegido",
+   "Un uso": "0,25 L (copa)"
+  },
+  "litrosUso": 0.25
  },
  {
   "nombre": "Té de importación",
@@ -4220,9 +4180,9 @@
   "tipo": "consumible",
   "precio": "5pp",
   "gasto": {
-   "tipo": "dosis",
-   "n": 2,
-   "texto": "Dosis: 2 (copa) por uso"
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1 (0,25 L, copa)"
   },
   "seccion": "Bebida",
   "liquido": true,
@@ -4230,8 +4190,10 @@
   "detalles": {
    "Clase": "Noble",
    "Grado": "0",
-   "Efecto": "Invitar también funciona con quien sea de una clase superior"
-  }
+   "Efecto": "Hidrata",
+   "Un uso": "0,25 L (copa)"
+  },
+  "litrosUso": 0.25
  },
  {
   "nombre": "Cerveza aguada",
@@ -4240,9 +4202,9 @@
   "tipo": "consumible",
   "precio": "2pc",
   "gasto": {
-   "tipo": "dosis",
-   "n": 5,
-   "texto": "Dosis: 5 (jarra) por uso"
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1 (0,5 L, jarra)"
   },
   "seccion": "Bebida",
   "liquido": true,
@@ -4250,8 +4212,10 @@
   "detalles": {
    "Clase": "Pobre",
    "Grado": "1",
-   "Efecto": "—"
-  }
+   "Efecto": "Coraje",
+   "Un uso": "0,5 L (jarra)"
+  },
+  "litrosUso": 0.5
  },
  {
   "nombre": "Cerveza común",
@@ -4260,9 +4224,9 @@
   "tipo": "consumible",
   "precio": "4pc",
   "gasto": {
-   "tipo": "dosis",
-   "n": 5,
-   "texto": "Dosis: 5 (jarra) por uso"
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1 (0,5 L, jarra)"
   },
   "seccion": "Bebida",
   "liquido": true,
@@ -4270,8 +4234,10 @@
   "detalles": {
    "Clase": "Común",
    "Grado": "1",
-   "Efecto": "—"
-  }
+   "Efecto": "Coraje",
+   "Un uso": "0,5 L (jarra)"
+  },
+  "litrosUso": 0.5
  },
  {
   "nombre": "Sidra",
@@ -4280,9 +4246,9 @@
   "tipo": "consumible",
   "precio": "3pc",
   "gasto": {
-   "tipo": "dosis",
-   "n": 5,
-   "texto": "Dosis: 5 (jarra) por uso"
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1 (0,5 L, jarra)"
   },
   "seccion": "Bebida",
   "liquido": true,
@@ -4290,8 +4256,10 @@
   "detalles": {
    "Clase": "Común",
    "Grado": "1",
-   "Efecto": "—"
-  }
+   "Efecto": "Coraje",
+   "Un uso": "0,5 L (jarra)"
+  },
+  "litrosUso": 0.5
  },
  {
   "nombre": "Cerveza de abadía",
@@ -4300,9 +4268,9 @@
   "tipo": "consumible",
   "precio": "2pp",
   "gasto": {
-   "tipo": "dosis",
-   "n": 5,
-   "texto": "Dosis: 5 (jarra) por uso"
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1 (0,5 L, jarra)"
   },
   "seccion": "Bebida",
   "liquido": true,
@@ -4310,8 +4278,10 @@
   "detalles": {
    "Clase": "Comerciante",
    "Grado": "1",
-   "Efecto": "1d4 puntos de golpe temporales durante 1 hora"
-  }
+   "Efecto": "Coraje; Vigorizado (1d4)",
+   "Un uso": "0,5 L (jarra)"
+  },
+  "litrosUso": 0.5
  },
  {
   "nombre": "Hidromiel",
@@ -4320,9 +4290,9 @@
   "tipo": "consumible",
   "precio": "3pp",
   "gasto": {
-   "tipo": "dosis",
-   "n": 5,
-   "texto": "Dosis: 5 (jarra) por uso"
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1 (0,5 L, jarra)"
   },
   "seccion": "Bebida",
   "liquido": true,
@@ -4330,8 +4300,10 @@
   "detalles": {
    "Clase": "Comerciante",
    "Grado": "1",
-   "Efecto": "1d4 puntos de golpe temporales durante 1 hora"
-  }
+   "Efecto": "Coraje; Vigorizado (1d4)",
+   "Un uso": "0,5 L (jarra)"
+  },
+  "litrosUso": 0.5
  },
  {
   "nombre": "Cerveza enana",
@@ -4340,9 +4312,9 @@
   "tipo": "consumible",
   "precio": "5pp",
   "gasto": {
-   "tipo": "dosis",
-   "n": 5,
-   "texto": "Dosis: 5 (jarra) por uso"
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1 (0,5 L, jarra)"
   },
   "seccion": "Bebida",
   "liquido": true,
@@ -4350,8 +4322,10 @@
   "detalles": {
    "Clase": "Noble",
    "Grado": "2",
-   "Efecto": "1d6 puntos de golpe temporales durante 1 hora"
-  }
+   "Efecto": "Coraje; Vigorizado (1d6)",
+   "Un uso": "0,5 L (jarra)"
+  },
+  "litrosUso": 0.5
  },
  {
   "nombre": "Vino peleón",
@@ -4360,9 +4334,9 @@
   "tipo": "consumible",
   "precio": "1pc",
   "gasto": {
-   "tipo": "dosis",
-   "n": 2,
-   "texto": "Dosis: 2 (copa) por uso"
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1 (0,25 L, copa)"
   },
   "seccion": "Bebida",
   "liquido": true,
@@ -4370,8 +4344,10 @@
   "detalles": {
    "Clase": "Pobre",
    "Grado": "1",
-   "Efecto": "—"
-  }
+   "Efecto": "Coraje",
+   "Un uso": "0,25 L (copa)"
+  },
+  "litrosUso": 0.25
  },
  {
   "nombre": "Vino de mesa",
@@ -4380,9 +4356,9 @@
   "tipo": "consumible",
   "precio": "5pc",
   "gasto": {
-   "tipo": "dosis",
-   "n": 2,
-   "texto": "Dosis: 2 (copa) por uso"
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1 (0,25 L, copa)"
   },
   "seccion": "Bebida",
   "liquido": true,
@@ -4390,8 +4366,10 @@
   "detalles": {
    "Clase": "Común",
    "Grado": "1",
-   "Efecto": "—"
-  }
+   "Efecto": "Coraje",
+   "Un uso": "0,25 L (copa)"
+  },
+  "litrosUso": 0.25
  },
  {
   "nombre": "Vino especiado",
@@ -4400,9 +4378,9 @@
   "tipo": "consumible",
   "precio": "8pc",
   "gasto": {
-   "tipo": "dosis",
-   "n": 2,
-   "texto": "Dosis: 2 (copa) por uso"
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1 (0,25 L, copa)"
   },
   "seccion": "Bebida",
   "liquido": true,
@@ -4410,8 +4388,10 @@
   "detalles": {
    "Clase": "Común",
    "Grado": "1",
-   "Efecto": "Ventaja en la siguiente TS contra el frío extremo en 1 hora"
-  }
+   "Efecto": "Coraje; Templado",
+   "Un uso": "0,25 L (copa)"
+  },
+  "litrosUso": 0.25
  },
  {
   "nombre": "Vino de reserva",
@@ -4420,9 +4400,9 @@
   "tipo": "consumible",
   "precio": "5pp",
   "gasto": {
-   "tipo": "dosis",
-   "n": 2,
-   "texto": "Dosis: 2 (copa) por uso"
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1 (0,25 L, copa)"
   },
   "seccion": "Bebida",
   "liquido": true,
@@ -4430,8 +4410,10 @@
   "detalles": {
    "Clase": "Comerciante",
    "Grado": "1",
-   "Efecto": "Invitar también funciona con quien sea de una clase superior"
-  }
+   "Efecto": "Coraje",
+   "Un uso": "0,25 L (copa)"
+  },
+  "litrosUso": 0.25
  },
  {
   "nombre": "Vino fino",
@@ -4440,9 +4422,9 @@
   "tipo": "consumible",
   "precio": "3po",
   "gasto": {
-   "tipo": "dosis",
-   "n": 2,
-   "texto": "Dosis: 2 (copa) por uso"
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1 (0,25 L, copa)"
   },
   "seccion": "Bebida",
   "liquido": true,
@@ -4450,8 +4432,10 @@
   "detalles": {
    "Clase": "Noble",
    "Grado": "1",
-   "Efecto": "Invitar también funciona con quien sea de una clase superior"
-  }
+   "Efecto": "Coraje",
+   "Un uso": "0,25 L (copa)"
+  },
+  "litrosUso": 0.25
  },
  {
   "nombre": "Vino élfico",
@@ -4460,9 +4444,9 @@
   "tipo": "consumible",
   "precio": "10po",
   "gasto": {
-   "tipo": "dosis",
-   "n": 2,
-   "texto": "Dosis: 2 (copa) por uso"
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1 (0,25 L, copa)"
   },
   "seccion": "Bebida",
   "liquido": true,
@@ -4470,8 +4454,10 @@
   "detalles": {
    "Clase": "Realeza",
    "Grado": "1",
-   "Efecto": "Invitar funciona con cualquiera; ventaja en la siguiente TS de Sabiduría en 1 hora"
-  }
+   "Efecto": "Coraje; Lucidez élfica",
+   "Un uso": "0,25 L (copa)"
+  },
+  "litrosUso": 0.25
  },
  {
   "nombre": "Aguardiente",
@@ -4480,9 +4466,9 @@
   "tipo": "consumible",
   "precio": "1pc",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 (trago) por uso"
+   "texto": "Usos: 1 (0,1 L, trago)"
   },
   "seccion": "Bebida",
   "liquido": true,
@@ -4490,8 +4476,10 @@
   "detalles": {
    "Clase": "Pobre",
    "Grado": "2",
-   "Efecto": "Coraje"
-  }
+   "Efecto": "Coraje; Inflamable",
+   "Un uso": "0,1 L (trago)"
+  },
+  "litrosUso": 0.1
  },
  {
   "nombre": "Ron",
@@ -4500,9 +4488,9 @@
   "tipo": "consumible",
   "precio": "5pc",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 (trago) por uso"
+   "texto": "Usos: 1 (0,1 L, trago)"
   },
   "seccion": "Bebida",
   "liquido": true,
@@ -4510,8 +4498,10 @@
   "detalles": {
    "Clase": "Común",
    "Grado": "2",
-   "Efecto": "Coraje"
-  }
+   "Efecto": "Coraje; Inflamable",
+   "Un uso": "0,1 L (trago)"
+  },
+  "litrosUso": 0.1
  },
  {
   "nombre": "Ginebra",
@@ -4520,9 +4510,9 @@
   "tipo": "consumible",
   "precio": "5pc",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 (trago) por uso"
+   "texto": "Usos: 1 (0,1 L, trago)"
   },
   "seccion": "Bebida",
   "liquido": true,
@@ -4530,8 +4520,10 @@
   "detalles": {
    "Clase": "Común",
    "Grado": "2",
-   "Efecto": "Coraje"
-  }
+   "Efecto": "Coraje; Inflamable",
+   "Un uso": "0,1 L (trago)"
+  },
+  "litrosUso": 0.1
  },
  {
   "nombre": "Whisky",
@@ -4540,9 +4532,9 @@
   "tipo": "consumible",
   "precio": "4pp",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 (trago) por uso"
+   "texto": "Usos: 1 (0,1 L, trago)"
   },
   "seccion": "Bebida",
   "liquido": true,
@@ -4550,8 +4542,10 @@
   "detalles": {
    "Clase": "Comerciante",
    "Grado": "2",
-   "Efecto": "Coraje"
-  }
+   "Efecto": "Coraje; Inflamable",
+   "Un uso": "0,1 L (trago)"
+  },
+  "litrosUso": 0.1
  },
  {
   "nombre": "Licor añejo",
@@ -4560,9 +4554,9 @@
   "tipo": "consumible",
   "precio": "5pp",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 (trago) por uso"
+   "texto": "Usos: 1 (0,1 L, trago)"
   },
   "seccion": "Bebida",
   "liquido": true,
@@ -4570,8 +4564,10 @@
   "detalles": {
    "Clase": "Comerciante",
    "Grado": "2",
-   "Efecto": "Coraje"
-  }
+   "Efecto": "Coraje; Inflamable",
+   "Un uso": "0,1 L (trago)"
+  },
+  "litrosUso": 0.1
  },
  {
   "nombre": "Brandy",
@@ -4580,9 +4576,9 @@
   "tipo": "consumible",
   "precio": "1po",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 (trago) por uso"
+   "texto": "Usos: 1 (0,1 L, trago)"
   },
   "seccion": "Bebida",
   "liquido": true,
@@ -4590,8 +4586,10 @@
   "detalles": {
    "Clase": "Noble",
    "Grado": "2",
-   "Efecto": "Coraje; Invitar también funciona con quien sea de una clase superior"
-  }
+   "Efecto": "Coraje; Inflamable",
+   "Un uso": "0,1 L (trago)"
+  },
+  "litrosUso": 0.1
  },
  {
   "nombre": "Licor enano de fuego",
@@ -4600,9 +4598,9 @@
   "tipo": "consumible",
   "precio": "2po",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 (trago) por uso"
+   "texto": "Usos: 1 (0,1 L, trago)"
   },
   "seccion": "Bebida",
   "liquido": true,
@@ -4610,8 +4608,10 @@
   "detalles": {
    "Clase": "Noble",
    "Grado": "3",
-   "Efecto": "Coraje; resistencia al daño de frío durante 1 hora"
-  }
+   "Efecto": "Coraje; Fuego enano; Altamente inflamable",
+   "Un uso": "0,1 L (trago)"
+  },
+  "litrosUso": 0.1
  },
  {
   "nombre": "Licor de las hadas",
@@ -4620,9 +4620,9 @@
   "tipo": "consumible",
   "precio": "10po",
   "gasto": {
-   "tipo": "dosis",
+   "tipo": "usos",
    "n": 1,
-   "texto": "Dosis: 1 (trago) por uso"
+   "texto": "Usos: 1 (0,1 L, trago)"
   },
   "seccion": "Bebida",
   "liquido": true,
@@ -4630,8 +4630,10 @@
   "detalles": {
    "Clase": "Realeza",
    "Grado": "3",
-   "Efecto": "Coraje; Invitar funciona con cualquiera; ventaja en la siguiente TS de Carisma en 1 hora"
-  }
+   "Efecto": "Coraje; Encanto feérico; Altamente inflamable",
+   "Un uso": "0,1 L (trago)"
+  },
+  "litrosUso": 0.1
  },
  {
   "nombre": "Bastón",
@@ -8437,5 +8439,441 @@
     }
    }
   ]
+ },
+ {
+  "nombre": "Pan duro y gachas",
+  "tipoM": "Consumible",
+  "subtipo": "Pan duro y gachas",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "precio": "3pc",
+  "gasto": {
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1 (1 comida)"
+  },
+  "alAgotarse": "Desaparece",
+  "seccion": "Comida",
+  "descripcion": "Una comida (desayuno, comida o cena). Solo se puede comer durante un descanso.",
+  "detalles": {
+   "Clase": "Pobre",
+   "Conserva": "3 días",
+   "Puntos": "1",
+   "Efecto": "Mal alimentado"
+  }
+ },
+ {
+  "nombre": "Potaje y pan",
+  "tipoM": "Consumible",
+  "subtipo": "Potaje y pan",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "precio": "2pp",
+  "gasto": {
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1 (1 comida)"
+  },
+  "alAgotarse": "Desaparece",
+  "seccion": "Comida",
+  "descripcion": "Una comida (desayuno, comida o cena). Solo se puede comer durante un descanso.",
+  "detalles": {
+   "Clase": "Común",
+   "Conserva": "3 días",
+   "Puntos": "2",
+   "Efecto": "Alimentado"
+  }
+ },
+ {
+  "nombre": "Embutido, queso y frutos secos",
+  "tipoM": "Consumible",
+  "subtipo": "Embutido, queso y frutos secos",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "precio": "3pp",
+  "gasto": {
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1 (1 comida)"
+  },
+  "alAgotarse": "Desaparece",
+  "seccion": "Comida",
+  "descripcion": "Una comida (desayuno, comida o cena). Solo se puede comer durante un descanso.",
+  "detalles": {
+   "Clase": "Comerciante",
+   "Conserva": "2 semanas",
+   "Puntos": "3",
+   "Efecto": "Alimentado +"
+  }
+ },
+ {
+  "nombre": "Provisiones selectas",
+  "tipoM": "Consumible",
+  "subtipo": "Provisiones selectas",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "precio": "2po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1 (1 comida)"
+  },
+  "alAgotarse": "Desaparece",
+  "seccion": "Comida",
+  "descripcion": "Una comida (desayuno, comida o cena). Solo se puede comer durante un descanso.",
+  "detalles": {
+   "Clase": "Noble",
+   "Conserva": "1 semana",
+   "Puntos": "4",
+   "Efecto": "Alimentado ++"
+  }
+ },
+ {
+  "nombre": "Manjares",
+  "tipoM": "Consumible",
+  "subtipo": "Manjares",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "precio": "7po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 1,
+   "texto": "Usos: 1 (1 comida)"
+  },
+  "alAgotarse": "Desaparece",
+  "seccion": "Comida",
+  "descripcion": "Una comida (desayuno, comida o cena). Solo se puede comer durante un descanso.",
+  "detalles": {
+   "Clase": "Realeza",
+   "Conserva": "3 días",
+   "Puntos": "5",
+   "Efecto": "Alimentado +++"
+  }
+ },
+ {
+  "nombre": "Ración de viaje pobre",
+  "tipoM": "Consumible",
+  "subtipo": "Ración de viaje",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "precio": "1pp 2pc",
+  "gasto": {
+   "tipo": "usos",
+   "n": 3,
+   "texto": "Usos: 3 (3 comidas)"
+  },
+  "alAgotarse": "Desaparece",
+  "seccion": "Comida",
+  "descripcion": "Ración para un día (3 comidas). Se puede comer en cualquier momento, también fuera de un descanso.",
+  "detalles": {
+   "Clase": "Pobre",
+   "Conserva": "1 mes",
+   "Puntos": "1",
+   "Efecto": "Mal alimentado"
+  }
+ },
+ {
+  "nombre": "Ración de viaje común",
+  "tipoM": "Consumible",
+  "subtipo": "Ración de viaje",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "precio": "8pp",
+  "gasto": {
+   "tipo": "usos",
+   "n": 3,
+   "texto": "Usos: 3 (3 comidas)"
+  },
+  "alAgotarse": "Desaparece",
+  "seccion": "Comida",
+  "descripcion": "Ración para un día (3 comidas). Se puede comer en cualquier momento, también fuera de un descanso.",
+  "detalles": {
+   "Clase": "Común",
+   "Conserva": "1 mes",
+   "Puntos": "2",
+   "Efecto": "Alimentado"
+  }
+ },
+ {
+  "nombre": "Ración de viaje de comerciante",
+  "tipoM": "Consumible",
+  "subtipo": "Ración de viaje",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "precio": "1po 2pp",
+  "gasto": {
+   "tipo": "usos",
+   "n": 3,
+   "texto": "Usos: 3 (3 comidas)"
+  },
+  "alAgotarse": "Desaparece",
+  "seccion": "Comida",
+  "descripcion": "Ración para un día (3 comidas). Se puede comer en cualquier momento, también fuera de un descanso.",
+  "detalles": {
+   "Clase": "Comerciante",
+   "Conserva": "1 mes",
+   "Puntos": "3",
+   "Efecto": "Alimentado +"
+  }
+ },
+ {
+  "nombre": "Ración de viaje noble",
+  "tipoM": "Consumible",
+  "subtipo": "Ración de viaje",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "precio": "8po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 3,
+   "texto": "Usos: 3 (3 comidas)"
+  },
+  "alAgotarse": "Desaparece",
+  "seccion": "Comida",
+  "descripcion": "Ración para un día (3 comidas). Se puede comer en cualquier momento, también fuera de un descanso.",
+  "detalles": {
+   "Clase": "Noble",
+   "Conserva": "1 mes",
+   "Puntos": "4",
+   "Efecto": "Alimentado ++"
+  }
+ },
+ {
+  "nombre": "Ración de viaje real",
+  "tipoM": "Consumible",
+  "subtipo": "Ración de viaje",
+  "tipo": "consumible",
+  "tamano": "pequeno",
+  "precio": "28po",
+  "gasto": {
+   "tipo": "usos",
+   "n": 3,
+   "texto": "Usos: 3 (3 comidas)"
+  },
+  "alAgotarse": "Desaparece",
+  "seccion": "Comida",
+  "descripcion": "Ración para un día (3 comidas). Se puede comer en cualquier momento, también fuera de un descanso.",
+  "detalles": {
+   "Clase": "Realeza",
+   "Conserva": "1 mes",
+   "Puntos": "5",
+   "Efecto": "Alimentado +++"
+  }
+ },
+ {
+  "nombre": "Jarra",
+  "tipoM": "Recipiente",
+  "subtipo": "Jarra",
+  "tipo": "recipiente",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "2pc",
+  "seccion": "Recipientes",
+  "litros": 0.5,
+  "boca": "ancha",
+  "calidad": "madera",
+  "calidades": [
+   {
+    "id": "madera",
+    "nombre": "Madera",
+    "precio": "2pc",
+    "campo": "Material",
+    "detalles": {
+     "Material": "Madera"
+    }
+   },
+   {
+    "id": "hueso",
+    "nombre": "Hueso",
+    "precio": "3pc",
+    "campo": "Material",
+    "detalles": {
+     "Material": "Hueso"
+    }
+   },
+   {
+    "id": "barro",
+    "nombre": "Barro",
+    "precio": "2pc",
+    "campo": "Material",
+    "detalles": {
+     "Material": "Barro",
+     "Frágil": "Sí"
+    }
+   },
+   {
+    "id": "hierro",
+    "nombre": "Hierro",
+    "precio": "5pc",
+    "campo": "Material",
+    "detalles": {
+     "Material": "Hierro"
+    }
+   },
+   {
+    "id": "cristal",
+    "nombre": "Cristal",
+    "precio": "1pp",
+    "campo": "Material",
+    "detalles": {
+     "Material": "Cristal",
+     "Frágil": "Sí"
+    }
+   }
+  ],
+  "precioTexto": "Según el material: madera 2pc, hueso 3pc, barro 2pc, hierro 5pc, cristal 1pp. Los de barro y cristal son frágiles.",
+  "detalles": {
+   "Capacidad": "0,5 L (1 uso de cerveza, 2 de agua o vino, 5 de licor). Boca ancha: solo objetos diminutos (hasta 10)",
+   "Tamaño": "Pequeño",
+   "Material": "Se elige al comprar (madera, hueso, barro, hierro o cristal)"
+  },
+  "descripcion": ""
+ },
+ {
+  "nombre": "Copa",
+  "tipoM": "Recipiente",
+  "subtipo": "Copa",
+  "tipo": "recipiente",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1pc",
+  "seccion": "Recipientes",
+  "litros": 0.25,
+  "boca": "ancha",
+  "calidad": "madera",
+  "calidades": [
+   {
+    "id": "madera",
+    "nombre": "Madera",
+    "precio": "1pc",
+    "campo": "Material",
+    "detalles": {
+     "Material": "Madera"
+    }
+   },
+   {
+    "id": "hueso",
+    "nombre": "Hueso",
+    "precio": "2pc",
+    "campo": "Material",
+    "detalles": {
+     "Material": "Hueso"
+    }
+   },
+   {
+    "id": "barro",
+    "nombre": "Barro",
+    "precio": "1pc",
+    "campo": "Material",
+    "detalles": {
+     "Material": "Barro",
+     "Frágil": "Sí"
+    }
+   },
+   {
+    "id": "hierro",
+    "nombre": "Hierro",
+    "precio": "3pc",
+    "campo": "Material",
+    "detalles": {
+     "Material": "Hierro"
+    }
+   },
+   {
+    "id": "cristal",
+    "nombre": "Cristal",
+    "precio": "1pp",
+    "campo": "Material",
+    "detalles": {
+     "Material": "Cristal",
+     "Frágil": "Sí"
+    }
+   }
+  ],
+  "precioTexto": "Según el material: madera 1pc, hueso 2pc, barro 1pc, hierro 3pc, cristal 1pp. Los de barro y cristal son frágiles.",
+  "detalles": {
+   "Capacidad": "0,25 L (1 uso de agua o vino, 2 de licor). Boca ancha: solo objetos diminutos (hasta 5)",
+   "Tamaño": "Pequeño",
+   "Material": "Se elige al comprar (madera, hueso, barro, hierro o cristal)"
+  },
+  "descripcion": ""
+ },
+ {
+  "nombre": "Vaso de licor",
+  "tipoM": "Recipiente",
+  "subtipo": "Vaso de licor",
+  "tipo": "recipiente",
+  "tamano": "pequeno",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "1pc",
+  "seccion": "Recipientes",
+  "litros": 0.1,
+  "boca": "ancha",
+  "calidad": "madera",
+  "calidades": [
+   {
+    "id": "madera",
+    "nombre": "Madera",
+    "precio": "1pc",
+    "campo": "Material",
+    "detalles": {
+     "Material": "Madera"
+    }
+   },
+   {
+    "id": "hueso",
+    "nombre": "Hueso",
+    "precio": "1pc",
+    "campo": "Material",
+    "detalles": {
+     "Material": "Hueso"
+    }
+   },
+   {
+    "id": "barro",
+    "nombre": "Barro",
+    "precio": "1pc",
+    "campo": "Material",
+    "detalles": {
+     "Material": "Barro",
+     "Frágil": "Sí"
+    }
+   },
+   {
+    "id": "hierro",
+    "nombre": "Hierro",
+    "precio": "2pc",
+    "campo": "Material",
+    "detalles": {
+     "Material": "Hierro"
+    }
+   },
+   {
+    "id": "cristal",
+    "nombre": "Cristal",
+    "precio": "5pc",
+    "campo": "Material",
+    "detalles": {
+     "Material": "Cristal",
+     "Frágil": "Sí"
+    }
+   }
+  ],
+  "precioTexto": "Según el material: madera 1pc, hueso 1pc, barro 1pc, hierro 2pc, cristal 5pc. Los de barro y cristal son frágiles.",
+  "detalles": {
+   "Capacidad": "0,1 L (1 uso de licor). Boca ancha: solo objetos diminutos (hasta 2)",
+   "Tamaño": "Pequeño",
+   "Material": "Se elige al comprar (madera, hueso, barro, hierro o cristal)"
+  },
+  "descripcion": ""
  }
 ]

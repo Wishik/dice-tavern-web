@@ -81,7 +81,7 @@ export function ModalUsar({ id, donde, onClose }: { id: string; donde: DondeUso;
     const r = aplicarUso(structuredClone(p), id, a, az());
     upd((x) => { aplicarUso(x, id, a, az()); });
     const mas: string[] = [];
-    /** Para el historial de tiradas (v1.3): «ha usado Poción de curación (1 dosis): cura 9». */
+    /** Para el historial de tiradas (v1.3): «ha usado Poción de curación (1 uso): cura 9». */
     const log: string[] = [];
     if (a.lanzar) mas.push(L('El recipiente se rompe al lanzarlo: no se pregunta nada.', 'Сосуд разбивается при броске.'));
     if (dados.cura) {
@@ -152,14 +152,14 @@ export function ModalRecargar({ id, onClose }: { id: string; onClose: () => void
   const frascos = aceitePara(p);
   return (
     <Modal titulo={L('Recargar con aceite', 'Заправить маслом')} onClose={onClose}>
-      <p className="nota">{L('Un frasco de aceite (5 dosis) da 6 horas de luz. El frasco vacío se queda donde estaba.', 'Фляга масла (5 доз) — 6 часов света.')}</p>
-      {frascos.length === 0 ? <p className="aviso-rojo">⛔ {L('No llevas ningún recipiente con 5 dosis de aceite.', 'Нет сосуда с 5 дозами масла.')}</p>
+      <p className="nota">{L('Cada uso de aceite (0,25 L) da 3 horas de luz, hasta 6 (un frasco lleva 2 usos). El recipiente vacío se queda donde estaba.', 'Каждое использование масла — 3 часа света, до 6.')}</p>
+      {frascos.length === 0 ? <p className="aviso-rojo">⛔ {L('No llevas ningún recipiente con aceite.', 'Нет сосуда с маслом.')}</p>
         : <div className="lista-opciones">{frascos.map((f) => <button key={f.id} className="btn" onClick={() => {
           const err = recargarLampara(structuredClone(p), id, f.id);
           if (err) { alert(err); return; }
           upd((x) => { recargarLampara(x, id, f.id); });
           onClose();
-        }}>{td(f.nombre)} · {f.liquido!.dosis} {L('dosis', 'доз')}</button>)}</div>}
+        }}>{td(f.nombre)} · {f.liquido!.usos} {L('usos', 'исп.')}</button>)}</div>}
     </Modal>
   );
 }

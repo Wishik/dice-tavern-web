@@ -1,5 +1,6 @@
-import { ATRIBUTOS, TIPO_RANURA, type Atributo, type Montura, type Personaje, type RanuraEquipo } from './types';
+import { ATRIBUTOS, TIPO_RANURA, type Atributo, type Item, type Montura, type Personaje, type RanuraEquipo } from './types';
 import { migrarRaza } from './aliasRazas';
+import { migrarLiquido } from './contenedores';
 import { HABILIDADES, repartirPilas, uid } from './rules';
 
 export function nuevoPersonaje(nombre = ''): Personaje {
@@ -53,6 +54,16 @@ export function normalizar(p: Partial<Personaje>): Personaje {
   // pgV2: los PG de nivel 1 antes no sumaban el +1 de la mesa (dado máx. + CON + 1): se suma una vez.
   if (!p.pgV2) { if (out.clase && out.pg?.max > 0) { const lleno = out.pg.actual >= out.pg.max; out.pg = { ...out.pg, max: out.pg.max + 1, actual: lleno ? out.pg.max + 1 : out.pg.actual }; } out.pgV2 = true; }
   out.ca = '';
+  // v1.5: los líquidos pasan de dosis a litros y usos.
+  const recorrer = (v: unknown, prof = 0): void => {
+    if (!v || typeof v !== 'object' || prof > 12) return;
+    if (Array.isArray(v)) { for (const x of v) recorrer(x, prof + 1); return; }
+    const o = v as Record<string, unknown>;
+    if ('dosisMax' in o || (o.liquido && typeof o.liquido === 'object' && 'dosis' in (o.liquido as object))) migrarLiquido(o as unknown as Item);
+    for (const k of ['contenido', 'atado', 'bolsillos', 'item', 'items']) if (o[k]) recorrer(o[k], prof + 1);
+    if (o.atado && typeof o.atado === 'object') for (const l of Object.values(o.atado)) recorrer(l, prof + 1);
+  };
+  recorrer(out.mochila); recorrer(out.cinturon); recorrer(Object.values(out.equipo ?? {})); recorrer(out.suelo);
   // El antiguo «Ajuste» de la CA pasa a ser un bonus con nombre (se puede cambiar o quitar).
   if (out.bonusCA) { out.bonosExtra = [...(out.bonosExtra ?? []), { id: `ajusteCA${Date.now().toString(36)}`, donde: 'CA', valor: out.bonusCA, origen: 'Ajuste' }]; out.bonusCA = 0; }
   // Las casillas pequeñas de bonus en habilidades y salvaciones pasan a ser bonus con nombre.

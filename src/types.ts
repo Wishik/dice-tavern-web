@@ -83,7 +83,7 @@ export interface Item {
   calidad?: Calidad | string;
   /** Gasto del objeto (nunca vacío: «Ninguno»). */
   gasto?: Gasto;
-  /** Lo que queda de su gasto (usos, piezas o dosis); sin valor = lleno. */
+  /** Lo que queda de su gasto (usos o piezas); sin valor = lleno. */
   queda?: number;
   /** Veneno (u otra sustancia) untado en el arma o en la munición: daño extra en cada impacto mientras dure. */
   untado?: { nombre: string; /** Daño extra en cada impacto (Veneno básico). */ dano?: string; tipo: string; /** Munición: piezas untadas que quedan. */ piezas?: number; /** Venenos con TS: actúan en el primer impacto y se quitan. */ unaVez?: boolean; cd?: number; efecto?: string };
@@ -93,9 +93,14 @@ export interface Item {
   combustible?: string;
   recipiente?: string;
   envase?: string;
-  /** Contenedores: huecos de capacidad; recipientes: dosis. */
+  /** Contenedores: huecos de capacidad. */
   capacidad?: number;
-  dosisMax?: number;
+  /** Recipientes (y barrilete, barrica y barril): litros que caben (v1.5). */
+  litros?: number;
+  /** Líquidos: lo que mide un uso, en litros (agua 0,25; cerveza 0,5; licor 0,1; pociones, 1 vial = 0,1). */
+  litrosUso?: number;
+  /** Líquidos que solo van en un recipiente concreto (fuego de alquimista y agua bendita: «Frasco»). */
+  soloEn?: string;
   boca?: 'estrecha' | 'mediana' | 'ancha';
   /** Contenedores: flexible o rígido. */
   clase?: 'flexible' | 'rigido';
@@ -109,8 +114,8 @@ export interface Item {
   atado?: Partial<Record<Enganche, Item[]>>;
   /** Ropa: sus 2 bolsillos (un objeto pequeño o diminuto en cada uno). */
   bolsillos?: Bolsillo[];
-  /** Recipientes: el líquido que llevan (un solo líquido) y sus dosis por unidad. */
-  liquido?: { item: Item; dosis: number };
+  /** Recipientes: el líquido que llevan (un solo líquido) y sus usos por unidad. */
+  liquido?: { item: Item; usos: number };
   /** Ropa: forro acorazado (+350po). */
   acorazada?: boolean;
   /** Canalizadores unidos a este objeto (src/canalizadores.ts). */
