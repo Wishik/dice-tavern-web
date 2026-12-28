@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useFicha } from './Ficha';
 import { BotonAnadir, Buscador, Etiqueta, ListaDatos, Modal, Numero, Seccion, Texto, TextoLargo } from '../ui';
 import { cargarObjetos, itemDeBase, normalizarTexto, type ObjetoBase } from '../data';
@@ -180,6 +180,24 @@ export function TabInventario() {
   const carga = estadoCarga(p);
   const capCint = capacidadCinturon(p);
   const usadosCint = espaciosCinturon(p.cinturon.items);
+  /** Soltar lo arrastrado: dentro de un contenedor, o a la otra lista (mochila ↔ cinturón, con las mismas reglas que los botones). */
+  const soltar = (d: Soltar) => {
+    const lista = (z: string) => (z === 'cinturon' ? p.cinturon.items : p.mochila);
+    const it = lista(d.deZona)[d.de];
+    if (!it) return;
+    const desde: Lugar = { zona: d.deZona === 'cinturon' ? 'cinturon' : 'mochila', i: d.de };
+    if (d.dentro && d.a !== null) {
+      const c = lista(d.aZona)[d.a];
+      if (!c || c.id === it.id) return;
+      let n = 0; while (n < it.cantidad && !motivoNoCabe(c, { ...it, cantidad: n + 1 })) n++;
+      if (!n) { alert(motivoNoCabe(c, { ...it, cantidad: 1 }) ?? L('No cabe.', 'Не влезает.')); return; }
+      if (n < it.cantidad) alert(L(`Solo caben ${n} de ${it.cantidad}: el resto se queda donde estaba.`, `Влезает только ${n} из ${it.cantidad}.`));
+      upd((x) => { const cc = porId(x, c.id); const y = sacarDe(desde)(x, n); if (cc && y) meterDentro(cc, y); });
+      return;
+    }
+    if (d.aZona === d.deZona) return;
+    moverParte(p, upd, it, desde, { zona: d.aZona === 'cinturon' ? 'cinturon' : 'mochila' });
+  };
 
   return (
     <div className="tab">
@@ -213,7 +231,7 @@ export function TabInventario() {
             {carga.penalizacion < 0 ? ` · ${L('Velocidad', 'Скорость')} ${carga.penalizacion} ${L('pies', 'фт')}` : ''}{carga.efecto ? ` · ${carga.efecto}` : ''}</p>
           {fijasMochila(carga) && <p className="nota pequena">{fijasMochila(carga)}</p>}
           {carga.sobreMaximo && <p className="error">{L(`Llevas ${carga.usados} huecos y tu mochila da ${carga.capacidad}. Saca o deja algo.`, `Занято ${carga.usados} ячеек, а рюкзак даёт ${carga.capacidad}. Вынь или оставь что-нибудь.`)}</p>}
-          <ListaItems items={p.mochila} limites={carga.limites} capacidad={carga.capacidad} bajaVel={carga.nivel - carga.nivelVelocidad} onAbrir={(i) => setAbierto({ zona: 'mochila', i })} mostrarTramos onMover={(de, a) => upd((x) => { const [y] = x.mochila.splice(de, 1); x.mochila.splice(a, 0, y); })} />
+          <ListaItems zona="mochila" onSoltar={soltar} items={p.mochila} limites={carga.limites} capacidad={carga.capacidad} bajaVel={carga.nivel - carga.nivelVelocidad} onAbrir={(i) => setAbierto({ zona: 'mochila', i })} mostrarTramos onMover={(de, a) => upd((x) => { const [y] = x.mochila.splice(de, 1); x.mochila.splice(a, 0, y); })} />
           <BotonAnadir onClick={() => carga.usados >= carga.capacidad ? alert(mochilaLlena(p)) : setAnadir({ zona: 'mochila' })}>Añadir a la mochila</BotonAnadir>
         </>}
       </Seccion>
@@ -223,7 +241,7 @@ export function TabInventario() {
           ? <p className="nota">{L(`${td(p.equipo.cinto.nombre)} · ${nombreCalidad(p.equipo.cinto)}: ${capCint} huecos. Sacar algo cuesta una acción adicional. Nada se apila suelto (un objeto por hueco; los grandes ocupan 2) y no cuenta para la carga.`, `«${td(p.equipo.cinto.nombre)}» · ${nombreCalidad(p.equipo.cinto)}: ${capCint} ячеек. Достать — бонусное действие. Ничего не складывается в стопку (один предмет на ячейку; большие — 2), в груз не считается.`)}</p>
           : <p className="nota">{sinCinturon()}</p>}
         {usadosCint > capCint && <p className="error">{L('El cinturón está lleno: pasa algo a la mochila.', 'Пояс полон: переложи что-нибудь в рюкзак.')}</p>}
-        {(capCint > 0 || p.cinturon.items.length > 0) && <ListaItems items={p.cinturon.items} limites={[capCint]} capacidad={capCint} huecos={huecosCinturon} onAbrir={(i) => setAbierto({ zona: 'cinturon', i })} onMover={(de, a) => upd((x) => { const [y] = x.cinturon.items.splice(de, 1); x.cinturon.items.splice(a, 0, y); })} />}
+        {(capCint > 0 || p.cinturon.items.length > 0) && <ListaItems zona="cinturon" onSoltar={soltar} items={p.cinturon.items} limites={[capCint]} capacidad={capCint} huecos={huecosCinturon} onAbrir={(i) => setAbierto({ zona: 'cinturon', i })} onMover={(de, a) => upd((x) => { const [y] = x.cinturon.items.splice(de, 1); x.cinturon.items.splice(a, 0, y); })} />}
         {capCint > 0 && <BotonAnadir onClick={() => usadosCint >= capCint ? alert(L('El cinturón está lleno.', 'Пояс полон.')) : setAnadir({ zona: 'cinturon' })}>Añadir al cinturón</BotonAnadir>}
       </Seccion>
 
@@ -288,23 +306,50 @@ function BarraCarga({ carga }: { carga: EstadoCarga }) {
   );
 }
 
+/** Adónde se suelta un objeto arrastrado: otra lista (mochila o cinturón), una posición, o dentro de un contenedor. */
+export interface Soltar { deZona: string; de: number; aZona: string; a: number | null; dentro: boolean }
 /** Lista de objetos con sus huecos. `limites`: hasta qué hueco llega cada nivel (en el cinturón, solo su capacidad). */
-function ListaItems({ items, limites, capacidad, huecos = espaciosItem, onAbrir, mostrarTramos, onMover, bajaVel = 0 }: { items: Item[]; limites: number[]; capacidad?: number; bajaVel?: number; huecos?: (it: Item) => number; onAbrir: (i: number) => void; mostrarTramos?: boolean; onMover?: (de: number, a: number) => void }) {
-  // Arrastrar para ordenar: se coge del asa ⠿ (funciona con el dedo y con el ratón).
+function ListaItems({ items, limites, capacidad, huecos = espaciosItem, onAbrir, mostrarTramos, onMover, onSoltar, zona = '', bajaVel = 0 }: { items: Item[]; limites: number[]; capacidad?: number; bajaVel?: number; huecos?: (it: Item) => number; onAbrir: (i: number) => void; mostrarTramos?: boolean; onMover?: (de: number, a: number) => void; onSoltar?: (s: Soltar) => void; zona?: string }) {
+  // Arrastrar: se coge del asa ⠿ (dedo o ratón). Se puede soltar en la misma lista (ordenar), en la otra (mochila ↔ cinturón)
+  // o encima de un contenedor (bolsa, cofre…): en el centro de su fila se mete dentro; en los bordes, se coloca al lado.
   const [arrastre, setArrastre] = useState<{ de: number; a: number } | null>(null);
-  const sobre = (x: number, y: number) => { const li = document.elementFromPoint(x, y)?.closest('li[data-i]'); return li ? Number(li.getAttribute('data-i')) : null; };
-  const asa = (i: number) => onMover && items.length > 1 && (
-    <span className="asa-arrastre" title={L('Arrastra para ordenar', 'Перетащи, чтобы упорядочить')}
-      onPointerDown={(e) => { e.preventDefault(); (e.target as Element).setPointerCapture(e.pointerId); setArrastre({ de: i, a: i }); }}
-      onPointerMove={(e) => { if (!arrastre) return; const a = sobre(e.clientX, e.clientY); if (a !== null && a !== arrastre.a) setArrastre({ ...arrastre, a }); }}
-      onPointerUp={() => { if (arrastre && arrastre.a !== arrastre.de) onMover(arrastre.de, arrastre.a); setArrastre(null); }}
-      onPointerCancel={() => setArrastre(null)}>⠿</span>
+  const marcado = useRef<Element | null>(null);
+  const destino = useRef<Omit<Soltar, 'deZona' | 'de'> | null>(null);
+  const marcar = (el: Element | null, clase: string) => {
+    if (marcado.current && (marcado.current !== el || !marcado.current.classList.contains(clase))) marcado.current.classList.remove('destino-dentro', 'destino-lista', 'destino-abajo', 'destino-arriba');
+    marcado.current = el; if (el) el.classList.add(clase);
+  };
+  const calcular = (x: number, y: number, de: number) => {
+    const el = document.elementFromPoint(x, y);
+    const ol = el?.closest('[data-zona]'); const li = el?.closest('li[data-i]');
+    if (!ol) { destino.current = null; marcar(null, ''); return; }
+    const aZona = ol.getAttribute('data-zona') ?? '';
+    const a = li ? Number(li.getAttribute('data-i')) : null;
+    const r = li?.getBoundingClientRect();
+    const dentro = !!li && li.hasAttribute('data-contenedor') && !(aZona === zona && a === de) && !!r && y > r.top + r.height * 0.25 && y < r.bottom - r.height * 0.25;
+    destino.current = { aZona, a, dentro };
+    if (dentro) marcar(li!, 'destino-dentro');
+    else if (aZona !== zona) marcar(ol, 'destino-lista');
+    else { marcar(null, ''); if (a !== null) setArrastre({ de, a }); }
+  };
+  const asa = (i: number) => (onMover || onSoltar) && (
+    <span className="asa-arrastre" title={L('Arrastra para ordenar, pasar a la mochila o al cinturón, o meter en un contenedor', 'Перетащи: упорядочить, переложить или положить в контейнер')}
+      onPointerDown={(e) => { e.preventDefault(); (e.target as Element).setPointerCapture(e.pointerId); setArrastre({ de: i, a: i }); destino.current = null; }}
+      onPointerMove={(e) => { if (arrastre) calcular(e.clientX, e.clientY, arrastre.de); }}
+      onPointerUp={() => {
+        const d = destino.current, a0 = arrastre;
+        marcar(null, ''); setArrastre(null); destino.current = null;
+        if (!a0 || !d) return;
+        if (d.dentro || d.aZona !== zona) { onSoltar?.({ deZona: zona, de: a0.de, ...d }); return; }
+        if (a0.a !== a0.de) onMover?.(a0.de, a0.a);
+      }}
+      onPointerCancel={() => { marcar(null, ''); setArrastre(null); }}>⠿</span>
   );
   let pos = 0, tramo = 0;
   const cap = capacidad ?? limites[limites.length - 1];
-  if (items.length === 0) return <p className="vacio">{L('Vacío.', 'Пусто.')}</p>;
+  if (items.length === 0) return <ol className="lista-items vacia" data-zona={zona || undefined}><li className="vacio">{L('Vacío.', 'Пусто.')}</li></ol>;
   return (
-    <ol className="lista-items">
+    <ol className="lista-items" data-zona={zona || undefined}>
       {items.map((it, i) => {
         const n = huecos(it);
         pos += n;
@@ -317,7 +362,7 @@ function ListaItems({ items, limites, capacidad, huecos = espaciosItem, onAbrir,
         tramo = t;
         return (<Fragment key={it.id}>
           {separador && <li className={`separador-carga ${fuera ? 't3' : `t${nivel - 1}`}`}>{separador}</li>}
-          <li data-i={i} className={`${fuera ? 'sobre t3' : nivel > 0 ? `sobre t${nivel - 1}` : ''}${arrastre?.de === i ? ' arrastrando' : ''}${arrastre && arrastre.a === i && arrastre.de !== i ? (arrastre.de < i ? ' destino-abajo' : ' destino-arriba') : ''}`}>
+          <li data-i={i} data-contenedor={admiteObjetos(it) ? '' : undefined} className={`${fuera ? 'sobre t3' : nivel > 0 ? `sobre t${nivel - 1}` : ''}${arrastre?.de === i ? ' arrastrando' : ''}${arrastre && arrastre.a === i && arrastre.de !== i ? (arrastre.de < i ? ' destino-abajo' : ' destino-arriba') : ''}`}>
             {asa(i)}
             <button className="item-boton" onClick={() => onAbrir(i)}>{td(it.nombre)}{resumenItem(it)}</button>
           </li>

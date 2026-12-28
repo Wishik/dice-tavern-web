@@ -1628,3 +1628,6 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .fila-causa.con { color: var(--tinta); font-weight: 700; }
 .fila-causa.total { border-top: 1px solid #c9b182; padding: 4px 4px 0; color: var(--tinta); }
 .fila-causa .contador span { min-width: 32px; font-size: 16px; }
+.lista-items li.destino-dentro { outline: 3px dashed var(--oro); outline-offset: -3px; background: rgba(212,160,23,.18); }
+.lista-items.destino-lista { outline: 3px dashed var(--oro); outline-offset: 2px; border-radius: 8px; }
+.lista-items.vacia { min-height: 40px; }
