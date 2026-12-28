@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useFicha } from './Ficha';
 import { BotonAnadir, Buscador, Etiqueta, ListaDatos, Modal, Numero, Seccion, Texto, TextoLargo } from '../ui';
 import { cargarObjetos, itemDeBase, normalizarTexto, type ObjetoBase } from '../data';
@@ -300,24 +300,28 @@ function ListaItems({ items, limites, capacidad, huecos = espaciosItem, onAbrir,
       onPointerUp={() => { if (arrastre && arrastre.a !== arrastre.de) onMover(arrastre.de, arrastre.a); setArrastre(null); }}
       onPointerCancel={() => setArrastre(null)}>⠿</span>
   );
-  let pos = 0;
+  let pos = 0, tramo = 0;
   const cap = capacidad ?? limites[limites.length - 1];
   if (items.length === 0) return <p className="vacio">{L('Vacío.', 'Пусто.')}</p>;
   return (
     <ol className="lista-items">
       {items.map((it, i) => {
         const n = huecos(it);
-        const desde = pos + 1; pos += n;
+        pos += n;
         const nivel = mostrarTramos ? limites.findIndex((h) => pos <= h) : -1;
         const fuera = pos > cap;
-        return (
-          <li key={it.id} data-i={i} className={`${fuera ? 'sobre t3' : nivel > 0 ? `sobre t${nivel - 1}` : ''}${arrastre?.de === i ? ' arrastrando' : ''}${arrastre && arrastre.a === i && arrastre.de !== i ? (arrastre.de < i ? ' destino-abajo' : ' destino-arriba') : ''}`}>
+        // Un separador donde empieza cada tramo de penalización (en vez de «−5p» en cada objeto).
+        const vel = nivel > 0 ? NIVELES_CARGA[Math.max(0, nivel - bajaVel)].velocidad : 0;
+        const t = fuera ? 99 : vel;
+        const separador = t !== tramo && (fuera || vel < 0) ? (fuera ? L('No cabe', 'Не влезает') : L(`Reducción de velocidad: −${-vel} pies`, `Снижение скорости: −${-vel} фт`)) : null;
+        tramo = t;
+        return (<Fragment key={it.id}>
+          {separador && <li className={`separador-carga ${fuera ? 't3' : `t${nivel - 1}`}`}>{separador}</li>}
+          <li data-i={i} className={`${fuera ? 'sobre t3' : nivel > 0 ? `sobre t${nivel - 1}` : ''}${arrastre?.de === i ? ' arrastrando' : ''}${arrastre && arrastre.a === i && arrastre.de !== i ? (arrastre.de < i ? ' destino-abajo' : ' destino-arriba') : ''}`}>
             {asa(i)}
-            <span className="num">{n > 1 ? `${desde}-${pos}` : desde}</span>
             <button className="item-boton" onClick={() => onAbrir(i)}>{td(it.nombre)}{resumenItem(it)}</button>
-            {fuera ? <span className="etq-penal">{L('no cabe', 'не влезает')}</span> : nivel > 0 && NIVELES_CARGA[Math.max(0, nivel - bajaVel)].velocidad < 0 && <span className="etq-penal">{NIVELES_CARGA[Math.max(0, nivel - bajaVel)].velocidad}p</span>}
           </li>
-        );
+        </Fragment>);
       })}
     </ol>
   );

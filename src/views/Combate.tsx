@@ -1,3 +1,5 @@
+import { ajustarMaltrecho } from '../personaje';
+import type { Personaje as PersonajeM } from '../types';
 import { cambiarCampana, campanaCache, recordarCampana } from '../campanaDatos';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ListaDefensas } from './Defensas';
@@ -163,6 +165,8 @@ export function PanelCombate({ partida, miembros, onRecargar, usuarioId }: { par
   const setLista = (f: (l: CombateUno[]) => CombateUno[]) => setC((x) => deLista(f(aLista(x)), x));
   const jugadores = miembros.filter((m) => m.pj && m.personaje);
   const jugador = async (m: Miembro, cambios: Record<string, unknown>) => {
+    // Maltrecho va con la vida: si cambian los PG, se pone o se quita también en la hoja.
+    if (cambios.pg && m.pj) { const y = { pg: cambios.pg as PersonajeM['pg'], estados: [...((cambios.estados as string[] | undefined) ?? m.pj.estados ?? [])] }; ajustarMaltrecho(y); cambios = { ...cambios, estados: y.estados }; }
     try { await cambiarJugador(m.personaje!, cambios); onRecargar(); } catch (e) { setError((e as Error).message); }
   };
   /** Pone a esos jugadores en `destino` (y los saca de cualquier otro combate); destino null = fuera de todos. */

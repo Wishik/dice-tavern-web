@@ -84,6 +84,7 @@ export function normalizar(p: Partial<Personaje>): Personaje {
   repartirPilas(out);
   // Los PG actuales nunca pueden pasar de los máximos: si pasa (datos antiguos), el máximo sube.
   if (out.pg.actual > out.pg.max) out.pg.max = out.pg.actual;
+  ajustarMaltrecho(out);
   return out;
 }
 
@@ -151,4 +152,13 @@ export function nuevaMontura(nombre = ''): Montura {
 export function normalizarMontura(m: Partial<Montura>): Montura {
   const b = nuevaMontura();
   return { ...b, ...m, pg: { ...b.pg, ...m.pg }, velocidad: { ...b.velocidad, ...m.velocidad }, caracteristicas: { ...b.caracteristicas, ...m.caracteristicas } } as Montura;
+}
+
+/** Maltrecho va solo con la vida: por debajo de la mitad de los PG máximos se pone y por encima se quita, venga de donde venga el cambio. */
+export function ajustarMaltrecho(p: Pick<Personaje, 'pg' | 'estados'>) {
+  const est = p.estados ?? [];
+  if (est.includes('muerto') || !p.pg?.max) return;
+  const debe = p.pg.actual > 0 && p.pg.actual < p.pg.max / 2;
+  if (debe && !est.includes('maltrecho')) p.estados = [...est, 'maltrecho'];
+  else if (!debe && est.includes('maltrecho')) p.estados = est.filter((e) => e !== 'maltrecho');
 }

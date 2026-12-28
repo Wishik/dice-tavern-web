@@ -1621,3 +1621,5 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .calendario p { margin: 2px 0; }
 .fila-fecha { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
 .tarjeta-personaje.miembro:has(.botones-miembro) .tp-texto > strong { display: block; margin-right: 76px; }
+.lista-items li.separador-carga { min-height: 0; justify-content: center; margin: 4px 0; padding: 2px 8px; border: none; border-radius: 6px; background: var(--rojo); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .02em; }
+.lista-items li .item-boton:first-child { padding-left: 6px; }

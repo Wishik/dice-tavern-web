@@ -5,7 +5,7 @@ import { supabase } from './store';
 import { L } from './i18n';
 import type { EfectoCar, Item, Personaje } from './types';
 import { objetosPropios } from './bibliotecaObjetos';
-import { normalizar } from './personaje';
+import { ajustarMaltrecho, normalizar } from './personaje';
 import { calcularCA, car, iniciativa, meterEnMochila, modificador, percepcionPasiva } from './rules';
 const velocidadesSeguras = (p: Personaje): Record<string, number> => {
   try {
@@ -180,7 +180,9 @@ export async function curarOtro(pj: string, cura: number, temp = 0) {
   const antes = x.pg.actual;
   const pg = { ...x.pg, actual: Math.min(x.pg.max, Math.max(0, x.pg.actual) + cura), temp: Math.max(x.pg.temp ?? 0, temp) };
   const estados = antes <= 0 && pg.actual > 0 ? (x.estados ?? []).filter((e) => e !== 'inconsciente' && e !== 'moribundo' && e !== 'estable') : x.estados;
-  await miembroGuardar(pj, { pg, estados });
+  const y = { pg, estados: [...(estados ?? [])] };
+  ajustarMaltrecho(y);
+  await miembroGuardar(pj, y);
 }
 
 /** El máster cambia objetos de un jugador (mochila, cinturón y equipo): p. ej. renombrar o igualar un objeto creado. */

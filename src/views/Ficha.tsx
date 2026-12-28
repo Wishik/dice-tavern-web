@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { Atributo, Personaje } from '../types';
 import { alCambiar, backend } from '../store';
 import { campanaActual, ponerCampana } from '../campana';
+import { ajustarMaltrecho } from '../personaje';
 import { leerCampana } from '../campanaDatos';
 import { useDatos, type Clase, type Conjuro, type Dote, type Razas, type Trasfondo } from '../data';
 import { calcularAvisos, manaMaximo, type Avisos } from '../avisos';
@@ -142,6 +143,7 @@ export function Ficha({ id, onVolver, volverTexto, ajeno, soloPestanas, destinoP
       if (!prev) return prev;
       const n = structuredClone(prev);
       f(n);
+      ajustarMaltrecho(n);
       n.actualizado = new Date().toISOString();
       ultimo.current = n;
       return n;

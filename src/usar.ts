@@ -161,13 +161,15 @@ export function faltaPara(p: Personaje, it: Item): string[] {
 export function comprobarUso(p: Personaje, it: Item, a: AccionUso, nGasto?: number): string | null {
   if (!a.gasta) return null;
   const g0 = gastoDe(it);
-  const g = nGasto && g0.tipo === 'liquido' ? { ...g0, n: Math.min(nGasto, Math.max(1, g0.queda)) } : g0;
+  const g = nGasto && g0.tipo === 'liquido' ? { ...g0, n: Math.min(nGasto, Math.max(1, g0.queda)) } : nGasto && g0.tipo === 'usos' ? { ...g0, n: nGasto } : g0;
   const o = objetoDeUso(it);
   if (usaCombustible(it) && g.queda < 0.25) return `«${it.nombre}» no tiene aceite: recárgala con un frasco de aceite.`;
   if (g.tipo === 'liquido' && g.queda < g.n) return `No tienes ${o.nombre.toLowerCase()} suficiente: necesitas ${g.n} ${g.n === 1 ? 'uso' : 'usos'} y tienes ${g.queda}.`;
   if (g.tipo === 'piezas' && g.queda < g.n) return `No tienes ${o.nombre.toLowerCase()} suficientes: necesitas ${g.n} y tienes ${g.queda}.`;
   if (estaRota(it)) return `«${it.nombre}» está rota: repárala primero (${textoPC(precioReparar(it))}).`;
   if (g.tipo === 'usos' && g.queda <= 0 && !estaDesafinado(it)) return `A «${it.nombre}» no le quedan usos.`;
+  // Lo empezado guarda su cantidad real: media ración no alimenta a una criatura Mediana.
+  if (g.tipo === 'usos' && g.queda > 0 && g.queda < g.n) return `De «${it.nombre}» solo queda ${g.queda === 0.5 ? 'media ración' : `${g.queda} de uso`}: no basta (necesitas ${g.n === 1 ? '1 uso entero' : g.n}).`;
   const falta = faltaPara(p, it);
   if (falta.length) return `Para usar «${o.nombre}» necesitas: ${falta.join(' y ').toLowerCase()}.`;
   return null;
@@ -310,7 +312,9 @@ function gastarUsos(p: Personaje, it: Item, n: number, res: ResultadoUso) {
   const cuartos = porCuartos(it);
   const lleno = cuartos ? 1 : total;
   if (it.queda === 0) { res.lineas.push(`«${it.nombre}» sigue desafinado: tiras con desventaja hasta afinarlo.`); return; }
-  const queda = Math.round(((it.queda ?? lleno) - n) * 100) / 100;
+  let queda = Math.round(((it.queda ?? lleno) - n) * 100) / 100;
+  // Si a la empezada le falta, se completa con otra unidad (½ + ½).
+  if (queda < 0 && it.cantidad > 1) { it.cantidad -= 1; queda = Math.round((queda + lleno) * 100) / 100; if (queda <= 0) { delete it.queda; res.lineas.push(`«${it.nombre}»: te quedan ${it.cantidad}.`); return; } }
   if (queda > 0) {
     it.queda = queda;
     res.lineas.push(cuartos ? `«${it.nombre}» arde 15 minutos más: le quedan ${queda * 60} minutos${it.cantidad > 1 ? ` (y ${it.cantidad - 1} sin empezar)` : ''}.` : `«${it.nombre}»: gastas 1 uso, quedan ${queda}${it.cantidad > 1 ? ` (y ${it.cantidad - 1} más sin empezar)` : ''}.`);

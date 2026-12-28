@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { backend } from '../store';
+import { ajustarMaltrecho } from '../personaje';
 import { useDatos, type Clase } from '../data';
 import { buscarClase } from '../avisos';
 import { L } from '../i18n';
@@ -23,6 +24,7 @@ async function cambiarHoja(id: string, f: (x: Personaje) => void) {
   const x = await backend.cargar(id);
   if (!x) return;
   f(x);
+  ajustarMaltrecho(x);
   x.actualizado = new Date().toISOString();
   await backend.guardarMaster(x);
 }
