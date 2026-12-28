@@ -31,7 +31,7 @@ function calculoBase(p: Personaje, it: Item) {
   }
   if (u.tipo === 'comida') {
     const g = factorTamano(p.tamano);
-    return { u, g, tragos: 0, total: Math.ceil(u.precioComida * g - 1e-9), texto: g === 1 ? L('1 comida', '1 приём пищи') : g < 1 ? L('media comida (Pequeño)', 'полпорции') : L('2 comidas (Grande)', '2 порции') };
+    return { u, g, tragos: 0, total: Math.ceil(u.precioComida * g - 1e-9), texto: g === 1 ? L('1 comida', '1 приём пищи') : g < 1 ? L('media comida (Pequeño)', 'полпорции') : L(`${g} comidas (${g === 4 ? 'Gargantuesca' : 'Grande'})`, `${g} порции`) };
   }
   return { u, g: 1, tragos: 0, total: u.precio, texto: L('1 unidad', '1 шт.') };
 }

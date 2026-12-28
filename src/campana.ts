@@ -16,5 +16,5 @@ export const descansoEnMarcha = (): boolean | undefined => (actual.partida ? !!a
 export const descansoActual = (): DescansoCampana | null => actual.c?.descanso ?? null;
 export const enCampana = () => !!actual.partida;
 export const esPequena = (tamano?: string) => /^peque/i.test(tamano ?? '');
-/** Cuánto gasta cada comida o uso de bebida según el tamaño (Катя 28-dic): Pequeña la mitad, Grande o mayor el doble. */
-export const factorTamano = (tamano?: string) => (/^(peque|diminut)/i.test(tamano ?? '') ? 0.5 : /^(grande|enorme|gargant)/i.test(tamano ?? '') ? 2 : 1);
+/** Cuánto gasta cada comida o uso de bebida según el tamaño (Катя 28-dic): Pequeña la mitad, Grande y Enorme el doble, Gargantuesca ×4. */
+export const factorTamano = (tamano?: string) => (/^(peque|diminut)/i.test(tamano ?? '') ? 0.5 : /^gargant/i.test(tamano ?? '') ? 4 : /^(grande|enorme)/i.test(tamano ?? '') ? 2 : 1);
