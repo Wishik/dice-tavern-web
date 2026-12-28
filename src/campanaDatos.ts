@@ -23,6 +23,8 @@ export interface Campana {
   inactivos?: string[];
   clima?: string;
   calendario?: { inicio: Fecha; hoy: Fecha };
+  /** Efectos que el DM apaga (false); sin valor = encendido. clima: TS de clima; comida: Desnutrido; bebida: Deshidratado. */
+  efectos?: { clima?: boolean; comida?: boolean; bebida?: boolean };
 }
 
 const cache = new Map<string, Campana>();

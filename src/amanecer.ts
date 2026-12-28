@@ -54,7 +54,7 @@ export function envejecerComida(p: Personaje): string[] {
  * Amanecer (v1.5): cierra el día de comida (media → dados del descanso largo y Desnutrido) y de bebida (→ Deshidratado),
  * sube 1 día la Conserva de toda la comida y empieza un día nuevo. Devuelve el ajuste de dados y un resumen.
  */
-export function amanecer(p: Personaje, clima?: string): { ajusteDg: number; lineas: string[] } {
+export function amanecer(p: Personaje, clima?: string, efectos: { comida?: boolean; bebida?: boolean } = {}): { ajusteDg: number; lineas: string[] } {
   p.estados = [...(p.estados ?? [])];
   p.estadosDetalle = { ...(p.estadosDetalle ?? {}) };
   const modCon = modificador(car(p, 'CON'));
@@ -63,12 +63,13 @@ export function amanecer(p: Personaje, clima?: string): { ajusteDg: number; line
   const media = mediaDia(dia.comidas.map((c) => c.puntos));
   const ef = efectoMedia(media);
   lineas.push(`Comida: ${dia.comidas.length} ${dia.comidas.length === 1 ? 'comida' : 'comidas'}, media ${media}${ef.dg ? ` → ${ef.dg > 0 ? '+' : ''}${ef.dg} DG en el descanso largo` : ''}`);
-  const des = moverContador(p, 'desnutrido', ef.desnutrido, maxDesnutrido(modCon));
+  // El DM puede apagar Desnutrido / Deshidratado (el resto de efectos de comida y bebida siguen).
+  const des = efectos.comida === false ? null : moverContador(p, 'desnutrido', ef.desnutrido, maxDesnutrido(modCon));
   if (des) lineas.push(des);
   const necesario = usosHidratacion(clima);
   const beb = cierreBebida(dia.bebido ?? 0, necesario, dia.sinLlegar ?? 0);
   lineas.push(`Bebida: ${dia.bebido ?? 0}/${necesario} usos`);
-  const hid = moverContador(p, 'deshidratado', beb.cambio, maxDeshidratado(modCon));
+  const hid = efectos.bebida === false ? null : moverContador(p, 'deshidratado', beb.cambio, maxDeshidratado(modCon));
   if (hid) lineas.push(hid);
   p.estadosDetalle._dia = { dia: { comidas: [], bebido: 0, ...(beb.sinLlegar ? { sinLlegar: beb.sinLlegar } : {}) } };
   const malas = envejecerComida(p);

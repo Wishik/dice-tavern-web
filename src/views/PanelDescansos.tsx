@@ -67,20 +67,20 @@ export function PanelDescansos({ partida, miembros, onCambio }: { partida: Parti
     // Cierra el día de cada jugador activo (media de comida → Desnutrido y dados; bebida → Deshidratado; Conserva +1 día).
     // Los descansos cortos vuelven a 2.
     const ajustes: Record<string, number> = {}, res: { nombre: string; lineas: string[] }[] = [];
-    for (const m of activos) await cambiarHoja(m.personaje!, (x) => { const r = amanecerPj(x, c.clima); ajustes[m.personaje!] = r.ajusteDg; res.push({ nombre: nombre(m), lineas: r.lineas }); });
+    for (const m of activos) await cambiarHoja(m.personaje!, (x) => { const r = amanecerPj(x, c.clima, c.efectos); ajustes[m.personaje!] = r.ajusteDg; res.push({ nombre: nombre(m), lineas: r.lineas }); });
     await cambiar((x) => (x.descanso ? { ...x, descanso: { ...x.descanso, amanecer: true, ajustes }, cortosHoy: 0 } : x));
     setResumen(res);
     setVentana('amanecer');
   });
   const finalizarCorto = () => hacer(async () => {
     if (!d) return;
-    for (const m of activos) await cambiarHoja(m.personaje!, (x) => { pedirTSClima(x, c.clima); finCorto(x, d.id, buscarClase(clases, x.clase), efectivo[m.personaje!] ?? true); });
+    for (const m of activos) await cambiarHoja(m.personaje!, (x) => { if (c.efectos?.clima !== false) pedirTSClima(x, c.clima); finCorto(x, d.id, buscarClase(clases, x.clase), efectivo[m.personaje!] ?? true); });
     await cambiar((x) => ({ ...x, descanso: null }));
     setVentana(null);
   });
   const finalizarLargo = () => hacer(async () => {
     if (!d) return;
-    for (const m of activos) await cambiarHoja(m.personaje!, (x) => { pedirTSClima(x, c.clima); finLargo(x, buscarClase(clases, x.clase), modos[m.personaje!] ?? 'efectivo', d.ajustes?.[m.personaje!] ?? 0); });
+    for (const m of activos) await cambiarHoja(m.personaje!, (x) => { if (c.efectos?.clima !== false) pedirTSClima(x, c.clima); finLargo(x, buscarClase(clases, x.clase), modos[m.personaje!] ?? 'efectivo', d.ajustes?.[m.personaje!] ?? 0); });
     // Se suma 1 día al calendario, efectivo o no.
     await cambiar((x) => ({ ...x, descanso: null, ...(x.calendario ? { calendario: { ...x.calendario, hoy: sumarDias(x.calendario.hoy, 1) } } : {}) }));
     setVentana(null);
@@ -143,7 +143,15 @@ export function PanelDescansos({ partida, miembros, onCambio }: { partida: Parti
             {CLIMAS.map((x) => <option key={x.id} value={x.id}>{L(x.es, x.ru)}</option>)}
           </select>
         </label>
-        {!esNormal(c.clima) && <p className="nota pequena">{L('Al finalizar cada descanso, al DM le sale la TS de CON de clima de cada jugador activo (CD 10, o 12 en los extremos; +1 por cada fallo).', 'В конце каждого отдыха мастер получит спасбросок ТЕЛ от климата для каждого активного игрока.')}</p>}
+        <div className="efectos-campana">
+          <span className="etq-filtro">{L('Efectos:', 'Эффекты:')}</span>
+          {([['clima', L('🌡️ Clima (TS)', '🌡️ Климат')], ['comida', L('🍖 Desnutrido', '🍖 Голод')], ['bebida', L('💧 Deshidratado', '💧 Жажда')]] as const).map(([k, t]) => {
+            const on = c.efectos?.[k] !== false;
+            return <button key={k} type="button" disabled={ocupado} className={`chip-filtro ${on ? 'activo' : ''}`} title={on ? L('Activado: toca para desactivarlo', 'Включено') : L('Desactivado: toca para activarlo', 'Выключено')}
+              onClick={() => hacer(() => cambiar((x) => ({ ...x, efectos: { ...(x.efectos ?? {}), [k]: !on } })))}>{on ? '✅' : '⛔'} {t}</button>;
+          })}
+        </div>
+        {!esNormal(c.clima) && c.efectos?.clima !== false && <p className="nota pequena">{L('Al finalizar cada descanso, al DM le sale la TS de CON de clima de cada jugador activo (CD 10, o 12 en los extremos; +1 por cada fallo).', 'В конце каждого отдыха мастер получит спасбросок ТЕЛ от климата для каждого активного игрока.')}</p>}
       </div>
       <div className="calendario">
         <h4>📅 {L('Calendario', 'Календарь')}</h4>
