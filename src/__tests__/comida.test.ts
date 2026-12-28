@@ -101,3 +101,14 @@ describe('bebida v1.5', () => {
     expect(p.estadosDetalle!.alcohol.contador).toBe(3);
   });
 });
+
+import { claseReducida as cr } from '../estadosBase';
+describe('medias raciones', () => {
+  it('baja categorías', () => {
+    expect(cr('noble', 1, 0.5)).toBe('comerciante');
+    expect(cr('noble', 2, 0.5)).toBe('comun');
+    expect(cr('comun', 0.5, 0.5)).toBe('comun');
+    expect(cr('pobre', 1, 0.5)).toBeNull();
+    expect(cr('realeza', 1, 1)).toBe('realeza');
+  });
+});

@@ -6,7 +6,7 @@ import { L } from '../i18n';
 import { td } from '../datosRu';
 import { cambiarItems, type Alijo } from '../alijos';
 import type { Item, Personaje } from '../types';
-import { bebidaDe, claseComida, CLASES_COMIDA } from '../estadosBase';
+import { bebidaDe, claseComida, claseReducida, CLASES_COMIDA } from '../estadosBase';
 import { beber, comer, comerMalEstado } from '../comidaBebida';
 import { factorTamano } from '../campana';
 import { comidaDe } from '../usar';
@@ -27,13 +27,14 @@ function calculoBase(p: Personaje, it: Item) {
     const b = bebidaDe(u.nombre);
     const tragos = b && b.grado === 0 ? 2 : 1; // sin alcohol, durante un descanso se beben 2 usos
     const g = tragos * factorTamano(p.tamano); // Pequeña: la mitad de cada uso; Grande: el doble
-    return { u, g, tragos, total: Math.ceil(u.precioUso * g - 1e-9), texto: L(`${g} ${g === 1 ? 'uso' : 'usos'}`, `${g} исп.`) };
+    return { u, g, toca: g, tragos, total: Math.ceil(u.precioUso * g - 1e-9), texto: L(`${g} ${g === 1 ? 'uso' : 'usos'}`, `${g} исп.`) };
   }
   if (u.tipo === 'comida') {
-    const g = factorTamano(p.tamano);
-    return { u, g, tragos: 0, total: Math.ceil(u.precioComida * g - 1e-9), texto: g === 1 ? L('1 comida', '1 приём пищи') : g < 1 ? L('media comida (Pequeño)', 'полпорции') : L(`${g} comidas (${g === 4 ? 'Gargantuesca' : 'Grande'})`, `${g} порции`) };
+    const toca = factorTamano(p.tamano);
+    const g = Math.min(toca, usosDisponibles(it)); // si queda menos, se come lo que hay (alimenta menos)
+    return { u, g, toca, tragos: 0, total: Math.ceil(u.precioComida * g - 1e-9), texto: g === 1 ? L('1 comida', '1 приём пищи') : g < 1 ? L('media comida (Pequeño)', 'полпорции') : L(`${g} comidas (${g === 4 ? 'Gargantuesca' : 'Grande'})`, `${g} порции`) };
   }
-  return { u, g: 1, tragos: 0, total: u.precio, texto: L('1 unidad', '1 шт.') };
+  return { u, g: 1, toca: 1, tragos: 0, total: u.precio, texto: L('1 unidad', '1 шт.') };
 }
 
 /** En el inventario del jugador: las tabernas que el máster le enseña. Se usa lo de allí sin cogerlo, pagando. */
@@ -109,12 +110,12 @@ function ModalUsarTaberna({ a, it, onClose, onCambio }: { a: Alijo; it: Item; on
       registrarUso(`ha bebido ${nombre} en ${nombreTaberna(a)} (${c.texto})${ef.length ? `: ${ef.join(', ')}` : ''}`);
       if (ef.length) lineas.push(L(`Efectos: ${ef.join(', ')}.`, ef.join(', ')));
     } else if (comida) {
-      const clase = claseComida(comida.clase) ?? 'comun';
-      const hacer = (x: Personaje) => (comida.diasMal ? comerMalEstado(x, it.nombre, p.nombre, comida.diasMal) : comer(x, it.nombre, clase));
+      const clase = claseReducida(claseComida(comida.clase) ?? 'comun', c.toca, c.g);
+      const hacer = (x: Personaje) => (comida.diasMal ? comerMalEstado(x, it.nombre, p.nombre, comida.diasMal) : clase ? comer(x, it.nombre, clase) : `ha comido ${it.nombre} (${c.g} de ${c.toca}): no le alimenta`);
       const texto = hacer(structuredClone(p));
       upd((x) => { if (total > 0) pagar(x, total); hacer(x); });
       registrarUso(`${texto} en ${nombreTaberna(a)}`);
-      lineas.push(comida.diasMal ? L('Le sale al DM la TS de CON (Superada o Fallada).', 'Мастер решит спасбросок ТЕЛ.') : L(`Estado: ${CLASES_COMIDA[clase].estado}.`, CLASES_COMIDA[clase].estado));
+      lineas.push(comida.diasMal ? L('Le sale al DM la TS de CON (Superada o Fallada).', 'Мастер решит спасбросок ТЕЛ.') : clase ? L(`Estado: ${CLASES_COMIDA[clase].estado}${c.g < c.toca ? ' (era menos de lo que te toca)' : ''}.`, CLASES_COMIDA[clase].estado) : L('Era muy poco: no te ha alimentado.', 'Слишком мало: не насытило.'));
     } else {
       upd((x) => { if (total > 0) pagar(x, total); });
       registrarUso(`ha usado ${it.nombre} en ${nombreTaberna(a)}`);

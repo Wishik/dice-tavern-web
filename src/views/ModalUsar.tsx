@@ -7,7 +7,7 @@ import { L } from '../i18n';
 import { td } from '../datosRu';
 import { estadosPorVida } from '../estados';
 import { esRecipiente, porId } from '../contenedores';
-import { bebidaDe, claseComida, CLASES_COMIDA } from '../estadosBase';
+import { bebidaDe, claseComida, claseReducida, CLASES_COMIDA } from '../estadosBase';
 import { beber, comer, comerMalEstado } from '../comidaBebida';
 import { campanaActual, descansoEnMarcha, factorTamano } from '../campana';
 import type { Personaje } from '../types';
@@ -63,7 +63,9 @@ export function ModalUsar({ id, donde, onClose }: { id: string; donde: DondeUso;
   const enDescanso = descansoEnMarcha();
   const factor = factorTamano(p.tamano);
   const tragos = bebida ? (bebida.grado === 0 && enDescanso ? 2 : 1) : 0;
-  const nGasto = comida ? factor : bebida ? tragos * factor : undefined;
+  // Comida empezada: se come lo que quede (hasta lo que le toca); si es menos, alimenta una categoría menos por cada mitad que falta.
+  const comido = comida && it ? Math.min(factor, gastoDe(it).queda) : 0;
+  const nGasto = comida ? (comido > 0 ? comido : factor) : bebida ? tragos * factor : undefined;
   const sinDescanso = comida && !comida.racion && enDescanso === false ? L('Solo puedes comer raciones de viaje fuera de un descanso.', 'Вне отдыха можно есть только походный паёк.') : null;
 
   // 3) Resultado.
@@ -105,12 +107,20 @@ export function ModalUsar({ id, donde, onClose }: { id: string; donde: DondeUso;
     const r = aplicarUso(structuredClone(p), id, a, az(), bebida ? usosBebida : nGasto);
     upd((x) => { aplicarUso(x, id, a, az(), bebida ? usosBebida : nGasto); });
     if (comida) {
-      const clase = claseComida(comida.clase) ?? 'comun';
-      const hacer = (x: Personaje) => (comida.diasMal ? comerMalEstado(x, fijo.o.nombre, p.nombre, comida.diasMal) : comer(x, fijo.o.nombre, clase));
+      const clase0 = claseComida(comida.clase) ?? 'comun';
+      const clase = claseReducida(clase0, factor, comido);
+      const poco = comido < factor - 1e-9 ? L(`Solo había ${comido === 0.5 ? 'media ración' : `${comido} de ración`} y te tocaba ${factor === 1 ? 'una entera' : factor}: `, 'Порция меньше нужной: ') : '';
+      if (!clase && !comida.diasMal) {
+        registrarUso(`ha comido ${fijo.o.nombre} (${comido} de ${factor}): no le alimenta`);
+        setExtra([poco + L('no te ha alimentado (es como no haber comido).', 'не насытило.')]);
+        setRes(r);
+        return;
+      }
+      const hacer = (x: Personaje) => (comida.diasMal ? comerMalEstado(x, fijo.o.nombre, p.nombre, comida.diasMal) : comer(x, fijo.o.nombre, clase!));
       const texto = hacer(structuredClone(p));
       upd((x) => { hacer(x); });
       registrarUso(texto);
-      setExtra([comida.diasMal ? L('Le sale al DM la TS de CON (Superada o Fallada).', 'Мастер решит спасбросок ТЕЛ.') : L(`Estado: ${CLASES_COMIDA[clase].estado} (${texto.match(/\((.*)\)$/)?.[1] ?? ''}).`, texto)]);
+      setExtra([comida.diasMal ? L('Le sale al DM la TS de CON (Superada o Fallada).', 'Мастер решит спасбросок ТЕЛ.') : poco + L(`Estado: ${CLASES_COMIDA[clase!].estado} (${texto.match(/\((.*)\)$/)?.[1] ?? ''}).`, texto)]);
       setRes(r);
       return;
     }

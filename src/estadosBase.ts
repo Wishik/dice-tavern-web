@@ -194,6 +194,15 @@ export const CLASES_COMIDA: Record<ClaseComida, { es: string; estado: string; dg
   noble: { es: 'Noble', estado: 'Alimentado ++', dg: 1, puntos: 4, ventaja: true },
   realeza: { es: 'Realeza', estado: 'Alimentado +++', dg: 2, puntos: 5, ventaja: true },
 };
+/** Comer menos de lo que te toca (Катя 28-dic): cada mitad que falta baja una categoría (media ración: −1; un cuarto: −2…).
+ *  null = por debajo de Pobre: no alimenta (como no haber comido). */
+export function claseReducida(clase: ClaseComida, necesario: number, comido: number): ClaseComida | null {
+  if (comido <= 0) return null;
+  const pasos = comido >= necesario - 1e-9 ? 0 : Math.ceil(Math.log2(necesario / comido) - 1e-9);
+  const orden = Object.keys(CLASES_COMIDA) as ClaseComida[];
+  const i = orden.indexOf(clase) - pasos;
+  return i >= 0 ? orden[i] : null;
+}
 /** «Común» → 'comun'. */
 export const claseComida = (txt?: string): ClaseComida | null => {
   const n = (txt ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
