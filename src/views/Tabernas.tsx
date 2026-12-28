@@ -18,6 +18,10 @@ const simular = <T,>(p: Personaje, f: (x: Personaje) => T): T => f(structuredClo
 
 /** Lo que se gasta y se paga al usar un objeto de la taberna (en la taberna se cuenta como si fuera un descanso). */
 function calculo(p: Personaje, it: Item) {
+  const c = calculoBase(p, it);
+  return (it.gratis ?? 0) >= 1 ? { ...c, total: 0, gratis: true } : { ...c, gratis: false };
+}
+function calculoBase(p: Personaje, it: Item) {
   const u = usoTaberna(it);
   if (u.tipo === 'bebida') {
     const b = bebidaDe(u.nombre);
@@ -48,7 +52,7 @@ export function SeccionTabernas({ tabernas, onCambio }: { tabernas: Alijo[]; onC
             return (
               <li key={it.id}>
                 <div className="sm-nombre"><strong>{td(it.nombre)}</strong>
-                  <small className="nota pequena">{c.total > 0 ? textoPC(c.total) : L('gratis', 'бесплатно')} · {c.texto}{Number.isFinite(hay) ? ` · ${L('quedan', 'осталось')} ${Math.floor(hay * 10) / 10}` : ''}</small>
+                  <small className="nota pequena">{c.gratis ? `🎁 ${L(`gratis (quedan ${it.gratis})`, `бесплатно (${it.gratis})`)}` : c.total > 0 ? textoPC(c.total) : L('gratis', 'бесплатно')} · {c.texto}{Number.isFinite(hay) ? ` · ${L('quedan', 'осталось')} ${Math.floor(hay * 10) / 10}` : ''}</small>
                 </div>
                 {!ajeno && <span className="acciones-fila"><button className="btn pequeno primario" disabled={hay < c.g} onClick={() => setUsando({ a, it })}>{L('Usar', 'Использовать')}</button></span>}
               </li>
@@ -68,19 +72,23 @@ function ModalUsarTaberna({ a, it, onClose, onCambio }: { a: Alijo; it: Item; on
   const [ocupado, setOcupado] = useState(false);
   const c = calculo(p, it);
   const comida = c.u.tipo === 'comida' ? comidaDe(it) : null;
-  const llega = c.total <= 0 || !!simular(p, (x) => pagar(x, c.total));
+  const llega = c.gratis || c.total <= 0 || !!simular(p, (x) => pagar(x, c.total));
   const usar = async () => {
     if (!llega) return;
     setOcupado(true);
     // 1) Gasta las existencias de la taberna (si otro lo ha gastado antes, no se cobra).
     let habia = false;
+    let gratis = false;
     try {
       await cambiarItems(a.id, (l) => l.flatMap((x) => {
         if (x.id !== it.id) return [x];
         habia = usosDisponibles(x) >= c.g - 1e-9;
         if (!habia) return [x];
         const y = gastarEnTaberna(x, c.g);
-        return y ? [y] : [];
+        if (!y) return [];
+        // Consumición gratis: se gasta una aunque el precio haya cambiado mientras tanto.
+        if ((x.gratis ?? 0) >= 1) { gratis = true; const z = { ...y }; if (x.gratis! > 1) z.gratis = x.gratis! - 1; else delete z.gratis; return [z]; }
+        return [y];
       }));
     } catch (e) { alert((e as Error).message); setOcupado(false); return; }
     window.dispatchEvent(new Event('alijos-cambio'));
@@ -88,24 +96,26 @@ function ModalUsarTaberna({ a, it, onClose, onCambio }: { a: Alijo; it: Item; on
     if (!habia) { alert(L('Ya no queda.', 'Уже закончилось.')); setOcupado(false); onClose(); return; }
     // 2) Paga y aplica el efecto en la hoja.
     const lineas: string[] = [];
-    if (c.total > 0) lineas.push(L(`Pagas ${textoPC(c.total)}.`, `Ты платишь ${textoPC(c.total)}.`));
+    const total = gratis ? 0 : calculoBase(p, it).total;
+    if (gratis) lineas.push(L('🎁 Invita la casa (o un compañero): no pagas nada.', '🎁 Угощение: бесплатно.'));
+    if (total > 0) lineas.push(L(`Pagas ${textoPC(total)}.`, `Ты платишь ${textoPC(total)}.`));
     if (c.u.tipo === 'bebida') {
       const b = bebidaDe(c.u.nombre);
       const pg = b?.pg ? tirar(`${c.u.nombre}: ${L('Vigorizado (PG temporales)', 'временные ПЗ')}`, b.pg)?.total : undefined;
       const nombre = c.u.nombre;
       const ef = beber(structuredClone(p), nombre, p.nombre, c.g, pg);
-      upd((x) => { if (c.total > 0) pagar(x, c.total); beber(x, nombre, p.nombre, c.g, pg); });
+      upd((x) => { if (total > 0) pagar(x, total); beber(x, nombre, p.nombre, c.g, pg); });
       registrarUso(`ha bebido ${nombre} en ${nombreTaberna(a)} (${c.texto})${ef.length ? `: ${ef.join(', ')}` : ''}`);
       if (ef.length) lineas.push(L(`Efectos: ${ef.join(', ')}.`, ef.join(', ')));
     } else if (comida) {
       const clase = claseComida(comida.clase) ?? 'comun';
       const hacer = (x: Personaje) => (comida.diasMal ? comerMalEstado(x, it.nombre, p.nombre, comida.diasMal) : comer(x, it.nombre, clase));
       const texto = hacer(structuredClone(p));
-      upd((x) => { if (c.total > 0) pagar(x, c.total); hacer(x); });
+      upd((x) => { if (total > 0) pagar(x, total); hacer(x); });
       registrarUso(`${texto} en ${nombreTaberna(a)}`);
       lineas.push(comida.diasMal ? L('Le sale al DM la TS de CON (Superada o Fallada).', 'Мастер решит спасбросок ТЕЛ.') : L(`Estado: ${CLASES_COMIDA[clase].estado}.`, CLASES_COMIDA[clase].estado));
     } else {
-      upd((x) => { if (c.total > 0) pagar(x, c.total); });
+      upd((x) => { if (total > 0) pagar(x, total); });
       registrarUso(`ha usado ${it.nombre} en ${nombreTaberna(a)}`);
       lineas.push(L(`Has usado ${td(it.nombre)}.`, `Использовано: ${td(it.nombre)}.`));
     }

@@ -41,6 +41,8 @@ export interface Item {
   id: string;
   /** Solo en las tabernas del máster: sin límite de existencias (la cantidad no se gasta). */
   ilimitado?: boolean;
+  /** Solo en las tabernas: consumiciones gratis que quedan (una ronda a la que invita alguien). Cada «Usar» gasta una. */
+  gratis?: number;
   /** Solo en el botín del máster: nombre del personaje al que se le robó. */
   robadoA?: string;
   nombre: string;

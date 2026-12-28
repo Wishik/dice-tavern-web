@@ -146,6 +146,8 @@ export function PanelBotines({ partida, miembros, taberna }: { partida: Partida;
   const todosAcceso = (b: Alijo, si: boolean) => hacer(() => cambiarAlijo(b.id, { acceso: si ? jugadores.map((m) => m.usuario) : [] }));
   const quitarObjeto = (b: Alijo, it: Item) => { if (confirm(L(`¿Eliminar «${it.nombre}» de «${nombreSin(b)}»? Se pierde.`, `Удалить «${it.nombre}» из «${nombreSin(b)}»? Пропадёт.`))) hacer(() => cambiarItems(b.id, (l) => l.filter((x) => x.id !== it.id))); };
   const cantidad = (b: Alijo, it: Item, n: number) => hacer(() => cambiarItems(b.id, (l) => l.map((x) => (x.id === it.id ? { ...x, cantidad: Math.max(1, n) } : x))));
+  const [gratisDe, setGratisDe] = useState<{ b: Alijo; it: Item } | null>(null);
+  const fijarGratis = (b: Alijo, it: Item, n: number) => hacer(() => cambiarItems(b.id, (l) => l.map((x) => { if (x.id !== it.id) return x; const y = { ...x }; if (n > 0) y.gratis = n; else delete y.gratis; return y; })));
   const ilimitado = (b: Alijo, it: Item) => hacer(() => cambiarItems(b.id, (l) => l.map((x) => (x.id === it.id ? { ...x, ilimitado: !x.ilimitado } : x))));
   const tirar = (b: Alijo) => {
     if (!b.items.length || !confirm(L(`¿Tirar todo lo de «${nombreSin(b)}» al suelo? El botín queda vacío.`, `Высыпать всё из «${nombreSin(b)}» на пол? Сундук опустеет.`))) return;
@@ -182,6 +184,7 @@ export function PanelBotines({ partida, miembros, taberna }: { partida: Partida;
                 <li key={it.id}>
                   <div className="sm-nombre"><strong>{it.bolsa ? nombreBotin(it) : td(it.nombre)}</strong>{taberna && it.precio && <small className="nota pequena">{textoPC(precioPC(it.precio))}</small>}{textoBonos(it) && <small className="nota pequena">✨ {textoBonos(it)}</small>}</div>
                   <span className="acciones-fila">
+                    {taberna && <button type="button" className={`chip-filtro ${it.gratis ? 'activo' : ''}`} title={L('Consumiciones gratis', 'Бесплатные порции')} onClick={() => setGratisDe({ b, it })}>🎁{it.gratis ? ` ${it.gratis}` : ''}</button>}
                     {taberna && <button type="button" className={`chip-filtro ${it.ilimitado ? 'activo' : ''}`} title={L('Ilimitado', 'Бесконечно')} onClick={() => ilimitado(b, it)}>∞</button>}
                     {!it.bolsa && !(taberna && it.ilimitado) && <Numero valor={it.cantidad} min={1} max={9999} set={(n) => cantidad(b, it, n)} />}
                     <button className="btn pequeno peligro" title={L('Eliminar', 'Удалить')} onClick={() => quitarObjeto(b, it)}>🗑</button>
@@ -198,8 +201,21 @@ export function PanelBotines({ partida, miembros, taberna }: { partida: Partida;
         );
       })}
       <BotonAnadir onClick={crear}>{taberna ? L('Crear taberna', 'Создать таверну') : L('Crear botín', 'Создать сундук')}</BotonAnadir>
+      {gratisDe && <ModalGratis it={gratisDe.it} onOk={(n) => { fijarGratis(gratisDe.b, gratisDe.it, n); setGratisDe(null); }} onClose={() => setGratisDe(null)} />}
       {anadirEn && <ModalAnadirSuelo partida={partida.id} titulo={L(`Añadir a «${nombreSin(anadirEn)}»`, `Добавить в «${nombreSin(anadirEn)}»`)} boton={taberna ? L('Añadir a la taberna', 'Добавить в таверну') : L('Meter en el botín', 'Положить в сундук')}
         onClose={() => setAnadirEn(null)} onAnadir={(it) => { const b = anadirEn; setAnadirEn(null); hacer(() => cambiarItems(b.id, (l) => juntarSuelo(l, [{ ...it, id: uid(), ...(taberna ? { ilimitado: true } : {}) }]))); }} />}
     </section>
+  );
+}
+
+/** Consumiciones gratis de un objeto de la taberna (p. ej. un jugador invita a una ronda de 4). 0 = se cobra como siempre. */
+function ModalGratis({ it, onOk, onClose }: { it: Item; onOk: (n: number) => void; onClose: () => void }) {
+  const [n, setN] = useState(it.gratis || 1);
+  return (
+    <Modal titulo={`🎁 ${L('Gratis', 'Бесплатно')}: ${td(it.nombre)}`} onClose={onClose}
+      pie={<>{!!it.gratis && <button className="btn" onClick={() => onOk(0)}>{L('Quitar', 'Убрать')}</button>}<button className="btn primario" onClick={() => onOk(n)}>{L('Guardar', 'Сохранить')}</button></>}>
+      <p className="nota">{L('Cuántas consumiciones no se cobran. Cada vez que un jugador lo usa gasta una; cuando se acaban, se vuelve a cobrar.', 'Сколько порций бесплатно. Каждое использование тратит одну.')}</p>
+      <Etiqueta texto={L('Consumiciones gratis', 'Бесплатные порции')}><Numero valor={n} min={1} max={9999} set={setN} /></Etiqueta>
+    </Modal>
   );
 }
