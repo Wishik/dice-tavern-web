@@ -211,7 +211,8 @@ export function mediaDia(puntos: number[]): number {
 }
 /** Lo que pasa al Amanecer según la media: dados de golpe del descanso largo y cambio de Desnutrido. */
 export function efectoMedia(m: number): { dg: number; desnutrido: number } {
-  if (m <= 0) return { dg: 0, desnutrido: 1 };
+  // Катя 28-dic: sin comer (media 0 o menos) también quita dados: 2 menos (y Desnutrido +1).
+  if (m <= 0) return { dg: -2, desnutrido: 1 };
   return [{ dg: -1, desnutrido: 0 }, { dg: 0, desnutrido: -1 }, { dg: 1, desnutrido: -2 }, { dg: 1, desnutrido: -3 }, { dg: 2, desnutrido: -4 }][Math.min(5, m) - 1];
 }
 /** Comida en mal estado: CD de la TS de CON y puntos de Intoxicado si falla (6 días o más: falla siempre). */

@@ -202,8 +202,7 @@ export function ModalDejar({ it, sacar, onClose }: { it: Item; sacar: (x: Person
   };
   return (
     <Modal titulo={L(`Dejar ${td(it.nombre)}`, `Оставить: ${td(it.nombre)}`)} onClose={onClose}>
-      {it.cantidad > 1 && <label className="etiqueta"><span>{L(`Cuántos (de ${it.cantidad})`, `Сколько (из ${it.cantidad})`)}</span>
-        <input className="campo" inputMode="numeric" value={txt} onChange={(e) => setTxt(e.target.value.replace(/\D/g, ''))} /></label>}
+      {it.cantidad > 1 && <Etiqueta texto={L(`Cuántos (de ${it.cantidad})`, `Сколько (из ${it.cantidad})`)}><Numero valor={n} min={1} max={it.cantidad} set={(k) => setTxt(String(k))} /></Etiqueta>}
       {partida === undefined ? <p className="nota">{L('Cargando…', 'Загрузка…')}</p>
         : !partida ? <button className="btn primario ancho" onClick={() => dejar('local')}>🪨 {L('Tirar al suelo', 'Бросить на пол')}</button>
         : error ? <p className="error">{error}</p>

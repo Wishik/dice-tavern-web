@@ -16,7 +16,7 @@ describe('Amanecer (v1.5)', () => {
   it('sin comer ni beber: Desnutrido y Deshidratado; el día se reinicia', () => {
     const p = pj();
     const r = amanecer(p);
-    expect(r.ajusteDg).toBe(0);
+    expect(r.ajusteDg).toBe(-2);
     expect(p.estados).toContain('desnutrido');
     expect(p.estados).toContain('deshidratado');
     expect(p.estadosDetalle!._dia.dia).toEqual({ comidas: [], bebido: 0 });

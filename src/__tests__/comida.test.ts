@@ -21,7 +21,7 @@ describe('comida v1.5', () => {
     expect(mediaDia([2, 2, 2])).toBe(2);
     expect(mediaDia([])).toBe(-1);
     expect(mediaDia([5, 5, 4, 1])).toBe(3);
-    expect(efectoMedia(-1)).toEqual({ dg: 0, desnutrido: 1 });
+    expect(efectoMedia(-1)).toEqual({ dg: -2, desnutrido: 1 });
     expect(efectoMedia(5)).toEqual({ dg: 2, desnutrido: -4 });
   });
   it('dura 2 descansos; la ventaja se gasta al tirar o al primer descanso', () => {

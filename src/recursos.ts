@@ -255,7 +255,8 @@ export function descansoLargo(x: Personaje, ajusteDg = 0) {
   x.pm.actual = x.pm.max;
   const det = { ...(x.estadosDetalle ?? {}) };
   // v1.5: los dados de más o de menos los da la media de comida del Amanecer (ajusteDg), si el descanso es efectivo y no está Desnutrido.
-  x.dgUsados = Math.max(0, x.dgUsados - Math.max(0, dgRecuperados(x.nivel) + (ajusteDg && !(x.estados ?? []).includes('desnutrido') ? ajusteDg : 0)));
+  // Los dados de menos se aplican siempre; los de más, solo si no está Desnutrido (Катя, 28-dic).
+  x.dgUsados = Math.max(0, x.dgUsados - Math.max(0, dgRecuperados(x.nivel) + (ajusteDg < 0 || !(x.estados ?? []).includes('desnutrido') ? ajusteDg : 0)));
   // Los recursos añadidos a mano conservan lo gastado: se recuperan a mano.
   const usados: Record<string, number> = {};
   for (const r of x.recursosExtra ?? []) if (x.recursosUsados?.[r.id]) usados[r.id] = x.recursosUsados[r.id];

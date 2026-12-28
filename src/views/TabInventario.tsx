@@ -332,18 +332,42 @@ function ListaItems({ items, limites, capacidad, huecos = espaciosItem, onAbrir,
     else if (aZona !== zona) marcar(ol, 'destino-lista');
     else { marcar(null, ''); if (a !== null) setArrastre({ de, a }); }
   };
+  // Al arrastrar cerca del borde de arriba o de abajo de la pantalla, la página se desplaza sola (en el móvil no hay rueda).
+  const auto = useRef<{ t: number; y: number; de: number; x: number; el: Element | Window } | null>(null);
+  const desplazable = (el: Element | null): Element | Window => {
+    for (let e = el?.parentElement; e; e = e.parentElement) { const o = getComputedStyle(e).overflowY; if ((o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight) return e; }
+    return window;
+  };
+  const pararAuto = () => { if (auto.current) clearInterval(auto.current.t); auto.current = null; };
+  const moverAuto = (x: number, y: number, de: number, el: Element) => {
+    if (!auto.current) {
+      const cont = desplazable(el);
+      const t = window.setInterval(() => {
+        const a = auto.current; if (!a) return;
+        const r = a.el instanceof Window ? { top: 0, bottom: window.innerHeight } : (a.el as Element).getBoundingClientRect();
+        const borde = 70, v = a.y < r.top + borde ? -(r.top + borde - a.y) / 3 : a.y > r.bottom - borde ? (a.y - (r.bottom - borde)) / 3 : 0;
+        if (!v) return;
+        a.el.scrollBy(0, Math.max(-25, Math.min(25, v)));
+        calcular(a.x, a.y, a.de);
+      }, 30);
+      auto.current = { t, y, x, de, el: cont };
+    }
+    auto.current.x = x; auto.current.y = y; auto.current.de = de;
+  };
+  useEffect(() => pararAuto, []);
   const asa = (i: number) => (onMover || onSoltar) && (
     <span className="asa-arrastre" title={L('Arrastra para ordenar, pasar a la mochila o al cinturón, o meter en un contenedor', 'Перетащи: упорядочить, переложить или положить в контейнер')}
       onPointerDown={(e) => { e.preventDefault(); (e.target as Element).setPointerCapture(e.pointerId); setArrastre({ de: i, a: i }); destino.current = null; }}
-      onPointerMove={(e) => { if (arrastre) calcular(e.clientX, e.clientY, arrastre.de); }}
+      onPointerMove={(e) => { if (arrastre) { calcular(e.clientX, e.clientY, arrastre.de); moverAuto(e.clientX, e.clientY, arrastre.de, e.currentTarget); } }}
       onPointerUp={() => {
+        pararAuto();
         const d = destino.current, a0 = arrastre;
         marcar(null, ''); setArrastre(null); destino.current = null;
         if (!a0 || !d) return;
         if (d.dentro || d.aZona !== zona) { onSoltar?.({ deZona: zona, de: a0.de, ...d }); return; }
         if (a0.a !== a0.de) onMover?.(a0.de, a0.a);
       }}
-      onPointerCancel={() => { marcar(null, ''); setArrastre(null); }}>⠿</span>
+      onPointerCancel={() => { pararAuto(); marcar(null, ''); setArrastre(null); }}>⠿</span>
   );
   let pos = 0, tramo = 0;
   const cap = capacidad ?? limites[limites.length - 1];
@@ -482,6 +506,7 @@ export function ModalItem({ lugar: lugar0, onClose, equiparYa, soloEquipar }: { 
   const [fabricar, setFabricar] = useState(false);
   const [vender, setVender] = useState(false);
   const [dejar, setDejar] = useState(false);
+  const [tirarN, setTirarN] = useState<number | null>(null);
   if (usar) return <ModalUsar id={idAbierto} donde={lugar.zona === 'equipo' ? (lugar.r === 'manoHabil' || lugar.r === 'manoTorpe' ? 'mano' : 'equipo') : lugar.zona} onClose={() => { setUsar(false); if (!porId(p, idAbierto)) onClose(); }} />;
   if (!it.id || it.id !== idAbierto) return null;
   if (it.bolsa) return <ModalBolsa lugar={lugar} onClose={onClose} />;
@@ -513,7 +538,7 @@ export function ModalItem({ lugar: lugar0, onClose, equiparYa, soloEquipar }: { 
         <button className="btn" onClick={() => setDejar(true)}>🪨 {L('Tirar o dejar en alijo', 'Бросить или в тайник')}</button>
         {puedeRobar && <button className="btn robar" onClick={robar}>🫳 {L('Robar', 'Украсть')}</button>}
         <button className="btn vender" onClick={() => setVender(true)}>{L('Vender', 'Продать')}</button>
-        <button className="btn peligro" onClick={() => { if (confirm(L(`¿Tirar ${it.nombre}?${it.tipo === 'mochila' && (lugar.zona === 'equipo' ? p.mochila.length : it.contenido?.length) ? ' Se pierde también todo lo que lleva dentro.' : ''}`, `Выбросить «${it.nombre}»?${it.tipo === 'mochila' && (lugar.zona === 'equipo' ? p.mochila.length : it.contenido?.length) ? ' Всё содержимое тоже пропадёт.' : ''}`))) { upd((x) => { quitar(x, lugar); }); onClose(); } }}>{L('Tirar', 'Выбросить')}</button>
+        <button className="btn peligro" onClick={() => { if (it.cantidad > 1) { setTirarN(it.cantidad); return; } if (confirm(L(`¿Tirar ${it.nombre}?${it.tipo === 'mochila' && (lugar.zona === 'equipo' ? p.mochila.length : it.contenido?.length) ? ' Se pierde también todo lo que lleva dentro.' : ''}`, `Выбросить «${it.nombre}»?${it.tipo === 'mochila' && (lugar.zona === 'equipo' ? p.mochila.length : it.contenido?.length) ? ' Всё содержимое тоже пропадёт.' : ''}`))) { upd((x) => { quitar(x, lugar); }); onClose(); } }}>{L('Tirar', 'Выбросить')}</button>
       </div>}>
       {it.liquido && <>
         <p className="nota"><strong>💧 {td(it.liquido.item.nombre)}</strong> · {it.liquido.usos}/{usosCaben(it)} {L('usos', 'исп.')}</p>
@@ -588,6 +613,11 @@ export function ModalItem({ lugar: lugar0, onClose, equiparYa, soloEquipar }: { 
         );
       })()}
       {dejar && <ModalDejar it={it} sacar={sacarDe(lugar)} onClose={() => { setDejar(false); onClose(); }} />}
+      {tirarN !== null && <Modal titulo={L(`Tirar: ${td(it.nombre)}`, `Выбросить: ${td(it.nombre)}`)} onClose={() => setTirarN(null)}
+        pie={<button className="btn peligro" onClick={() => { const k = Math.max(1, Math.min(it.cantidad, tirarN)); upd((x) => { sacarDe(lugar)(x, k); }); setTirarN(null); if (k >= it.cantidad) onClose(); }}>{L(`Tirar ${Math.max(1, Math.min(it.cantidad, tirarN))}`, `Выбросить ${Math.max(1, Math.min(it.cantidad, tirarN))}`)}</button>}>
+        <p className="nota">{L('Se pierden (no van al suelo). Para dejarlos en el suelo o en un alijo, usa «Tirar o dejar en alijo».', 'Пропадут насовсем. Чтобы оставить на полу или в тайнике — «Бросить или в тайник».')}</p>
+        <Etiqueta texto={L(`Cuántos (de ${it.cantidad})`, `Сколько (из ${it.cantidad})`)}><Numero valor={Math.max(1, Math.min(it.cantidad, tirarN))} min={1} max={it.cantidad} set={setTirarN} /></Etiqueta>
+      </Modal>}
     </Modal>
   );
 }
