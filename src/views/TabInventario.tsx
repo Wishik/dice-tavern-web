@@ -25,7 +25,7 @@ import { ModalVaciar } from './Rellenar';
 import { MONEDAS_OBJ, bolsasMonedero, contarMonedas, convertirEn, esBolsaGrande, esBolsaMonedero, infoMoneda, pagar, recibir, textoPC, valorTotalPC } from '../monedero';
 import { ENGANCHES, ENGANCHE_FAROL, cabeEnEnganche, tieneFarol } from '../huecos';
 import { valorHabilidad } from '../rules';
-import { admiteObjetos, usosLibres, usosCaben, usosEnBase, fmtL, textoLiquido, envasar, esFragil, esLiquidoBase, esRecipiente, itemLiquido, listaDe, meterDentro, motivoNoCabe, porId, precioUso, precioEnvasado, precioGranel, recipienteHabitual, recipientesBase, recipientesPara, separarUno, trasvasar, verter, precioPC } from '../contenedores';
+import { admiteObjetos, puedeVerter, usosLibres, usosCaben, usosEnBase, fmtL, textoLiquido, envasar, esFragil, esLiquidoBase, esRecipiente, itemLiquido, listaDe, meterDentro, motivoNoCabe, porId, precioUso, precioEnvasado, precioGranel, recipienteHabitual, recipientesBase, recipientesPara, separarUno, trasvasar, verter, precioPC } from '../contenedores';
 import { ModalRellenar } from './Rellenar';
 import { CLASES_CANAL, PRECIO_CANAL, activarCanal, cadaItem, canalesDe, claseCanal, debeActivarse, nombreConCanales, unirCanal, type ClaseCanal } from '../canalizadores';
 import { ModalRecargar, ModalUsar } from './ModalUsar';
@@ -1136,6 +1136,7 @@ function BloqueContenido({ it, monedero }: { it: Item; monedero: boolean }) {
   const [meter, setMeter] = useState(false);
   const [ver, setVer] = useState<Item | null>(null);
   const [pasar, setPasar] = useState(false);
+  const [rellenar, setRellenar] = useState(false);
   const dentro = it.contenido ?? [];
   /** Cuántas unidades de y caben (todas las que se pueda). */
   const cuantasCaben = (y: Item) => { let n = 0; while (n < y.cantidad && !motivoNoCabe(it, { ...y, cantidad: n + 1 }, monedero)) n++; return n; };
@@ -1144,6 +1145,7 @@ function BloqueContenido({ it, monedero }: { it: Item; monedero: boolean }) {
     <div className="municion">
       {esRecipiente(it) && <>
         <span>💧 {it.liquido ? L(`${td(it.liquido.item.nombre)}: ${it.liquido.usos}/${usosCaben(it)} usos${it.cantidad > 1 ? ' (cada uno)' : ''}`, `${td(it.liquido.item.nombre)}: ${it.liquido.usos}/${usosCaben(it)} исп.${it.cantidad > 1 ? ' (в каждом)' : ''}`) : L(`Vacío (caben ${fmtL(it.litros ?? 0)} de un solo líquido)`, `Пусто (${fmtL(it.litros ?? 0)} одной жидкости)`)}</span>
+        {usosLibres(it, it.liquido?.item) > 0 || !it.liquido ? <button className="btn" onClick={() => setRellenar(true)}>💧 {L('Rellenar', 'Наполнить')}</button> : null}
         {it.liquido && <>
           <button className="btn" onClick={() => setPasar(true)}>{L('Trasvasar', 'Перелить')}</button>
           <button className="btn" onClick={() => { if (confirm(L(`¿Vaciar ${it.cantidad > 1 ? 'uno de ellos' : 'el recipiente'}? Se pierde el líquido.`, 'Вылить? Жидкость пропадёт.'))) upd((x) => { const c = porId(x, it.id); const l = listaDe(x, it.id); if (!c || !l) return; const u = separarUno(l, c); delete u.liquido; }); }}>{L('Vaciar', 'Вылить')}</button>
@@ -1163,6 +1165,7 @@ function BloqueContenido({ it, monedero }: { it: Item; monedero: boolean }) {
           setMeter(false);
         }} onClose={() => setMeter(false)} />}
       {ver && <ModalDevolver donde="contenedor" it={ver} onClose={() => setVer(null)} onSacar={(x) => { const c = porId(x, it.id); if (!c?.contenido) return null; const i = c.contenido.findIndex((y) => y.id === ver.id); return i >= 0 ? c.contenido.splice(i, 1)[0] : null; }} />}
+      {rellenar && <ModalRellenarLiquido it={it} onClose={() => setRellenar(false)} />}
       {pasar && (
         <Modal titulo={L('Trasvasar (lleva 1 minuto)', 'Перелить (1 минута)')} onClose={() => setPasar(false)}>
           {destinos.length === 0 ? <p className="nota">{L('No tienes otro recipiente vacío o con este mismo líquido y con sitio.', 'Нет другого пустого сосуда или с той же жидкостью и местом.')}</p>
@@ -1173,6 +1176,43 @@ function BloqueContenido({ it, monedero }: { it: Item; monedero: boolean }) {
         </Modal>
       )}
     </div>
+  );
+}
+
+/** Rellenar un recipiente (Катя, 28-dic): de qué líquido y cuántos usos; pagarlo es opcional (agua de un río, una fuente…). */
+function ModalRellenarLiquido({ it, onClose }: { it: Item; onClose: () => void }) {
+  const { p, upd } = useFicha();
+  const [base, setBase] = useState<ObjetoBase[]>([]);
+  useEffect(() => { cargarObjetos().then(setBase); }, []);
+  const liquidos = base.filter((o) => o.liquido && (!it.liquido || it.liquido.item.nombre === o.nombre) && puedeVerter({ ...it, cantidad: 1 }, itemLiquido(o)));
+  const [nombre, setNombre] = useState(it.liquido?.item.nombre ?? 'Agua');
+  const o = liquidos.find((x) => x.nombre === nombre) ?? liquidos[0] ?? null;
+  const max = o ? usosLibres({ ...it, cantidad: 1 }, itemLiquido(o)) : 0;
+  const [usos, setUsos] = useState<number | null>(null);
+  const n = Math.max(1, Math.min(max, usos ?? max));
+  const [pagarlo, setPagarlo] = useState(false);
+  const total = o ? precioGranel(o, n, base) : 0;
+  const hacer = () => {
+    if (!o) return;
+    if (pagarlo && total > 0 && !simular(p, (x) => pagar(x, total))) { alert(L(`No te llega: cuesta ${textoPC(total)} y llevas ${textoPC(valorTotalPC(p))}.`, `Не хватает: ${textoPC(total)}.`)); return; }
+    upd((x) => { const c = porId(x, it.id); const l = listaDe(x, it.id); if (!c || !l) return; if (pagarlo && total > 0) pagar(x, total); verter(separarUno(l, c), itemLiquido(o), n); });
+    onClose();
+  };
+  return (
+    <Modal titulo={L(`Rellenar: ${td(it.nombre)}`, `Наполнить: ${td(it.nombre)}`)} onClose={onClose}
+      pie={<button className="btn primario" disabled={!o || max <= 0} onClick={hacer}>💧 {pagarlo && total > 0 ? L(`Rellenar por ${textoPC(total)}`, `Наполнить за ${textoPC(total)}`) : L('Rellenar', 'Наполнить')}</button>}>
+      {!base.length ? <p className="nota">{L('Cargando…', 'Загрузка…')}</p> : !o ? <p className="nota">{L('No cabe ningún líquido más en este recipiente.', 'В этот сосуд больше ничего не влезет.')}</p> : <>
+        {it.cantidad > 1 && <p className="nota">{L(`Llevas ${it.cantidad}: se rellena uno.`, `У тебя ${it.cantidad}: наполняется один.`)}</p>}
+        <Etiqueta texto={L('Líquido', 'Жидкость')}>
+          <select className="campo" value={o.nombre} disabled={!!it.liquido} onChange={(e) => { setNombre(e.target.value); setUsos(null); }}>
+            {liquidos.map((x) => <option key={x.nombre} value={x.nombre}>{td(x.nombre)}</option>)}
+          </select>
+        </Etiqueta>
+        <Etiqueta texto={L(`Cuántos usos (caben ${max})`, `Сколько (влезает ${max})`)}><Numero valor={n} min={1} max={max} set={setUsos} /></Etiqueta>
+        <p className="nota">{L(`Un uso: ${fmtL(itemLiquido(o).litrosUso ?? 0.1)}. Quedará con ${(it.liquido?.usos ?? 0) + n}/${usosCaben({ ...it, liquido: { item: itemLiquido(o), usos: 0 } })} usos.`, `Будет ${(it.liquido?.usos ?? 0) + n} исп.`)}</p>
+        <label className="casilla"><input type="checkbox" checked={pagarlo} onChange={(e) => setPagarlo(e.target.checked)} /> {L(`Pagarlo (${total > 0 ? textoPC(total) : 'gratis'})`, `Заплатить (${textoPC(total)})`)}</label>
+      </>}
+    </Modal>
   );
 }
 
