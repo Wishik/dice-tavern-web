@@ -8,7 +8,7 @@ import { cambiarItems, type Alijo } from '../alijos';
 import type { Item, Personaje } from '../types';
 import { bebidaDe, claseComida, CLASES_COMIDA } from '../estadosBase';
 import { beber, comer, comerMalEstado } from '../comidaBebida';
-import { esPequena } from '../campana';
+import { factorTamano } from '../campana';
 import { comidaDe } from '../usar';
 import { pagar, textoPC, valorTotalPC } from '../monedero';
 import { registrarUso } from '../tiradasPartida';
@@ -25,14 +25,15 @@ function calculoBase(p: Personaje, it: Item) {
   const u = usoTaberna(it);
   if (u.tipo === 'bebida') {
     const b = bebidaDe(u.nombre);
-    const g = b && b.grado === 0 ? 2 : 1; // sin alcohol, durante un descanso se beben 2 usos
-    return { u, g, total: Math.ceil(u.precioUso * g - 1e-9), texto: L(`${g} ${g === 1 ? 'uso' : 'usos'}`, `${g} исп.`) };
+    const tragos = b && b.grado === 0 ? 2 : 1; // sin alcohol, durante un descanso se beben 2 usos
+    const g = tragos * factorTamano(p.tamano); // Pequeña: la mitad de cada uso; Grande: el doble
+    return { u, g, tragos, total: Math.ceil(u.precioUso * g - 1e-9), texto: L(`${g} ${g === 1 ? 'uso' : 'usos'}`, `${g} исп.`) };
   }
   if (u.tipo === 'comida') {
-    const g = esPequena(p.tamano) ? 0.5 : 1;
-    return { u, g: g, total: Math.ceil(u.precioComida * g - 1e-9), texto: g === 1 ? L('1 comida', '1 приём пищи') : L('media comida (Pequeño)', 'полпорции') };
+    const g = factorTamano(p.tamano);
+    return { u, g, tragos: 0, total: Math.ceil(u.precioComida * g - 1e-9), texto: g === 1 ? L('1 comida', '1 приём пищи') : g < 1 ? L('media comida (Pequeño)', 'полпорции') : L('2 comidas (Grande)', '2 порции') };
   }
-  return { u, g: 1, total: u.precio, texto: L('1 unidad', '1 шт.') };
+  return { u, g: 1, tragos: 0, total: u.precio, texto: L('1 unidad', '1 шт.') };
 }
 
 /** En el inventario del jugador: las tabernas que el máster le enseña. Se usa lo de allí sin cogerlo, pagando. */
@@ -103,8 +104,8 @@ function ModalUsarTaberna({ a, it, onClose, onCambio }: { a: Alijo; it: Item; on
       const b = bebidaDe(c.u.nombre);
       const pg = b?.pg ? tirar(`${c.u.nombre}: ${L('Vigorizado (PG temporales)', 'временные ПЗ')}`, b.pg)?.total : undefined;
       const nombre = c.u.nombre;
-      const ef = beber(structuredClone(p), nombre, p.nombre, c.g, pg);
-      upd((x) => { if (total > 0) pagar(x, total); beber(x, nombre, p.nombre, c.g, pg); });
+      const ef = beber(structuredClone(p), nombre, p.nombre, c.tragos, pg);
+      upd((x) => { if (total > 0) pagar(x, total); beber(x, nombre, p.nombre, c.tragos, pg); });
       registrarUso(`ha bebido ${nombre} en ${nombreTaberna(a)} (${c.texto})${ef.length ? `: ${ef.join(', ')}` : ''}`);
       if (ef.length) lineas.push(L(`Efectos: ${ef.join(', ')}.`, ef.join(', ')));
     } else if (comida) {

@@ -3,7 +3,6 @@ import { car, modificador } from './rules';
 import { cambiarContador, cierreBebida, efectoMedia, maxDeshidratado, maxDesnutrido, mediaDia, usosHidratacion } from './estadosBase';
 import { diaDe, ponerEstado, quitarEstado } from './comidaBebida';
 import { comidaDe } from './usar';
-import { esPequena } from './campana';
 
 /** Días de Conserva de una comida («3 días», «1 semana», «2 semanas», «1 mes»). */
 export function diasConserva(t: string | undefined): number {
@@ -66,7 +65,7 @@ export function amanecer(p: Personaje, clima?: string): { ajusteDg: number; line
   lineas.push(`Comida: ${dia.comidas.length} ${dia.comidas.length === 1 ? 'comida' : 'comidas'}, media ${media}${ef.dg ? ` → ${ef.dg > 0 ? '+' : ''}${ef.dg} DG en el descanso largo` : ''}`);
   const des = moverContador(p, 'desnutrido', ef.desnutrido, maxDesnutrido(modCon));
   if (des) lineas.push(des);
-  const necesario = usosHidratacion(clima, esPequena(p.tamano));
+  const necesario = usosHidratacion(clima);
   const beb = cierreBebida(dia.bebido ?? 0, necesario, dia.sinLlegar ?? 0);
   lineas.push(`Bebida: ${dia.bebido ?? 0}/${necesario} usos`);
   const hid = moverContador(p, 'deshidratado', beb.cambio, maxDeshidratado(modCon));

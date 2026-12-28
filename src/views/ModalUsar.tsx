@@ -9,7 +9,7 @@ import { estadosPorVida } from '../estados';
 import { esRecipiente, porId } from '../contenedores';
 import { bebidaDe, claseComida, CLASES_COMIDA } from '../estadosBase';
 import { beber, comer, comerMalEstado } from '../comidaBebida';
-import { campanaActual, descansoEnMarcha, esPequena } from '../campana';
+import { campanaActual, descansoEnMarcha, factorTamano } from '../campana';
 import type { Personaje } from '../types';
 import { registrarUso } from '../tiradasPartida';
 import { comidaDe, gastoDe, accionesDe, aceitePara, aplicarUso, atributoDePrueba, cdDe, competenteHerramienta, comprobarUso, costeAcciones, dadosDe, dejarRecipienteEnSuelo, esUntar, estaDesafinado, modPrueba, objetoDeUso, recargarLampara, untarEn, type AccionUso, type DondeUso, type ResultadoUso } from '../usar';
@@ -57,11 +57,13 @@ export function ModalUsar({ id, donde, onClose }: { id: string; donde: DondeUso;
   /** Pociones, elixires, antitoxina y lo que cure: se pueden usar sobre otro. */
   const sobreOtro = !!dados.cura || !!dados.temporales || /poci[oó]n|elixir|antitoxina/i.test(fijo.o.nombre);
   const cd = cdDe(p, a);
-  // v1.5: comida y bebida aplican sus estados. Sin alcohol, durante un descanso se gastan 2 usos; las criaturas Pequeñas comen media ración.
+  // v1.5: comida y bebida aplican sus estados. Sin alcohol, durante un descanso se gastan 2 usos; las criaturas Pequeñas gastan la mitad y las Grandes el doble (comida y bebida; la hidratación cuenta igual).
   const comida = comidaDe(fijo.item);
   const bebida = esRecipiente(fijo.item) && fijo.item.liquido ? bebidaDe(fijo.item.liquido.item.nombre) : null;
   const enDescanso = descansoEnMarcha();
-  const nGasto = comida ? (esPequena(p.tamano) ? 0.5 : 1) : bebida ? (bebida.grado === 0 && enDescanso ? 2 : 1) : undefined;
+  const factor = factorTamano(p.tamano);
+  const tragos = bebida ? (bebida.grado === 0 && enDescanso ? 2 : 1) : 0;
+  const nGasto = comida ? factor : bebida ? tragos * factor : undefined;
   const sinDescanso = comida && !comida.racion && enDescanso === false ? L('Solo puedes comer raciones de viaje fuera de un descanso.', 'Вне отдыха можно есть только походный паёк.') : null;
 
   // 3) Resultado.
@@ -99,6 +101,7 @@ export function ModalUsar({ id, donde, onClose }: { id: string; donde: DondeUso;
     if (untar && !destino) { alert(L('Elige en qué arma o munición lo untas.', 'Выбери оружие или боеприпасы.')); return; }
     const az = azarFijo();
     const usosBebida = bebida && it ? Math.min(nGasto ?? 1, gastoDe(it).queda) : 0;
+    const tragosBebidos = usosBebida / factor;
     const r = aplicarUso(structuredClone(p), id, a, az(), bebida ? usosBebida : nGasto);
     upd((x) => { aplicarUso(x, id, a, az(), bebida ? usosBebida : nGasto); });
     if (comida) {
@@ -113,8 +116,8 @@ export function ModalUsar({ id, donde, onClose }: { id: string; donde: DondeUso;
     }
     if (bebida) {
       const pg = bebida.pg ? tirar(`${fijo.o.nombre}: ${L('Vigorizado (PG temporales)', 'временные ПЗ')}`, bebida.pg)?.total : undefined;
-      const efectos = beber(structuredClone(p), fijo.o.nombre, p.nombre, usosBebida, pg);
-      upd((x) => { beber(x, fijo.o.nombre, p.nombre, usosBebida, pg); });
+      const efectos = beber(structuredClone(p), fijo.o.nombre, p.nombre, tragosBebidos, pg);
+      upd((x) => { beber(x, fijo.o.nombre, p.nombre, tragosBebidos, pg); });
       registrarUso(`ha bebido ${fijo.o.nombre} (${r.gastado ?? '1 uso'})${efectos.length ? `: ${efectos.join(', ')}` : ''}`);
       setExtra(efectos.length ? [L(`Efectos: ${efectos.join(', ')}.`, efectos.join(', '))] : []);
       setRes(r);

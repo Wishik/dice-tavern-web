@@ -249,11 +249,8 @@ export const BEBIDAS: { nombre: string; grado: number; efectos: EfectoBebida[]; 
   { nombre: 'Licor enano de fuego', grado: 3, efectos: ['coraje', 'fuegoEnano'] }, { nombre: 'Licor de las hadas', grado: 3, efectos: ['coraje', 'encanto'] },
 ];
 export const bebidaDe = (nombre: string) => BEBIDAS.find((b) => b.nombre === nombre) ?? null;
-/** Hidratación: usos de bebida sin alcohol al día (Mediana; la Pequeña, la mitad). */
-export const usosHidratacion = (clima: string | undefined, pequena: boolean) => {
-  const n = clima === 'calidoExtremo' ? 16 : clima === 'calido' ? 12 : 8;
-  return pequena ? n / 2 : n;
-};
+/** Hidratación: usos de bebida sin alcohol al día, igual para todos los tamaños (Катя 28-dic: lo que cambia es cuánto gasta cada uso). */
+export const usosHidratacion = (clima: string | undefined) => (clima === 'calidoExtremo' ? 16 : clima === 'calido' ? 12 : 8);
 /** Cambio de Deshidratado al Amanecer: lo necesario → −2; la mitad o más → 0 el 1.er día, +1 el 2.º seguido; menos → +1. */
 export function cierreBebida(bebido: number, necesario: number, sinLlegar = 0): { cambio: number; sinLlegar: number } {
   if (bebido >= necesario) return { cambio: -2, sinLlegar: 0 };
