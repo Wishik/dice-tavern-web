@@ -1623,5 +1623,8 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .tarjeta-personaje.miembro:has(.botones-miembro) .tp-texto > strong { display: block; margin-right: 76px; }
 .lista-items li.separador-carga { min-height: 0; justify-content: center; margin: 4px 0; padding: 2px 8px; border: none; border-radius: 6px; background: var(--rojo); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .02em; }
 .lista-items li .item-boton:first-child { padding-left: 6px; }
-.causas-agotamiento { display: grid; gap: 4px; margin: 6px 0 2px 34px; }
-.causas-agotamiento .ed-estado-fila { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
+.causas-agotamiento { display: grid; gap: 2px; margin: 6px 0 2px; padding: 4px 8px; }
+.fila-causa { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 34px; color: var(--tinta-suave); }
+.fila-causa.con { color: var(--tinta); font-weight: 700; }
+.fila-causa.total { border-top: 1px solid #c9b182; padding: 4px 4px 0; color: var(--tinta); }
+.fila-causa .contador span { min-width: 32px; font-size: 16px; }

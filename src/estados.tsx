@@ -46,11 +46,13 @@ export const ESTADOS: { id: string; icono: string; es: string; ru: string; efEs:
   { id: 'intoxicado', icono: '🤢', es: 'Intoxicado', ru: 'Интоксикация', efEs: 'Desventaja en tiradas de ataque y pruebas de característica. Puntos acumulables: el descanso corto efectivo quita 1 y el largo efectivo, 2. Se cura con Medicina CD 15 (útiles de sanador, sin tirada), antitoxina o magia. No es Envenenado.', efRu: 'Помеха на атаки и проверки. Очки накапливаются.' },
 ];
 /** Causas del Agotamiento aparte del general: los estados que lo dan (Asfixiándose, Desnutrido, Deshidratado…) y el clima (calor, frío). */
+export const CAUSAS_AGOTAMIENTO = ['calor', 'frio', 'asfixiandose', 'desnutrido', 'deshidratado'];
 export function causasAgotamiento(estados: string[], det: DetallesEstados = {}): { clave: string; nombre: string; n: number }[] {
-  const out = estados.filter((e) => (det[e]?.agot ?? 0) > 0).map((e) => ({ clave: e, nombre: L(`Por ${nombreEstado(e)}`, nombreEstado(e)), n: det[e].agot! }));
-  if (det._agot?.calor) out.push({ clave: 'calor', nombre: L('Por calor', 'Жара'), n: det._agot.calor });
-  if (det._agot?.frio) out.push({ clave: 'frio', nombre: L('Por frío', 'Холод'), n: det._agot.frio });
-  return out;
+  const nombre = (c: string) => (c === 'calor' ? L('Por calor', 'Жара') : c === 'frio' ? L('Por frío', 'Холод') : L(`Por ${nombreEstado(c)}`, nombreEstado(c)));
+  const n = (c: string) => (c === 'calor' || c === 'frio' ? det._agot?.[c] ?? 0 : estados.includes(c) ? det[c]?.agot ?? 0 : 0);
+  // Siempre todas las causas conocidas (Катя, 28-dic), más cualquier otro estado que dé Agotamiento.
+  const otras = estados.filter((e) => !CAUSAS_AGOTAMIENTO.includes(e) && (det[e]?.agot ?? 0) > 0);
+  return [...CAUSAS_AGOTAMIENTO, ...otras].map((c) => ({ clave: c, nombre: nombre(c), n: n(c) }));
 }
 /** Datos de estadosDetalle que no son estados («_dia»: lo comido y bebido; «_dm»: TS pendientes del DM): se conservan al quitar estados. */
 export const internos = (d: DetallesEstados = {}): DetallesEstados => Object.fromEntries(Object.entries(d).filter(([k]) => k.startsWith('_')));
@@ -349,6 +351,14 @@ function ModalEstados({ estados, agotamiento, detalles, set: set0, onClose, quie
     const antes = causas.find((c) => c.clave === clave)?.n ?? 0;
     const d = { ...detalles };
     if (clave === 'calor' || clave === 'frio') { const a = { ...(d._agot ?? {}), [clave]: n }; if (!a.calor && !a.frio) delete d._agot; else d._agot = a; }
+    else if (!estados.includes(clave)) {
+      // Una causa cuyo estado no tiene: al subirla se pone el estado (Desnutrido y Deshidratado con su contador al máximo).
+      if (n <= 0) return;
+      const max = clave === 'desnutrido' ? maxDesnutrido(modCon) : clave === 'deshidratado' ? maxDeshidratado(modCon) : 0;
+      d[clave] = { modo: 'inf', agot: n, ...(max ? { contador: max } : {}) };
+      set([...estados, clave], Math.max(0, Math.min(6, agotamiento + n)), d);
+      return;
+    }
     else d[clave] = { ...d[clave], agot: n };
     set(estados, Math.max(0, Math.min(6, agotamiento - antes + n)), d);
   };
@@ -530,25 +540,20 @@ function ModalEstados({ estados, agotamiento, detalles, set: set0, onClose, quie
           <div className="fila-agotamiento">
             <span className="icono-estado">😩</span>
             <span><strong>{L('Agotamiento', 'Истощение')}</strong><small>{L('Agotado o cansado. Cada nivel: −2 a las tiradas de d20 y −5 pies de velocidad. A nivel 6, mueres. Un descanso largo quita 1 nivel.', 'Каждый уровень: −2 к броскам к20 и −5 фт скорости. На 6-м уровне — смерть. Продолжительный отдых снимает 1 уровень.')}</small></span>
-            {causas.length === 0 && <span className="contador">
-              <button type="button" onClick={() => set(estados, Math.max(0, agotamiento - 1), detalles)}>−</button>
-              <span>{agotamiento}</span>
-              <button type="button" onClick={() => set(estados, Math.min(6, agotamiento + 1), detalles)}>+</button>
-            </span>}
           </div>
-          {causas.length > 0 && <div className="causas-agotamiento">
+          <div className="causas-agotamiento">
             {[{ clave: '', nombre: L('General', 'Общее'), n: general }, ...causas].map((c) => (
-              <div key={c.clave || 'general'} className="ed-estado-fila">
-                <span className="etq-dur">{c.nombre}</span>
-                <span className="contador">
-                  <button type="button" onClick={() => cambiarCausa(c.clave, c.n - 1)}>−</button>
+              <div key={c.clave || 'general'} className={`fila-causa${c.n ? ' con' : ''}`}>
+                <span>{c.nombre}</span>
+                <span className="contador pequeno">
+                  <button type="button" disabled={c.n <= 0} onClick={() => cambiarCausa(c.clave, c.n - 1)}>−</button>
                   <span>{c.n}</span>
-                  <button type="button" onClick={() => cambiarCausa(c.clave, c.n + 1)}>+</button>
+                  <button type="button" disabled={agotamiento >= 6} onClick={() => cambiarCausa(c.clave, c.n + 1)}>+</button>
                 </span>
               </div>
             ))}
-            <div className="ed-estado-fila"><span className="etq-dur"><b>{L('Total', 'Всего')}</b></span><b>{agotamiento}</b></div>
-          </div>}
+            <div className="fila-causa total"><b>{L('Total', 'Всего')}</b><b>{agotamiento}</b></div>
+          </div>
         </li>}
       </ul>
     </Modal>
