@@ -195,9 +195,10 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
                   </div>
                 </button>
                 {soyMaster && m.personaje && m.pj && <div className="botones-miembro">
-                  <button className={`btn pequeno interruptor-activo ${inactivos.includes(m.personaje) ? 'inactivo' : 'activo'}`} title={L('Un jugador inactivo queda congelado: los descansos, el Amanecer, la Conserva, los contadores y el clima no le afectan.', 'Неактивный игрок заморожен: отдых, рассвет, сроки хранения, счётчики и климат его не касаются.')}
-                    onClick={() => { const id = m.personaje!; accion(() => cambiarCampana(partida.id, (c) => ({ ...c, inactivos: (c.inactivos ?? []).includes(id) ? (c.inactivos ?? []).filter((x) => x !== id) : [...(c.inactivos ?? []), id] }))); }}>
-                    {inactivos.includes(m.personaje) ? `💤 ${L('Inactivo', 'Неактивен')}` : `✅ ${L('Activo', 'Активен')}`}</button>
+                  <button className={`btn pequeno interruptor-activo ${inactivos.includes(m.personaje) ? 'inactivo' : 'activo'}`} title={(inactivos.includes(m.personaje) ? L('Inactivo. ', 'Неактивен. ') : L('Activo. ', 'Активен. ')) + L('Un jugador inactivo queda congelado: los descansos, el Amanecer, la Conserva, los contadores y el clima no le afectan.', 'Неактивный игрок заморожен: отдых, рассвет, сроки хранения, счётчики и климат его не касаются.')}
+                    onClick={() => { const id = m.personaje!; accion(() => cambiarCampana(partida.id, (c) => ({ ...c, inactivos: (c.inactivos ?? []).includes(id) ? (c.inactivos ?? []).filter((x) => x !== id) : [...(c.inactivos ?? []), id] }))); }}
+                    aria-label={inactivos.includes(m.personaje) ? L('Inactivo', 'Неактивен') : L('Activo', 'Активен')}>
+                    {inactivos.includes(m.personaje) ? '💤' : '✅'}</button>
                   {!esMaster && m.usuario !== partida.master && <button className="btn peligro pequeno" onClick={() => expulsar(m)}>{L('Expulsar', 'Исключить')}</button>}
                 </div>}
                 {soyMaster && !(m.personaje && m.pj) && !esMaster && m.usuario !== partida.master && <button className="btn peligro pequeno expulsar-lista" onClick={() => expulsar(m)}>{L('Expulsar', 'Исключить')}</button>}

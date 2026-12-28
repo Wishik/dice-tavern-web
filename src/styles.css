@@ -1604,7 +1604,9 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .bebida-estado .aviso-suave { color: #8a4b12; font-weight: 600; margin: 4px 0; }
 
 /* v1.5: descansos del DM y jugadores activos/inactivos */
-.botones-miembro { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; padding: 0 12px 10px; }
+.botones-miembro { position: absolute; right: 8px; top: 8px; display: flex; gap: 4px; align-items: center; }
+.botones-miembro .btn { min-height: 30px; padding: 2px 8px; }
+.interruptor-activo { font-size: 15px; line-height: 1; }
 .interruptor-activo.activo { border-color: #4caf50; }
 .interruptor-activo.inactivo { opacity: .8; border-color: #888; }
 .panel-descansos h3 { margin: 0 0 8px; }
@@ -1618,3 +1620,4 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .calendario h4 { margin: 0 0 4px; }
 .calendario p { margin: 2px 0; }
 .fila-fecha { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.tarjeta-personaje.miembro:has(.botones-miembro) .tp-texto > strong { display: block; margin-right: 76px; }
