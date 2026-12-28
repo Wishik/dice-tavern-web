@@ -232,7 +232,7 @@ export function BibliotecaCampana({ partida, miembros }: { partida: Partida; mie
     <BarraBiblioteca elementos={elementos} onImportar={importar} textoImportar={L('Añadir a la biblioteca de la campaña', 'Добавить в библиотеку кампании')} />
     <Conocimientos apartados={APARTADOS} cargarEntradas={cargarEntradas} clave={`dicetavern.biblioteca.${partida.id}`} version={version} arriba={arriba}
       titulo={L('Biblioteca de la campaña: lo creado solo para esta partida', 'Библиотека кампании: созданное только для этой партии')} />
-    {objeto && <ModalAnadirSuelo partida={partida.id} sinCantidad inicial={objeto === 'nuevo' ? undefined : objeto}
+    {objeto && <ModalAnadirSuelo partida={partida.id} sinCantidad liquidoSuelto inicial={objeto === 'nuevo' ? undefined : objeto}
       titulo={objeto === 'nuevo' ? L('Crear objeto', 'Создать предмет') : L('Editar objeto', 'Изменить предмет')} boton={L('Guardar en la biblioteca', 'Сохранить в библиотеку')}
       onClose={() => setObjeto(null)} onAnadir={(it) => guardarObjeto({ ...it, cantidad: 1 }, objeto === 'nuevo' ? null : objeto)} />}
     {criatura && <EditorCriatura inicial={criatura} monstruos={monstruos ?? []} onCancelar={() => setCriatura(null)} onGuardar={guardarCriatura} />}

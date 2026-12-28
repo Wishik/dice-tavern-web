@@ -9,6 +9,7 @@ import { cargarObjetos, itemDeBase, type ObjetoBase } from '../data';
 import { maxPila, uid } from '../rules';
 import { nombreBotin } from '../botin';
 import type { Item } from '../types';
+import { envasar, fmtL, recipienteHabitual, recipientesBase, usosEnBase } from '../contenedores';
 import { EditorBonos, EditorObjeto, SelectorRecuperable } from './EditorObjeto';
 import { conTipo, SelectorTipo, textoBonos } from './TabInventario';
 import { cambiarBotin } from '../botin';
@@ -63,7 +64,7 @@ export function PanelSuelo({ partida, miembros }: { partida: Partida; miembros: 
           return (
             <li key={it.id}>
               <div className="sm-nombre">
-                <strong>{it.bolsa ? nombreBotin(it) : td(it.nombre)}</strong>
+                <strong>{it.bolsa || it.liquido ? nombreBotin(it).replace(/ ×\d+$/, '') : td(it.nombre)}</strong>
                 <small className="nota pequena">{it.tiradoPor ? `${L('Tirado por', 'Бросил')} ${it.tiradoPor}` : L('Puesto por el máster', 'Положил мастер')}{bonos ? ` · ✨ ${bonos}` : ''}</small>
               </div>
               <span className="acciones-fila">
@@ -109,18 +110,22 @@ function ModalDar({ it, miembros, onClose, onDar }: { it: Item; miembros: Miembr
 }
 
 /** Elegir un objeto (biblioteca de la campaña, base del manual o uno nuevo) y ajustarlo antes de dejarlo en el suelo. */
-export function ModalAnadirSuelo({ partida, onClose, onAnadir, titulo = L('Añadir al suelo', 'Положить на пол'), boton = L('Dejar en el suelo', 'Положить на пол'), inicial, sinCantidad }: {
+export function ModalAnadirSuelo({ partida, onClose, onAnadir, titulo = L('Añadir al suelo', 'Положить на пол'), boton = L('Dejar en el suelo', 'Положить на пол'), inicial, sinCantidad, liquidoSuelto }: {
   partida: string; onClose: () => void; onAnadir: (it: Item) => void;
+  /** Taberna y biblioteca: los líquidos se añaden sueltos (por uso). En el suelo y los botines van en un recipiente. */
+  liquidoSuelto?: boolean;
   /** Para usarlo también en la biblioteca de la campaña (crear o editar un objeto). */
   titulo?: string; boton?: string; inicial?: Item; sinCantidad?: boolean;
 }) {
   const [base, setBase] = useState<ObjetoBase[] | null>(null);
   const [bib, setBib] = useState<Item[]>([]);
   const [b, setB] = useState<Item | null>(() => (inicial ? structuredClone(inicial) : null));
+  const [liq, setLiq] = useState<ObjetoBase | null>(null);
   useEffect(() => { cargarObjetos().then(setBase); bibliotecaDe(partida).then((x) => setBib(visiblesBiblioteca(x.items))).catch(() => {}); }, [partida]);
   const deBiblioteca: ObjetoBase[] = bib.map((it) => ({ nombre: it.nombre, descripcion: it.descripcion, precio: it.precio, tipo: it.tipo, categoria: L('📚 Biblioteca de la partida', '📚 Библиотека партии'), detalles: it.detalles, maxPorEspacio: it.maxPorEspacio, item: it }));
   const editar = (f: (y: Item) => void) => setB((x) => { if (!x) return x; const y = structuredClone(x); f(y); return y; });
 
+  if (liq && base) return <EnvasarLiquido o={liq} base={base} titulo={titulo} boton={boton} onClose={onClose} onVolver={() => setLiq(null)} onAnadir={onAnadir} />;
   if (b) return (
     <Modal titulo={titulo} onClose={onClose}
       pie={<button className="btn primario" disabled={!b.nombre.trim()} onClick={() => onAnadir({ ...b, nombre: b.nombre.trim() })}>{boton}</button>}>
@@ -144,12 +149,43 @@ export function ModalAnadirSuelo({ partida, onClose, onAnadir, titulo = L('Añad
         <Buscador<ObjetoBase>
           items={[...deBiblioteca, ...base]} texto={(o) => [o.nombre, o.subtipo].filter(Boolean).join(' · ')} placeholder="Busca el objeto…" crear={L('objeto', 'предмет')}
           render={(o) => <span className="res-conjuro"><strong>{o.item ? '📚 ' : ''}{td(o.nombre)}</strong><small>{td(o.categoria)}{o.precio ? ` · ${o.precio}` : ''}{o.detalles?.['Daño'] ? ` · ${o.detalles['Daño']}` : ''}</small></span>}
-          onElegir={(o) => setB(typeof o === 'string'
+          onElegir={(o) => (typeof o !== 'string' && !o.item && o.liquido && !liquidoSuelto) ? setLiq(o) : setB(typeof o === 'string'
             ? conTipo({ id: uid(), nombre: o, descripcion: '', precio: '', cantidad: 1, tipo: 'otro' }, 'otro')
             : o.item ? { ...structuredClone(o.item), id: uid(), cantidad: 1, tiradoPor: undefined }
             : itemDeBase(o, uid()))}
         />
       )}
+    </Modal>
+  );
+}
+
+/** Un líquido en el suelo o en un botín va dentro de un recipiente (botella llena, medio vacía…), como en la mochila. */
+function EnvasarLiquido({ o, base, titulo, boton, onClose, onVolver, onAnadir }: { o: ObjetoBase; base: ObjetoBase[]; titulo: string; boton: string; onClose: () => void; onVolver: () => void; onAnadir: (it: Item) => void }) {
+  const recs = recipientesBase(base, o);
+  const habitual = recipienteHabitual(o, base);
+  // Por defecto: su recipiente habitual, el que dice «Un uso: 0,5 L (jarra)», o una botella.
+  const deUso = (o.detalles?.['Un uso'] ?? '').match(/\(([^)]+)\)/)?.[1]?.toLowerCase();
+  const porDefecto = habitual ?? (deUso ? recs.find((x) => x.nombre.toLowerCase().startsWith(deUso)) : undefined) ?? recs.find((x) => /^botella/i.test(x.nombre)) ?? recs[0];
+  const [rNombre, setRNombre] = useState(porDefecto?.nombre ?? '');
+  const [material, setMaterial] = useState('');
+  const r0 = recs.find((x) => x.nombre === rNombre) ?? null;
+  const r = r0 && r0.calidades ? { ...r0, calidad: material && r0.calidades.some((m) => m.id === material) ? material : r0.calidad } : r0;
+  const max = r ? usosEnBase(r, o) : 0;
+  const [usos, setUsos] = useState<number | null>(null);
+  const u = Math.max(1, Math.min(max, usos ?? max));
+  const [n, setN] = useState(1);
+  const hacer = () => { if (!r) return; const it = envasar(o, r, n); if (it.liquido) it.liquido.usos = u; onAnadir(it); };
+  return (
+    <Modal titulo={titulo} onClose={onClose} pie={<><button className="btn" onClick={onVolver}>‹ {L('Otro objeto', 'Другой предмет')}</button><button className="btn primario" disabled={!r || max < 1} onClick={hacer}>{boton}</button></>}>
+      <p className="nota">{L(`${td(o.nombre)} es un líquido: va dentro de un recipiente.`, `${td(o.nombre)} — жидкость: она в сосуде.`)}</p>
+      {!recs.length ? <p className="aviso-rojo">⛔ {L('No hay ningún recipiente para este líquido.', 'Нет сосуда для этой жидкости.')}</p> : <div className="rejilla-campos">
+        <Etiqueta texto={L('Recipiente', 'Сосуд')}><select className="campo" value={rNombre} onChange={(e) => { setRNombre(e.target.value); setMaterial(''); setUsos(null); }}>
+          {recs.map((x) => <option key={x.nombre} value={x.nombre}>{td(x.nombre)} · {fmtL(x.litros ?? 0)}</option>)}
+        </select></Etiqueta>
+        {r0?.calidades && <Etiqueta texto={L('Material', 'Материал')}><select className="campo" value={r?.calidad ?? ''} onChange={(e) => setMaterial(e.target.value)}>{r0.calidades.map((m) => <option key={m.id} value={m.id}>{m.nombre}</option>)}</select></Etiqueta>}
+        <Etiqueta texto={L(`Usos dentro (lleno: ${max})`, `Порций внутри (полный: ${max})`)}><Numero valor={u} min={1} max={max} set={setUsos} /></Etiqueta>
+        <Etiqueta texto={L('Cuántos recipientes iguales', 'Сколько одинаковых')}><Numero valor={n} min={1} max={999} set={setN} /></Etiqueta>
+      </div>}
     </Modal>
   );
 }

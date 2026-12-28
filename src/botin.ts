@@ -44,5 +44,5 @@ export function useBotin(activo = true) {
 /** Nombre para mostrar en el botín: las monedas salen como bolsita con la cantidad. */
 export function nombreBotin(it: Item): string {
   if (it.bolsa) return `💰 ${L(`Bolsa de ${NOMBRE_MONEDA[it.bolsa.moneda].toLowerCase()}`, `Мешочек: ${T(RU_MONEDAS, NOMBRE_MONEDA[it.bolsa.moneda]).toLowerCase()}`)} (${it.bolsa.cantidad} ${it.bolsa.moneda})`;
-  return `${td(it.nombre)}${it.cantidad > 1 ? ` ×${it.cantidad}` : ''}`;
+  return `${td(it.nombre)}${it.liquido ? ` (${td(it.liquido.item.nombre)}, ${Math.round(it.liquido.usos * 100) / 100} ${L('usos', 'исп.')})` : ''}${it.cantidad > 1 ? ` ×${it.cantidad}` : ''}`;
 }

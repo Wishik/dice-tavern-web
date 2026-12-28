@@ -182,7 +182,7 @@ export function PanelBotines({ partida, miembros, taberna }: { partida: Partida;
             {b.items.length === 0 ? <p className="vacio">{L('Vacío.', 'Пусто.')}</p> : (
               <ul className="lista-suelo-master">{b.items.map((it) => (
                 <li key={it.id}>
-                  <div className="sm-nombre"><strong>{it.bolsa ? nombreBotin(it) : td(it.nombre)}</strong>{taberna && it.precio && <small className="nota pequena">{textoPC(precioPC(it.precio))}</small>}{textoBonos(it) && <small className="nota pequena">✨ {textoBonos(it)}</small>}</div>
+                  <div className="sm-nombre"><strong>{it.bolsa || it.liquido ? nombreBotin(it).replace(/ ×\d+$/, '') : td(it.nombre)}</strong>{taberna && it.precio && <small className="nota pequena">{textoPC(precioPC(it.precio))}</small>}{textoBonos(it) && <small className="nota pequena">✨ {textoBonos(it)}</small>}</div>
                   <span className="acciones-fila">
                     {taberna && <button type="button" className={`chip-filtro ${it.gratis ? 'activo' : ''}`} title={L('Consumiciones gratis', 'Бесплатные порции')} onClick={() => setGratisDe({ b, it })}>🎁{it.gratis ? ` ${it.gratis}` : ''}</button>}
                     {taberna && <button type="button" className={`chip-filtro ${it.ilimitado ? 'activo' : ''}`} title={L('Ilimitado', 'Бесконечно')} onClick={() => ilimitado(b, it)}>∞</button>}
@@ -202,7 +202,7 @@ export function PanelBotines({ partida, miembros, taberna }: { partida: Partida;
       })}
       <BotonAnadir onClick={crear}>{taberna ? L('Crear taberna', 'Создать таверну') : L('Crear botín', 'Создать сундук')}</BotonAnadir>
       {gratisDe && <ModalGratis it={gratisDe.it} onOk={(n) => { fijarGratis(gratisDe.b, gratisDe.it, n); setGratisDe(null); }} onClose={() => setGratisDe(null)} />}
-      {anadirEn && <ModalAnadirSuelo partida={partida.id} titulo={L(`Añadir a «${nombreSin(anadirEn)}»`, `Добавить в «${nombreSin(anadirEn)}»`)} boton={taberna ? L('Añadir a la taberna', 'Добавить в таверну') : L('Meter en el botín', 'Положить в сундук')}
+      {anadirEn && <ModalAnadirSuelo partida={partida.id} liquidoSuelto={taberna} titulo={L(`Añadir a «${nombreSin(anadirEn)}»`, `Добавить в «${nombreSin(anadirEn)}»`)} boton={taberna ? L('Añadir a la taberna', 'Добавить в таверну') : L('Meter en el botín', 'Положить в сундук')}
         onClose={() => setAnadirEn(null)} onAnadir={(it) => { const b = anadirEn; setAnadirEn(null); hacer(() => cambiarItems(b.id, (l) => juntarSuelo(l, [{ ...it, id: uid(), ...(taberna ? { ilimitado: true } : {}) }]))); }} />}
     </section>
   );
