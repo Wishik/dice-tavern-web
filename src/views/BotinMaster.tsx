@@ -9,11 +9,14 @@ import type { Miembro, Partida } from '../partidas';
 import { uid } from '../rules';
 import { ModalAnadirSuelo } from './SueloMaster';
 import { textoBonos } from './TabInventario';
+import { PREFIJO_TABERNA, esTaberna } from '../tabernas';
+import { textoPC } from '../monedero';
+import { precioPC } from '../contenedores';
 
 /** Los botines (cofres…) son alijos del máster con este prefijo: los jugadores a los que se muestran pueden coger lo de dentro. */
 export const PREFIJO_BOTIN = '🎁 ';
 export const esBotin = (a: Alijo, master: string) => !a.suelo && a.creador === master && a.nombre.startsWith(PREFIJO_BOTIN);
-const nombreSin = (a: Alijo) => a.nombre.slice(PREFIJO_BOTIN.length);
+const nombreSin = (a: Alijo) => a.nombre.replace(PREFIJO_BOTIN, '').replace(PREFIJO_TABERNA, '');
 
 /** Quita n unidades de una lista (o el objeto entero). */
 export const sacarDe = (l: Item[], id: string, n: number) => l.flatMap((x) => (x.id !== id ? [x] : x.cantidad > n ? [{ ...x, cantidad: x.cantidad - n }] : []));
@@ -108,13 +111,16 @@ function ModalElegirBotin({ it, botines, onOk, onClose }: { it: Item; botines: A
  * Botines (cofres, tesoros…): el máster los prepara con objetos y los muestra a uno o varios jugadores,
  * que pueden coger lo de dentro desde su inventario («Suelo y alijos»). También se pueden tirar enteros al suelo.
  */
-export function PanelBotines({ partida, miembros }: { partida: Partida; miembros: Miembro[] }) {
+/** Botines (cofres) o, con `taberna`, tabernas: mismo funcionamiento, pero en la taberna los jugadores usan los objetos allí, pagando, sin cogerlos. */
+export function PanelBotines({ partida, miembros, taberna }: { partida: Partida; miembros: Miembro[]; taberna?: boolean }) {
+  const PREF = taberna ? PREFIJO_TABERNA : PREFIJO_BOTIN;
+  const ico = taberna ? '🍺' : '🎁';
   const [botines, setBotines] = useState<Alijo[] | null>(null);
   const [error, setError] = useState('');
   const [anadirEn, setAnadirEn] = useState<Alijo | null>(null);
   const recargar = useCallback(() => {
-    cargarAlijos(partida.id).then((l) => { setBotines(l.filter((a) => esBotin(a, partida.master))); setError(''); }).catch((e) => setError((e as Error).message));
-  }, [partida.id, partida.master]);
+    cargarAlijos(partida.id).then((l) => { setBotines(l.filter((a) => (taberna ? esTaberna : esBotin)(a, partida.master))); setError(''); }).catch((e) => setError((e as Error).message));
+  }, [partida.id, partida.master, taberna]);
   useEffect(() => {
     recargar();
     const t = setInterval(() => { if (document.visibilityState === 'visible') recargar(); }, 6000);
@@ -126,39 +132,41 @@ export function PanelBotines({ partida, miembros }: { partida: Partida; miembros
   // Jugadores (uno por cuenta, sin el máster).
   const jugadores = miembros.filter((m, i) => m.usuario !== partida.master && miembros.findIndex((x) => x.usuario === m.usuario) === i);
   const crear = () => {
-    const n = prompt(L('Nombre del botín (p. ej. «Cofre de la cripta»):', 'Название (напр. «Сундук в склепе»):'), L(`Cofre ${(botines?.length ?? 0) + 1}`, `Сундук ${(botines?.length ?? 0) + 1}`));
+    const n = taberna ? prompt(L('Nombre de la taberna (p. ej. «El Poni Pisador»):', 'Название таверны:'), L(`Taberna ${(botines?.length ?? 0) + 1}`, `Таверна ${(botines?.length ?? 0) + 1}`))
+      : prompt(L('Nombre del botín (p. ej. «Cofre de la cripta»):', 'Название (напр. «Сундук в склепе»):'), L(`Cofre ${(botines?.length ?? 0) + 1}`, `Сундук ${(botines?.length ?? 0) + 1}`));
     if (n === null || !n.trim()) return;
-    hacer(() => crearAlijo(partida.id, PREFIJO_BOTIN + n.trim(), false, []));
+    hacer(() => crearAlijo(partida.id, PREF + n.trim(), false, []));
   };
   const renombrar = (b: Alijo) => {
     const n = prompt(L('Nuevo nombre:', 'Новое название:'), nombreSin(b));
     if (n === null || !n.trim()) return;
-    hacer(() => cambiarAlijo(b.id, { nombre: PREFIJO_BOTIN + n.trim() }));
+    hacer(() => cambiarAlijo(b.id, { nombre: PREF + n.trim() }));
   };
   const alternarAcceso = (b: Alijo, usuario: string) => hacer(() => cambiarAlijo(b.id, { acceso: b.acceso.includes(usuario) ? b.acceso.filter((x) => x !== usuario) : [...b.acceso, usuario] }));
   const todosAcceso = (b: Alijo, si: boolean) => hacer(() => cambiarAlijo(b.id, { acceso: si ? jugadores.map((m) => m.usuario) : [] }));
   const quitarObjeto = (b: Alijo, it: Item) => { if (confirm(L(`¿Eliminar «${it.nombre}» de «${nombreSin(b)}»? Se pierde.`, `Удалить «${it.nombre}» из «${nombreSin(b)}»? Пропадёт.`))) hacer(() => cambiarItems(b.id, (l) => l.filter((x) => x.id !== it.id))); };
   const cantidad = (b: Alijo, it: Item, n: number) => hacer(() => cambiarItems(b.id, (l) => l.map((x) => (x.id === it.id ? { ...x, cantidad: Math.max(1, n) } : x))));
+  const ilimitado = (b: Alijo, it: Item) => hacer(() => cambiarItems(b.id, (l) => l.map((x) => (x.id === it.id ? { ...x, ilimitado: !x.ilimitado } : x))));
   const tirar = (b: Alijo) => {
     if (!b.items.length || !confirm(L(`¿Tirar todo lo de «${nombreSin(b)}» al suelo? El botín queda vacío.`, `Высыпать всё из «${nombreSin(b)}» на пол? Сундук опустеет.`))) return;
     hacer(async () => { const items = b.items; await cambiarItems(b.id, () => []); await alSuelo(partida.id, items); });
   };
   const eliminar = (b: Alijo) => {
-    if (!confirm(L(`¿Eliminar el botín «${nombreSin(b)}»${b.items.length ? ` con sus ${b.items.length} objetos` : ''}? Se pierde todo lo que hay dentro.`, `Удалить «${nombreSin(b)}»${b.items.length ? ` и ${b.items.length} предм. внутри` : ''}? Всё пропадёт.`))) return;
+    if (!confirm(L(`¿Eliminar ${taberna ? 'la taberna' : 'el botín'} «${nombreSin(b)}»${b.items.length ? ` con sus ${b.items.length} objetos` : ''}? Se pierde todo lo que hay dentro.`, `Удалить «${nombreSin(b)}»${b.items.length ? ` и ${b.items.length} предм. внутри` : ''}? Всё пропадёт.`))) return;
     hacer(() => borrarAlijo(b.id));
   };
 
   return (
     <section className="tarjeta botines-master">
-      <h3>🎁 {L('Botines', 'Сундуки')}</h3>
-      <p className="nota pequena">{L('Prepara cofres o tesoros con objetos. Elige a quién se lo enseñas: esos jugadores lo ven en su inventario («Suelo y alijos») y pueden coger lo que haya. Mientras no lo enseñes a nadie, solo lo ves tú.', 'Готовь сундуки с предметами. Выбери, кому показать: эти игроки увидят его в инвентаре («Пол и тайники») и смогут взять предметы. Пока не показан — видишь только ты.')}</p>
+      <h3>{ico} {taberna ? L('Tabernas', 'Таверны') : L('Botines', 'Сундуки')}</h3>
+      <p className="nota pequena">{taberna ? L('Crea una taberna y añade comida, bebida u otros objetos. Los jugadores que elijas la ven en su inventario y usan lo que hay allí mismo, sin cogerlo: pagan el precio del producto (sin el recipiente) y cuenta como si estuvieran en un descanso. Las existencias son ilimitadas (∞) salvo que pongas una cantidad.', 'Создай таверну и добавь еду, напитки и т. п. Выбранные игроки используют их на месте, платя цену продукта; как будто на отдыхе. Запас бесконечен (∞), если не задать количество.') : L('Prepara cofres o tesoros con objetos. Elige a quién se lo enseñas: esos jugadores lo ven en su inventario («Suelo y alijos») y pueden coger lo que haya. Mientras no lo enseñes a nadie, solo lo ves tú.', 'Готовь сундуки с предметами. Выбери, кому показать: эти игроки увидят его в инвентаре («Пол и тайники») и смогут взять предметы. Пока не показан — видишь только ты.')}</p>
       {error && <p className="error">{error}</p>}
-      {!botines ? <p className="nota">{L('Cargando…', 'Загрузка…')}</p> : botines.length === 0 ? <p className="vacio">{L('Aún no hay botines.', 'Сундуков пока нет.')}</p> : botines.map((b) => {
+      {!botines ? <p className="nota">{L('Cargando…', 'Загрузка…')}</p> : botines.length === 0 ? <p className="vacio">{taberna ? L('Aún no hay tabernas.', 'Таверн пока нет.') : L('Aún no hay botines.', 'Сундуков пока нет.')}</p> : botines.map((b) => {
         const todos = jugadores.length > 0 && jugadores.every((m) => b.acceso.includes(m.usuario));
         return (
           <div key={b.id} className="botin-cofre">
             <div className="cab-alijo">
-              <strong>🎁 {nombreSin(b) || L('Botín', 'Сундук')}</strong>
+              <strong>{ico} {nombreSin(b) || (taberna ? L('Taberna', 'Таверна') : L('Botín', 'Сундук'))}</strong>
               <button className="btn enlace pequeno" onClick={() => renombrar(b)}>✎ {L('Nombre', 'Название')}</button>
             </div>
             <div className="ver-botin">
@@ -172,9 +180,10 @@ export function PanelBotines({ partida, miembros }: { partida: Partida; miembros
             {b.items.length === 0 ? <p className="vacio">{L('Vacío.', 'Пусто.')}</p> : (
               <ul className="lista-suelo-master">{b.items.map((it) => (
                 <li key={it.id}>
-                  <div className="sm-nombre"><strong>{it.bolsa ? nombreBotin(it) : td(it.nombre)}</strong>{textoBonos(it) && <small className="nota pequena">✨ {textoBonos(it)}</small>}</div>
+                  <div className="sm-nombre"><strong>{it.bolsa ? nombreBotin(it) : td(it.nombre)}</strong>{taberna && it.precio && <small className="nota pequena">{textoPC(precioPC(it.precio))}</small>}{textoBonos(it) && <small className="nota pequena">✨ {textoBonos(it)}</small>}</div>
                   <span className="acciones-fila">
-                    {!it.bolsa && <Numero valor={it.cantidad} min={1} max={9999} set={(n) => cantidad(b, it, n)} />}
+                    {taberna && <button type="button" className={`chip-filtro ${it.ilimitado ? 'activo' : ''}`} title={L('Ilimitado', 'Бесконечно')} onClick={() => ilimitado(b, it)}>∞</button>}
+                    {!it.bolsa && !(taberna && it.ilimitado) && <Numero valor={it.cantidad} min={1} max={9999} set={(n) => cantidad(b, it, n)} />}
                     <button className="btn pequeno peligro" title={L('Eliminar', 'Удалить')} onClick={() => quitarObjeto(b, it)}>🗑</button>
                   </span>
                 </li>
@@ -182,15 +191,15 @@ export function PanelBotines({ partida, miembros }: { partida: Partida; miembros
             )}
             <div className="acciones-fila">
               <BotonAnadir onClick={() => setAnadirEn(b)}>{L('Añadir objeto', 'Добавить предмет')}</BotonAnadir>
-              {b.items.length > 0 && <button className="btn pequeno" onClick={() => tirar(b)}>🪨 {L('Tirar todo al suelo', 'Всё на пол')}</button>}
-              <button className="btn pequeno peligro" onClick={() => eliminar(b)}>🗑 {L('Eliminar botín', 'Удалить сундук')}</button>
+              {!taberna && b.items.length > 0 && <button className="btn pequeno" onClick={() => tirar(b)}>🪨 {L('Tirar todo al suelo', 'Всё на пол')}</button>}
+              <button className="btn pequeno peligro" onClick={() => eliminar(b)}>🗑 {taberna ? L('Eliminar taberna', 'Удалить таверну') : L('Eliminar botín', 'Удалить сундук')}</button>
             </div>
           </div>
         );
       })}
-      <BotonAnadir onClick={crear}>{L('Crear botín', 'Создать сундук')}</BotonAnadir>
-      {anadirEn && <ModalAnadirSuelo partida={partida.id} titulo={L(`Añadir a «${nombreSin(anadirEn)}»`, `Добавить в «${nombreSin(anadirEn)}»`)} boton={L('Meter en el botín', 'Положить в сундук')}
-        onClose={() => setAnadirEn(null)} onAnadir={(it) => { const b = anadirEn; setAnadirEn(null); hacer(() => cambiarItems(b.id, (l) => juntarSuelo(l, [{ ...it, id: uid() }]))); }} />}
+      <BotonAnadir onClick={crear}>{taberna ? L('Crear taberna', 'Создать таверну') : L('Crear botín', 'Создать сундук')}</BotonAnadir>
+      {anadirEn && <ModalAnadirSuelo partida={partida.id} titulo={L(`Añadir a «${nombreSin(anadirEn)}»`, `Добавить в «${nombreSin(anadirEn)}»`)} boton={taberna ? L('Añadir a la taberna', 'Добавить в таверну') : L('Meter en el botín', 'Положить в сундук')}
+        onClose={() => setAnadirEn(null)} onAnadir={(it) => { const b = anadirEn; setAnadirEn(null); hacer(() => cambiarItems(b.id, (l) => juntarSuelo(l, [{ ...it, id: uid(), ...(taberna ? { ilimitado: true } : {}) }]))); }} />}
     </section>
   );
 }

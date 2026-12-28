@@ -93,7 +93,7 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
   const inactivos = partida.combate?.campana?.inactivos ?? [];
   const avisosDM = soyMaster && <AvisosDM miembros={miembros} onCambio={recargar} />;
   const zonaCombate = soyMaster && <PanelCombate partida={partida} miembros={miembros} onRecargar={recargar} usuarioId={usuario.id} />;
-  const zonaSuelo = soyMaster && <><PanelSuelo partida={partida} miembros={miembros} /><PanelBotines partida={partida} miembros={miembros} /></>;
+  const zonaSuelo = soyMaster && <><PanelSuelo partida={partida} miembros={miembros} /><PanelBotines partida={partida} miembros={miembros} /><PanelBotines partida={partida} miembros={miembros} taberna /></>;
   const zonaConocimientos = soyMaster && <Conocimientos />;
   const zonaBiblioteca = soyMaster && <BibliotecaCampana partida={partida} miembros={miembros} />;
   const verCombateMovil = soyMaster && !ancho && vista !== 'jugadores';
@@ -115,7 +115,7 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
           <div className="segmentado vista-partida">
             <button className={vista === 'jugadores' ? 'activo' : ''} onClick={() => setVista('jugadores')}>👥 {L('Jugadores', 'Игроки')}</button>
             <button className={vista === 'combate' ? 'activo' : ''} onClick={() => setVista('combate')}>⚔️ {L('Combate', 'Бой')}</button>
-            <button className={vista === 'suelo' ? 'activo' : ''} onClick={() => setVista('suelo')}>🪨 {L('Suelo', 'Пол')}</button>
+            <button className={vista === 'suelo' ? 'activo' : ''} onClick={() => setVista('suelo')}>🪨 {L('Suelo, botines y tabernas', 'Пол, сундуки и таверны')}</button>
             <button className={vista === 'conocimientos' ? 'activo' : ''} onClick={() => setVista('conocimientos')}>📚 {L('Conocimientos', 'Знания')}</button>
             <button className={vista === 'biblioteca' ? 'activo' : ''} onClick={() => setVista('biblioteca')}>🏛️ {L('Biblioteca', 'Библиотека')}</button>
           </div>
@@ -220,7 +220,7 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
             : soyMaster ? <div className={`contenido panel-master ${vistaDerecha === 'combate' ? 'combate-fijo' : ''}`}>
               <div className="segmentado vista-partida">
                 <button className={vistaDerecha === 'combate' ? 'activo' : ''} onClick={() => setVista('combate')}>⚔️ {L('Combate', 'Бой')}</button>
-                <button className={vistaDerecha === 'suelo' ? 'activo' : ''} onClick={() => setVista('suelo')}>🪨 {L('Suelo', 'Пол')}</button>
+                <button className={vistaDerecha === 'suelo' ? 'activo' : ''} onClick={() => setVista('suelo')}>🪨 {L('Suelo, botines y tabernas', 'Пол, сундуки и таверны')}</button>
                 <button className={vistaDerecha === 'conocimientos' ? 'activo' : ''} onClick={() => setVista('conocimientos')}>📚 {L('Conocimientos', 'Знания')}</button>
                 <button className={vistaDerecha === 'biblioteca' ? 'activo' : ''} onClick={() => setVista('biblioteca')}>🏛️ {L('Biblioteca', 'Библиотека')}</button>
               </div>

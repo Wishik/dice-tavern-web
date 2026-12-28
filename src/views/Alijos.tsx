@@ -15,6 +15,8 @@ import { RANURAS_EQUIPO, cabeEnRanura, type RanuraEquipo } from '../types';
 import { capacidadCinturon } from '../rules';
 import { Etiqueta, Numero } from '../ui';
 import { tr } from '../ru';
+import { esTaberna } from '../tabernas';
+import { SeccionTabernas } from './Tabernas';
 
 /** Partida del personaje, sus alijos (los que puedo ver), el suelo y los miembros. Se refresca cada 8 s. */
 export function useAlijos() {
@@ -43,7 +45,8 @@ export function useAlijos() {
   }, [recargar]);
   const suelo = alijos?.find((a) => a.suelo) ?? null;
   const biblioteca = alijos?.find(esBiblioteca) ?? null;
-  return { partida, alijos: alijos?.filter((a) => !a.suelo && !esBiblioteca(a)) ?? null, suelo, biblioteca, miembros, master, mio, error, recargar };
+  const tabernas = alijos?.filter((a) => esTaberna(a, master)) ?? [];
+  return { partida, alijos: alijos?.filter((a) => !a.suelo && !esBiblioteca(a) && !esTaberna(a, master)) ?? null, suelo, biblioteca, tabernas, miembros, master, mio, error, recargar };
 }
 
 const nombreMiembro = (m: Miembro) => `${m.alias}${m.pj ? ` (${m.pj.nombre})` : ''}`;
@@ -51,7 +54,7 @@ const nombreMiembro = (m: Miembro) => `${m.alias}${m.pj ? ` (${m.pj.nombre})` : 
 /** Sección del inventario: el suelo (objetos tirados) y los alijos de la partida. Con `soloSuelo` (Combate), solo el suelo. */
 export function SeccionAlijos({ soloSuelo }: { soloSuelo?: boolean } = {}) {
   const { p, upd, ajeno } = useFicha();
-  const { partida, alijos, suelo, miembros, master, mio, error, recargar } = useAlijos();
+  const { partida, alijos, suelo, tabernas, miembros, master, mio, error, recargar } = useAlijos();
   const [editar, setEditar] = useState<Alijo | 'nuevo' | null>(null);
   const local = p.suelo ?? [];
   // En una partida, lo que cayó al suelo «en local» (p. ej. lo que no cabía al cambiar de cinturón) pasa al suelo compartido.
@@ -108,6 +111,7 @@ export function SeccionAlijos({ soloSuelo }: { soloSuelo?: boolean } = {}) {
         : listaItems(suelo.items, suelo, true)}
       {enSuelo.length > 1 && <button className="btn pequeno peligro" onClick={eliminarTodo}>🗑 {L('Eliminar todo el suelo', 'Очистить пол')}</button>}
 
+      {!soloSuelo && tabernas.length > 0 && <SeccionTabernas tabernas={tabernas} onCambio={recargar} />}
       {!soloSuelo && <h4 className="titulo-alijo">📦 {L('Alijos', 'Тайники')}</h4>}
       {soloSuelo ? null : !partida ? <p className="nota pequena">{L('Los alijos se comparten con la partida: entra con este personaje en una partida para crearlos.', 'Тайники общие для партии: войди этим персонажем в партию, чтобы их создавать.')}</p>
         : !alijos ? null

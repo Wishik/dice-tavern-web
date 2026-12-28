@@ -1,0 +1,129 @@
+import { useState } from 'react';
+import { useFicha } from './Ficha';
+import { Modal } from '../ui';
+import { useDados } from '../dice';
+import { L } from '../i18n';
+import { td } from '../datosRu';
+import { cambiarItems, type Alijo } from '../alijos';
+import type { Item, Personaje } from '../types';
+import { bebidaDe, claseComida, CLASES_COMIDA } from '../estadosBase';
+import { beber, comer, comerMalEstado } from '../comidaBebida';
+import { esPequena } from '../campana';
+import { comidaDe } from '../usar';
+import { pagar, textoPC, valorTotalPC } from '../monedero';
+import { registrarUso } from '../tiradasPartida';
+import { gastarEnTaberna, nombreTaberna, usoTaberna, usosDisponibles } from '../tabernas';
+
+const simular = <T,>(p: Personaje, f: (x: Personaje) => T): T => f(structuredClone(p));
+
+/** Lo que se gasta y se paga al usar un objeto de la taberna (en la taberna se cuenta como si fuera un descanso). */
+function calculo(p: Personaje, it: Item) {
+  const u = usoTaberna(it);
+  if (u.tipo === 'bebida') {
+    const b = bebidaDe(u.nombre);
+    const g = b && b.grado === 0 ? 2 : 1; // sin alcohol, durante un descanso se beben 2 usos
+    return { u, g, total: Math.ceil(u.precioUso * g - 1e-9), texto: L(`${g} ${g === 1 ? 'uso' : 'usos'}`, `${g} исп.`) };
+  }
+  if (u.tipo === 'comida') {
+    const g = esPequena(p.tamano) ? 0.5 : 1;
+    return { u, g: g, total: Math.ceil(u.precioComida * g - 1e-9), texto: g === 1 ? L('1 comida', '1 приём пищи') : L('media comida (Pequeño)', 'полпорции') };
+  }
+  return { u, g: 1, total: u.precio, texto: L('1 unidad', '1 шт.') };
+}
+
+/** En el inventario del jugador: las tabernas que el máster le enseña. Se usa lo de allí sin cogerlo, pagando. */
+export function SeccionTabernas({ tabernas, onCambio }: { tabernas: Alijo[]; onCambio: () => void }) {
+  const { p, ajeno } = useFicha();
+  const [usando, setUsando] = useState<{ a: Alijo; it: Item } | null>(null);
+  return <>
+    <h4 className="titulo-alijo">🍺 {L('Tabernas', 'Таверны')}</h4>
+    <p className="nota pequena">{L('Usa lo que hay allí mismo, sin cogerlo: pagas el producto y cuenta como si estuvieras en un descanso.', 'Используй на месте, не забирая: платишь за продукт; считается отдыхом.')}</p>
+    {tabernas.map((a) => (
+      <div key={a.id} className="alijo">
+        <div className="cab-alijo"><strong>🍺 {nombreTaberna(a) || L('Taberna', 'Таверна')}</strong></div>
+        {a.items.length === 0 ? <p className="vacio">{L('No hay nada.', 'Пусто.')}</p> : (
+          <ul className="lista-suelo-master">{a.items.map((it) => {
+            const c = calculo(p, it);
+            const hay = usosDisponibles(it);
+            return (
+              <li key={it.id}>
+                <div className="sm-nombre"><strong>{td(it.nombre)}</strong>
+                  <small className="nota pequena">{c.total > 0 ? textoPC(c.total) : L('gratis', 'бесплатно')} · {c.texto}{Number.isFinite(hay) ? ` · ${L('quedan', 'осталось')} ${Math.floor(hay * 10) / 10}` : ''}</small>
+                </div>
+                {!ajeno && <span className="acciones-fila"><button className="btn pequeno primario" disabled={hay < c.g} onClick={() => setUsando({ a, it })}>{L('Usar', 'Использовать')}</button></span>}
+              </li>
+            );
+          })}</ul>
+        )}
+      </div>
+    ))}
+    {usando && <ModalUsarTaberna a={usando.a} it={usando.it} onClose={() => setUsando(null)} onCambio={onCambio} />}
+  </>;
+}
+
+function ModalUsarTaberna({ a, it, onClose, onCambio }: { a: Alijo; it: Item; onClose: () => void; onCambio: () => void }) {
+  const { p, upd } = useFicha();
+  const { tirar } = useDados();
+  const [hecho, setHecho] = useState<string[] | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  const c = calculo(p, it);
+  const comida = c.u.tipo === 'comida' ? comidaDe(it) : null;
+  const llega = c.total <= 0 || !!simular(p, (x) => pagar(x, c.total));
+  const usar = async () => {
+    if (!llega) return;
+    setOcupado(true);
+    // 1) Gasta las existencias de la taberna (si otro lo ha gastado antes, no se cobra).
+    let habia = false;
+    try {
+      await cambiarItems(a.id, (l) => l.flatMap((x) => {
+        if (x.id !== it.id) return [x];
+        habia = usosDisponibles(x) >= c.g - 1e-9;
+        if (!habia) return [x];
+        const y = gastarEnTaberna(x, c.g);
+        return y ? [y] : [];
+      }));
+    } catch (e) { alert((e as Error).message); setOcupado(false); return; }
+    window.dispatchEvent(new Event('alijos-cambio'));
+    onCambio();
+    if (!habia) { alert(L('Ya no queda.', 'Уже закончилось.')); setOcupado(false); onClose(); return; }
+    // 2) Paga y aplica el efecto en la hoja.
+    const lineas: string[] = [];
+    if (c.total > 0) lineas.push(L(`Pagas ${textoPC(c.total)}.`, `Ты платишь ${textoPC(c.total)}.`));
+    if (c.u.tipo === 'bebida') {
+      const b = bebidaDe(c.u.nombre);
+      const pg = b?.pg ? tirar(`${c.u.nombre}: ${L('Vigorizado (PG temporales)', 'временные ПЗ')}`, b.pg)?.total : undefined;
+      const nombre = c.u.nombre;
+      const ef = beber(structuredClone(p), nombre, p.nombre, c.g, pg);
+      upd((x) => { if (c.total > 0) pagar(x, c.total); beber(x, nombre, p.nombre, c.g, pg); });
+      registrarUso(`ha bebido ${nombre} en ${nombreTaberna(a)} (${c.texto})${ef.length ? `: ${ef.join(', ')}` : ''}`);
+      if (ef.length) lineas.push(L(`Efectos: ${ef.join(', ')}.`, ef.join(', ')));
+    } else if (comida) {
+      const clase = claseComida(comida.clase) ?? 'comun';
+      const hacer = (x: Personaje) => (comida.diasMal ? comerMalEstado(x, it.nombre, p.nombre, comida.diasMal) : comer(x, it.nombre, clase));
+      const texto = hacer(structuredClone(p));
+      upd((x) => { if (c.total > 0) pagar(x, c.total); hacer(x); });
+      registrarUso(`${texto} en ${nombreTaberna(a)}`);
+      lineas.push(comida.diasMal ? L('Le sale al DM la TS de CON (Superada o Fallada).', 'Мастер решит спасбросок ТЕЛ.') : L(`Estado: ${CLASES_COMIDA[clase].estado}.`, CLASES_COMIDA[clase].estado));
+    } else {
+      upd((x) => { if (c.total > 0) pagar(x, c.total); });
+      registrarUso(`ha usado ${it.nombre} en ${nombreTaberna(a)}`);
+      lineas.push(L(`Has usado ${td(it.nombre)}.`, `Использовано: ${td(it.nombre)}.`));
+    }
+    setHecho(lineas);
+    setOcupado(false);
+  };
+  const titulo = `🍺 ${td(it.nombre)}`;
+  if (hecho) return (
+    <Modal titulo={titulo} onClose={onClose} pie={<button className="btn primario" onClick={onClose}>{L('Hecho', 'Готово')}</button>}>
+      <ul className="lista-resultado">{hecho.map((t, i) => <li key={i}>{t}</li>)}</ul>
+    </Modal>
+  );
+  return (
+    <Modal titulo={titulo} onClose={onClose}
+      pie={<button className="btn primario" disabled={!llega || ocupado} onClick={usar}>{c.total > 0 ? L(`Usar por ${textoPC(c.total)}`, `Использовать за ${textoPC(c.total)}`) : L('Usar', 'Использовать')}</button>}>
+      {it.descripcion && <p>{it.descripcion}</p>}
+      <p className="nota">{L(`Gastas ${c.texto} de la taberna, sin cogerlo. Cuenta como si estuvieras en un descanso.`, `Тратится ${c.texto}; считается отдыхом.`)}</p>
+      {!llega && <p className="aviso-rojo">⛔ {L(`No te llega: cuesta ${textoPC(c.total)} y llevas ${textoPC(valorTotalPC(p))}.`, `Не хватает: ${textoPC(c.total)}.`)}</p>}
+    </Modal>
+  );
+}
