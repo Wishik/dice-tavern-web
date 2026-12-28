@@ -84,6 +84,15 @@ export function normalizar(p: Partial<Personaje>): Personaje {
   repartirPilas(out);
   // Los PG actuales nunca pueden pasar de los máximos: si pasa (datos antiguos), el máximo sube.
   if (out.pg.actual > out.pg.max) out.pg.max = out.pg.actual;
+  // El Agotamiento por clima va dentro del Agotamiento (Катя, 28-dic): los antiguos estados agotCalor/agotFrio pasan a _agot.
+  for (const [id, k] of [['agotCalor', 'calor'], ['agotFrio', 'frio']] as const) {
+    if (!out.estados?.includes(id) && !out.estadosDetalle?.[id]) continue;
+    const n = out.estadosDetalle?.[id]?.agot ?? 0;
+    out.estados = (out.estados ?? []).filter((e) => e !== id);
+    const d = { ...(out.estadosDetalle ?? {}) }; delete d[id];
+    if (n) d._agot = { ...(d._agot ?? {}), [k]: (d._agot?.[k] ?? 0) + n };
+    out.estadosDetalle = d;
+  }
   ajustarMaltrecho(out);
   return out;
 }

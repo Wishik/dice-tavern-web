@@ -1,5 +1,5 @@
 import type { AvisoTS, Personaje } from './types';
-import { pedirTS, quitarEstado } from './comidaBebida';
+import { pedirTS } from './comidaBebida';
 
 /** Clima de la campaña (v1.5). */
 export const CLIMAS = [
@@ -45,7 +45,8 @@ export function climaNormal(p: Personaje, quitarNiveles: boolean) {
   p.estados = [...(p.estados ?? [])];
   p.estadosDetalle = { ...(p.estadosDetalle ?? {}) };
   delete p.estadosDetalle._clima;
-  if (quitarNiveles) for (const id of ['agotCalor', 'agotFrio']) if (p.estados.includes(id)) quitarEstado(p, id);
+  const a = p.estadosDetalle._agot;
+  if (quitarNiveles && a) { p.agotamiento = Math.max(0, (p.agotamiento ?? 0) - (a.calor ?? 0) - (a.frio ?? 0)); delete p.estadosDetalle._agot; }
 }
 
 // ---------------------------------------------------------------- Calendario

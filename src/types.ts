@@ -12,6 +12,7 @@ export interface DetalleEstado {
   /** Moribundo: TS contra la muerte. */ exitos?: number; fallos?: number;
   /** Envenenado: venenos que está sufriendo, cada uno con sus contadores (Катя, D4). */ venenos?: VenenoActivo[];
   /** Contador (Desnutrido, Deshidratado, Alcohol). */ contador?: number;
+  /** «_agot»: niveles de Agotamiento por el clima (calor y frío), dentro del propio Agotamiento. */ calor?: number; frio?: number;
   /** Comida (v1.5): clase de la última comida, descansos terminados desde entonces (se quita al 2.º) y ventaja contra el Agotamiento pendiente. */ clase?: ClaseComida; descansos?: number; ventaja?: boolean;
   /** Efectos de bebida: de qué bebida viene; Vigorizado: PG temporales que dio. */ fuente?: string; pg?: number;
   /** Intoxicado: puntos. */ puntos?: number;

@@ -14,7 +14,7 @@ describe('clima (v1.5)', () => {
     pedirTSClima(p, 'calido');
     resolverAviso(p, pendientes(p)[0].id, false);
     expect(p.agotamiento).toBe(1);
-    expect(p.estadosDetalle!.agotCalor.agot).toBe(1);
+    expect(p.estadosDetalle!._agot.calor).toBe(1);
     expect(avisoClima(p, 'calido')!.cd).toBe(11);
     climaNormal(p, true);
     expect(p.agotamiento).toBe(0);

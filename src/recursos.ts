@@ -263,7 +263,7 @@ export function descansoLargo(x: Personaje, ajusteDg = 0) {
   x.potenciadores = [];
   x.descansosCortos = 0;
   // Los niveles que dan otros estados (Desnutrido, asfixia) no se quitan descansando.
-  const dependiente = Object.values(det).reduce((n, d) => n + (d.agot ?? 0), 0);
+  const dependiente = Object.values(det).reduce((n, d) => n + (d.agot ?? 0) + (d.calor ?? 0) + (d.frio ?? 0), 0);
   x.agotamiento = Math.max(Math.min(dependiente, x.agotamiento ?? 0), (x.agotamiento ?? 0) - 1);
   x.estadosDetalle = det;
   avanzarContadores(x);

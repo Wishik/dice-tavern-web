@@ -103,8 +103,8 @@ export function resolverAviso(p: P, id: string, superada: boolean): string {
   if (a.tipo === 'inconsciente') { if (!superada) det(p).alcohol = { ...(det(p).alcohol ?? { modo: 'inf' }), inc: true }; return superada ? 'supera la TS contra Inconsciente' : 'falla la TS: queda Inconsciente por el alcohol'; }
   if (a.tipo === 'clima') {
     if (superada) return `supera la TS de clima (${a.clima === 'calor' ? 'calor' : 'frío'})`;
-    const id = a.clima === 'calor' ? 'agotCalor' : 'agotFrio';
-    ponerEstado(p, id, { agot: (det(p)[id]?.agot ?? 0) + 1 });
+    const k = a.clima === 'calor' ? 'calor' : 'frio';
+    det(p)._agot = { ...(det(p)._agot ?? {}), [k]: (det(p)._agot?.[k] ?? 0) + 1 };
     p.agotamiento = (p.agotamiento ?? 0) + 1;
     det(p)._clima = { contador: (det(p)._clima?.contador ?? 0) + 1 };
     return `falla la TS de clima: Agotamiento (${a.clima === 'calor' ? 'calor' : 'frío'}) +1`;
