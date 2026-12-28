@@ -61,7 +61,9 @@ export function amanecer(p: Personaje, clima?: string, efectos: { comida?: boole
   const dia = diaDe(p);
   const lineas: string[] = [];
   const media = mediaDia(dia.comidas.map((c) => c.puntos));
-  const ef = efectoMedia(media);
+  const ef0 = efectoMedia(media);
+  // Desnutrido apagado (Катя 28-dic): tampoco quita dados de golpe (ni por no comer ni por mal alimentado); los de más sí.
+  const ef = efectos.comida === false ? { ...ef0, dg: Math.max(0, ef0.dg) } : ef0;
   lineas.push(`Comida: ${dia.comidas.length} ${dia.comidas.length === 1 ? 'comida' : 'comidas'}, media ${media}${ef.dg ? ` → ${ef.dg > 0 ? '+' : ''}${ef.dg} DG en el descanso largo` : ''}`);
   // El DM puede apagar Desnutrido / Deshidratado (el resto de efectos de comida y bebida siguen).
   const des = efectos.comida === false ? null : moverContador(p, 'desnutrido', ef.desnutrido, maxDesnutrido(modCon));

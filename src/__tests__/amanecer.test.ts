@@ -41,3 +41,14 @@ describe('Amanecer (v1.5)', () => {
     expect(it.diasMal).toBe(1);
   });
 });
+
+import { amanecer as am2 } from '../amanecer';
+import { nuevoPersonaje as np2 } from '../personaje';
+describe('Desnutrido apagado', () => {
+  it('no quita dados ni pone Desnutrido', () => {
+    const p = np2('X');
+    const r = am2(p, undefined, { comida: false });
+    expect(r.ajusteDg).toBe(0);
+    expect(p.estados.includes('desnutrido')).toBe(false);
+  });
+});
