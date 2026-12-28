@@ -314,6 +314,8 @@ export interface Personaje {
   /** Puntos de inspiración heroica (0-4). */
   inspiracion: number;
   dgUsados: number;
+  /** Multiclase: dados de golpe gastados por tipo de dado ('d8': 2…). El total sigue en dgUsados; si no cuadra, se recuperan primero los grandes. */
+  dgPor?: Record<string, number>;
   /** Subidas de nivel cuyo dado de golpe aún no se ha tirado (al tirar se suma a los PG máximos). */
   subidasPendientes: number;
   /** PG ganados en la tirada de cada nivel (nivel → PG), para quitarlos al bajar de nivel. */

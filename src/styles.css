@@ -211,7 +211,10 @@ select.campo { appearance: none; background-image: linear-gradient(45deg, transp
 .dg { display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 24px; font-weight: 700; }
 .dg { flex-wrap: wrap; gap: 8px 10px; }
 .dg > span { white-space: nowrap; }
-.dg:has(.dado-pequeno + .dado-pequeno) .dado-pequeno { min-width: 0; padding: 8px 10px; font-size: 18px; }
+.dg .grupo-dg { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.dg:has(.grupo-dg + .grupo-dg) .dado-pequeno { min-width: 0; padding: 8px 10px; font-size: 18px; }
+.dg .dg-editable { display: inline-flex; align-items: center; gap: 4px; font-size: 18px; }
+.dg .dg-editable .numero, .dg .dg-editable input { max-width: 96px; }
 .dado-pequeno { font-size: 20px; min-width: 60px; }
 .rejilla-caracteristicas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px 12px; }
 @media (min-width: 720px) { .rejilla-caracteristicas { grid-template-columns: repeat(6, 1fr); } }

@@ -15,6 +15,7 @@ import { velocidadesEfectivas } from '../estadosBase';
 import { sumaEquipo } from '../bonosObjetos';
 import { ATRIBUTOS, NOMBRE_ATRIBUTO, type Atributo, type RecursoExtra } from '../types';
 import { buscarClase } from '../avisos';
+import { fijarUsados, gruposDG } from '../dadosGolpe';
 import { alTirarIniciativa, descansoCorto, descansoLargo, dgRecuperados, extraDadoGolpe, recursosPersonaje, recuperaExtra, resumenCorto } from '../recursos';
 import { L, T, RU_CLASES, RU_NOMBRE_ATRIBUTO, idioma } from '../i18n';
 import { MAX_DESCANSOS_CORTOS, catalogoRecursos, recordatoriosCorto } from '../descansoCorto';
@@ -34,10 +35,9 @@ export function TabAtributos() {
   const bc = bonoCompetencia(nivelTotal(p));
   const clase = buscarClase(clases, p.clase);
   const dado = clase?.atributos.dadoGolpe ?? '';
-  // Multiclase: un botón por cada tipo de dado de golpe de tus clases.
-  const dadosDG = [...new Set(clasesDe(p).map((c) => buscarClase(clases, c.clase)?.atributos.dadoGolpe).filter(Boolean) as string[])];
+  // Multiclase: un grupo por tipo de dado; cada clase da tantos dados como niveles (Катя 28-dic).
+  const grupos = gruposDG(p, (c) => buscarClase(clases, c)?.atributos.dadoGolpe);
   const recursos = recursosPersonaje(p, clase);
-  const dgQuedan = Math.max(0, p.nivel - p.dgUsados);
   const extraDg = extraDadoGolpe(p);
   const pen = carga.penalizacion;
   const vel = bonoVelocidad(p);
@@ -112,16 +112,19 @@ export function TabAtributos() {
         </Seccion>
         <Seccion titulo="DG">
           <div className="dg">
-            {(dadosDG.length ? dadosDG : [dado]).map((d) => (
-              <button key={d || 'D'} className="btn dado-pequeno" disabled={!d || !dgQuedan} title={L('Gastar un dado de golpe y tirarlo', 'Потратить кость хитов и бросить её')}
-                onClick={() => {
-                  if (!d || !dgQuedan) return;
-                  if (descCorto?.pausa) { alert(L('El descanso corto está en pausa: espera a que el DM lo reanude.', 'Короткий отдых на паузе: подожди, пока мастер его продолжит.')); return; }
-                  const t = tirar(L(`Dado de golpe (${d})`, `Кость хитов (${d})`), `1${d}${extraDg ? `+${extraDg}` : ''}`);
-                  upd((x) => { x.dgUsados = Math.min(x.nivel, x.dgUsados + 1); if (descCorto && t) dadoEnDescanso(x, descCorto.id, t.total, descCorto.comida?.[x.id]); });
-                }}>{d ? `1${d}` : 'D'}</button>
+            {grupos.map((g) => (
+              <span key={g.dado || 'D'} className="grupo-dg">
+                <button className="btn dado-pequeno" disabled={!g.dado || !g.quedan} title={L('Gastar un dado de golpe y tirarlo', 'Потратить кость хитов и бросить её')}
+                  onClick={() => {
+                    if (!g.dado || !g.quedan) return;
+                    if (descCorto?.pausa) { alert(L('El descanso corto está en pausa: espera a que el DM lo reanude.', 'Короткий отдых на паузе: подожди, пока мастер его продолжит.')); return; }
+                    const t = tirar(L(`Dado de golpe (${g.dado})`, `Кость хитов (${g.dado})`), `1${g.dado}${extraDg ? `+${extraDg}` : ''}`);
+                    upd((x) => { fijarUsados(x, grupos, g.dado, g.usados + 1); if (descCorto && t) dadoEnDescanso(x, descCorto.id, t.total, descCorto.comida?.[x.id]); });
+                  }}>{g.dado ? `1${g.dado}` : 'D'}</button>
+                {bloqueado ? <span>{g.quedan} / {g.total}</span>
+                  : <span className="dg-editable"><Numero valor={g.quedan} min={0} max={g.total} set={(n) => upd((x) => { fijarUsados(x, grupos, g.dado, g.total - n); })} /> / {g.total}</span>}
+              </span>
             ))}
-            <span>{dgQuedan} / {p.nivel}</span>
           </div>
           <div className="fila-botones pequena">
             <button className="btn" disabled={!cortosQuedan || sinDescansos} title={sinDescansos ? tituloSin : cortosQuedan ? '' : L('Ya no quedan descansos cortos: haz un descanso largo.', 'Короткие отдыхи закончились: нужен долгий отдых.')}
