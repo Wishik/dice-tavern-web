@@ -29,3 +29,27 @@ describe('contenedores por unidades', () => {
     expect(motivoNoCabe(bolsa, obj('pequeno', 5))).toBeNull();
   });
 });
+describe('huecos y unidades a la vez', () => {
+  it('tipos distintos no comparten hueco', () => {
+    const bolsa = ajustarContenedor(c('Bolsa', { clase: 'flexible' }), 'mediano', 200);
+    const daga = (n: number): Item => ({ id: Math.random().toString(), nombre: 'Daga', subtipo: 'Daga', descripcion: '', precio: '', cantidad: n, tipo: 'arma', tamano: 'pequeno' });
+    const vial = (n: number): Item => ({ id: Math.random().toString(), nombre: 'Vial', subtipo: 'Vial', descripcion: '', precio: '', cantidad: n, tipo: 'recipiente', tamano: 'pequeno' });
+    bolsa.contenido = [daga(5)];
+    expect(motivoNoCabe(bolsa, vial(5))).toBeNull();
+    bolsa.contenido = [daga(5), vial(1)];
+    expect(motivoNoCabe(bolsa, { ...obj('pequeno'), nombre: 'Gema', subtipo: 'Otro' })).toMatch(/un solo tipo/);
+    expect(motivoNoCabe(bolsa, vial(4))).toBeNull();
+  });
+});
+describe('exclusivo por unidades', () => {
+  it('cofre solo de espadas lleva más que mezclado', () => {
+    const cofre = ajustarContenedor(c('Cofre', { clase: 'rigido' }), 'enorme', 1000);
+    const espadas = (n: number): Item => ({ id: Math.random().toString(), nombre: 'Espada larga', subtipo: 'Espada larga', descripcion: '', precio: '', cantidad: n, tipo: 'arma', tamano: 'mediano' });
+    cofre.contenido = [espadas(12)];
+    expect(motivoNoCabe(cofre, espadas(1))).toMatch(/No cabe/);
+    cofre.contenido = [espadas(11)];
+    expect(motivoNoCabe(cofre, espadas(1))).toBeNull();
+    cofre.contenido = [espadas(9), { ...obj('pequeno'), nombre: 'Daga', subtipo: 'Daga' }];
+    expect(motivoNoCabe(cofre, espadas(1))).toMatch(/No cabe/);
+  });
+});

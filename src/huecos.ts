@@ -34,7 +34,7 @@ function huecosContenedor(it: Item): number | null {
     // Flexible: vacío 1; con algo, 1 + los huecos usados dentro (si solo lleva diminutos, solo los usados).
     const dentro = it.contenido ?? [];
     if (!dentro.length) return 1;
-    const usados = Math.ceil(unidadesDentro(it) / 100 - 1e-9);
+    const usados = huecosUsadosEn(it);
     return dentro.every((y) => tamanoDe(y) === 'diminuto') ? Math.max(1, usados) : 1 + usados;
   }
   if (it.tipo === 'mochila') return 1 + (it.contenido ?? []).reduce((s, y) => s + huecosSuelto(y), 0);
@@ -195,14 +195,34 @@ export function huecosDentro(dentro: Item[]): number {
 export const capacidadU = (c: Pick<Item, 'capacidadU' | 'capacidad'>) => c.capacidadU ?? (c.capacidad ?? 1) * 100;
 export const unidadesCapacidad = capacidadU;
 export const esRigido = (c: Pick<Item, 'clase' | 'tipoM'>) => c.clase === 'rigido' || /r[ií]gido/i.test(c.tipoM ?? '');
-/** Unidades que ocupa `it` dentro de `c`: en los rígidos, lo mediano o mayor ocupa el 80 % (Катя 29-dic). Un contenedor flexible lleno ocupa lo de dentro. */
-export function unidadesEn(c: Item, it: Item): number {
+/** Clave de hueco dentro de un contenedor: un solo tipo de objeto (o solo riquezas, que se mezclan siempre). */
+const claveHueco = (it: Item) => (esRiqueza(it) ? 'riqueza' : `${it.tipo}|${(it.subtipo ?? it.nombre).toLowerCase()}`);
+/** ¿Lleva un solo tipo de objeto (o solo riquezas)? Entonces cuenta todo por unidades (Катя 29-dic). */
+export const esExclusivo = (dentro: Item[]) => new Set(dentro.map(claveHueco)).size <= 1;
+/**
+ * Unidades que ocupa `it` dentro de `c`. Si el contenedor lleva solo ese tipo de objeto (`exclusivo`) y es rígido,
+ * lo mediano o mayor ocupa el 80 % (un cofre solo de espadas lleva alguna más). Un flexible lleno ocupa lo de dentro.
+ */
+export function unidadesEn(c: Item, it: Item, exclusivo = true): number {
   const n = Math.max(1, it.cantidad || 1);
-  const propio = UNIDADES_TAMANO[tamanoDe(it)] * (esRigido(c) && ['mediano', 'grande', 'enorme', 'gargantuesco'].includes(tamanoDe(it)) ? 0.8 : 1);
+  const propio = UNIDADES_TAMANO[tamanoDe(it)] * (exclusivo && esRigido(c) && ['mediano', 'grande', 'enorme', 'gargantuesco'].includes(tamanoDe(it)) ? 0.8 : 1);
   const dentro = it.tipo === 'contenedor' && !esRigido(it) && it.contenido?.length ? unidadesDentro(it) : 0;
   return n * Math.max(propio, dentro);
 }
-export const unidadesDentro = (c: Item) => (c.contenido ?? []).reduce((s, y) => s + unidadesEn(c, y), 0);
+export const unidadesDentro = (c: Item, dentro: Item[] = c.contenido ?? []) => { const ex = esExclusivo(dentro); return dentro.reduce((s, y) => s + unidadesEn(c, y, ex), 0); };
+/**
+ * Huecos usados dentro (100 unidades = 1 hueco). Un solo tipo de objeto: por unidades. Si mezcla, cada tipo va en sus
+ * propios huecos (tipos distintos nunca comparten hueco). Las riquezas cuentan como un solo tipo.
+ */
+export function huecosUsadosEn(c: Item, dentro: Item[] = c.contenido ?? []): number {
+  if (esExclusivo(dentro)) return Math.ceil(unidadesDentro(c, dentro) / 100 - 1e-9);
+  const g = new Map<string, number>();
+  for (const y of dentro) g.set(claveHueco(y), (g.get(claveHueco(y)) ?? 0) + unidadesEn(c, y, false));
+  let n = 0; for (const u of g.values()) n += Math.ceil(u / 100 - 1e-9);
+  return n;
+}
+/** Huecos de capacidad de un contenedor (los de menos de 100 unidades, 1). */
+export const huecosCapacidad = (c: Item) => Math.max(1, Math.ceil(capacidadU(c) / 100 - 1e-9));
 
 // ---------------------------------------------------------------- Atado a la mochila
 const ORDEN_T: Tamano[] = ['diminuto', 'pequeno', 'mediano', 'grande', 'enorme', 'gargantuesco'];

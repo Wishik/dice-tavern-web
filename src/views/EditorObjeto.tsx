@@ -390,7 +390,7 @@ function EditorContenedor({ it, set }: { it: Item; set: (f: (y: Item) => void) =
       <Etiqueta texto={L(`Capacidad (unidades, hasta ${MAX_CAPACIDAD[tam]})`, `Вместимость (до ${MAX_CAPACIDAD[tam]})`)}>
         <Numero valor={cap} min={1} max={MAX_CAPACIDAD[tam]} set={(n) => set((y) => { ajustarContenedor(y, tam, n); })} />
       </Etiqueta>
-      <p className="nota pequena ancho-completo">{L(`Diminuto 1 unidad, pequeño 20, mediano 100, grande 200, enorme 300${t.clase === 'rigido' ? ' (en este rígido, lo mediano o mayor ocupa el 80 %)' : ''}. Precio: ${it.precio}${t.litros ? ` · ${litrosDe(cap)} L` : ''}.`, `Цена: ${it.precio}`)}</p>
+      <p className="nota pequena ancho-completo">{L(`Cada 100 unidades es un hueco y cada hueco lleva un solo tipo de objeto. Diminuto 1 unidad, pequeño 20, mediano 100, grande 200, enorme 300${t.clase === 'rigido' ? ' (en este rígido, lo mediano o mayor ocupa el 80 %)' : ''}. Precio: ${it.precio}${t.litros ? ` · ${litrosDe(cap)} L` : ''}.`, `Цена: ${it.precio}`)}</p>
     </div>
   );
 }

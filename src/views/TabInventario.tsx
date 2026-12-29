@@ -9,7 +9,7 @@ import {
   bonoArma,
 } from '../rules';
 import { NOMBRE_TAMANO, tipoContenedor } from '../contenedoresTam';
-import { NIVELES_CARGA, cabeTamanoCinturon, capacidadU, esRigido, huecosCinturon, indiceCalidad, tamanoDe, unidadesDentro } from '../huecos';
+import { NIVELES_CARGA, cabeTamanoCinturon, capacidadU, esRigido, huecosCapacidad, huecosCinturon, huecosUsadosEn, indiceCalidad, tamanoDe, unidadesDentro } from '../huecos';
 import { CALIDADES, CATEGORIAS_ITEM, TAMANOS, type Enganche, type Tamano, MONEDAS, RANURAS_EQUIPO, TIPO_RANURA, cabeEnRanura, ATRIBUTOS, type Atributo, type Item, type Moneda, type Personaje, type RanuraEquipo } from '../types';
 import { L, T, idioma, RU_MONEDAS, RU_ATRIBUTOS } from '../i18n';
 import { tr } from '../ru';
@@ -201,7 +201,8 @@ export function TabInventario() {
     // Meter dentro: en el centro de la fila de un contenedor, o en la lista de uno desplegado.
     const destinoC = d.aZona.startsWith('dentro:') && !d.dentro ? porId(p, d.aZona.slice(7)) : d.dentro && d.a !== null ? lista(d.aZona)[d.a] : null;
     if (destinoC) {
-      if (destinoC.id === it.id || destinoC.id === deDentro) return;
+      const contiene = (x: Item, id: string): boolean => (x.contenido ?? []).some((y) => y.id === id || contiene(y, id));
+      if (destinoC.id === it.id || destinoC.id === deDentro || contiene(it, destinoC.id)) return;
       let n = 0; while (n < it.cantidad && !motivoNoCabe(destinoC, { ...it, cantidad: n + 1 })) n++;
       if (!n) { alert(motivoNoCabe(destinoC, { ...it, cantidad: 1 }) ?? L('No cabe.', 'Не влезает.')); return; }
       if (n < it.cantidad) alert(L(`Solo caben ${n} de ${it.cantidad}: el resto se queda donde estaba.`, `Влезает только ${n} из ${it.cantidad}.`));
@@ -396,19 +397,29 @@ function ListaItems({ items, limites, capacidad, huecos = espaciosItem, onAbrir,
       onPointerCancel={() => { pararAuto(); marcar(null, ''); setArrastre(null); }}>⠿</span>
   );
   /** Lo de dentro de un contenedor desplegado. */
-  const listaDentro = (c: Item) => {
+  const botonDesplegar = (it: Item) => {
+    const abierto = abiertos.includes(it.id);
+    return <button type="button" className="desplegar-cont" aria-expanded={abierto} title={abierto ? L('Plegar', 'Свернуть') : L('Ver lo de dentro', 'Показать содержимое')} onClick={() => alternar(it.id)}>{abierto ? '▾' : '▸'}</button>;
+  };
+  /** Lo de dentro de un contenedor desplegado (los contenedores de dentro también se despliegan). */
+  const listaDentro = (c: Item, prof = 0): React.ReactNode => {
     const dz = `dentro:${c.id}`;
     const dentro = c.contenido ?? [];
     return (
       <li className="dentro-contenedor">
         <ol className={`lista-items lista-dentro${dentro.length ? '' : ' vacia'}`} data-zona={dz}>
           {dentro.length === 0 ? <li className="vacio">{L('Vacío: arrastra algo aquí.', 'Пусто: перетащи сюда.')}</li>
-            : dentro.map((y, j) => (
-              <li key={y.id} data-i={j} data-contenedor={admiteObjetos(y) ? '' : undefined} className={arrastre?.dz === dz && arrastre.de === j ? 'arrastrando' : ''}>
-                {asa(j, dz)}
-                <button className="item-boton" onClick={() => onAbrirDentro?.(c.id, y)}>{td(y.nombre)}{resumenItem(y)}</button>
-              </li>
-            ))}
+            : dentro.map((y, j) => {
+              const abre = prof < 6 && desplegable(y) && (y.cantidad || 1) <= 1;
+              return (<Fragment key={y.id}>
+                <li data-i={j} data-contenedor={admiteObjetos(y) ? '' : undefined} className={arrastre?.dz === dz && arrastre.de === j ? 'arrastrando' : ''}>
+                  {asa(j, dz)}
+                  {abre && botonDesplegar(y)}
+                  <button className="item-boton" onClick={() => onAbrirDentro?.(c.id, y)}>{td(y.nombre)}{resumenItem(y)}</button>
+                </li>
+                {abre && abiertos.includes(y.id) && listaDentro(y, prof + 1)}
+              </Fragment>);
+            })}
         </ol>
       </li>
     );
@@ -434,7 +445,7 @@ function ListaItems({ items, limites, capacidad, huecos = espaciosItem, onAbrir,
           {separador && <li className={`separador-carga ${fuera ? 't3' : `t${nivel - 1}`}`}>{separador}</li>}
           <li data-i={i} data-contenedor={admiteObjetos(it) ? '' : undefined} className={`${fuera ? 'sobre t3' : nivel > 0 ? `sobre t${nivel - 1}` : ''}${arrastre?.dz === zona && arrastre.de === i ? ' arrastrando' : ''}${arrastre?.dz === zona && arrastre.a === i && arrastre.de !== i ? (arrastre.de < i ? ' destino-abajo' : ' destino-arriba') : ''}`}>
             {asa(i, zona)}
-            {abre && <button type="button" className="desplegar-cont" aria-expanded={abierto} title={abierto ? L('Plegar', 'Свернуть') : L('Ver lo de dentro', 'Показать содержимое')} onClick={() => alternar(it.id)}>{abierto ? '▾' : '▸'}</button>}
+            {abre && botonDesplegar(it)}
             <button className="item-boton" onClick={() => onAbrir(i)}>{td(it.nombre)}{resumenItem(it)}</button>
           </li>
           {abierto && listaDentro(it)}
@@ -1349,7 +1360,7 @@ function BloqueContenido({ it, monedero }: { it: Item; monedero: boolean }) {
         <span>📦 {L('Dentro', 'Внутри')}: {dentro.length ? '' : L('nada.', 'ничего.')}</span>
         {dentro.map((y) => <button key={y.id} className="btn" onClick={() => setVer(y)}>{td(y.nombre)}{y.cantidad > 1 ? ` ×${y.cantidad}` : ''}</button>)}
         <button className="btn" onClick={() => setMeter(true)}>＋ {L('Meter algo', 'Положить внутрь')}</button>
-        {!esRecipiente(it) && <small className="nota pequena">{L(`Lleva ${Math.round(unidadesDentro(it))} de ${capacidadU(it)} unidades (diminuto 1, pequeño 20, mediano 100, grande 200, enorme 300${esRigido(it) ? '; en un rígido, lo mediano o mayor ocupa el 80 %' : ''}).`, `${Math.round(unidadesDentro(it))} / ${capacidadU(it)} ед.`)}</small>}
+        {!esRecipiente(it) && <small className="nota pequena">{L(`Lleva ${Math.round(unidadesDentro(it))} de ${capacidadU(it)} unidades y usa ${huecosUsadosEn(it)} de ${huecosCapacidad(it)} huecos. Cada hueco (100 unidades) lleva un solo tipo de objeto: diminuto 1, pequeño 20, mediano 100, grande 200, enorme 300${esRigido(it) ? '; en un rígido, lo mediano o mayor ocupa el 80 %' : ''}.`, `${Math.round(unidadesDentro(it))} / ${capacidadU(it)} ед.`)}</small>}
       </>}
       {meter && <ModalElegirSuelto titulo={L(`Meter en ${td(it.nombre)}`, `Положить в «${td(it.nombre)}»`)} motivo={(y) => y.id === it.id ? 'x' : motivoNoCabe(it, y, monedero)}
         onElegir={(s) => {
