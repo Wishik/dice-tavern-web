@@ -26,7 +26,7 @@ import { useSoyMaster } from '../useSoyMaster';
 import { visiblesBiblioteca } from '../bibliotecaObjetos';
 import { CAP_CONTENEDOR, PILA_MUNICION_CINTURON, esContenedor, huecoEnContenedores, meterMunicionCinturon, municionDentro, nombreMunicion, recogerSueltas } from '../municion';
 import { ModalVaciar } from './Rellenar';
-import { MONEDAS_OBJ, bolsasMonedero, contarMonedas, convertirEn, esBolsaGrande, esBolsaMonedero, infoMoneda, pagar, pagarCon, recibir, riquezasMonedero, textoPC, valorEleccion, valorTotalPC } from '../monedero';
+import { MONEDAS_OBJ, bolsasMonedero, contarMonedas, convertirEn, esBolsaGrande, esBolsaMonedero, infoMoneda, pagar, pagarCon, recibir, propuestaPago, riquezasMonedero, textoNoLlega, textoPC, valorEleccion, valorParaPagar, valorTotalPC } from '../monedero';
 import { ENGANCHES, ENGANCHE_FAROL, cabeEnEnganche, tieneFarol } from '../huecos';
 import { valorHabilidad } from '../rules';
 import { admiteObjetos, puedeVerter, usosLibres, usosCaben, usosEnBase, fmtL, textoLiquido, envasar, esFragil, esLiquidoBase, esRecipiente, itemLiquido, listaDe, meterDentro, motivoNoCabe, porId, precioUso, precioEnvasado, precioGranel, recipienteHabitual, recipientesBase, recipientesPara, separarUno, trasvasar, verter, precioPC } from '../contenedores';
@@ -939,7 +939,7 @@ function ModalAnadir({ destino, onClose }: { destino: Destino; onClose: () => vo
     <Modal titulo={L(`Añadir a ${nombreDestino}`, `Добавить: ${nombreDestino}`)} onClose={onClose}
       pie={<div className="fila-botones">{[true, false].map((comprar) => { const b0: Item = { ...borrador, cantidad: destino.zona === 'mochila' ? borrador.cantidad : 1 }; const coste = precioPC(b0.precio) * (b0.cantidad || 1) + (extra && !claseCanal(b0) ? precioPC(PRECIO_CANAL[extra]) * (b0.cantidad || 1) : 0); return comprar && !coste ? null : <button key={String(comprar)} className={`btn ${comprar ? 'primario' : ''}`} disabled={!borrador.nombre.trim()} onClick={() => {
         // Катя 29-dic: en cualquier hueco, lo nuevo se compra (paga su precio) o se añade gratis (encontrado).
-        if (comprar && valorTotalPC(p) + riquezasMonedero(p).reduce((t, r) => t + r.pc * r.it.cantidad, 0) < coste) { alert(L(`No te llega: cuesta ${textoPC(coste)} y llevas ${textoPC(valorTotalPC(p))}.`, `Не хватает: ${textoPC(coste)}.`)); return; }
+        if (comprar && valorParaPagar(p) < coste) { alert(textoNoLlega(p, coste)); return; }
         const b: Item = { ...b0 };
         if (!cabe(p, b, destino)) return;
         // Canalizador suelto: activo si no hay otro activo de su clase. «Añadir extra»: va unido al objeto y se suma su precio.
@@ -1112,22 +1112,21 @@ export function ModalPagar({ onClose, precio, que, alPagar, despues }: { onClose
     despues?.();
     onClose();
   };
+  /** Rellena con lo que la app calcula mejor; luego puedes cambiarlo y pagar. */
   const automatico = () => {
     if (precio === undefined) return;
-    const r0 = simular(p, (x) => pagar(x, precio));
-    if (!r0) { alert(L('No te llega.', 'Не хватает денег.')); return; }
-    upd((x) => { if (pagar(x, precio)) alPagar?.(x); });
-    if (r0.cambio) alert(L(`Pagado. Te devuelven ${textoPC(r0.cambio)} de cambio.`, `Сдача: ${textoPC(r0.cambio)}.`));
-    despues?.();
-    onClose();
+    if (valorParaPagar(p) < precio) { alert(textoNoLlega(p, precio)); return; }
+    const e = propuestaPago(p, precio);
+    setMon(e.monedas); setRq(e.riquezas);
   };
   return (
     <Modal titulo={que ? L(`Pagar: ${que}`, `Оплата: ${que}`) : L('Pagar', 'Заплатить')} onClose={onClose}
       pie={<div className="fila-botones">
-        {precio !== undefined && <button className="btn" onClick={automatico} title={L('La app coge las monedas (primero las de menos valor) y te da el cambio.', 'Приложение само выберет монеты.')}>⚡ {L('Automático', 'Автоматически')}</button>}
+        {precio !== undefined && <button className="btn" onClick={automatico} title={L('Rellena con lo que la app calcula mejor; luego puedes cambiarlo antes de pagar.', 'Заполнит само; потом можно поправить.')}>⚡ {L('Automático', 'Автоматически')}</button>}
         <button className="btn primario" disabled={!ok} onClick={hacer}>{L('Pagar', 'Заплатить')}{total > 0 ? ` ${textoPC(total)}` : ''}</button>
       </div>}>
       {precio !== undefined && <p className="total-pagar">{L('Precio', 'Цена')}: <strong>{textoPC(precio)}</strong></p>}
+      {precio !== undefined && valorParaPagar(p) < precio && <p className="error">{textoNoLlega(p, precio)}</p>}
       <table className="tabla-pagar">
         <thead><tr><th>{L('Moneda', 'Монета')}</th><th>{L('Tienes', 'Есть')}</th><th>{L('Das', 'Даёшь')}</th></tr></thead>
         <tbody>
@@ -1558,7 +1557,6 @@ function ModalComprarLiquido({ o, base, destino, onClose }: { o: ObjetoBase; bas
   const [modo, setModo] = useState<'envasado' | 'granel' | 'servida'>('envasado');
   const { tirar } = useDados();
   const bebida = o.liquido ? bebidaDe(o.nombre) : null;
-  const [pagarYa, setPagarYa] = useState(true);
   const [pagando, setPagando] = useState<{ f: (x: Personaje) => void; despues?: () => void } | null>(null);
   const [rNombre, setRNombre] = useState((habitual ?? recs.find((r) => /cantimplora/i.test(r.nombre)) ?? recs[0])?.nombre ?? '');
   const [n, setN] = useState(1);
@@ -1572,34 +1570,37 @@ function ModalComprarLiquido({ o, base, destino, onClose }: { o: ObjetoBase; bas
   const libres = c ? usosLibres(c, o) : 0;
   const total = modo === 'servida' ? precioGranel(o, 1, base) : modo === 'envasado' ? (r ? precioEnvasado(o, r, base) * n : 0) : precioGranel(o, Math.min(usos, libres), base);
   /** Pagando: se abre la ventana de pago del Monedero (Катя 29-dic); si no, se añade sin pagar. */
-  const hacer = (f: (x: Personaje) => void, despues?: () => void) => {
+  const hacer = (pagarYa: boolean, f: (x: Personaje) => void, despues?: () => void) => {
     if (pagarYa && total > 0) { setPagando({ f, despues }); return; }
     upd(f); despues?.(); onClose();
   };
-  const comprar = () => {
-    if (pagarYa && total > 0 && valorTotalPC(p) + riquezasMonedero(p).reduce((t, x) => t + x.pc * x.it.cantidad, 0) < total) { alert(L(`No te llega: cuesta ${textoPC(total)} y llevas ${textoPC(valorTotalPC(p))}.`, `Не хватает: стоит ${textoPC(total)}, у тебя ${textoPC(valorTotalPC(p))}.`)); return; }
+  const comprar = (pagarYa: boolean) => {
+    if (pagarYa && total > 0 && valorParaPagar(p) < total) { alert(textoNoLlega(p, total)); return; }
     if (modo === 'servida') {
       // Bebida servida (v1.5): 1 uso que se bebe al momento, sin recipiente.
       const pg = bebida?.pg ? tirar(`${o.nombre}: ${L('Vigorizado (PG temporales)', 'временные ПЗ')}`, bebida.pg)?.total : undefined;
       const ef = beber(structuredClone(p), o.nombre, p.nombre, 1, pg);
-      hacer((x) => { beber(x, o.nombre, p.nombre, 1, pg); }, () => registrarUso(`ha bebido ${o.nombre} servida (1 uso)${ef.length ? `: ${ef.join(', ')}` : ''}`));
+      hacer(pagarYa, (x) => { beber(x, o.nombre, p.nombre, 1, pg); }, () => registrarUso(`ha bebido ${o.nombre} servida (1 uso)${ef.length ? `: ${ef.join(', ')}` : ''}`));
       return;
     }
     if (modo === 'envasado') {
       if (!r) return;
       const item = envasar(o, r, n);
       if (!cabe(p, item, destino)) return;
-      hacer((x) => { poner(x, item, destino); });
+      hacer(pagarYa, (x) => { poner(x, item, destino); });
     } else {
       if (!c) return;
       const d = Math.min(usos, libres);
-      hacer((x) => { const cc = porId(x, c.id); const l = listaDe(x, c.id); if (!cc || !l) return; verter(separarUno(l, cc), itemLiquido(o), d); });
+      hacer(pagarYa, (x) => { const cc = porId(x, c.id); const l = listaDe(x, c.id); if (!cc || !l) return; verter(separarUno(l, cc), itemLiquido(o), d); });
     }
   };
   if (pagando) return <ModalPagar precio={total} que={td(o.nombre)} alPagar={pagando.f} despues={pagando.despues} onClose={onClose} />;
   const porUso = precioUso(o, base);
   return (
-    <Modal titulo={`💧 ${td(o.nombre)}`} onClose={onClose} pie={<button className="btn primario" disabled={modo === 'granel' && !c} onClick={comprar}>{pagarYa && total > 0 ? L(`Comprar por ${textoPC(total)}`, `Купить за ${textoPC(total)}`) : L('Añadir', 'Добавить')}</button>}>
+    <Modal titulo={`💧 ${td(o.nombre)}`} onClose={onClose} pie={<div className="fila-botones">
+      {total > 0 && <button className="btn primario" disabled={modo === 'granel' && !c} onClick={() => comprar(true)}>🪙 {L(`Comprar (${textoPC(total)})`, `Купить (${textoPC(total)})`)}</button>}
+      <button className="btn" disabled={modo === 'granel' && !c} onClick={() => comprar(false)}>🎁 {L('Añadir gratis', 'Добавить бесплатно')}</button>
+    </div>}>
       <ListaDatos datos={datosObjeto(o)} />
       {o.descripcion && <TextoLargo texto={o.descripcion} />}
       <p className="nota">{L(`Un líquido va siempre dentro de un recipiente y se gasta en usos (un uso: ${fmtL(itemLiquido(o).litrosUso ?? 0.1)}). A granel: ${porUso ? `${textoPC(Math.ceil(porUso))}${porUso % 1 ? ' aprox.' : ''} por uso` : 'gratis'}.`, `Жидкость всегда в сосуде и тратится использованиями. Вразлив: ${porUso ? `${textoPC(Math.ceil(porUso))} за использование` : 'бесплатно'}.`)}</p>
@@ -1624,7 +1625,6 @@ function ModalComprarLiquido({ o, base, destino, onClose }: { o: ObjetoBase; bas
           <Etiqueta texto={L(`Usos (máx. ${libres})`, `Использований (макс. ${libres})`)}><Numero valor={Math.min(usos, libres || 1)} min={1} max={libres || 1} set={setUsos} /></Etiqueta>
         </div>
       )}
-      <label className="casilla"><input type="checkbox" checked={pagarYa} onChange={(e) => setPagarYa(e.target.checked)} /> {L(`Pagarlo ahora con tus monedas (llevas ${textoPC(valorTotalPC(p))})`, `Заплатить сейчас (у тебя ${textoPC(valorTotalPC(p))})`)}</label>
     </Modal>
   );
 }

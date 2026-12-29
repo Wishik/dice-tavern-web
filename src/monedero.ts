@@ -136,6 +136,37 @@ const precioTextoPC = (s?: string) => {
   const v = parseFloat(m[1].replace(',', '.'));
   return Math.round(v * ({ pc: 1, pp: 10, pe: 20, po: 100, pl: 1000, pm: 10000 } as Record<string, number>)[m[2]]);
 };
+/** Todo lo que puedes dar para pagar: monedas (estén donde estén) y gemas o joyas del Monedero, en pc. */
+export const valorParaPagar = (p: Personaje) => valorTotalPC(p) + riquezasMonedero(p).reduce((t, r) => t + r.pc * r.it.cantidad, 0);
+/** Aviso cuando no llega (Катя 29-dic: contando la joyería del Monedero). */
+export function textoNoLlega(p: Personaje, coste: number): string {
+  const mon = valorTotalPC(p), joy = valorParaPagar(p) - mon;
+  return `No te llega: cuesta ${textoPC(coste)} y llevas ${textoPC(mon + joy)}${joy ? ` (${textoPC(mon)} en monedas y ${textoPC(joy)} en gemas y joyas del Monedero)` : ''}.`;
+}
+/**
+ * Propuesta de pago (botón Automático, Катя 29-dic: rellena, no paga): monedas de menos valor primero hasta llegar
+ * (sin pasarse si se puede), y si no basta, gemas o joyas del Monedero de menos valor.
+ */
+export function propuestaPago(p: Personaje, precio: number): Eleccion {
+  const hay = contarMonedas(p);
+  const monedas: Partial<Record<Moneda, number>> = {};
+  let falta = precio;
+  // De más valor a menos, sin pasarse; lo que quede, con la moneda más pequeña que lo cubra.
+  for (const x of [...MONEDAS_OBJ].sort((a, b) => b.pc - a.pc)) {
+    const n = Math.min(hay[x.m], Math.floor(falta / x.pc));
+    if (n > 0) { monedas[x.m] = n; falta -= n * x.pc; }
+  }
+  if (falta > 0) for (const x of [...MONEDAS_OBJ].sort((a, b) => a.pc - b.pc)) {
+    const libres = hay[x.m] - (monedas[x.m] ?? 0);
+    if (libres > 0 && x.pc >= falta) { monedas[x.m] = (monedas[x.m] ?? 0) + 1; falta -= x.pc; break; }
+  }
+  const riquezas: Record<string, number> = {};
+  if (falta > 0) for (const { it, pc } of riquezasMonedero(p).filter((r) => r.pc > 0).sort((a, b) => a.pc - b.pc)) {
+    while (falta > 0 && (riquezas[it.id] ?? 0) < it.cantidad) { riquezas[it.id] = (riquezas[it.id] ?? 0) + 1; falta -= pc; }
+    if (falta <= 0) break;
+  }
+  return { monedas, riquezas };
+}
 export type Eleccion = { monedas: Partial<Record<Moneda, number>>; riquezas: Record<string, number> };
 /** Valor en pc de lo elegido. */
 export function valorEleccion(p: Personaje, e: Eleccion): number {
