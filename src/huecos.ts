@@ -237,16 +237,18 @@ export const ENGANCHES: { id: Enganche; es: string; ru: string; pensado: RegExp;
 ];
 export const ENGANCHE_FAROL = { id: 'farol' as Enganche, es: 'Farol', ru: 'Фонарь', pensado: /^(l[aá]mpara|linterna)/i, max: 'mediano' as Tamano, cuantos: 1 };
 export const esContenedorAlgo = (it: Item) => ['contenedor', 'contenedorMunicion', 'mochila'].includes(it.tipo) || /^contenedor/i.test(it.tipoM ?? '');
-/** ¿Se puede atar en ese enganche? Lo pensado para él (las antorchas, hasta 5; la tienda, de cualquier tamaño) o 1 objeto hasta su tamaño, nunca un contenedor. */
+/** ¿Se puede atar en ese enganche? Lo pensado para él (las antorchas, hasta 5; la tienda, de cualquier tamaño) o 1 objeto hasta su tamaño; de contenedores, solo los rígidos (Катя 29-dic: cesta, cofre, barril…). */
 export function cabeEnEnganche(e: Enganche, it: Item, yaHay: Item[]): string | null {
   const d = e === 'farol' ? ENGANCHE_FAROL : ENGANCHES.find((x) => x.id === e)!;
-  if (esContenedorAlgo(it)) return 'En un enganche no se puede colgar ningún contenedor.';
+  if (esContenedorAlgo(it) && (it.tipo !== 'contenedor' || !esRigido(it))) return 'De contenedores, en un enganche solo se cuelgan los rígidos (cesta, cofre, barril…).';
   const pensado = d.pensado.test(it.subtipo ?? it.nombre) || d.pensado.test(it.nombre);
   if (e === 'farol') return pensado ? (yaHay.length ? 'El farol ya lleva una luz.' : null) : 'En el farol solo va una lámpara o una linterna.';
   if (pensado && e === 'antorchas') { const n = yaHay.reduce((s, y) => s + y.cantidad, 0); return yaHay.some((y) => !d.pensado.test(y.nombre)) ? 'Ese enganche ya está ocupado.' : n + it.cantidad > 5 ? 'Caben como mucho 5 antorchas.' : null; }
   if (yaHay.length) return 'Ese enganche ya está ocupado: un objeto por enganche.';
   if ((it.cantidad || 1) > 1) return 'Un objeto por enganche, sin apilar.';
   if (pensado && e === 'tienda') return null;
+  // Un contenedor rígido, un tamaño menos que el máximo del enganche, para no romper el equilibrio de huecos (Катя 29-dic).
+  if (esContenedorAlgo(it)) return ORDEN_T.indexOf(tamanoDe(it)) < ORDEN_T.indexOf(d.max) ? null : `Un contenedor rígido tiene que ser más pequeño que ${d.max === 'pequeno' ? 'pequeño' : d.max} en este enganche.`;
   return ORDEN_T.indexOf(tamanoDe(it)) <= ORDEN_T.indexOf(d.max) ? null : `En este enganche cabe como mucho un objeto ${d.max === 'pequeno' ? 'pequeño' : d.max}.`;
 }
 /** El hueco Farol: solo con mochila de explorador desde calidad Corriente. */

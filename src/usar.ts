@@ -314,6 +314,8 @@ function gastarUsos(p: Personaje, it: Item, n: number, res: ResultadoUso) {
   const total = Math.max(1, it.gasto?.n ?? 1);
   const cuartos = porCuartos(it);
   const lleno = cuartos ? 1 : total;
+  // Antorchas, velas…: la que se enciende se separa del montón, para ver cuánto le queda a cada una (Катя 29-dic).
+  if (cuartos && it.cantidad > 1) it = una(p, it);
   if (it.queda === 0) { res.lineas.push(`«${it.nombre}» sigue desafinado: tiras con desventaja hasta afinarlo.`); return; }
   let queda = Math.round(((it.queda ?? lleno) - n) * 100) / 100;
   // Si a la empezada le falta, se completa con otra unidad (½ + ½).

@@ -32,7 +32,7 @@ import { admiteObjetos, puedeVerter, usosLibres, usosCaben, usosEnBase, fmtL, te
 import { ModalRellenar } from './Rellenar';
 import { CLASES_CANAL, PRECIO_CANAL, activarCanal, cadaItem, canalesDe, claseCanal, debeActivarse, nombreConCanales, unirCanal, type ClaseCanal } from '../canalizadores';
 import { ModalRecargar, ModalUsar } from './ModalUsar';
-import { aplicarUso, estaDesafinado, estaRota, precioReparar, reparar, tieneUsar, usaCombustible, type DondeUso } from '../usar';
+import { porCuartos, aplicarUso, estaDesafinado, estaRota, precioReparar, reparar, tieneUsar, usaCombustible, type DondeUso } from '../usar';
 import { costeMateriales, fabricables } from '../fabricar';
 import { useDados } from '../dice';
 import { registrarUso } from '../tiradasPartida';
@@ -138,6 +138,10 @@ export function confirmarDosManos(p: Personaje, d: Destino, desde?: Lugar, it?: 
   const otra = d.r === 'manoHabil' ? 'manoTorpe' : 'manoHabil';
   // Si viene de la otra mano, en ella queda lo que había en esta.
   const queda = desde?.zona === 'equipo' && desde.r === otra ? p.equipo[d.r] : p.equipo[otra];
+  // Tamaño (Катя 29-dic): en una mano, hasta Grande; Enorme, solo con las dos manos libres; Gargantuesco, nunca.
+  if (it && tamanoDe(it) === 'gargantuesco') { alert(L('Un objeto Gargantuesco no se puede llevar en las manos.', 'Исполинский предмет нельзя нести в руках.')); return false; }
+  if (it && tamanoDe(it) === 'enorme' && queda) { alert(L(`Un objeto Enorme se lleva con las dos manos: suelta antes «${td(queda.nombre)}».`, `Огромный предмет несут двумя руками: сначала освободи «${td(queda.nombre)}».`)); return false; }
+  if (queda && tamanoDe(queda) === 'enorme' && it) { alert(L(`Llevas «${td(queda.nombre)}», que es Enorme, con las dos manos.`, `«${td(queda.nombre)}» — огромный, занимает обе руки.`)); return false; }
   if (queda && deDosManos(queda)) return confirm(L(`Llevas «${queda.nombre}», que es a dos manos, en la otra mano. ¿Seguro que quieres equipar este objeto?`, `В другой руке «${queda.nombre}» — двуручное. Точно надеть этот предмет?`));
   if (queda && it && (deDosManos(it) || versatil(it))) return confirm(L(`«${it.nombre}» es ${deDosManos(it) ? 'a dos manos' : 'versátil'} y ya tienes «${queda.nombre}» equipado en la otra mano. ¿Seguro que quieres equiparlo?`, `«${it.nombre}» — ${deDosManos(it) ? 'двуручное' : 'универсальное'}, а в другой руке уже «${queda.nombre}». Точно надеть?`));
   return true;
@@ -187,8 +191,8 @@ export function TabInventario() {
   /** Lo de dentro de un contenedor desplegado, abierto en su ventana (sacar, usar…). */
   const [verDentro, setVerDentro] = useState<{ c: string; it: Item } | null>(null);
   const soltar = (d: Soltar) => {
-    const lista = (z: string): Item[] => (z.startsWith('dentro:') ? porId(p, z.slice(7))?.contenido ?? [] : z.startsWith('equipo:') ? [p.equipo[z.slice(7) as RanuraEquipo]].filter((y): y is Item => !!y) : z === 'cinturon' ? p.cinturon.items : p.mochila);
-    if (d.deZona.startsWith('equipo:')) return;
+    const lista = (z: string): Item[] => (z.startsWith('dentro:') ? porId(p, z.slice(7))?.contenido ?? [] : z.startsWith('equipo:') ? [p.equipo[z.slice(7) as RanuraEquipo]].filter((y): y is Item => !!y) : z.startsWith('atado:') ? p.equipo.mochila?.atado?.[z.slice(6) as Enganche] ?? [] : z === 'cinturon' ? p.cinturon.items : p.mochila);
+    if (d.deZona.startsWith('equipo:') || d.deZona.startsWith('atado:')) return;
     const it = lista(d.deZona)[d.de];
     if (!it) return;
     const deDentro = d.deZona.startsWith('dentro:') ? d.deZona.slice(7) : null;
@@ -212,7 +216,7 @@ export function TabInventario() {
       upd((x) => { const y = sacar(x, n); const cc = unoDe(x, destinoC.id); if (cc && y) meterDentro(cc, y); });
       return;
     }
-    if (d.aZona.startsWith('dentro:') || d.aZona.startsWith('equipo:') || d.aZona === d.deZona) return;
+    if (d.aZona.startsWith('dentro:') || d.aZona.startsWith('equipo:') || d.aZona.startsWith('atado:') || d.aZona === d.deZona) return;
     const aZona = d.aZona === 'cinturon' ? 'cinturon' as const : 'mochila' as const;
     if (!deDentro) { moverParte(p, upd, it, desde, { zona: aZona }); return; }
     // Sacar de un contenedor a la mochila (todo) o al cinturón (una unidad).
@@ -271,7 +275,7 @@ export function TabInventario() {
       </Seccion>
 
       {p.equipo.ropa && <SeccionBolsillos />}
-      {p.equipo.mochila && <SeccionAtado />}
+      {p.equipo.mochila && <SeccionAtado soltar={soltar} onAbrirDentro={(c, y) => setVerDentro({ c, it: y })} />}
       <SeccionMonedero onPonerBolsa={(r) => setAnadir({ zona: 'equipo', r })} onAbrir={(r) => setAbierto({ zona: 'equipo', r })} />
       <SeccionAlijos />
       <SeccionBiblioteca />
@@ -298,11 +302,21 @@ export function textoBonos(it: Item): string {
     return `${num} ${nombre}${b.tipo ? ` (${b.tipo.toLowerCase()})` : ''}`;
   }).filter(Boolean).join(', ');
 }
+/** Antorchas, velas…: lo que le queda en usos (por cuartos) y en minutos (Катя 29-dic). */
+const FRAC: Record<number, string> = { 0.25: '¼', 0.5: '½', 0.75: '¾' };
+function textoCuartos(it: Item): string | null {
+  if (!porCuartos(it)) return null;
+  const n = it.gasto?.n ?? 1, q = Math.max(0, Math.min(n, it.queda ?? n));
+  const ent = Math.floor(q), fr = Math.round((q - ent) * 4) / 4;
+  const num = ent && fr ? `${ent} ${FRAC[fr]}` : fr ? FRAC[fr] : String(ent);
+  return L(`${num}/${n} ${n === 1 ? 'uso' : 'usos'} (${Math.round(q * 60)} min)`, `${num}/${n} исп. (${Math.round(q * 60)} мин)`);
+}
 const resumenItem = (it: Item) => <>
   {!!it.canalizadores?.length && <span className="cant canal"> · {it.canalizadores.map((c) => c.clase).join(' · ')}</span>}
   {it.cantidad > 1 && <span className="cant"> ×{it.cantidad}</span>}
   {it.liquido && <span className="cant"> · 💧 {td(it.liquido.item.nombre)} {it.liquido.usos}/{usosCaben(it)}</span>}
   {!!it.diasMal && <span className="cant mal-estado"> {L('(en mal estado)', '(испорчено)')}</span>}
+  {textoCuartos(it) && <span className="cant"> · {it.cantidad > 1 && it.queda != null ? L('una empezada: ', 'одна начата: ') : ''}{textoCuartos(it)}{it.cantidad > 1 && it.queda == null ? L(' cada una', ' каждая') : ''}</span>}
   {it.queda != null && (it.gasto?.n ?? 1) > 1 && it.queda < (it.gasto?.n ?? 1) && !!it.detalles?.['Puntos'] && <span className="cant"> · {L(`una empezada (${it.queda}/${it.gasto?.n})`, `начатый (${it.queda}/${it.gasto?.n})`)}</span>}
   {tipoContenedor(it) && <span className="cant"> · {NOMBRE_TAMANO[tamanoDe(it)].toLowerCase()}, {Math.round(unidadesDentro(it))}/{capacidadU(it)} u.</span>}
   {!tipoContenedor(it) && !!it.contenido?.length && it.tipo !== 'mochila' && <span className="cant"> · {L(`${it.contenido.reduce((s2, y) => s2 + y.cantidad, 0)} dentro`, `внутри: ${it.contenido.reduce((s2, y) => s2 + y.cantidad, 0)}`)}</span>}
@@ -1209,6 +1223,7 @@ function ModalDevolver({ it, onSacar, onClose, donde }: { it: Item; onSacar: (x:
     <Modal titulo={td(it.nombre)} onClose={onClose}>
       <ListaDatos datos={datosObjeto(it)} />
       {it.descripcion && <TextoLargo texto={it.descripcion} />}
+      {(() => { const vivo = porId(p, it.id); return vivo && (admiteObjetos(vivo) || esRecipiente(vivo)) ? <BloqueContenido it={vivo} monedero={false} /> : null; })()}
       <div className="lista-opciones fila-3">
         {donde && tieneUsar(it) && <button className="btn primario" onClick={() => setVista('usar')}>{L('Usar', 'Использовать')}</button>}
         <button className="btn" onClick={() => setVista('mover')}>↔️ {L('Mover', 'Переместить')}</button>
@@ -1220,14 +1235,14 @@ function ModalDevolver({ it, onSacar, onClose, donde }: { it: Item; onSacar: (x:
 
 // ------------------------------------------------------------ Atado a la mochila
 const TAM_ES: Record<string, string> = { diminuto: 'diminuto', pequeno: 'pequeño', mediano: 'mediano', grande: 'grande' };
-/** Lo que va en cada enganche (tabla de la v1.5): su objeto y, en su lugar, 1 objeto de hasta ese tamaño (nunca un contenedor). */
+/** Lo que va en cada enganche (tabla de la v1.5): su objeto y, en su lugar, 1 objeto de hasta ese tamaño (de contenedores, solo rígidos). */
 function textoEnganche(e: Enganche): string {
   const PENSADO: Record<string, string> = { antorchas: 'Hasta 5 antorchas', cantimplora: '1 cantimplora o 1 odre', yesquero: '1 yesquero o pedernal', cuerda: '1 cuerda', petate: '1 petate o saco de dormir', manta: '1 manta invernal', tienda: '1 tienda (de cualquier tamaño)', farol: '1 lámpara o linterna' };
   if (e === 'farol') return PENSADO.farol;
   const d = ENGANCHES.find((x) => x.id === e)!;
-  return L(`${PENSADO[e]}, o 1 objeto ${TAM_ES[d.max]} o menor`, `${d.ru} или 1 предмет до размера ${d.max}`);
+  return L(`${PENSADO[e]}, o 1 objeto ${TAM_ES[d.max]} o menor (contenedor rígido: hasta ${TAM_ES[['diminuto', 'diminuto', 'pequeno', 'mediano'][['diminuto', 'pequeno', 'mediano', 'grande'].indexOf(d.max)]]})`, `${d.ru} или 1 предмет до размера ${d.max}`);
 }
-function SeccionAtado() {
+function SeccionAtado({ soltar, onAbrirDentro }: { soltar: (d: Soltar) => void; onAbrirDentro: (c: string, it: Item) => void }) {
   const { p, upd } = useFicha();
   const m = p.equipo.mochila!;
   const atado = m.atado ?? {};
@@ -1247,7 +1262,10 @@ function SeccionAtado() {
               <div className="ranura-cuerpo">
                 <small>{L(e.es, e.ru)}{e.id === 'farol' ? L(' (ilumina sin ocupar mano)', ' (светит без рук)') : ''}</small>
                 <small className="nota pequena enganche-ayuda">{textoEnganche(e.id)}</small>
-                {items.map((y, i) => <button key={y.id} className="item-boton" onClick={() => setVer({ e: e.id, i })}>{td(y.nombre)}{y.cantidad > 1 && <span className="cant"> ×{y.cantidad}</span>}</button>)}
+                {items.map((y, i) => desplegable(y) && (y.cantidad || 1) <= 1
+                  // Un contenedor rígido atado también se despliega y se llena arrastrando (Катя 29-dic).
+                  ? <ListaItems key={y.id} sinAsa zona={`atado:${e.id}`} items={[y]} limites={[Infinity]} capacidad={Infinity} huecos={() => 0} onSoltar={soltar} onAbrirDentro={onAbrirDentro} onAbrir={() => setVer({ e: e.id, i })} />
+                  : <button key={y.id} className="item-boton" onClick={() => setVer({ e: e.id, i })}>{td(y.nombre)}{resumenItem(y)}</button>)}
                 {!lleno && <button className="btn enlace" onClick={() => setAtar(e.id)}>+ {L('Atar', 'Привязать')}</button>}
               </div>
             </li>
