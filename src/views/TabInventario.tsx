@@ -187,7 +187,8 @@ export function TabInventario() {
   /** Lo de dentro de un contenedor desplegado, abierto en su ventana (sacar, usar…). */
   const [verDentro, setVerDentro] = useState<{ c: string; it: Item } | null>(null);
   const soltar = (d: Soltar) => {
-    const lista = (z: string): Item[] => (z.startsWith('dentro:') ? porId(p, z.slice(7))?.contenido ?? [] : z === 'cinturon' ? p.cinturon.items : p.mochila);
+    const lista = (z: string): Item[] => (z.startsWith('dentro:') ? porId(p, z.slice(7))?.contenido ?? [] : z.startsWith('equipo:') ? [p.equipo[z.slice(7) as RanuraEquipo]].filter((y): y is Item => !!y) : z === 'cinturon' ? p.cinturon.items : p.mochila);
+    if (d.deZona.startsWith('equipo:')) return;
     const it = lista(d.deZona)[d.de];
     if (!it) return;
     const deDentro = d.deZona.startsWith('dentro:') ? d.deZona.slice(7) : null;
@@ -211,7 +212,7 @@ export function TabInventario() {
       upd((x) => { const y = sacar(x, n); const cc = unoDe(x, destinoC.id); if (cc && y) meterDentro(cc, y); });
       return;
     }
-    if (d.aZona.startsWith('dentro:') || d.aZona === d.deZona) return;
+    if (d.aZona.startsWith('dentro:') || d.aZona.startsWith('equipo:') || d.aZona === d.deZona) return;
     const aZona = d.aZona === 'cinturon' ? 'cinturon' as const : 'mochila' as const;
     if (!deDentro) { moverParte(p, upd, it, desde, { zona: aZona }); return; }
     // Sacar de un contenedor a la mochila (todo) o al cinturón (una unidad).
@@ -231,7 +232,10 @@ export function TabInventario() {
                 <span className="ranura-icono">{r.icono}</span>
                 <div className="ranura-cuerpo">
                   <small>{tr(r.nombre)}</small>
-                  {it ? <button className="item-boton" onClick={() => setAbierto({ zona: 'equipo', r: r.id })}>{td(it.nombre)}{resumenItem(it)}</button>
+                  {it && desplegable(it) && (it.cantidad || 1) <= 1
+                    // Un contenedor en el equipo (en la mano, la espalda…) también se despliega y se llena arrastrando (Катя 29-dic).
+                    ? <ListaItems sinAsa zona={`equipo:${r.id}`} items={[it]} limites={[Infinity]} capacidad={Infinity} huecos={() => 0} onSoltar={soltar} onAbrirDentro={(c, y) => setVerDentro({ c, it: y })} onAbrir={() => setAbierto({ zona: 'equipo', r: r.id })} />
+                    : it ? <button className="item-boton" onClick={() => setAbierto({ zona: 'equipo', r: r.id })}>{td(it.nombre)}{resumenItem(it)}</button>
                     : <button className="btn enlace" onClick={() => setAnadir({ zona: 'equipo', r: r.id })}>+ {L('Equipar', 'Надеть')}</button>}
                 </div>
               </li>
@@ -335,7 +339,7 @@ export interface Soltar { deZona: string; de: number; aZona: string; a: number |
 /** Contenedores que se pueden desplegar en la lista (bolsas, sacos, cofres… o lo que lleve algo dentro). */
 const desplegable = (it: Item) => !it.liquido && (it.tipo === 'contenedor' || !!it.contenido?.length);
 const CLAVE_ABIERTOS = 'dicetavern.contenedoresAbiertos';
-function ListaItems({ items, limites, capacidad, huecos = espaciosItem, onAbrir, onAbrirDentro, mostrarTramos, onMover, onSoltar, zona = '', bajaVel = 0 }: { items: Item[]; limites: number[]; capacidad?: number; bajaVel?: number; huecos?: (it: Item) => number; onAbrir: (i: number) => void; onAbrirDentro?: (contenedor: string, it: Item) => void; mostrarTramos?: boolean; onMover?: (de: number, a: number) => void; onSoltar?: (s: Soltar) => void; zona?: string }) {
+function ListaItems({ items, limites, capacidad, huecos = espaciosItem, onAbrir, onAbrirDentro, mostrarTramos, onMover, onSoltar, zona = '', bajaVel = 0, sinAsa }: { /** Fila de arriba sin asa (el contenedor del equipo: se despliega, pero no se arrastra). */ sinAsa?: boolean; items: Item[]; limites: number[]; capacidad?: number; bajaVel?: number; huecos?: (it: Item) => number; onAbrir: (i: number) => void; onAbrirDentro?: (contenedor: string, it: Item) => void; mostrarTramos?: boolean; onMover?: (de: number, a: number) => void; onSoltar?: (s: Soltar) => void; zona?: string }) {
   // Arrastrar: se coge del asa ⠿ (dedo o ratón). Se puede soltar en la misma lista (ordenar), en la otra (mochila ↔ cinturón),
   // encima de un contenedor (en el centro de su fila se mete dentro; en los bordes, se coloca al lado) o en un contenedor desplegado.
   // Lo de dentro de un contenedor desplegado (zona «dentro:<id>») se arrastra igual: fuera, a otra lista o a otro contenedor.
@@ -446,7 +450,7 @@ function ListaItems({ items, limites, capacidad, huecos = espaciosItem, onAbrir,
         return (<Fragment key={it.id}>
           {separador && <li className={`separador-carga ${fuera ? 't3' : `t${nivel - 1}`}`}>{separador}</li>}
           <li data-i={i} data-contenedor={admiteObjetos(it) ? '' : undefined} className={`${fuera ? 'sobre t3' : nivel > 0 ? `sobre t${nivel - 1}` : ''}${arrastre?.dz === zona && arrastre.de === i ? ' arrastrando' : ''}${arrastre?.dz === zona && arrastre.a === i && arrastre.de !== i ? (arrastre.de < i ? ' destino-abajo' : ' destino-arriba') : ''}`}>
-            {asa(i, zona)}
+            {!sinAsa && asa(i, zona)}
             {abre && botonDesplegar(it)}
             <button className="item-boton" onClick={() => onAbrir(i)}>{td(it.nombre)}{resumenItem(it)}</button>
           </li>
