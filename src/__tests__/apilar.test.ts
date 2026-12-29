@@ -32,3 +32,12 @@ describe('viales con poción', () => {
     expect(compactarPilas([vial(), vial()]).map((x) => x.cantidad)).toEqual([2]);
   });
 });
+import { meterDentro } from '../contenedores';
+describe('dentro de una bolsa', () => {
+  const frasco = (usos = 2): Item => ({ id: Math.random().toString(), nombre: 'Frasco', descripcion: '', precio: '2pc', cantidad: 2, tipo: 'recipiente', tamano: 'pequeno', litros: 0.5, liquido: { item: { id: Math.random().toString(), nombre: 'Aceite', descripcion: '', precio: '1pp', cantidad: 1, tipo: 'consumible' }, usos } } as Item);
+  it('frascos de aceite iguales en una sola pila; el empezado aparte', () => {
+    const b: Item = { id: 'b', nombre: 'Bolsa', descripcion: '', precio: '1po', cantidad: 1, tipo: 'contenedor', capacidad: 1 };
+    meterDentro(b, frasco()); meterDentro(b, frasco()); meterDentro(b, { ...frasco(), cantidad: 1 }); meterDentro(b, { ...frasco(1), cantidad: 1 });
+    expect(b.contenido!.map((x) => x.cantidad)).toEqual([5, 1]);
+  });
+});

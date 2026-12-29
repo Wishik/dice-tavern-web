@@ -1,7 +1,7 @@
 import { baseCargada, itemDeBase, type ObjetoBase } from './data';
 import type { Item, Personaje, Tamano } from './types';
 import { esContenedorAlgo, esRiqueza, huecosDentro, huecosSuelto, tamanoDe } from './huecos';
-import { leerPrecio, uid } from './rules';
+import { firmaObjeto, leerPrecio, uid } from './rules';
 
 /**
  * Contenedores con contenido y líquidos (PDF v1.0: «Contenedores y su contenido», «Líquidos», «Líquidos y objetos juntos»).
@@ -75,11 +75,18 @@ export function motivoNoCabe(c: Item, it: Item, soloRiquezas = false): string | 
   if ((c.litros ?? 0) > 0 && c.liquido && litrosLibres(c) + EPS < desplaza(it)) return `No cabe: el líquido deja ${fmtL(Math.max(0, litrosLibres(c)))} libres.`;
   return null;
 }
-/** Mete `it` en `c`, juntándolo con la pila igual (mismo nombre, tipo, subtipo y precio). */
+/** Mete `it` en `c`, juntándolo con la pila igual (todo igual, también lo que lleva dentro: frascos de aceite llenos, sí; uno lleno y otro a medias, no). */
 export function meterDentro(c: Item, it: Item) {
   c.contenido ??= [];
-  const igual = c.contenido.find((y) => y.nombre === it.nombre && y.tipo === it.tipo && y.subtipo === it.subtipo && y.precio === it.precio && !y.contenido?.length && !y.liquido && !it.liquido && !it.contenido?.length);
+  const f = firmaObjeto(it);
+  const igual = !it.bolsa && !it.contenido?.length ? c.contenido.find((y) => !y.bolsa && !y.contenido?.length && firmaObjeto(y) === f) : undefined;
   if (igual) igual.cantidad += it.cantidad; else c.contenido.push(it);
+}
+/** Junta las pilas iguales que quedaron separadas dentro de un contenedor (y dentro de los de dentro). */
+export function compactarDentro(c: Item) {
+  if (!c.contenido?.length) return;
+  const l = c.contenido; c.contenido = [];
+  for (const y of l) { compactarDentro(y); meterDentro(c, y); }
 }
 
 /** Busca un objeto por id en la mochila, el cinturón, el equipo y dentro de sus contenedores. */
