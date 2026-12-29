@@ -1,3 +1,4 @@
+import { jsonEstable } from './rules';
 import { supabase } from './store';
 import { L } from './i18n';
 import type { Item } from './types';
@@ -77,7 +78,7 @@ export async function borrarAlijo(id: string) {
 }
 
 /** Firma para apilar en el suelo: el mismo objeto y tirado por la misma persona. */
-const firmaSuelo = (it: Item) => it.bolsa ? `bolsa:${it.id}` : it.tipo === 'municion' ? `m:${it.nombre.trim().toLowerCase()}|${it.tiradoPor ?? ''}` : JSON.stringify({ ...it, id: '', cantidad: 0, propio: undefined });
+const firmaSuelo = (it: Item) => it.bolsa ? `bolsa:${it.id}` : it.tipo === 'municion' ? `m:${it.nombre.trim().toLowerCase()}|${it.tiradoPor ?? ''}` : jsonEstable({ ...it, id: '', cantidad: 0, propio: undefined });
 /** Añade al suelo juntando lo que es igual y de la misma persona (10 flechas de X + 5 de X = 15; las de Y aparte). */
 export function juntarSuelo(lista: Item[], nuevos: Item[]): Item[] {
   const out = lista.map((x) => ({ ...x }));

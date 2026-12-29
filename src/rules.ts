@@ -229,11 +229,21 @@ export const maxEn = (it: Item, zona: 'mochila' | 'cinturon' | 'equipo') => zona
 /** Huecos que ocupa una pila suelta en la mochila. */
 export const espaciosItem = (it: Item) => huecosSuelto(it);
 /** Mismo objeto (para apilar): todo igual salvo id y cantidad. */
-const firmaPila = (it: Item) => it.tipo === 'municion' ? `municion:${it.nombre.trim().toLowerCase()}` : JSON.stringify({ ...it, id: '', cantidad: 0, propio: undefined, nombre: it.nombre.trim().toLowerCase() });
+/** JSON con las claves ordenadas y sin valores vacíos: lo guardado en la nube vuelve con las claves en otro orden (jsonb). */
+export const jsonEstable = (v: unknown): string => {
+  if (Array.isArray(v)) return `[${v.map(jsonEstable).join(',')}]`;
+  if (v && typeof v === 'object') return `{${Object.keys(v as object).sort().filter((k) => (v as Record<string, unknown>)[k] !== undefined).map((k) => `${JSON.stringify(k)}:${jsonEstable((v as Record<string, unknown>)[k])}`).join(',')}}`;
+  return JSON.stringify(v ?? null);
+};
+/** Lo que hace iguales dos objetos para apilarlos (sin id, cantidad ni marcas de quién lo tenía). */
+export const firmaObjeto = (it: Item) => jsonEstable({ ...it, id: '', cantidad: 0, propio: undefined, tiradoPor: undefined, robadoA: undefined, nombre: it.nombre.trim().toLowerCase() });
+/** Contenedor vacío (bolsa, saco…): los iguales se apilan; al meter algo dentro se separa uno. */
+const contenedorVacio = (it: Item) => it.tipo === 'contenedor' && !it.contenido?.length && !it.liquido && !it.atado && !it.bolsillos;
+const firmaPila = (it: Item) => it.tipo === 'municion' ? `municion:${it.nombre.trim().toLowerCase()}` : firmaObjeto(it);
 const pilasCon = (lista: Item[], it: Item) => { const f = firmaPila(it); return lista.filter((y) => !y.bolsa && firmaPila(y) === f); };
 /** Huecos nuevos que ocuparía en la mochila (primero rellena las pilas que ya tienes de ese objeto). */
 export function espaciosNuevosMochila(p: Personaje, it: Item): number {
-  if (it.bolsa || !esApilable(it) || it.envase || ['contenedor', 'contenedorMunicion', 'mochila'].includes(it.tipo)) return huecosSuelto(it);
+  if (it.bolsa || !esApilable(it) || it.envase || (['contenedor', 'contenedorMunicion', 'mochila'].includes(it.tipo) && !contenedorVacio(it))) return huecosSuelto(it);
   const max = maxPila(it);
   const hueco = pilasCon(p.mochila, it).reduce((s, y) => s + Math.max(0, max - y.cantidad), 0);
   const resto = Math.max(0, (it.cantidad || 1) - hueco);
@@ -245,7 +255,7 @@ export function meterEnMochila(p: Personaje, it: Item, excluir?: string) {
   // Un contenedor de munición recoge la munición suelta que le sirva.
   if (it.tipo === 'contenedorMunicion') { p.mochila.push(it); recogerSueltas(p.mochila, it); return; }
   // Lo que no se apila (o va en su envase) entra entero, tal cual.
-  if (!esApilable(it) || it.envase || ['contenedor', 'mochila'].includes(it.tipo)) {
+  if (!esApilable(it) || it.envase || (['contenedor', 'mochila'].includes(it.tipo) && !contenedorVacio(it))) {
     if (!esApilable(it) && !['contenedor', 'mochila'].includes(it.tipo) && (it.cantidad || 1) > 1) { for (let k = 0; k < it.cantidad; k++) p.mochila.push({ ...structuredClone(it), id: k ? uid() : it.id, cantidad: 1 }); return; }
     p.mochila.push(it); return;
   }

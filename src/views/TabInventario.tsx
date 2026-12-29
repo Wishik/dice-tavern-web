@@ -192,7 +192,7 @@ export function TabInventario() {
       let n = 0; while (n < it.cantidad && !motivoNoCabe(c, { ...it, cantidad: n + 1 })) n++;
       if (!n) { alert(motivoNoCabe(c, { ...it, cantidad: 1 }) ?? L('No cabe.', 'Не влезает.')); return; }
       if (n < it.cantidad) alert(L(`Solo caben ${n} de ${it.cantidad}: el resto se queda donde estaba.`, `Влезает только ${n} из ${it.cantidad}.`));
-      upd((x) => { const cc = porId(x, c.id); const y = sacarDe(desde)(x, n); if (cc && y) meterDentro(cc, y); });
+      upd((x) => { const y = sacarDe(desde)(x, n); const cc = unoDe(x, c.id); if (cc && y) meterDentro(cc, y); });
       return;
     }
     if (d.aZona === d.deZona) return;
@@ -403,6 +403,11 @@ function municionQueCabeCinturon(x: Personaje, it: Item): number {
 }
 /** Munición al cinturón: primero llena sus aljabas o estuches, luego la pila que ya haya y luego un espacio nuevo. */
 /** Al cinturón: la munición llena antes sus contenedores; un contenedor recoge la munición suelta. */
+/** El contenedor con ese id; si es un montón de iguales (bolsas vacías), separa uno para meter cosas solo en ese. */
+function unoDe(x: Personaje, id: string): Item | null {
+  const c = porId(x, id); const l = listaDe(x, id);
+  return c && l && (c.cantidad || 1) > 1 ? separarUno(l, c) : c;
+}
 function alCinturon(x: Personaje, it: Item) {
   if (it.tipo === 'municion') { meterMunicionCinturon(x, it); return; }
   x.cinturon.items.push(it);
@@ -1236,7 +1241,7 @@ function BloqueContenido({ it, monedero }: { it: Item; monedero: boolean }) {
         onElegir={(s) => {
           const n = cuantasCaben(s.it);
           if (n < s.it.cantidad) alert(L(`Solo caben ${n} de ${s.it.cantidad}: el resto se queda donde estaba.`, `Влезает только ${n} из ${s.it.cantidad}.`));
-          upd((x) => { const c = porId(x, it.id); if (!c) return; const y = sacarSuelto(x, s.l, n); if (y) meterDentro(c, y); });
+          upd((x) => { const y = sacarSuelto(x, s.l, n); const c = unoDe(x, it.id); if (c && y) meterDentro(c, y); });
           setMeter(false);
         }} onClose={() => setMeter(false)} />}
       {ver && <ModalDevolver donde="contenedor" it={ver} onClose={() => setVer(null)} onSacar={(x) => { const c = porId(x, it.id); if (!c?.contenido) return null; const i = c.contenido.findIndex((y) => y.id === ver.id); return i >= 0 ? c.contenido.splice(i, 1)[0] : null; }} />}
