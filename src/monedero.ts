@@ -126,17 +126,46 @@ export function pagar(p: Personaje, precioPC: number): { cambio: number; donde: 
   return { cambio, donde: recibir(p, desglose(cambio)) };
 }
 
-/** Paga con las monedas que elige el jugador (Катя 29-dic: «2 de oro, 5 de plata y 3 de cobre»): primero las del Monedero. Devuelve un error o null. */
-export function pagarCon(p: Personaje, cuantas: Partial<Record<Moneda, number>>): string | null {
+/** Gemas, joyas y otras riquezas del Monedero (no monedas): se pueden dar como pago por su precio (Катя 29-dic). */
+export function riquezasMonedero(p: Personaje): { it: Item; pc: number }[] {
+  return bolsasMonedero(p).flatMap((b) => (b.contenido ?? []).filter((y) => esRiqueza(y) && !infoMoneda(y)).map((it) => ({ it, pc: precioTextoPC(it.precio) })));
+}
+const precioTextoPC = (s?: string) => {
+  const m = (s ?? '').replace(/\s/g, '').toLowerCase().match(/^(\d+(?:[.,]\d+)?)(pc|pp|pe|po|pl|pm)$/);
+  if (!m) return 0;
+  const v = parseFloat(m[1].replace(',', '.'));
+  return Math.round(v * ({ pc: 1, pp: 10, pe: 20, po: 100, pl: 1000, pm: 10000 } as Record<string, number>)[m[2]]);
+};
+export type Eleccion = { monedas: Partial<Record<Moneda, number>>; riquezas: Record<string, number> };
+/** Valor en pc de lo elegido. */
+export function valorEleccion(p: Personaje, e: Eleccion): number {
+  const r = riquezasMonedero(p);
+  return MONEDAS_OBJ.reduce((t, x) => t + (e.monedas[x.m] ?? 0) * x.pc, 0) + Object.entries(e.riquezas).reduce((t, [id, n]) => t + (r.find((y) => y.it.id === id)?.pc ?? 0) * n, 0);
+}
+/**
+ * Paga con lo que elige el jugador (Катя 29-dic: «2 de oro, 5 de plata y 3 de cobre», o un diamante): primero las monedas del Monedero.
+ * Si hay precio y se da de más, el cambio vuelve en monedas al Monedero. Devuelve un error, o el cambio.
+ */
+export function pagarCon(p: Personaje, e: Eleccion | Partial<Record<Moneda, number>>, precio?: number): { error?: string; cambio: number; donde?: ReturnType<typeof recibir> } {
+  const el: Eleccion = 'monedas' in e ? e as Eleccion : { monedas: e as Partial<Record<Moneda, number>>, riquezas: {} };
   const hay = contarMonedas(p);
-  for (const [m, n] of Object.entries(cuantas) as [Moneda, number][]) if ((n ?? 0) > hay[m]) return `No tienes tantas monedas de ${MONEDAS_OBJ.find((x) => x.m === m)!.nombre.toLowerCase()} (llevas ${hay[m]}).`;
-  const falta = { ...cuantas } as Record<Moneda, number>;
+  for (const [m, n] of Object.entries(el.monedas) as [Moneda, number][]) if ((n ?? 0) > hay[m]) return { error: `No tienes tantas monedas de ${MONEDAS_OBJ.find((x) => x.m === m)!.nombre.toLowerCase()} (llevas ${hay[m]}).`, cambio: 0 };
+  const r = riquezasMonedero(p);
+  for (const [id, n] of Object.entries(el.riquezas)) { const y = r.find((z) => z.it.id === id); if (n > 0 && (!y || y.it.cantidad < n)) return { error: 'Esa riqueza ya no está en el Monedero.', cambio: 0 }; }
+  const total = valorEleccion(p, el);
+  if (precio !== undefined && total < precio) return { error: `Falta ${textoPC(precio - total)}.`, cambio: 0 };
+  const falta = { ...el.monedas } as Record<Moneda, number>;
   for (const l of listasConMonedas(p)) for (const it of l) {
     const i = infoMoneda(it); if (!i || !falta[i.m]) continue;
     const k = Math.min(it.cantidad, falta[i.m]); it.cantidad -= k; falta[i.m] -= k;
   }
+  for (const b of bolsasMonedero(p)) {
+    for (const y of b.contenido ?? []) { const n = el.riquezas[y.id]; if (n) y.cantidad -= n; }
+    b.contenido = (b.contenido ?? []).filter((y) => y.cantidad > 0);
+  }
   limpiar(p);
-  return null;
+  const cambio = precio !== undefined ? total - precio : 0;
+  return { cambio, donde: cambio > 0 ? recibir(p, desglose(cambio)) : undefined };
 }
 
 /** Cambia monedas de un metal a otro dentro de la misma bolsa. Devuelve un error o null si se hizo. */
