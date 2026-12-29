@@ -1,6 +1,7 @@
 import { ATRIBUTOS, TIPO_RANURA, type Atributo, type Item, type Montura, type Personaje, type RanuraEquipo } from './types';
 import { migrarRaza } from './aliasRazas';
 import { compactarDentro, migrarLiquido } from './contenedores';
+import { migrarContenedor } from './contenedoresTam';
 import { migrarComidaBebida } from './comidaBebida';
 import { HABILIDADES, compactarPilas, repartirPilas, uid } from './rules';
 
@@ -61,6 +62,8 @@ export function normalizar(p: Partial<Personaje>): Personaje {
     if (Array.isArray(v)) { for (const x of v) recorrer(x, prof + 1); return; }
     const o = v as Record<string, unknown>;
     if ('dosisMax' in o || (o.liquido && typeof o.liquido === 'object' && 'dosis' in (o.liquido as object))) migrarLiquido(o as unknown as Item);
+    // 29-dic: contenedores de tamaño ajustable (Bolsa grande → Bolsa mediana, Arcón → Cofre gargantuesco…).
+    if (o.tipo === 'contenedor' && o.capacidadU === undefined) migrarContenedor(o as unknown as Item);
     for (const k of ['contenido', 'atado', 'bolsillos', 'item', 'items']) if (o[k]) recorrer(o[k], prof + 1);
     if (o.atado && typeof o.atado === 'object') for (const l of Object.values(o.atado)) recorrer(l, prof + 1);
   };

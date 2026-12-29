@@ -8,7 +8,8 @@ import {
   bolsaMonedas, cabeEnMochila, espaciosNuevosMochila, maxEn, maxPila, meterEnMochila, car, convertir, embolsarExceso, espaciosItem, espaciosLibresMochila, estadoCarga, leerPrecio, uid, usaMunicion,
   bonoArma,
 } from '../rules';
-import { NIVELES_CARGA, cabeTamanoCinturon, huecosCinturon, indiceCalidad, tamanoDe } from '../huecos';
+import { NOMBRE_TAMANO, tipoContenedor } from '../contenedoresTam';
+import { NIVELES_CARGA, cabeTamanoCinturon, capacidadU, esRigido, huecosCinturon, indiceCalidad, tamanoDe, unidadesDentro } from '../huecos';
 import { CALIDADES, CATEGORIAS_ITEM, TAMANOS, type Enganche, type Tamano, MONEDAS, RANURAS_EQUIPO, TIPO_RANURA, cabeEnRanura, ATRIBUTOS, type Atributo, type Item, type Moneda, type Personaje, type RanuraEquipo } from '../types';
 import { L, T, idioma, RU_MONEDAS, RU_ATRIBUTOS } from '../i18n';
 import { tr } from '../ru';
@@ -296,7 +297,8 @@ const resumenItem = (it: Item) => <>
   {it.liquido && <span className="cant"> · 💧 {td(it.liquido.item.nombre)} {it.liquido.usos}/{usosCaben(it)}</span>}
   {!!it.diasMal && <span className="cant mal-estado"> {L('(en mal estado)', '(испорчено)')}</span>}
   {it.queda != null && (it.gasto?.n ?? 1) > 1 && it.queda < (it.gasto?.n ?? 1) && !!it.detalles?.['Puntos'] && <span className="cant"> · {L(`una empezada (${it.queda}/${it.gasto?.n})`, `начатый (${it.queda}/${it.gasto?.n})`)}</span>}
-  {!!it.contenido?.length && it.tipo !== 'mochila' && <span className="cant"> · {L(`${it.contenido.reduce((s2, y) => s2 + y.cantidad, 0)} dentro`, `внутри: ${it.contenido.reduce((s2, y) => s2 + y.cantidad, 0)}`)}</span>}
+  {tipoContenedor(it) && <span className="cant"> · {NOMBRE_TAMANO[tamanoDe(it)].toLowerCase()}, {Math.round(unidadesDentro(it))}/{capacidadU(it)} u.</span>}
+  {!tipoContenedor(it) && !!it.contenido?.length && it.tipo !== 'mochila' && <span className="cant"> · {L(`${it.contenido.reduce((s2, y) => s2 + y.cantidad, 0)} dentro`, `внутри: ${it.contenido.reduce((s2, y) => s2 + y.cantidad, 0)}`)}</span>}
   {esContenedor(it) && <span className="cant"> · 🏹 {it.municion ?? 0}/{CAP_CONTENEDOR}</span>}
   {it.precio && <span className="precio">{it.precio}</span>}
 </>;
@@ -998,7 +1000,7 @@ function SeccionMonedero({ onPonerBolsa, onAbrir }: { onPonerBolsa: (r: 'moneder
       <div className="ranura-cuerpo">
         <small>{r === 'monedero' ? L('Bolsa', 'Мешочек') : L('Segunda bolsa', 'Второй мешочек')}</small>
         {b ? <>
-          <button className="item-boton" onClick={() => onAbrir(r)}>{td(b.nombre)}<span className="precio">{(b.contenido ?? []).reduce((s, y) => s + y.cantidad, 0)}/{(b.capacidad ?? 1) * 100}</span></button>
+          <button className="item-boton" onClick={() => onAbrir(r)}>{td(b.nombre)}<span className="precio">{(b.contenido ?? []).reduce((s, y) => s + y.cantidad, 0)}/{capacidadU(b)}</span></button>
           {(b.contenido ?? []).length > 0 && <small className="nota pequena">{b.contenido!.map((y) => `${y.cantidad} ${td(y.nombre).toLowerCase()}`).join(' · ')}</small>}
         </> : <button className="btn enlace" onClick={() => onPonerBolsa(r)}>+ {L('Poner una bolsa', 'Положить мешочек')}</button>}
       </div>
@@ -1347,7 +1349,7 @@ function BloqueContenido({ it, monedero }: { it: Item; monedero: boolean }) {
         <span>📦 {L('Dentro', 'Внутри')}: {dentro.length ? '' : L('nada.', 'ничего.')}</span>
         {dentro.map((y) => <button key={y.id} className="btn" onClick={() => setVer(y)}>{td(y.nombre)}{y.cantidad > 1 ? ` ×${y.cantidad}` : ''}</button>)}
         <button className="btn" onClick={() => setMeter(true)}>＋ {L('Meter algo', 'Положить внутрь')}</button>
-        {!esRecipiente(it) && <small className="nota pequena">{L(`Capacidad ${it.capacidad ?? 1} hueco${(it.capacidad ?? 1) > 1 ? 's' : ''}. Si todo lo que lleva es del mismo tipo y subtipo (o solo riquezas), se apila más.`, `Вместимость: ${it.capacidad ?? 1}. Если всё одного типа и подтипа (или только ценности), складывается плотнее.`)}</small>}
+        {!esRecipiente(it) && <small className="nota pequena">{L(`Lleva ${Math.round(unidadesDentro(it))} de ${capacidadU(it)} unidades (diminuto 1, pequeño 20, mediano 100, grande 200, enorme 300${esRigido(it) ? '; en un rígido, lo mediano o mayor ocupa el 80 %' : ''}).`, `${Math.round(unidadesDentro(it))} / ${capacidadU(it)} ед.`)}</small>}
       </>}
       {meter && <ModalElegirSuelto titulo={L(`Meter en ${td(it.nombre)}`, `Положить в «${td(it.nombre)}»`)} motivo={(y) => y.id === it.id ? 'x' : motivoNoCabe(it, y, monedero)}
         onElegir={(s) => {

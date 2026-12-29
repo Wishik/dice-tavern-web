@@ -51,6 +51,10 @@ function SelectorCompetencia({ donde, valor, set }: { donde: string; valor: stri
 }
 /** «-1d4» ↔ signo, cantidad y caras. */
 import { tr } from '../ru';
+import { MAX_CAPACIDAD, NOMBRE_TAMANO, TIPOS_CONTENEDOR, ajustarContenedor, litrosDe, tipoContenedor } from '../contenedoresTam';
+import { capacidadU } from '../huecos';
+import { Numero } from '../ui';
+import type { Tamano } from '../types';
 import { EditorFiltroConjuro } from './Desglose';
 
 /**
@@ -63,6 +67,7 @@ export function EditorObjeto({ it, set }: { it: Item; set: (f: (y: Item) => void
   if (it.tipo === 'armadura') return <EditorArmadura it={it} set={set} />;
   if (it.tipo === 'escudo') return <EditorEscudo it={it} set={set} />;
   if (it.tipo === 'cinturon' || it.tipo === 'mochila') return <EditorCinturon it={it} set={set} />;
+  if (tipoContenedor(it)) return <EditorContenedor it={it} set={set} />;
   return null;
 }
 
@@ -365,6 +370,27 @@ function EditorEscudo({ it, set }: { it: Item; set: (f: (y: Item) => void) => vo
           onElegir={(o) => set((y) => { y.detalles = { ...(y.detalles ?? {}), ...o.detalles, 'Tipo de escudo': o.nombre }; if (!y.precio) y.precio = o.precio; })} />
         <Etiqueta texto={L('CA que da', 'Бонус КД')}><input className="campo" inputMode="numeric" value={b} onChange={(e) => set((y) => { y.detalles = { ...(y.detalles ?? {}), 'Clase de armadura': `+${parseInt(e.target.value.replace(/\D/g, ''), 10) || 2}` }; })} /></Etiqueta>
       </div>
+    </div>
+  );
+}
+
+/** Bolsa, saco, cesta, cofre o barril: se elige el tamaño y la capacidad en unidades (Катя 29-dic). */
+function EditorContenedor({ it, set }: { it: Item; set: (f: (y: Item) => void) => void }) {
+  const tipo = tipoContenedor(it)!;
+  const t = TIPOS_CONTENEDOR[tipo];
+  const tam = (it.tamano && t.tamanos.includes(it.tamano) ? it.tamano : t.tamanos[0]) as Tamano;
+  const cap = Math.min(capacidadU(it), MAX_CAPACIDAD[tam]);
+  return (
+    <div className="rejilla-campos">
+      <Etiqueta texto={L('Tamaño del contenedor', 'Размер контейнера')}>
+        <select className="campo" value={tam} onChange={(e) => { const n = e.target.value as Tamano; set((y) => { ajustarContenedor(y, n, MAX_CAPACIDAD[n]); }); }}>
+          {t.tamanos.map((x) => <option key={x} value={x}>{NOMBRE_TAMANO[x]} ({L('hasta', 'до')} {MAX_CAPACIDAD[x]} u.)</option>)}
+        </select>
+      </Etiqueta>
+      <Etiqueta texto={L(`Capacidad (unidades, hasta ${MAX_CAPACIDAD[tam]})`, `Вместимость (до ${MAX_CAPACIDAD[tam]})`)}>
+        <Numero valor={cap} min={1} max={MAX_CAPACIDAD[tam]} set={(n) => set((y) => { ajustarContenedor(y, tam, n); })} />
+      </Etiqueta>
+      <p className="nota pequena ancho-completo">{L(`Diminuto 1 unidad, pequeño 20, mediano 100, grande 200, enorme 300${t.clase === 'rigido' ? ' (en este rígido, lo mediano o mayor ocupa el 80 %)' : ''}. Precio: ${it.precio}${t.litros ? ` · ${litrosDe(cap)} L` : ''}.`, `Цена: ${it.precio}`)}</p>
     </div>
   );
 }

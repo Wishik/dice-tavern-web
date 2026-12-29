@@ -1,6 +1,6 @@
 import { baseCargada, itemDeBase, type ObjetoBase } from './data';
 import type { Item, Personaje, Tamano } from './types';
-import { esContenedorAlgo, esRiqueza, huecosDentro, huecosSuelto, tamanoDe } from './huecos';
+import { capacidadU, esContenedorAlgo, esRiqueza, huecosSuelto, tamanoDe, unidadesDentro, unidadesEn } from './huecos';
 import { firmaObjeto, leerPrecio, uid } from './rules';
 
 /**
@@ -69,9 +69,10 @@ export function motivoNoCabe(c: Item, it: Item, soloRiquezas = false): string | 
     return litrosLibres(c) + EPS >= desplaza(it) ? null : `No cabe: quedan ${fmtL(Math.max(0, litrosLibres(c)))} libres y desplaza ${fmtL(desplaza(it))}.`;
   }
   if (c.tipo !== 'contenedor') return 'Aquí no se puede guardar nada.';
-  const cap = c.capacidad ?? 1;
-  const usados = huecosDentro([...dentro, it]);
-  if (usados > cap) return `No cabe: ocuparía ${usados} huecos y caben ${cap}.`;
+  if (c.tamano && !hasta(it, c.tamano)) return `No cabe: es más grande que el contenedor (${c.tamano}).`;
+  const cap = capacidadU(c);
+  const usados = unidadesDentro(c) + unidadesEn(c, it);
+  if (usados > cap + 1e-9) return `No cabe: ocuparía ${Math.round(usados)} unidades y caben ${cap}.`;
   if ((c.litros ?? 0) > 0 && c.liquido && litrosLibres(c) + EPS < desplaza(it)) return `No cabe: el líquido deja ${fmtL(Math.max(0, litrosLibres(c)))} libres.`;
   return null;
 }

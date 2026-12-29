@@ -2952,33 +2952,13 @@
   "descripcion": "Si todo lo que lleva es del mismo tipo y subtipo (pociones de curación distintas, o solo riquezas), dentro se apilan 5 pequeños o 100 diminutos por hueco; si mezcla, cada tipo y subtipo se apila a 2 pequeños o 50 diminutos por hueco. En el cinturón, sacar algo de ella cuesta una acción.\nEs la bolsa en la que vienen abrojos, bolas de metal y puntas de hierro.",
   "seccion": "Contenedores",
   "detalles": {
-   "Capacidad": "1 hueco",
-   "Ocupa": "vacía 1; con algo dentro, 2; si solo lleva objetos diminutos, 1",
-   "Tamaño": "Pequeño vacía; Grande llena"
+   "Capacidad": "100 unidades (se elige al añadirlo)",
+   "Ocupa": "vacío 1 hueco; con algo dentro, 1 + 1 por cada 100 unidades usadas",
+   "Tamaño": "Pequeño (se elige: diminuta a grande)"
   },
   "capacidad": 1,
-  "clase": "flexible"
- },
- {
-  "nombre": "Bolsa grande",
-  "tipoM": "Contenedor flexible",
-  "subtipo": "Bolsa grande",
-  "tipo": "contenedor",
-  "tamano": "mediano",
-  "gasto": {
-   "tipo": "ninguno",
-   "texto": "Ninguno"
-  },
-  "precio": "2po",
-  "descripcion": "Si todo lo que lleva es del mismo tipo y subtipo, dentro se apilan 5 pequeños o 100 diminutos por hueco; si mezcla, cada tipo y subtipo se apila a 2 pequeños o 50 diminutos por hueco. En el cinturón, sacar algo de ella cuesta una acción.",
-  "seccion": "Contenedores",
-  "detalles": {
-   "Capacidad": "2 huecos",
-   "Ocupa": "vacía 1; con algo dentro, 1 + los huecos usados (máximo 3); si solo lleva objetos diminutos, solo los huecos usados",
-   "Tamaño": "Mediano vacía; Enorme llena"
-  },
-  "capacidad": 2,
-  "clase": "flexible"
+  "clase": "flexible",
+  "capacidadU": 100
  },
  {
   "nombre": "Saco",
@@ -2990,82 +2970,17 @@
    "tipo": "ninguno",
    "texto": "Ninguno"
   },
-  "precio": "1pc",
+  "precio": "2pc",
   "descripcion": "Si todo lo que lleva es del mismo tipo y subtipo, dentro se apilan 5 pequeños o 100 diminutos por hueco; si mezcla, cada tipo y subtipo se apila a 2 pequeños o 50 diminutos por hueco. Se puede cargar en la mano o al hombro, fuera de la mochila.",
   "seccion": "Contenedores",
   "detalles": {
-   "Capacidad": "3 huecos",
-   "Ocupa": "vacío 1; con algo dentro, 1 + los huecos usados (máximo 4); si solo lleva objetos diminutos, solo los huecos usados",
-   "Tamaño": "Mediano vacío; Grande con 1 hueco usado; Enorme con 2; Gargantuesco con 3"
+   "Capacidad": "300 unidades (se elige al añadirlo)",
+   "Ocupa": "vacío 1 hueco; con algo dentro, 1 + 1 por cada 100 unidades usadas",
+   "Tamaño": "Mediano (se elige: pequeño a grande)"
   },
   "capacidad": 3,
-  "clase": "flexible"
- },
- {
-  "nombre": "Arcón",
-  "tipoM": "Contenedor rígido",
-  "subtipo": "Arcón",
-  "tipo": "contenedor",
-  "tamano": "gargantuesco",
-  "gasto": {
-   "tipo": "ninguno",
-   "texto": "Ninguno"
-  },
-  "precio": "10po",
-  "descripcion": "Se puede cerrar con una cerradura.",
-  "seccion": "Contenedores",
-  "detalles": {
-   "Capacidad": "40 huecos",
-   "Ocupa": "41 huecos",
-   "Tamaño": "Gargantuesco"
-  },
-  "capacidad": 40,
-  "clase": "rigido",
-  "ocupa": 41
- },
- {
-  "nombre": "Arqueta",
-  "tipoM": "Contenedor rígido",
-  "subtipo": "Arqueta",
-  "tipo": "contenedor",
-  "tamano": "grande",
-  "gasto": {
-   "tipo": "ninguno",
-   "texto": "Ninguno"
-  },
-  "precio": "1po",
-  "descripcion": "Se puede cerrar con una cerradura.",
-  "seccion": "Contenedores",
-  "detalles": {
-   "Capacidad": "1 hueco",
-   "Ocupa": "2 huecos",
-   "Tamaño": "Grande"
-  },
-  "capacidad": 1,
-  "clase": "rigido"
- },
- {
-  "nombre": "Barrica",
-  "tipoM": "Contenedor rígido",
-  "subtipo": "Barrica",
-  "tipo": "contenedor",
-  "tamano": "gargantuesco",
-  "gasto": {
-   "tipo": "ninguno",
-   "texto": "Ninguno"
-  },
-  "precio": "1po",
-  "descripcion": "Admite líquidos y objetos sumergidos (ver reglas generales). Sellada es estanca.",
-  "seccion": "Contenedores",
-  "detalles": {
-   "Capacidad": "15 huecos o 75 L",
-   "Ocupa": "16 huecos",
-   "Tamaño": "Gargantuesco"
-  },
-  "capacidad": 15,
-  "clase": "rigido",
-  "ocupa": 16,
-  "litros": 75
+  "clase": "flexible",
+  "capacidadU": 300
  },
  {
   "nombre": "Barril",
@@ -3077,123 +2992,61 @@
    "tipo": "ninguno",
    "texto": "Ninguno"
   },
-  "precio": "2po",
+  "precio": "3.24po",
   "descripcion": "Admite líquidos y objetos sumergidos (ver reglas generales). Sellado es estanco.",
   "seccion": "Contenedores",
   "detalles": {
-   "Capacidad": "30 huecos o 150 L",
+   "Capacidad": "3000 unidades o 150 L (se elige al añadirlo)",
    "Ocupa": "31 huecos",
-   "Tamaño": "Gargantuesco"
+   "Tamaño": "Gargantuesco (se elige: pequeño a gargantuesco)"
   },
   "capacidad": 30,
   "clase": "rigido",
-  "ocupa": 31,
-  "litros": 150
- },
- {
-  "nombre": "Barrilete",
-  "tipoM": "Contenedor rígido",
-  "subtipo": "Barrilete",
-  "tipo": "contenedor",
-  "tamano": "grande",
-  "gasto": {
-   "tipo": "ninguno",
-   "texto": "Ninguno"
-  },
-  "precio": "5pp",
-  "descripcion": "Admite líquidos y objetos sumergidos (ver reglas generales). Sellado es estanco.",
-  "seccion": "Contenedores",
-  "detalles": {
-   "Capacidad": "1 hueco o 5 L",
-   "Ocupa": "2 huecos",
-   "Tamaño": "Grande"
-  },
-  "capacidad": 1,
-  "clase": "rigido",
-  "litros": 5
+  "litros": 150.0,
+  "capacidadU": 3000
  },
  {
   "nombre": "Cesta",
   "tipoM": "Contenedor rígido",
   "subtipo": "Cesta",
   "tipo": "contenedor",
-  "tamano": "enorme",
+  "tamano": "mediano",
   "gasto": {
    "tipo": "ninguno",
    "texto": "Ninguno"
   },
-  "precio": "4pp",
+  "precio": "32pc",
   "seccion": "Contenedores",
   "detalles": {
-   "Capacidad": "2 huecos",
+   "Capacidad": "200 unidades (se elige al añadirlo)",
    "Ocupa": "3 huecos",
-   "Tamaño": "Enorme"
+   "Tamaño": "Mediano (se elige: pequeña a enorme)"
   },
   "capacidad": 2,
-  "clase": "rigido"
- },
- {
-  "nombre": "Cesta pequeña",
-  "tipoM": "Contenedor rígido",
-  "subtipo": "Cesta pequeña",
-  "tipo": "contenedor",
-  "tamano": "grande",
-  "gasto": {
-   "tipo": "ninguno",
-   "texto": "Ninguno"
-  },
-  "precio": "2pp",
-  "seccion": "Contenedores",
-  "detalles": {
-   "Capacidad": "1 hueco",
-   "Ocupa": "2 huecos",
-   "Tamaño": "Grande"
-  },
-  "capacidad": 1,
-  "clase": "rigido"
+  "clase": "rigido",
+  "capacidadU": 200
  },
  {
   "nombre": "Cofre",
   "tipoM": "Contenedor rígido",
   "subtipo": "Cofre",
   "tipo": "contenedor",
-  "tamano": "gargantuesco",
-  "gasto": {
-   "tipo": "ninguno",
-   "texto": "Ninguno"
-  },
-  "precio": "5po",
-  "descripcion": "Se puede cerrar con una cerradura.",
-  "seccion": "Contenedores",
-  "detalles": {
-   "Capacidad": "15 huecos",
-   "Ocupa": "16 huecos",
-   "Tamaño": "Gargantuesco"
-  },
-  "capacidad": 15,
-  "clase": "rigido",
-  "ocupa": 16
- },
- {
-  "nombre": "Cofre pequeño",
-  "tipoM": "Contenedor rígido",
-  "subtipo": "Cofre pequeño",
-  "tipo": "contenedor",
   "tamano": "enorme",
   "gasto": {
    "tipo": "ninguno",
    "texto": "Ninguno"
   },
-  "precio": "2po",
+  "precio": "6.66po",
   "descripcion": "Se puede cerrar con una cerradura.",
   "seccion": "Contenedores",
   "detalles": {
-   "Capacidad": "2 huecos",
-   "Ocupa": "3 huecos",
-   "Tamaño": "Enorme"
+   "Capacidad": "1500 unidades (se elige al añadirlo)",
+   "Ocupa": "16 huecos",
+   "Tamaño": "Enorme (se elige: diminuto a gargantuesco)"
   },
-  "capacidad": 2,
-  "clase": "rigido"
+  "capacidad": 15,
+  "clase": "rigido",
+  "capacidadU": 1500
  },
  {
   "nombre": "Estuche para mapas o pergaminos",
@@ -6756,7 +6609,7 @@
   "descripcion": "Forzar una puerta o un recipiente (Atletismo); Sellar una puerta o un recipiente (Destreza)",
   "alAgotarse": "Se rompe",
   "detalles": {
-   "Fabricar": "Bastón, Garrote, Garrote grande, Antorcha, Ariete portátil, Escalera, Vara, Arqueta, Cofre pequeño, Cofre, Arcón, Barrilete, Barrica, Barril, Armadura de madera, Rodela de madera, Escudo de madera, Escudo pavés de madera"
+   "Fabricar": "Bastón, Garrote, Garrote grande, Antorcha, Ariete portátil, Escalera, Vara, Cofre, Barril, Armadura de madera, Rodela de madera, Escudo de madera, Escudo pavés de madera"
   },
   "seccion": "Herramientas de artesano"
  },
@@ -6794,7 +6647,7 @@
   "descripcion": "Añadir un diseño a un objeto de cuero (Destreza); Identificar de qué criatura procede un cuero o una piel (Naturaleza o Supervivencia)",
   "alAgotarse": "Se rompe",
   "detalles": {
-   "Fabricar": "Honda, Látigo, Cestus, Armadura de cuero, Armadura de cuero tachonado, Armadura de pieles, Gorro de cuero, Guantes de cuero, Botas de cuero, Morral, Mochila de contrabandista, Mochila de viaje, Mochila de explorador, Cinturón, Aljaba, Estuche para virotes, Bolsa para balas, Estuche para dardos de cerbatana, Estuche para mapas o pergaminos, Bolsa, Bolsa grande, Cantimplora, Odre, Pergamino"
+   "Fabricar": "Honda, Látigo, Cestus, Armadura de cuero, Armadura de cuero tachonado, Armadura de pieles, Gorro de cuero, Guantes de cuero, Botas de cuero, Morral, Mochila de contrabandista, Mochila de viaje, Mochila de explorador, Cinturón, Aljaba, Estuche para virotes, Bolsa para balas, Estuche para dardos de cerbatana, Estuche para mapas o pergaminos, Bolsa, Cantimplora, Odre, Pergamino"
   },
   "seccion": "Herramientas de artesano"
  },
@@ -6908,7 +6761,7 @@
   "descripcion": "Remendar un roto en una prenda (Destreza); Coser un diseño diminuto (Destreza); Identificar el origen de un tejido (Investigación o Historia); Determinar la calidad de un tejido (Investigación)",
   "alAgotarse": "Se rompe",
   "detalles": {
-   "Fabricar": "Ropa de clima cálido, Ropa de clima templado, Ropa de clima frío, Armadura acolchada, Armadura de tela reforzada, Bolsa, Bolsa grande, Saco, Cesta pequeña, Cesta, Cordel, Cuerda, Red, Manta invernal, Petate o saco de dormir, Tienda, Túnica, Capa, Sombrero de paja, Capucha de tela, Guantes de tela"
+   "Fabricar": "Ropa de clima cálido, Ropa de clima templado, Ropa de clima frío, Armadura acolchada, Armadura de tela reforzada, Bolsa, Saco, Cesta, Cordel, Cuerda, Red, Manta invernal, Petate o saco de dormir, Tienda, Túnica, Capa, Sombrero de paja, Capucha de tela, Guantes de tela"
   },
   "seccion": "Herramientas de artesano"
  },

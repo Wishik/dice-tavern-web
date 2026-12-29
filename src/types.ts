@@ -105,6 +105,8 @@ export interface Item {
   combustible?: string;
   recipiente?: string;
   envase?: string;
+  /** Contenedores (Катя 29-dic): capacidad en unidades (diminuto 1, pequeño 20, mediano 100, grande 200, enorme 300). */
+  capacidadU?: number;
   /** Contenedores: huecos de capacidad. */
   capacidad?: number;
   /** Recipientes (y barrilete, barrica y barril): litros que caben (v1.5). */

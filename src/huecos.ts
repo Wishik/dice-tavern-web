@@ -28,12 +28,13 @@ export function porHuecoExclusivo(it: Pick<Item, 'tamano' | 'tipo'>): number {
 /** Huecos fijos de un contenedor según su clase (sin contar lo que lleve dentro: eso llega en la fase 4). */
 function huecosContenedor(it: Item): number | null {
   if (it.tipo === 'contenedorMunicion') return 1;
-  if (it.tipo === 'contenedor' && it.clase === 'rigido') return it.ocupa ?? (it.capacidad ?? 0) + 1;
+  // Contenedores por unidades (Катя 29-dic): 100 unidades = 1 hueco.
+  if (it.tipo === 'contenedor' && esRigido(it)) { const cap = capacidadU(it); return cap < 100 ? 1 : Math.ceil(cap / 100 - 1e-9) + 1; }
   if (it.tipo === 'contenedor') {
     // Flexible: vacío 1; con algo, 1 + los huecos usados dentro (si solo lleva diminutos, solo los usados).
     const dentro = it.contenido ?? [];
     if (!dentro.length) return 1;
-    const usados = huecosDentro(dentro);
+    const usados = Math.ceil(unidadesDentro(it) / 100 - 1e-9);
     return dentro.every((y) => tamanoDe(y) === 'diminuto') ? Math.max(1, usados) : 1 + usados;
   }
   if (it.tipo === 'mochila') return 1 + (it.contenido ?? []).reduce((s, y) => s + huecosSuelto(y), 0);
@@ -190,8 +191,18 @@ export function huecosDentro(dentro: Item[]): number {
   }
   return total;
 }
-/** Capacidad en unidades de un contenedor (100 por hueco). */
-export const unidadesCapacidad = (c: Item) => (c.capacidad ?? 1) * 100;
+/** Capacidad en unidades de un contenedor (las suyas, o 100 por hueco en los antiguos). */
+export const capacidadU = (c: Pick<Item, 'capacidadU' | 'capacidad'>) => c.capacidadU ?? (c.capacidad ?? 1) * 100;
+export const unidadesCapacidad = capacidadU;
+export const esRigido = (c: Pick<Item, 'clase' | 'tipoM'>) => c.clase === 'rigido' || /r[ií]gido/i.test(c.tipoM ?? '');
+/** Unidades que ocupa `it` dentro de `c`: en los rígidos, lo mediano o mayor ocupa el 80 % (Катя 29-dic). Un contenedor flexible lleno ocupa lo de dentro. */
+export function unidadesEn(c: Item, it: Item): number {
+  const n = Math.max(1, it.cantidad || 1);
+  const propio = UNIDADES_TAMANO[tamanoDe(it)] * (esRigido(c) && ['mediano', 'grande', 'enorme', 'gargantuesco'].includes(tamanoDe(it)) ? 0.8 : 1);
+  const dentro = it.tipo === 'contenedor' && !esRigido(it) && it.contenido?.length ? unidadesDentro(it) : 0;
+  return n * Math.max(propio, dentro);
+}
+export const unidadesDentro = (c: Item) => (c.contenido ?? []).reduce((s, y) => s + unidadesEn(c, y), 0);
 
 // ---------------------------------------------------------------- Atado a la mochila
 const ORDEN_T: Tamano[] = ['diminuto', 'pequeno', 'mediano', 'grande', 'enorme', 'gargantuesco'];
