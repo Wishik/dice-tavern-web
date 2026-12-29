@@ -269,7 +269,7 @@ export function TabInventario() {
       <SeccionBiblioteca />
 
       {abierto && leer(p, abierto) && <ModalItem lugar={abierto} onClose={() => setAbierto(null)} />}
-      {verDentro && <ModalDevolver donde="contenedor" it={verDentro.it} onClose={() => setVerDentro(null)} onSacar={(x) => { const c = porId(x, verDentro.c); if (!c?.contenido) return null; const k = c.contenido.findIndex((y) => y.id === verDentro.it.id); return k >= 0 ? c.contenido.splice(k, 1)[0] : null; }} />}
+      {verDentro && <ModalDevolver donde="contenedor" it={verDentro.it} onClose={() => setVerDentro(null)} onSacar={(x, n) => sacarDeLista(porId(x, verDentro.c)?.contenido, verDentro.it.id, n)} />}
       {anadir && <ModalAnadir destino={anadir} onClose={() => setAnadir(null)} />}
     </div>
   );
@@ -1116,32 +1116,97 @@ function sacarSuelto(x: Personaje, l: Suelto['l'], n: number): Item | null {
   y.cantidad -= n;
   return { ...structuredClone(y), id: uid(), cantidad: n };
 }
-/** Lo que sale de un enganche o de un bolsillo: a la mochila, al cinturón o al suelo. */
-function ModalDevolver({ it, onSacar, onClose, donde }: { it: Item; onSacar: (x: Personaje) => Item | null; onClose: () => void; /** Para el botón Usar: de dónde se saca. */ donde?: DondeUso }) {
+/** Saca n unidades (o todo) del objeto con ese id de una lista (contenido de un contenedor, un enganche…). */
+function sacarDeLista(l: Item[] | undefined, id: string, n: number): Item | null {
+  if (!l) return null;
+  const k = l.findIndex((y) => y.id === id); if (k < 0) return null;
+  if (n >= l[k].cantidad) return l.splice(k, 1)[0];
+  l[k].cantidad -= n;
+  return { ...structuredClone(l[k]), id: uid(), cantidad: n };
+}
+/**
+ * Lo que está dentro de un contenedor, en un enganche o en un bolsillo (Катя 29-dic): Usar (si se puede), Mover y Tirar.
+ * Mover: a la mochila, al cinturón, a un hueco de equipo o de Atado a la mochila donde quepa, o al suelo o a un alijo.
+ */
+function ModalDevolver({ it, onSacar, onClose, donde }: { it: Item; onSacar: (x: Personaje, n: number) => Item | null; onClose: () => void; /** Para el botón Usar: de dónde se saca. */ donde?: DondeUso }) {
   const { p, upd } = useFicha();
-  const [usar, setUsar] = useState(false);
-  if (usar && donde) return <ModalUsar id={it.id} donde={donde} onClose={() => { setUsar(false); onClose(); }} />;
-  const ir = (d: 'mochila' | 'cinturon' | 'suelo') => {
+  const [vista, setVista] = useState<'inicio' | 'usar' | 'mover' | 'tirar' | 'dejar'>('inicio');
+  const [tirarN, setTirarN] = useState(it.cantidad);
+  if (vista === 'usar' && donde) return <ModalUsar id={it.id} donde={donde} onClose={onClose} />;
+  if (vista === 'dejar') return <ModalDejar it={it} sacar={onSacar} onClose={onClose} />;
+  const uno = { ...it, cantidad: 1 };
+  const ir = (d: 'mochila' | 'cinturon') => {
+    const n = d === 'cinturon' ? 1 : it.cantidad;
     if (d === 'mochila' && !cabeEnMochila(p, it)) { alert(mochilaLlena(p)); return; }
-    if (d === 'cinturon' && !cabeCinturon(p, it)) { alert(capacidadCinturon(p) ? L('No cabe en el cinturón.', 'Не помещается на пояс.') : sinCinturon()); return; }
-    upd((x) => { const y = onSacar(x); if (!y) return; if (d === 'mochila') meterEnMochila(x, y); else if (d === 'cinturon') alCinturon(x, y); else x.suelo = [...(x.suelo ?? []), y]; });
+    if (d === 'cinturon' && !cabeCinturon(p, uno)) { alert(capacidadCinturon(p) ? L('No cabe en el cinturón.', 'Не помещается на пояс.') : sinCinturon()); return; }
+    upd((x) => { const y = onSacar(x, n); if (!y) return; if (d === 'mochila') meterEnMochila(x, y); else alCinturon(x, y); });
     onClose();
   };
+  const ranuras = RANURAS_EQUIPO.filter((r) => r.id !== 'mochila' && cabeEnRanura(r.id, it.tipo));
+  const equipar = (r: RanuraEquipo) => {
+    const d: Destino = { zona: 'equipo', r };
+    if (!confirmarDosManos(p, d, undefined, uno)) return;
+    upd((x) => { const y = onSacar(x, 1); if (y) poner(x, y, d); });
+    onClose();
+  };
+  const m = p.equipo.mochila;
+  const enganches = m ? [...ENGANCHES, ...(tieneFarol(m) ? [ENGANCHE_FAROL] : [])].filter((e) => !cabeEnEnganche(e.id, uno, m.atado?.[e.id] ?? [])) : [];
+  const atar = (e: Enganche) => {
+    const ya = m?.atado?.[e] ?? [];
+    const n = e === 'antorchas' && /^antorcha/i.test(it.nombre) ? Math.min(it.cantidad, 5 - ya.reduce((t, y) => t + y.cantidad, 0)) : 1;
+    upd((x) => {
+      const mm = x.equipo.mochila; if (!mm) return;
+      const y = onSacar(x, n); if (!y) return;
+      mm.atado ??= {};
+      const lista = mm.atado[e] ??= [];
+      const igual = e === 'antorchas' ? lista.find((z) => z.nombre === y.nombre) : undefined;
+      if (igual) igual.cantidad += y.cantidad; else lista.push(y);
+    });
+    onClose();
+  };
+  const tirar = (n: number) => { upd((x) => { onSacar(x, n); }); onClose(); };
+  if (vista === 'tirar') return (
+    <Modal titulo={L(`Tirar: ${td(it.nombre)}`, `Выбросить: ${td(it.nombre)}`)} onClose={() => setVista('inicio')}
+      pie={<button className="btn peligro" onClick={() => tirar(Math.max(1, Math.min(it.cantidad, tirarN)))}>{L(`Tirar ${Math.max(1, Math.min(it.cantidad, tirarN))}`, `Выбросить ${Math.max(1, Math.min(it.cantidad, tirarN))}`)}</button>}>
+      <p className="nota">{L('Se pierden (no van al suelo). Para dejarlos en el suelo o en un alijo, usa Mover.', 'Пропадут. Чтобы положить на пол, используй «Переместить».')}</p>
+      <Etiqueta texto={L(`Cuántos (de ${it.cantidad})`, `Сколько (из ${it.cantidad})`)}><Numero valor={Math.max(1, Math.min(it.cantidad, tirarN))} min={1} max={it.cantidad} set={setTirarN} /></Etiqueta>
+    </Modal>
+  );
+  if (vista === 'mover') return (
+    <Modal titulo={L(`Mover: ${td(it.nombre)}`, `Переместить: ${td(it.nombre)}`)} onClose={onClose} pie={<button className="btn" onClick={() => setVista('inicio')}>‹ {L('Volver', 'Назад')}</button>}>
+      <div className="lista-opciones">
+        <button className="btn" onClick={() => ir('mochila')}>🎒 {L('A la mochila', 'В рюкзак')}{it.cantidad > 1 ? ` (${it.cantidad})` : ''}</button>
+        <button className="btn" onClick={() => ir('cinturon')}>🎗️ {L('Al cinturón', 'На пояс')}{it.cantidad > 1 ? L(' (1)', ' (1)') : ''}</button>
+        <button className="btn" onClick={() => setVista('dejar')}>🪨 {L('Dejar en el suelo o en un alijo', 'На пол или в тайник')}</button>
+      </div>
+      {ranuras.length > 0 && <><h4 className="titulo-alijo">{L('Equipo', 'Снаряжение')}</h4>
+        <div className="lista-opciones">{ranuras.map((r) => { const hay = p.equipo[r.id]; return <button key={r.id} className="btn" onClick={() => equipar(r.id)}>{r.icono} {tr(r.nombre)}{hay ? <small> · {L('cambia por', 'вместо')} {td(hay.nombre)}</small> : null}</button>; })}</div></>}
+      {enganches.length > 0 && <><h4 className="titulo-alijo">{L('Atado a la mochila', 'Привязать к рюкзаку')}</h4>
+        <div className="lista-opciones">{enganches.map((e) => <button key={e.id} className="btn" onClick={() => atar(e.id)}>{e.id === 'farol' ? '🏮' : '🪢'} {L(e.es, e.ru)}</button>)}</div></>}
+    </Modal>
+  );
   return (
     <Modal titulo={td(it.nombre)} onClose={onClose}>
       <ListaDatos datos={datosObjeto(it)} />
       {it.descripcion && <TextoLargo texto={it.descripcion} />}
-      <div className="lista-opciones">
-        {donde && tieneUsar(it) && <button className="btn primario" onClick={() => setUsar(true)}>{L('Usar', 'Использовать')}</button>}
-        <button className="btn" onClick={() => ir('mochila')}>🎒 {L('A la mochila', 'В рюкзак')}</button>
-        <button className="btn" onClick={() => ir('cinturon')}>🎗️ {L('Al cinturón', 'На пояс')}</button>
-        <button className="btn" onClick={() => ir('suelo')}>🪨 {L('Al suelo', 'На землю')}</button>
+      <div className="lista-opciones fila-3">
+        {donde && tieneUsar(it) && <button className="btn primario" onClick={() => setVista('usar')}>{L('Usar', 'Использовать')}</button>}
+        <button className="btn" onClick={() => setVista('mover')}>↔️ {L('Mover', 'Переместить')}</button>
+        <button className="btn peligro" onClick={() => { if (it.cantidad > 1) setVista('tirar'); else if (confirm(L(`¿Tirar «${td(it.nombre)}»? Se pierde.`, `Выбросить «${td(it.nombre)}»?`))) tirar(1); }}>🗑 {L('Tirar', 'Выбросить')}</button>
       </div>
     </Modal>
   );
 }
 
 // ------------------------------------------------------------ Atado a la mochila
+const TAM_ES: Record<string, string> = { diminuto: 'diminuto', pequeno: 'pequeño', mediano: 'mediano', grande: 'grande' };
+/** Lo que va en cada enganche (tabla de la v1.5): su objeto y, en su lugar, 1 objeto de hasta ese tamaño (nunca un contenedor). */
+function textoEnganche(e: Enganche): string {
+  const PENSADO: Record<string, string> = { antorchas: 'Hasta 5 antorchas', cantimplora: '1 cantimplora o 1 odre', yesquero: '1 yesquero o pedernal', cuerda: '1 cuerda', petate: '1 petate o saco de dormir', manta: '1 manta invernal', tienda: '1 tienda (de cualquier tamaño)', farol: '1 lámpara o linterna' };
+  if (e === 'farol') return PENSADO.farol;
+  const d = ENGANCHES.find((x) => x.id === e)!;
+  return L(`${PENSADO[e]}, o 1 objeto ${TAM_ES[d.max]} o menor`, `${d.ru} или 1 предмет до размера ${d.max}`);
+}
 function SeccionAtado() {
   const { p, upd } = useFicha();
   const m = p.equipo.mochila!;
@@ -1161,6 +1226,7 @@ function SeccionAtado() {
               <span className="ranura-icono">{e.id === 'farol' ? '🏮' : '🪢'}</span>
               <div className="ranura-cuerpo">
                 <small>{L(e.es, e.ru)}{e.id === 'farol' ? L(' (ilumina sin ocupar mano)', ' (светит без рук)') : ''}</small>
+                <small className="nota pequena enganche-ayuda">{textoEnganche(e.id)}</small>
                 {items.map((y, i) => <button key={y.id} className="item-boton" onClick={() => setVer({ e: e.id, i })}>{td(y.nombre)}{y.cantidad > 1 && <span className="cant"> ×{y.cantidad}</span>}</button>)}
                 {!lleno && <button className="btn enlace" onClick={() => setAtar(e.id)}>+ {L('Atar', 'Привязать')}</button>}
               </div>
@@ -1192,7 +1258,7 @@ function SeccionAtado() {
           setAtar(null);
         }} onClose={() => setAtar(null)} />}
       {ver && (atado[ver.e] ?? [])[ver.i] && <ModalDevolver donde={ver.e === 'farol' ? 'farol' : 'atado'} it={(atado[ver.e] ?? [])[ver.i]} onClose={() => setVer(null)}
-        onSacar={(x) => { const l = x.equipo.mochila?.atado?.[ver.e]; if (!l) return null; const [y] = l.splice(ver.i, 1); return y ?? null; }} />}
+        onSacar={(x, n) => sacarDeLista(x.equipo.mochila?.atado?.[ver.e], (atado[ver.e] ?? [])[ver.i].id, n)} />}
     </Seccion>
   );
 }
@@ -1251,7 +1317,7 @@ function SeccionBolsillos() {
         </Modal>
       )}
       {ver !== null && bolsillos[ver].item && <ModalDevolver donde={bolsillos[ver].oculto ? 'bolsilloOculto' : 'bolsillo'} it={bolsillos[ver].item!} onClose={() => setVer(null)}
-        onSacar={(x) => { const b = x.equipo.ropa?.bolsillos?.[ver]; if (!b?.item) return null; const y = b.item; b.item = null; delete b.cd; return y; }} />}
+        onSacar={(x, n) => { const b = x.equipo.ropa?.bolsillos?.[ver]; if (!b?.item) return null; if (n < b.item.cantidad) { b.item.cantidad -= n; return { ...structuredClone(b.item), id: uid(), cantidad: n }; } const y = b.item; b.item = null; delete b.cd; return y; }} />}
     </Seccion>
   );
 }
@@ -1290,7 +1356,7 @@ function BloqueContenido({ it, monedero }: { it: Item; monedero: boolean }) {
           upd((x) => { const y = sacarSuelto(x, s.l, n); const c = unoDe(x, it.id); if (c && y) meterDentro(c, y); });
           setMeter(false);
         }} onClose={() => setMeter(false)} />}
-      {ver && <ModalDevolver donde="contenedor" it={ver} onClose={() => setVer(null)} onSacar={(x) => { const c = porId(x, it.id); if (!c?.contenido) return null; const i = c.contenido.findIndex((y) => y.id === ver.id); return i >= 0 ? c.contenido.splice(i, 1)[0] : null; }} />}
+      {ver && <ModalDevolver donde="contenedor" it={ver} onClose={() => setVer(null)} onSacar={(x, n) => sacarDeLista(porId(x, it.id)?.contenido, ver.id, n)} />}
       {rellenar && <ModalRellenarLiquido it={it} onClose={() => setRellenar(false)} />}
       {pasar && (
         <Modal titulo={L('Trasvasar (lleva 1 minuto)', 'Перелить (1 минута)')} onClose={() => setPasar(false)}>

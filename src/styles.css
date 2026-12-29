@@ -1641,3 +1641,5 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .lista-items.lista-dentro { margin: 0; border-left: 2px solid rgba(160, 120, 60, .45); padding-left: 6px; }
 .lista-items.lista-dentro > li { font-size: .95em; }
 .lista-items.lista-dentro.destino-lista { outline: 2px dashed #c9a14a; }
+.ranura-cuerpo small.enganche-ayuda { text-transform: none; letter-spacing: 0; font-variant: normal; font-family: inherit; }
+.enganche-ayuda { display: block; font-size: 11px; line-height: 1.25; opacity: .8; margin-bottom: 2px; }
