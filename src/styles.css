@@ -1654,3 +1654,4 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .tabla-pagar tr.malo td { color: #b3261e; }
 .total-pagar { font-size: 16px; margin: 6px 0 2px; text-align: right; }
 .resultado-convertir { font-size: 15px; margin: 6px 0; }
+.tabla-pagar tr.grupo-pagar td { font-family: var(--fuente-titulo); font-size: 11px; text-transform: uppercase; color: var(--tinta-suave); padding-top: 6px; border-bottom: 1px solid rgba(0,0,0,.12); }

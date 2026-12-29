@@ -26,7 +26,7 @@ import { useSoyMaster } from '../useSoyMaster';
 import { visiblesBiblioteca } from '../bibliotecaObjetos';
 import { CAP_CONTENEDOR, PILA_MUNICION_CINTURON, esContenedor, huecoEnContenedores, meterMunicionCinturon, municionDentro, nombreMunicion, recogerSueltas } from '../municion';
 import { ModalVaciar } from './Rellenar';
-import { MONEDAS_OBJ, bolsasMonedero, contarMonedas, convertirEn, esBolsaGrande, esBolsaMonedero, infoMoneda, pagar, pagarCon, recibir, propuestaPago, riquezasMonedero, textoNoLlega, textoPC, valorEleccion, valorParaPagar, valorTotalPC } from '../monedero';
+import { MONEDAS_OBJ, bolsasMonedero, contarMonedas, convertirEn, esBolsaGrande, esBolsaMonedero, infoMoneda, pagar, pagarCon, recibir, fuentesPago, propuestaPago, riquezasMonedero, textoNoLlega, textoPC, valorEleccion, valorParaPagar, valorTotalPC } from '../monedero';
 import { ENGANCHES, ENGANCHE_FAROL, cabeEnEnganche, tieneFarol } from '../huecos';
 import { valorHabilidad } from '../rules';
 import { admiteObjetos, puedeVerter, usosLibres, usosCaben, usosEnBase, fmtL, textoLiquido, envasar, esFragil, esLiquidoBase, esRecipiente, itemLiquido, listaDe, meterDentro, motivoNoCabe, porId, precioUso, precioEnvasado, precioGranel, recipienteHabitual, recipientesBase, recipientesPara, separarUno, trasvasar, verter, precioPC } from '../contenedores';
@@ -1093,17 +1093,13 @@ function ModalRecibir({ onClose }: { onClose: () => void }) {
  */
 export function ModalPagar({ onClose, precio, que, alPagar, despues }: { onClose: () => void; precio?: number; que?: string; alPagar?: (x: Personaje) => void; despues?: () => void }) {
   const { p, upd } = useFicha();
-  const hay = contarMonedas(p);
-  const riq = riquezasMonedero(p);
-  const [mon, setMon] = useState<Partial<Record<Moneda, number>>>({});
-  const [rq, setRq] = useState<Record<string, number>>({});
-  const el = { monedas: mon, riquezas: rq };
+  // Катя 29-dic: monedas, gemas y joyas de cada sitio (Monedero primero), y eliges la combinación.
+  const fuentes = fuentesPago(p);
+  const [el, setEl] = useState<Record<string, number>>({});
   const total = valorEleccion(p, el);
-  const falta = MONEDAS_OBJ.find((x) => (mon[x.m] ?? 0) > hay[x.m]);
+  const mal = fuentes.find((f) => (el[f.it.id] ?? 0) > f.it.cantidad);
   const llega = precio === undefined ? total > 0 : total >= precio;
-  const ok = llega && !falta;
-  const numero = (v: number | undefined, max: number, set: (n: number) => void, apagado: boolean) => <input className="campo" inputMode="numeric" value={v ? String(v) : ''} placeholder="0" disabled={apagado}
-    onChange={(e) => { const n = parseInt(e.target.value.replace(/\D/g, ''), 10); set(isNaN(n) ? 0 : n); }} max={max} />;
+  const ok = llega && !mal;
   const hacer = () => {
     const r = simular(p, (x) => pagarCon(x, el, precio));
     if (r?.error) { alert(r.error); return; }
@@ -1116,9 +1112,9 @@ export function ModalPagar({ onClose, precio, que, alPagar, despues }: { onClose
   const automatico = () => {
     if (precio === undefined) return;
     if (valorParaPagar(p) < precio) { alert(textoNoLlega(p, precio)); return; }
-    const e = propuestaPago(p, precio);
-    setMon(e.monedas); setRq(e.riquezas);
+    setEl(propuestaPago(p, precio));
   };
+  const grupos = [...new Set(fuentes.map((f) => f.donde))];
   return (
     <Modal titulo={que ? L(`Pagar: ${que}`, `Оплата: ${que}`) : L('Pagar', 'Заплатить')} onClose={onClose}
       pie={<div className="fila-botones">
@@ -1127,27 +1123,27 @@ export function ModalPagar({ onClose, precio, que, alPagar, despues }: { onClose
       </div>}>
       {precio !== undefined && <p className="total-pagar">{L('Precio', 'Цена')}: <strong>{textoPC(precio)}</strong></p>}
       {precio !== undefined && valorParaPagar(p) < precio && <p className="error">{textoNoLlega(p, precio)}</p>}
-      <table className="tabla-pagar">
-        <thead><tr><th>{L('Moneda', 'Монета')}</th><th>{L('Tienes', 'Есть')}</th><th>{L('Das', 'Даёшь')}</th></tr></thead>
-        <tbody>
-          {MONEDAS_OBJ.map((x) => (
-            <tr key={x.m} className={(mon[x.m] ?? 0) > hay[x.m] ? 'malo' : hay[x.m] ? '' : 'sin'}>
-              <td>{x.nombre} <small>({x.m})</small></td><td>{hay[x.m]}</td>
-              <td>{numero(mon[x.m], hay[x.m], (n) => setMon((o) => ({ ...o, [x.m]: n })), !hay[x.m] && !mon[x.m])}</td>
-            </tr>
-          ))}
-          {riq.map(({ it, pc }) => (
-            <tr key={it.id} className={(rq[it.id] ?? 0) > it.cantidad ? 'malo' : ''}>
-              <td>💎 {td(it.nombre)} <small>({pc ? textoPC(pc) : L('sin precio', 'без цены')})</small></td><td>{it.cantidad}</td>
-              <td>{numero(rq[it.id], it.cantidad, (n) => setRq((o) => ({ ...o, [it.id]: Math.min(n, it.cantidad) })), !pc)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {!fuentes.length ? <p className="nota">{L('No llevas monedas ni riquezas.', 'Нет ни монет, ни ценностей.')}</p> : (
+        <table className="tabla-pagar">
+          <thead><tr><th></th><th>{L('Tienes', 'Есть')}</th><th>{L('Das', 'Даёшь')}</th></tr></thead>
+          <tbody>{grupos.map((g) => (
+            <Fragment key={g}>
+              <tr className="grupo-pagar"><td colSpan={3}>{g.startsWith('Monedero') ? '👛' : '🎒'} {g}</td></tr>
+              {fuentes.filter((f) => f.donde === g).map((f) => (
+                <tr key={f.it.id} className={(el[f.it.id] ?? 0) > f.it.cantidad ? 'malo' : ''}>
+                  <td>{infoMoneda(f.it) ? '🪙' : '💎'} {td(f.it.nombre)} <small>({f.pc ? textoPC(f.pc) : L('sin precio', 'без цены')})</small></td>
+                  <td>{f.it.cantidad}</td>
+                  <td><input className="campo" inputMode="numeric" value={el[f.it.id] ? String(el[f.it.id]) : ''} placeholder="0" disabled={!f.pc}
+                    onChange={(e) => { const n = parseInt(e.target.value.replace(/\D/g, ''), 10); setEl((o) => ({ ...o, [f.it.id]: isNaN(n) ? 0 : Math.min(n, f.it.cantidad) })); }} /></td>
+                </tr>
+              ))}
+            </Fragment>
+          ))}</tbody>
+        </table>
+      )}
       <p className="total-pagar">{L('Das', 'Даёшь')}: <strong>{total > 0 ? textoPC(total) : '—'}</strong>
         {precio !== undefined && total > 0 && (total < precio ? <span className="error"> · {L(`falta ${textoPC(precio - total)}`, `не хватает ${textoPC(precio - total)}`)}</span> : total > precio ? <span> · {L(`cambio ${textoPC(total - precio)}`, `сдача ${textoPC(total - precio)}`)}</span> : <span> · {L('justo', 'ровно')}</span>)}</p>
-      {falta && <p className="error">{L(`No tienes tantas monedas de ${falta.nombre.toLowerCase()} (llevas ${hay[falta.m]}).`, `Не хватает монет: ${falta.nombre}.`)}</p>}
-      <p className="nota pequena">{L('Las monedas se cogen primero del Monedero y luego de otros sitios. Las gemas y joyas, del Monedero; el cambio vuelve en monedas al Monedero.', 'Сначала из кошелька; сдача — монетами в кошелёк.')}</p>
+      <p className="nota pequena">{L('Automático tira primero del Monedero. El cambio vuelve en monedas al Monedero.', 'Сначала из кошелька; сдача — монетами в кошелёк.')}</p>
     </Modal>
   );
 }

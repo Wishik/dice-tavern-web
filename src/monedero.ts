@@ -126,9 +126,32 @@ export function pagar(p: Personaje, precioPC: number): { cambio: number; donde: 
   return { cambio, donde: recibir(p, desglose(cambio)) };
 }
 
-/** Gemas, joyas y otras riquezas del Monedero (no monedas): se pueden dar como pago por su precio (Катя 29-dic). */
+/**
+ * Con qué se puede pagar (Катя 29-dic): cada pila de monedas, gemas o joyas, esté donde esté (Monedero primero,
+ * luego mochila y sus bolsas o sacos, cinturón, bolsillos, lo que llevas en el equipo o atado), con su sitio.
+ */
+export type Fuente = { it: Item; pc: number; donde: string; monedero: boolean };
+export function fuentesPago(p: Personaje): Fuente[] {
+  const out: Fuente[] = [];
+  const valor = (it: Item) => infoMoneda(it)?.pc ?? precioTextoPC(it.precio);
+  const ver = (l: (Item | null | undefined)[], donde: string, monedero: boolean, prof = 0) => {
+    for (const it of l) {
+      if (!it || prof > 6) continue;
+      if (esRiqueza(it) && it.cantidad > 0) out.push({ it, pc: valor(it), donde, monedero });
+      if (it.contenido?.length && it.tipo !== 'mochila') ver(it.contenido, `${donde} · ${it.nombre}`, monedero, prof + 1);
+    }
+  };
+  bolsasMonedero(p).forEach((b, i) => ver(b.contenido ?? [], `Monedero${bolsasMonedero(p).length > 1 ? ` ${i + 1}` : ''} · ${b.nombre}`, true));
+  ver(p.mochila, 'Mochila', false);
+  ver(p.cinturon.items, 'Cinturón', false);
+  (p.equipo.ropa?.bolsillos ?? []).forEach((b, i) => ver([b.item, ...(b.mas ?? [])], `Bolsillo ${i + 1}`, false));
+  for (const [r, it] of Object.entries(p.equipo)) if (it && r !== 'monedero' && r !== 'monedero2' && r !== 'mochila' && it.contenido?.length) ver(it.contenido, it.nombre, false);
+  for (const [e, l] of Object.entries(p.equipo.mochila?.atado ?? {})) for (const it of l ?? []) if (it.contenido?.length) ver(it.contenido, `Atado (${e}) · ${it.nombre}`, false);
+  return out;
+}
+/** Gemas, joyas y otras riquezas del Monedero (no monedas). */
 export function riquezasMonedero(p: Personaje): { it: Item; pc: number }[] {
-  return bolsasMonedero(p).flatMap((b) => (b.contenido ?? []).filter((y) => esRiqueza(y) && !infoMoneda(y)).map((it) => ({ it, pc: precioTextoPC(it.precio) })));
+  return fuentesPago(p).filter((f) => f.monedero && !infoMoneda(f.it));
 }
 const precioTextoPC = (s?: string) => {
   const m = (s ?? '').replace(/\s/g, '').toLowerCase().match(/^(\d+(?:[.,]\d+)?)(pc|pp|pe|po|pl|pm)$/);
@@ -136,65 +159,76 @@ const precioTextoPC = (s?: string) => {
   const v = parseFloat(m[1].replace(',', '.'));
   return Math.round(v * ({ pc: 1, pp: 10, pe: 20, po: 100, pl: 1000, pm: 10000 } as Record<string, number>)[m[2]]);
 };
-/** Todo lo que puedes dar para pagar: monedas (estén donde estén) y gemas o joyas del Monedero, en pc. */
-export const valorParaPagar = (p: Personaje) => valorTotalPC(p) + riquezasMonedero(p).reduce((t, r) => t + r.pc * r.it.cantidad, 0);
-/** Aviso cuando no llega (Катя 29-dic: contando la joyería del Monedero). */
+/** Todo lo que puedes dar para pagar (monedas y riquezas de todas partes), en pc. */
+export const valorParaPagar = (p: Personaje) => fuentesPago(p).reduce((t, f) => t + f.pc * f.it.cantidad, 0);
+/** Aviso cuando no llega (Катя 29-dic: contando gemas y joyas). */
 export function textoNoLlega(p: Personaje, coste: number): string {
   const mon = valorTotalPC(p), joy = valorParaPagar(p) - mon;
-  return `No te llega: cuesta ${textoPC(coste)} y llevas ${textoPC(mon + joy)}${joy ? ` (${textoPC(mon)} en monedas y ${textoPC(joy)} en gemas y joyas del Monedero)` : ''}.`;
+  return `No te llega: cuesta ${textoPC(coste)} y llevas ${textoPC(mon + joy)}${joy ? ` (${textoPC(mon)} en monedas y ${textoPC(joy)} en gemas y joyas)` : ''}.`;
 }
+/** Lo elegido para pagar: cuántas de cada pila (por id). */
+export type Eleccion = Record<string, number>;
+export const valorEleccion = (p: Personaje, e: Eleccion) => fuentesPago(p).reduce((t, f) => t + f.pc * Math.min(e[f.it.id] ?? 0, f.it.cantidad), 0);
+
 /**
- * Propuesta de pago (botón Automático, Катя 29-dic: rellena, no paga): monedas de menos valor primero hasta llegar
- * (sin pasarse si se puede), y si no basta, gemas o joyas del Monedero de menos valor.
+ * Propuesta de pago (botón Automático: rellena, no paga). Primero el Monedero: monedas de más valor a menos sin pasarse;
+ * luego las de otros sitios; si sobra algo, la moneda más pequeña que lo cubra; y si no basta, gemas o joyas.
  */
 export function propuestaPago(p: Personaje, precio: number): Eleccion {
-  const hay = contarMonedas(p);
-  const monedas: Partial<Record<Moneda, number>> = {};
+  const fs = fuentesPago(p);
+  const e: Eleccion = {};
   let falta = precio;
-  // De más valor a menos, sin pasarse; lo que quede, con la moneda más pequeña que lo cubra.
-  for (const x of [...MONEDAS_OBJ].sort((a, b) => b.pc - a.pc)) {
-    const n = Math.min(hay[x.m], Math.floor(falta / x.pc));
-    if (n > 0) { monedas[x.m] = n; falta -= n * x.pc; }
+  const libres = (f: Fuente) => f.it.cantidad - (e[f.it.id] ?? 0);
+  const monedas = fs.filter((f) => infoMoneda(f.it) && f.pc > 0);
+  for (const grupo of [monedas.filter((f) => f.monedero), monedas.filter((f) => !f.monedero)]) {
+    for (const f of [...grupo].sort((a, b) => b.pc - a.pc)) {
+      const n = Math.min(libres(f), Math.floor(falta / f.pc));
+      if (n > 0) { e[f.it.id] = (e[f.it.id] ?? 0) + n; falta -= n * f.pc; }
+    }
   }
-  if (falta > 0) for (const x of [...MONEDAS_OBJ].sort((a, b) => a.pc - b.pc)) {
-    const libres = hay[x.m] - (monedas[x.m] ?? 0);
-    if (libres > 0 && x.pc >= falta) { monedas[x.m] = (monedas[x.m] ?? 0) + 1; falta -= x.pc; break; }
+  if (falta > 0) {
+    const f = [...monedas].filter((x) => libres(x) > 0 && x.pc >= falta).sort((a, b) => Number(b.monedero) - Number(a.monedero) || a.pc - b.pc)[0];
+    if (f) { e[f.it.id] = (e[f.it.id] ?? 0) + 1; falta -= f.pc; }
   }
-  const riquezas: Record<string, number> = {};
-  if (falta > 0) for (const { it, pc } of riquezasMonedero(p).filter((r) => r.pc > 0).sort((a, b) => a.pc - b.pc)) {
-    while (falta > 0 && (riquezas[it.id] ?? 0) < it.cantidad) { riquezas[it.id] = (riquezas[it.id] ?? 0) + 1; falta -= pc; }
+  if (falta > 0) for (const f of fs.filter((x) => !infoMoneda(x.it) && x.pc > 0).sort((a, b) => Number(b.monedero) - Number(a.monedero) || a.pc - b.pc)) {
+    while (falta > 0 && libres(f) > 0) { e[f.it.id] = (e[f.it.id] ?? 0) + 1; falta -= f.pc; }
     if (falta <= 0) break;
   }
-  return { monedas, riquezas };
+  return e;
 }
-export type Eleccion = { monedas: Partial<Record<Moneda, number>>; riquezas: Record<string, number> };
-/** Valor en pc de lo elegido. */
-export function valorEleccion(p: Personaje, e: Eleccion): number {
-  const r = riquezasMonedero(p);
-  return MONEDAS_OBJ.reduce((t, x) => t + (e.monedas[x.m] ?? 0) * x.pc, 0) + Object.entries(e.riquezas).reduce((t, [id, n]) => t + (r.find((y) => y.it.id === id)?.pc ?? 0) * n, 0);
+
+/** Quita (o resta) n de la pila con ese id, esté donde esté entre las fuentes de pago. */
+function restar(p: Personaje, id: string, n: number) {
+  const quitarDe = (l: Item[] | undefined): boolean => {
+    if (!l) return false;
+    const k = l.findIndex((y) => y.id === id);
+    if (k >= 0) { l[k].cantidad -= n; if (l[k].cantidad <= 0) l.splice(k, 1); return true; }
+    return l.some((y) => y.tipo !== 'mochila' && quitarDe(y.contenido));
+  };
+  for (const b of bolsasMonedero(p)) if (quitarDe(b.contenido)) return;
+  if (quitarDe(p.mochila) || quitarDe(p.cinturon.items)) return;
+  for (const b of p.equipo.ropa?.bolsillos ?? []) {
+    const y = [b.item, ...(b.mas ?? [])].find((z) => z?.id === id);
+    if (y) { y.cantidad -= n; if (y.cantidad <= 0) { if (b.item?.id === id) b.item = b.mas?.shift() ?? null; else b.mas = (b.mas ?? []).filter((z) => z.id !== id); if (!b.mas?.length) delete b.mas; } return; }
+  }
+  for (const [r, it] of Object.entries(p.equipo)) if (it && r !== 'mochila' && quitarDe(it.contenido)) return;
+  for (const l of Object.values(p.equipo.mochila?.atado ?? {})) for (const it of l ?? []) if (quitarDe(it.contenido)) return;
 }
+
 /**
- * Paga con lo que elige el jugador (Катя 29-dic: «2 de oro, 5 de plata y 3 de cobre», o un diamante): primero las monedas del Monedero.
+ * Paga con lo elegido (Катя 29-dic: «2 de oro, 5 de plata y 3 de cobre», un diamante, monedas de la mochila…).
  * Si hay precio y se da de más, el cambio vuelve en monedas al Monedero. Devuelve un error, o el cambio.
  */
-export function pagarCon(p: Personaje, e: Eleccion | Partial<Record<Moneda, number>>, precio?: number): { error?: string; cambio: number; donde?: ReturnType<typeof recibir> } {
-  const el: Eleccion = 'monedas' in e ? e as Eleccion : { monedas: e as Partial<Record<Moneda, number>>, riquezas: {} };
-  const hay = contarMonedas(p);
-  for (const [m, n] of Object.entries(el.monedas) as [Moneda, number][]) if ((n ?? 0) > hay[m]) return { error: `No tienes tantas monedas de ${MONEDAS_OBJ.find((x) => x.m === m)!.nombre.toLowerCase()} (llevas ${hay[m]}).`, cambio: 0 };
-  const r = riquezasMonedero(p);
-  for (const [id, n] of Object.entries(el.riquezas)) { const y = r.find((z) => z.it.id === id); if (n > 0 && (!y || y.it.cantidad < n)) return { error: 'Esa riqueza ya no está en el Monedero.', cambio: 0 }; }
-  const total = valorEleccion(p, el);
+export function pagarCon(p: Personaje, e: Eleccion, precio?: number): { error?: string; cambio: number; donde?: ReturnType<typeof recibir> } {
+  const fs = fuentesPago(p);
+  for (const [id, n] of Object.entries(e)) {
+    if (!n) continue;
+    const f = fs.find((x) => x.it.id === id);
+    if (!f || f.it.cantidad < n) return { error: f ? `No tienes tantas de «${f.it.nombre}» en ${f.donde} (hay ${f.it.cantidad}).` : 'Eso ya no está.', cambio: 0 };
+  }
+  const total = valorEleccion(p, e);
   if (precio !== undefined && total < precio) return { error: `Falta ${textoPC(precio - total)}.`, cambio: 0 };
-  const falta = { ...el.monedas } as Record<Moneda, number>;
-  for (const l of listasConMonedas(p)) for (const it of l) {
-    const i = infoMoneda(it); if (!i || !falta[i.m]) continue;
-    const k = Math.min(it.cantidad, falta[i.m]); it.cantidad -= k; falta[i.m] -= k;
-  }
-  for (const b of bolsasMonedero(p)) {
-    for (const y of b.contenido ?? []) { const n = el.riquezas[y.id]; if (n) y.cantidad -= n; }
-    b.contenido = (b.contenido ?? []).filter((y) => y.cantidad > 0);
-  }
-  limpiar(p);
+  for (const [id, n] of Object.entries(e)) if (n > 0) restar(p, id, n);
   const cambio = precio !== undefined ? total - precio : 0;
   return { cambio, donde: cambio > 0 ? recibir(p, desglose(cambio)) : undefined };
 }

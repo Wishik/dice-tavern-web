@@ -13,6 +13,8 @@ import type { Item, Personaje } from '../types';
 import { cabe, poner } from './TabInventario';
 import { RANURAS_EQUIPO, cabeEnRanura, type RanuraEquipo } from '../types';
 import { capacidadCinturon } from '../rules';
+import { meterDentro, motivoNoCabe } from '../contenedores';
+import { esRiqueza } from '../huecos';
 import { Etiqueta, Numero } from '../ui';
 import { tr } from '../ru';
 import { esTaberna } from '../tabernas';
@@ -236,12 +238,26 @@ function ModalCoger({ it, sacar, onClose }: { it: Item; sacar: (n: number) => Pr
       onClose();
     } catch (e) { alert((e as Error).message); }
   };
+  /** Riquezas (monedas, gemas, joyas): directamente a una bolsa del Monedero (Катя 29-dic). */
+  const alMonedero = async (r: 'monedero' | 'monedero2') => {
+    const bolsa = p.equipo[r]; if (!bolsa) return;
+    const pieza: Item = { ...it, id: uid(), cantidad: k, tiradoPor: undefined };
+    const motivo = motivoNoCabe(bolsa, pieza, true);
+    if (motivo) { alert(motivo); return; }
+    try {
+      if (!(await sacar(k))) { onClose(); return; }
+      upd((x) => { const b = x.equipo[r]; if (b) meterDentro(b, pieza); });
+      onClose();
+    } catch (e) { alert((e as Error).message); }
+  };
+  const bolsasMon = esRiqueza(it) ? (['monedero', 'monedero2'] as const).filter((r) => p.equipo[r]) : [];
   return (
     <Modal titulo={L(`Coger: ${td(it.nombre)}`, `Взять: ${td(it.nombre)}`)} onClose={onClose}>
       {it.tiradoPor && <p className="nota">{L(`Lo tiró ${it.tiradoPor}.`, `Бросил(а): ${it.tiradoPor}.`)}</p>}
       {it.cantidad > 1 && <Etiqueta texto={L(`Cuántos (hay ${it.cantidad}; al cinturón o al equipo va 1)`, `Сколько (есть ${it.cantidad}; на пояс или в снаряжение — 1)`)}><Numero valor={k} min={1} max={it.cantidad} set={setN} /></Etiqueta>}
       <p>{L('¿Dónde lo guardas?', 'Куда положить?')}</p>
       <div className="lista-opciones">
+        {bolsasMon.map((r) => <button key={r} className="btn" onClick={() => alMonedero(r)}>👛 {L('Al Monedero', 'В кошелёк')}{bolsasMon.length > 1 ? ` (${td(p.equipo[r]!.nombre)} ${r === 'monedero' ? 1 : 2})` : ''}</button>)}
         <button className="btn" onClick={() => ir({ zona: 'mochila' })}>🎒 {L('A la mochila', 'В рюкзак')}</button>
         {capacidadCinturon(p) > 0 && <button className="btn" onClick={() => ir({ zona: 'cinturon' })}>🎗️ {L('Al cinturón', 'На пояс')}</button>}
         {ranuras.map((r) => <button key={r.id} className="btn" onClick={() => ir({ zona: 'equipo', r: r.id })}>{r.icono} {L('Equipar en', 'Надеть:')} {tr(r.nombre)}{p.equipo[r.id] ? L(` (cambia ${p.equipo[r.id]!.nombre})`, ` (заменит «${p.equipo[r.id]!.nombre}»)`) : ''}</button>)}
