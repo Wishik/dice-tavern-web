@@ -141,7 +141,7 @@ export interface Item {
   activo?: boolean;
 }
 export type Enganche = 'antorchas' | 'cantimplora' | 'yesquero' | 'cuerda' | 'petate' | 'manta' | 'tienda' | 'farol';
-export interface Bolsillo { item: Item | null; oculto?: boolean; /** CD para encontrarlo (la fija o la tirada de Juego de manos, la más alta). */ cd?: number }
+export interface Bolsillo { item: Item | null; /** Más objetos diminutos (Катя 29-dic: hasta 20 diminutos, mezclados; cada pila es un objeto). */ mas?: Item[]; oculto?: boolean; /** CD para encontrarlo (la fija o la tirada de Juego de manos, la más alta). */ cd?: number }
 
 export type Tamano = 'diminuto' | 'pequeno' | 'mediano' | 'grande' | 'enorme' | 'gargantuesco';
 export const TAMANOS: { id: Tamano; es: string; ru: string; huecos: number; unidades: number }[] = [

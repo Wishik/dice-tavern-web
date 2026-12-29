@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { ModalDesglose } from './Desglose';
 import { bonosEquipoEn, sumaEquipo, bonoPropioArma, clavesArma, dadosArmas, dadosPropioArma, notasEquipo, partesDanoObjetos } from '../bonosObjetos';
 import { juntarSuelo, tirarAlSuelo } from '../alijos';
-import { ModalItem, textoBonos as textoBonosItem } from './TabInventario';
+import { BolsillosCombate, ModalItem, textoBonos as textoBonosItem } from './TabInventario';
+import { objetosBolsillo } from '../bolsillos';
 import { duplicarDados } from '../usar';
 import { CAP_CONTENEDOR, contenedorElegido, contenedoresDeArma, municionDentro, nombreMunicion, porId, caeAlSuelo } from '../municion';
 import { ModalRellenar } from './Rellenar';
@@ -276,7 +277,7 @@ export function TabCombate() {
         </ul>}
         {llevadas.length > 0 && <p className="nota pequena">{L('Ataque = competencia + FUE (DES si es a distancia; la mejor si es sutil), o la característica que elijas en el arma (Inventario → el arma → «Ataque con»). Daño = dado del arma + el modificador de «Daño con». Cada disparo saca 1 de munición del contenedor elegido; si es recuperable (flechas, virotes, dardos) tiene entre un 10 y un 50 % (al azar) de caer al suelo para recogerla; si no, se destruye. En las arrojadizas, toca «Atacar / Arrojar» para cambiar: al arrojarlas van al suelo.', 'Атака = бонус мастерства + СИЛ (ЛОВ для дальнобойного; лучшая для фехтовального) или характеристика, выбранная в «Атака от». Урон = кость оружия + модификатор из «Урон от». Каждый выстрел берёт 1 боеприпас из выбранного контейнера; подбираемые (стрелы, болты, дротики) с шансом 10–50 % падают на пол, остальные уничтожаются. У метательного оружия есть «Атаковать / Метнуть»: брошенное падает на пол.')}</p>}
       </Seccion>
-      {p.cinturon.items.length > 0 && <Seccion titulo="Objetos del cinturón">
+      {(p.cinturon.items.length > 0 || objetosBolsillo(p.equipo.ropa?.bolsillos?.[0]).length + objetosBolsillo(p.equipo.ropa?.bolsillos?.[1]).length > 0) && <Seccion titulo="Objetos del cinturón y bolsillos">
         <ul className="lista-cinturon-combate">
           {p.cinturon.items.map((it, i) => (
             <li key={it.id}>
@@ -285,6 +286,7 @@ export function TabCombate() {
             </li>
           ))}
         </ul>
+        <BolsillosCombate />
       </Seccion>}
       {equiparCint !== null && <ModalItem lugar={{ zona: 'cinturon', i: equiparCint }} soloEquipar onClose={() => setEquiparCint(null)} />}
 

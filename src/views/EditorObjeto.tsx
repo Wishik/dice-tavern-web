@@ -53,6 +53,7 @@ function SelectorCompetencia({ donde, valor, set }: { donde: string; valor: stri
 import { tr } from '../ru';
 import { MAX_CAPACIDAD, NOMBRE_TAMANO, TIPOS_CONTENEDOR, ajustarContenedor, litrosDe, tipoContenedor } from '../contenedoresTam';
 import { capacidadU } from '../huecos';
+import { leerPrecio } from '../rules';
 import { Numero } from '../ui';
 import type { Tamano } from '../types';
 import { EditorFiltroConjuro } from './Desglose';
@@ -68,6 +69,7 @@ export function EditorObjeto({ it, set }: { it: Item; set: (f: (y: Item) => void
   if (it.tipo === 'escudo') return <EditorEscudo it={it} set={set} />;
   if (it.tipo === 'cinturon' || it.tipo === 'mochila') return <EditorCinturon it={it} set={set} />;
   if (tipoContenedor(it)) return <EditorContenedor it={it} set={set} />;
+  if (it.tipo === 'ropa') return <EditorRopa it={it} set={set} />;
   return null;
 }
 
@@ -391,6 +393,27 @@ function EditorContenedor({ it, set }: { it: Item; set: (f: (y: Item) => void) =
         <Numero valor={cap} min={1} max={MAX_CAPACIDAD[tam]} set={(n) => set((y) => { ajustarContenedor(y, tam, n); })} />
       </Etiqueta>
       <p className="nota pequena ancho-completo">{L(`Cada 100 unidades es un hueco y cada hueco lleva un solo tipo de objeto. Diminuto 1 unidad, pequeño 20, mediano 100, grande 200, enorme 300${t.clase === 'rigido' ? ' (en este rígido, lo mediano o mayor ocupa el 80 %)' : ''}. Precio: ${it.precio}${t.litros ? ` · ${litrosDe(cap)} L` : ''}.`, `Цена: ${it.precio}`)}</p>
+    </div>
+  );
+}
+
+/** Ropa: los bolsillos ocultos y el forro acorazado se eligen al adquirirla (Катя 29-dic); suman su precio. */
+function EditorRopa({ it, set }: { it: Item; set: (f: (y: Item) => void) => void }) {
+  const q = CALIDADES[indiceCalidad(it.calidad)];
+  const pc = (s: string) => { const r = leerPrecio(s); return r ? Math.round(r.cantidad * ({ PC: 1, PP: 10, PE: 20, PO: 100, PL: 1000, PM: 10000 } as Record<string, number>)[r.moneda]) : 0; };
+  const sumar = (y: Item, delta: number) => { const t = Math.max(0, pc(y.precio) + delta); y.precio = t % 100 === 0 ? `${t / 100}po` : t % 10 === 0 ? `${t / 10}pp` : `${t}pc`; };
+  const oculto = (k: number) => !!it.bolsillos?.[k]?.oculto;
+  const alternarBolsillo = (k: number) => set((y) => {
+    y.bolsillos = [0, 1].map((j) => y.bolsillos?.[j] ?? { item: null });
+    const si = !y.bolsillos[k].oculto;
+    y.bolsillos[k] = { ...y.bolsillos[k], oculto: si };
+    sumar(y, (si ? 1 : -1) * q.ropa.bolsillo * 100);
+  });
+  return (
+    <div className="ancho-completo">
+      <p className="nota pequena">{L('Se elige ahora, al adquirirla (después ya no se puede cambiar):', 'Выбирается сейчас, при покупке:')}</p>
+      {[0, 1].map((k) => <label key={k} className="casilla"><input type="checkbox" checked={oculto(k)} onChange={() => alternarBolsillo(k)} /> {L(`Bolsillo ${k + 1} oculto (+${q.ropa.bolsillo} po, CD ${q.ropa.cd})`, `Карман ${k + 1} потайной (+${q.ropa.bolsillo} зм)`)}</label>)}
+      <label className="casilla"><input type="checkbox" checked={!!it.acorazada} onChange={() => set((y) => { y.acorazada = !y.acorazada; sumar(y, (y.acorazada ? 1 : -1) * 35000); })} /> {L('Forro acorazado (+350 po; −2 al daño contundente, perforante o cortante no mágico; −5 pies)', 'Бронированная подкладка (+350 зм)')}</label>
     </div>
   );
 }

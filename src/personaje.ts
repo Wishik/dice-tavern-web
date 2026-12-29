@@ -64,7 +64,7 @@ export function normalizar(p: Partial<Personaje>): Personaje {
     if ('dosisMax' in o || (o.liquido && typeof o.liquido === 'object' && 'dosis' in (o.liquido as object))) migrarLiquido(o as unknown as Item);
     // 29-dic: contenedores de tamaño ajustable (Bolsa grande → Bolsa mediana, Arcón → Cofre gargantuesco…).
     if (o.tipo === 'contenedor' && o.capacidadU === undefined) migrarContenedor(o as unknown as Item);
-    for (const k of ['contenido', 'atado', 'bolsillos', 'item', 'items']) if (o[k]) recorrer(o[k], prof + 1);
+    for (const k of ['contenido', 'atado', 'bolsillos', 'item', 'mas', 'items']) if (o[k]) recorrer(o[k], prof + 1);
     if (o.atado && typeof o.atado === 'object') for (const l of Object.values(o.atado)) recorrer(l, prof + 1);
   };
   if (out.estadosDetalle?.bebida || typeof (out.estadosDetalle?.comida as { comida?: unknown } | undefined)?.comida === 'string') { out.estados = [...(out.estados ?? [])]; out.estadosDetalle = { ...out.estadosDetalle }; migrarComidaBebida(out); }

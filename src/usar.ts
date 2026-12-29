@@ -1,3 +1,4 @@
+import { sacarDeBolsillo } from './bolsillos';
 import type { Atributo, Item, Personaje } from './types';
 import { HABILIDADES, bonoCompetencia, car, idHabilidad, modificador, ponerEnRanura, uid } from './rules';
 import { esFragil, esRecipiente, listaDe, porId, precioPC, separarUno } from './contenedores';
@@ -65,6 +66,8 @@ export function accionesDe(it: Item): AccionUso[] {
   if (usaCombustible(o) && !esRecipiente(it)) res.push({ nombre: 'Encenderla (gasta ¼ de aceite: 15 minutos)', texto: o.combustible ?? '', lanzar: false, tiempo: null, gasta: true, cuarto: true });
   for (const t of parrafos) {
     if (NO_ACCION.test(t) || !VERBO.test(t)) continue;
+    // Golpear con algo como arma improvisada: solo en Combate, con el objeto equipado (Катя 29-dic).
+    if (/arma improvisada/i.test(t)) continue;
     const etiqueta = t.match(/^([^:]{3,60}):\s/)?.[1];
     const nombre = (etiqueta ?? t.split(/[(.:]/)[0]).trim().replace(/\s+/g, ' ');
     const lanzar = /^lanz|lanzarl[oa]s?\b/i.test(t);
@@ -145,7 +148,7 @@ const NECESITA: [RegExp, string[]][] = [[/^(papel|pergamino$)/i, ['Tinta', 'Plum
 /** Todo lo que lleva el personaje (para buscar lo que hace falta). */
 export function todoLoQueLleva(p: Personaje): Item[] {
   const res: Item[] = [];
-  const ver = (l: (Item | null | undefined)[]) => { for (const y of l) { if (!y) continue; res.push(y); if (y.contenido) ver(y.contenido); if (y.atado) ver(Object.values(y.atado).flat()); if (y.bolsillos) ver(y.bolsillos.map((b) => b.item)); } };
+  const ver = (l: (Item | null | undefined)[]) => { for (const y of l) { if (!y) continue; res.push(y); if (y.contenido) ver(y.contenido); if (y.atado) ver(Object.values(y.atado).flat()); if (y.bolsillos) ver(y.bolsillos.flatMap((b) => [b.item, ...(b.mas ?? [])])); } };
   ver(p.mochila); ver(p.cinturon.items); ver(Object.values(p.equipo));
   return res;
 }
@@ -230,8 +233,8 @@ export interface ResultadoUso {
 
 /** Quita del todo un objeto (por id) de donde esté. */
 export function quitarPorId(p: Personaje, id: string) {
-  const bol = p.equipo.ropa?.bolsillos?.find((b) => b.item?.id === id);
-  if (bol) { bol.item = null; return; }
+  const bol = p.equipo.ropa?.bolsillos?.find((b) => b.item?.id === id || b.mas?.some((y) => y.id === id));
+  if (bol) { sacarDeBolsillo(bol, id, Infinity, () => id); return; }
   const l = listaDe(p, id);
   if (l) { const i = l.findIndex((y) => y.id === id); if (i >= 0) l.splice(i, 1); return; }
   const r = (Object.keys(p.equipo) as (keyof Personaje['equipo'])[]).find((k) => p.equipo[k]?.id === id);

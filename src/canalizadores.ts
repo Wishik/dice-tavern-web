@@ -33,7 +33,7 @@ export function cadaItem(p: Personaje, f: (it: Item, ranura?: RanuraEquipo) => v
       if (!it) continue;
       f(it);
       if (it.contenido) ver(it.contenido);
-      if (it.bolsillos) ver(it.bolsillos.map((b) => b.item));
+      if (it.bolsillos) ver(it.bolsillos.flatMap((b) => [b.item, ...(b.mas ?? [])]));
       if (it.atado) ver(Object.values(it.atado).flat());
       if (it.liquido) f(it.liquido.item);
     }
@@ -42,7 +42,7 @@ export function cadaItem(p: Personaje, f: (it: Item, ranura?: RanuraEquipo) => v
     if (!it) continue;
     f(it, r);
     if (it.contenido) ver(it.contenido);
-    if (it.bolsillos) ver(it.bolsillos.map((b) => b.item));
+    if (it.bolsillos) ver(it.bolsillos.flatMap((b) => [b.item, ...(b.mas ?? [])]));
     if (it.atado) ver(Object.values(it.atado).flat());
   }
   ver(p.mochila); ver(p.cinturon.items);

@@ -45,7 +45,7 @@ export function listasConMonedas(p: Personaje): Item[][] {
 export function valorTotalPC(p: Personaje): number {
   let pc = 0;
   for (const l of listasConMonedas(p)) for (const it of l) pc += valorMoneda(it);
-  for (const b of p.equipo.ropa?.bolsillos ?? []) if (b.item) pc += valorMoneda(b.item);
+  for (const b of p.equipo.ropa?.bolsillos ?? []) for (const y of [b.item, ...(b.mas ?? [])]) if (y) pc += valorMoneda(y);
   return pc;
 }
 /** Cuántas de cada moneda lleva en total. */

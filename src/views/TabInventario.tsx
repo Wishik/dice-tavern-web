@@ -9,6 +9,8 @@ import {
   bonoArma,
 } from '../rules';
 import { NOMBRE_TAMANO, tipoContenedor } from '../contenedoresTam';
+import { firmaObjeto } from '../rules';
+import { MAX_DIMINUTOS_BOLSILLO, cabenEnBolsillo, meterEnBolsillo, motivoBolsillo, objetosBolsillo, sacarDeBolsillo } from '../bolsillos';
 import { NIVELES_CARGA, cabeTamanoCinturon, capacidadU, esRigido, huecosCapacidad, huecosCinturon, huecosUsadosEn, indiceCalidad, tamanoDe, unidadesDentro } from '../huecos';
 import { CALIDADES, CATEGORIAS_ITEM, TAMANOS, type Enganche, type Tamano, MONEDAS, RANURAS_EQUIPO, TIPO_RANURA, cabeEnRanura, ATRIBUTOS, type Atributo, type Item, type Moneda, type Personaje, type RanuraEquipo } from '../types';
 import { L, T, idioma, RU_MONEDAS, RU_ATRIBUTOS } from '../i18n';
@@ -1172,7 +1174,8 @@ function ModalDevolver({ it, onSacar, onClose, donde }: { it: Item; onSacar: (x:
       const y = onSacar(x, n); if (!y) return;
       mm.atado ??= {};
       const lista = mm.atado[e] ??= [];
-      const igual = e === 'antorchas' ? lista.find((z) => z.nombre === y.nombre) : undefined;
+      // Antorchas: juntas solo si les queda lo mismo (una a medias va aparte, para poder tirarla).
+      const igual = e === 'antorchas' ? lista.find((z) => firmaObjeto(z) === firmaObjeto(y)) : undefined;
       if (igual) igual.cantidad += y.cantidad; else lista.push(y);
     });
     onClose();
@@ -1259,13 +1262,13 @@ function SeccionAtado() {
               const hay = ya.reduce((t, w) => t + w.cantidad, 0);
               for (const arr of [x.mochila, x.cinturon.items]) for (let k = arr.length - 1; k >= 0; k--) {
                 const z = arr[k]; const falta = 5 - hay - y.cantidad; if (falta <= 0) break;
-                if (z.nombre !== y.nombre) continue;
+                if (firmaObjeto(z) !== firmaObjeto(y)) continue;
                 const q = Math.min(falta, z.cantidad); z.cantidad -= q; y = { ...y, cantidad: y.cantidad + q }; if (z.cantidad <= 0) arr.splice(k, 1);
               }
             }
             mm.atado ??= {};
             const lista = mm.atado[atar] ??= [];
-            const igual = lista.find((z) => z.nombre === y.nombre);
+            const igual = lista.find((z) => firmaObjeto(z) === firmaObjeto(y));
             if (igual && atar === 'antorchas') igual.cantidad += y.cantidad; else lista.push(y);
           });
           setAtar(null);
@@ -1283,55 +1286,85 @@ function SeccionBolsillos() {
   const q = CALIDADES[indiceCalidad(ropa.calidad)];
   const bolsillos = [0, 1].map((i) => ropa.bolsillos?.[i] ?? { item: null });
   const [guardar, setGuardar] = useState<number | null>(null);
-  const [ver, setVer] = useState<number | null>(null);
-  const [pendiente, setPendiente] = useState<{ s: Suelto; i: number } | null>(null);
-  const meter = (s: Suelto, i: number, cd?: number) => upd((x) => {
+  const [ver, setVer] = useState<{ i: number; id: string } | null>(null);
+  const [pendiente, setPendiente] = useState<{ s: Suelto; i: number; n: number } | null>(null);
+  const [cuantos, setCuantos] = useState<{ s: Suelto; i: number; max: number; n: number } | null>(null);
+  const meter = (s: Suelto, i: number, n: number, cd?: number) => upd((x) => {
     const r = x.equipo.ropa; if (!r) return;
-    const y = sacarSuelto(x, s.l, 1); if (!y) return;
     r.bolsillos = [0, 1].map((k) => r.bolsillos?.[k] ?? { item: null });
-    r.bolsillos[i] = { ...r.bolsillos[i], item: y, ...(cd !== undefined ? { cd } : {}) };
+    const b = r.bolsillos[i];
+    const orig = (s.l.zona === 'mochila' ? x.mochila : x.cinturon.items)[s.l.i]; if (!orig) return;
+    const y = sacarSuelto(x, s.l, Math.min(n, cabenEnBolsillo(b, { ...orig, cantidad: 1 }))); if (!y) return;
+    if (cd !== undefined && !objetosBolsillo(b).length) b.cd = cd;
+    meterEnBolsillo(b, y);
   });
-  const cobrar = (pc: number, hecho: (r: Item) => void, que: string) => {
-    if (!confirm(L(`${que}: ${textoPC(pc)}. ¿Pagar?`, `${que}: ${textoPC(pc)}. Заплатить?`))) return;
-    if (!simular(p, (x) => pagar(x, pc))) { alert(L('No te llega el dinero.', 'Не хватает денег.')); return; }
-    upd((x) => { if (!x.equipo.ropa) return; if (pagar(x, pc)) hecho(x.equipo.ropa); });
-  };
+  const elegido = (s: Suelto, i: number, n: number) => { if (bolsillos[i].oculto && !objetosBolsillo(bolsillos[i]).length) setPendiente({ s, i, n }); else meter(s, i, n); };
   return (
     <Seccion titulo="Ropa y bolsillos">
       <p className="nota">{td(ropa.nombre)} · {L(q.es, q.ru)} · {L('clase', 'класс')} {q.ropa.clase}{ropa.acorazada ? L(' · acorazada (−2 al daño contundente, perforante o cortante no mágico; −5 pies)', ' · бронированная (−2 к немагическому дробящему/колющему/рубящему урону; −5 фт)') : ''}</p>
-      <p className="nota pequena">{L('2 bolsillos, no cuentan para la carga: un objeto pequeño o diminuto en cada uno, sin apilar. Bolsillo normal: sacarlo cuesta una acción adicional. Oculto: una acción (adicional si superas Juego de manos contra su CD).', '2 кармана, в груз не считаются: по одному маленькому или крошечному предмету, без стопок. Обычный карман: достать — бонусное действие. Потайной: действие (бонусное, если пройдёшь Ловкость рук против его СЛ).')}</p>
+      <p className="nota pequena">{L('2 bolsillos, no cuentan para la carga: en cada uno, un objeto pequeño o hasta 20 diminutos (se pueden mezclar). Bolsillo normal: sacarlo cuesta una acción adicional. Oculto: una acción (adicional si superas Juego de manos contra su CD).', '2 кармана, в груз не считаются: в каждом один маленький предмет или до 20 крошечных (можно смешивать). Обычный карман: достать — бонусное действие. Потайной: действие (бонусное, если пройдёшь Ловкость рук против его СЛ).')}</p>
       <ul className="ranuras">
         {bolsillos.map((b, i) => (
           <li key={i} className="ranura">
             <span className="ranura-icono">{b.oculto ? '🕵️' : '👖'}</span>
             <div className="ranura-cuerpo">
               <small>{L(`Bolsillo ${i + 1}`, `Карман ${i + 1}`)}{b.oculto ? L(` · oculto (CD ${b.cd ?? q.ropa.cd})`, ` · потайной (СЛ ${b.cd ?? q.ropa.cd})`) : ''}</small>
-              {b.item ? <button className="item-boton" onClick={() => setVer(i)}>{td(b.item.nombre)}</button> : <button className="btn enlace" onClick={() => setGuardar(i)}>+ {L('Guardar', 'Положить')}</button>}
-              {!b.oculto && <button className="btn enlace pequeno" onClick={() => cobrar(q.ropa.bolsillo * 100, (r) => { r.bolsillos = [0, 1].map((k) => r.bolsillos?.[k] ?? { item: null }); r.bolsillos[i].oculto = true; }, L('Hacer oculto este bolsillo', 'Сделать карман потайным'))}>{L(`Hacer oculto (${q.ropa.bolsillo} po)`, `Сделать потайным (${q.ropa.bolsillo} зм)`)}</button>}
+              {objetosBolsillo(b).map((y) => <button key={y.id} className="item-boton" onClick={() => setVer({ i, id: y.id })}>{td(y.nombre)}{y.cantidad > 1 ? ` ×${y.cantidad}` : ''}</button>)}
+              {cabenEnBolsillo(b, { nombre: '', tipo: 'otro', tamano: 'diminuto', cantidad: 1 } as Item) > 0 && <button className="btn enlace" onClick={() => setGuardar(i)}>+ {L('Guardar', 'Положить')}{objetosBolsillo(b).length ? <small> ({objetosBolsillo(b).reduce((t, y) => t + y.cantidad, 0)}/{MAX_DIMINUTOS_BOLSILLO})</small> : null}</button>}
             </div>
           </li>
         ))}
       </ul>
-      {!ropa.acorazada && <button className="btn pequeno" onClick={() => cobrar(35000, (r) => { r.acorazada = true; }, L('Forro acorazado', 'Бронированная подкладка'))}>🛡️ {L('Forro acorazado (350 po)', 'Бронированная подкладка (350 зм)')}</button>}
+
       {guardar !== null && <ModalElegirSuelto titulo={L('Guardar en el bolsillo', 'Положить в карман')}
-        motivo={(it) => ['diminuto', 'pequeno'].includes(tamanoDe(it)) && !['contenedor', 'contenedorMunicion', 'mochila'].includes(it.tipo) ? null : L('Solo objetos pequeños o diminutos.', 'Только маленькие или крошечные предметы.')}
-        onElegir={(s) => { if (bolsillos[guardar].oculto) { setPendiente({ s, i: guardar }); setGuardar(null); } else { meter(s, guardar); setGuardar(null); } }} onClose={() => setGuardar(null)} />}
+        motivo={(it) => motivoBolsillo(bolsillos[guardar], it)}
+        onElegir={(s) => { const max = Math.min(s.it.cantidad, cabenEnBolsillo(bolsillos[guardar], { ...s.it, cantidad: 1 })); if (max > 1) setCuantos({ s, i: guardar, max, n: max }); else elegido(s, guardar, 1); setGuardar(null); }} onClose={() => setGuardar(null)} />}
+      {cuantos && (
+        <Modal titulo={L('Guardar en el bolsillo', 'Положить в карман')} onClose={() => setCuantos(null)}>
+          <Etiqueta texto={L(`Cuántos (caben ${cuantos.max})`, `Сколько (влезает ${cuantos.max})`)}><Numero valor={cuantos.n} min={1} max={cuantos.max} set={(n) => setCuantos({ ...cuantos, n: Math.max(1, Math.min(cuantos.max, n)) })} /></Etiqueta>
+          <div className="lista-opciones"><button className="btn primario" onClick={() => { elegido(cuantos.s, cuantos.i, cuantos.n); setCuantos(null); }}>{L('Guardar', 'Положить')}</button></div>
+        </Modal>
+      )}
       {pendiente && (
         <Modal titulo={L('Esconder en el bolsillo oculto', 'Спрятать в потайной карман')} onClose={() => setPendiente(null)}>
           <p className="nota">{L(`Puedes tirar Juego de manos: la CD para encontrarlo será la más alta entre ${q.ropa.cd} y tu tirada. Si no tiras, se queda en ${q.ropa.cd}.`, `Можно бросить Ловкость рук: СЛ поиска — большее из ${q.ropa.cd} и броска. Без броска — ${q.ropa.cd}.`)}</p>
           <div className="lista-opciones">
             <button className="btn primario" onClick={() => {
               const d = 1 + Math.floor(Math.random() * 20), bono = valorHabilidad(p, 'juegoManos'), t = d + bono, cd = Math.max(q.ropa.cd, t);
-              meter(pendiente.s, pendiente.i, cd); setPendiente(null);
+              meter(pendiente.s, pendiente.i, pendiente.n, cd); setPendiente(null);
               alert(L(`Juego de manos: ${d} ${bono >= 0 ? '+' : '−'} ${Math.abs(bono)} = ${t}. CD del bolsillo: ${cd}.`, `Ловкость рук: ${d} ${bono >= 0 ? '+' : '−'} ${Math.abs(bono)} = ${t}. СЛ кармана: ${cd}.`));
             }}>🎲 {L('Tirar Juego de manos', 'Бросить Ловкость рук')}</button>
-            <button className="btn" onClick={() => { meter(pendiente.s, pendiente.i, q.ropa.cd); setPendiente(null); }}>{L(`No tirar (CD ${q.ropa.cd})`, `Не бросать (СЛ ${q.ropa.cd})`)}</button>
+            <button className="btn" onClick={() => { meter(pendiente.s, pendiente.i, pendiente.n, q.ropa.cd); setPendiente(null); }}>{L(`No tirar (CD ${q.ropa.cd})`, `Не бросать (СЛ ${q.ropa.cd})`)}</button>
           </div>
         </Modal>
       )}
-      {ver !== null && bolsillos[ver].item && <ModalDevolver donde={bolsillos[ver].oculto ? 'bolsilloOculto' : 'bolsillo'} it={bolsillos[ver].item!} onClose={() => setVer(null)}
-        onSacar={(x, n) => { const b = x.equipo.ropa?.bolsillos?.[ver]; if (!b?.item) return null; if (n < b.item.cantidad) { b.item.cantidad -= n; return { ...structuredClone(b.item), id: uid(), cantidad: n }; } const y = b.item; b.item = null; delete b.cd; return y; }} />}
+      {ver !== null && (() => { const y = objetosBolsillo(bolsillos[ver.i]).find((z) => z.id === ver.id); return y ? <ModalDevolver donde={bolsillos[ver.i].oculto ? 'bolsilloOculto' : 'bolsillo'} it={y} onClose={() => setVer(null)}
+        onSacar={(x, n) => { const b = x.equipo.ropa?.bolsillos?.[ver.i]; return b ? sacarDeBolsillo(b, ver.id, n, uid) : null; }} /> : null; })()}
     </Seccion>
+  );
+}
+
+/** Combate (Катя 29-dic): lo que llevas en los bolsillos, junto a los objetos del cinturón; tocar → Usar, Mover o Tirar. */
+export function BolsillosCombate() {
+  const { p } = useFicha();
+  const [ver, setVer] = useState<{ i: number; id: string } | null>(null);
+  const bols = p.equipo.ropa?.bolsillos ?? [];
+  const filas = bols.flatMap((b, i) => objetosBolsillo(b).map((y) => ({ y, i, oculto: !!b.oculto })));
+  if (!filas.length) return null;
+  const y = ver ? objetosBolsillo(bols[ver.i]).find((z) => z.id === ver.id) : undefined;
+  return (
+    <>
+      <ul className="lista-cinturon-combate">
+        {filas.map(({ y, i, oculto }) => (
+          <li key={y.id}>
+            <span>{oculto ? '🕵️' : '👖'} {td(y.nombre)}{y.cantidad > 1 ? <span className="cant"> ×{y.cantidad}</span> : null} <small>({L(`bolsillo ${i + 1}`, `карман ${i + 1}`)})</small></span>
+            <button className="btn pequeno" onClick={() => setVer({ i, id: y.id })}>{L('Sacar', 'Достать')}</button>
+          </li>
+        ))}
+      </ul>
+      {ver && y && <ModalDevolver donde={bols[ver.i]?.oculto ? 'bolsilloOculto' : 'bolsillo'} it={y} onClose={() => setVer(null)}
+        onSacar={(x, n) => { const b = x.equipo.ropa?.bolsillos?.[ver.i]; return b ? sacarDeBolsillo(b, ver.id, n, uid) : null; }} />}
+    </>
   );
 }
 

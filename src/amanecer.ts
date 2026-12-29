@@ -41,7 +41,7 @@ export function envejecerComida(p: Personaje): string[] {
       if (it.dias > c) { if (!it.diasMal) nuevas.push(it.nombre); it.diasMal = it.dias - c; }
     }
     for (const x of it.contenido ?? []) uno(x, prof + 1);
-    for (const b of it.bolsillos ?? []) uno(b.item, prof + 1);
+    for (const b of it.bolsillos ?? []) { uno(b.item, prof + 1); for (const x of b.mas ?? []) uno(x, prof + 1); }
     for (const l of Object.values(it.atado ?? {})) for (const x of l ?? []) uno(x, prof + 1);
   };
   for (const it of p.mochila ?? []) uno(it);
