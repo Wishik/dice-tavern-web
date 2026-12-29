@@ -19,22 +19,40 @@ export function climaRopa(p: Personaje): 'calido' | 'frio' | 'templado' | null {
   return /c[aá]lido/.test(t) ? 'calido' : /fr[ií]o/.test(t) ? 'frio' : 'templado';
 }
 
-/** TS de CON de clima al terminar un descanso (CD 10, o 12 en los extremos; +1 por cada fallo). null si no la hace. */
-export function avisoClima(p: Personaje, clima: string | undefined): Omit<AvisoTS, 'id'> | null {
-  if (esNormal(clima)) return null;
+/**
+ * Pasos de abrigo de más o de menos según la ropa (Катя 29-dic): la adecuada 0, la templada 1, la del clima contrario 2, sin ropa 3.
+ * En clima Normal: la templada 0; la de cálido hace sentir frío y la de frío hace sentir calor (1 paso); sin ropa, frío (2 pasos).
+ */
+export function pasosRopa(ropa: ReturnType<typeof climaRopa>, clima: string | undefined): { pasos: number; frio: boolean } {
+  if (esNormal(clima)) {
+    if (ropa === 'templado') return { pasos: 0, frio: false };
+    if (ropa === 'calido') return { pasos: 1, frio: true };
+    if (ropa === 'frio') return { pasos: 1, frio: false };
+    return { pasos: 2, frio: true };
+  }
   const frio = clima === 'frio' || clima === 'frioExtremo';
+  const pasos = ropa === (frio ? 'frio' : 'calido') ? 0 : ropa === 'templado' ? 1 : ropa ? 2 : 3;
+  return { pasos, frio };
+}
+/** CD extra por cada paso de ropa equivocada. */
+export const CD_POR_PASO = 2;
+
+/** TS de CON de clima al terminar un descanso: CD 10 (12 en los extremos) + 2 por paso de ropa equivocada + 1 por cada fallo. null si no la hace. */
+export function avisoClima(p: Personaje, clima: string | undefined): Omit<AvisoTS, 'id'> | null {
+  const ropa = climaRopa(p);
+  const { pasos, frio } = pasosRopa(ropa, clima);
+  const extremo = clima === 'calidoExtremo' || clima === 'frioExtremo';
+  // Con la ropa adecuada no hay TS salvo en los extremos (y en Normal, solo si la ropa no es la templada).
+  if (!pasos && !extremo) return null;
   const est = p.estados ?? [];
   if (clima === 'frio' && est.includes('fuegoEnano')) return null;
-  // Ropa (Катя, 26-dic): la adecuada evita la TS en Cálido o Frío (no en los extremos); la equivocada (o sin ropa) da desventaja.
-  const ropa = climaRopa(p);
-  const adecuada = ropa === (frio ? 'frio' : 'calido');
-  if (adecuada && (clima === 'calido' || clima === 'frio')) return null;
-  const cd = (clima === 'calidoExtremo' || clima === 'frioExtremo' ? 12 : 10) + (p.estadosDetalle?._clima?.contador ?? 0);
+  const cd = (extremo ? 12 : 10) + pasos * CD_POR_PASO + (p.estadosDetalle?._clima?.contador ?? 0);
   const ventaja = frio ? [est.includes('fuegoEnano') && 'Fuego enano', est.includes('templado') && 'Templado'].filter(Boolean) : [];
   const quien = p.nombre || 'Personaje';
+  const porRopa = !pasos ? '' : esNormal(clima) ? ` (clima Normal, pero ${ropa ? `con ropa de clima ${ropa === 'calido' ? 'cálido' : 'frío'}` : 'sin ropa'} lo siente como ${frio ? 'frío' : 'calor'}: +${pasos * CD_POR_PASO})` : ` (${ropa ? `ropa de clima ${ropa === 'templado' ? 'templado' : ropa === 'calido' ? 'cálido' : 'frío'}` : 'sin ropa'}: +${pasos * CD_POR_PASO})`;
   return {
     tipo: 'clima', clima: frio ? 'frio' : 'calor', cd,
-    texto: `${quien}: TS de CON CD ${cd} contra el ${frio ? 'frío' : 'calor'}${ventaja.length ? `, con ventaja (${ventaja.join(', ')})` : ''}${adecuada ? '' : `, con desventaja (${ropa ? 'ropa equivocada para el clima' : 'sin ropa'})`}.`,
+    texto: `${quien}: TS de CON CD ${cd} contra el ${frio ? 'frío' : 'calor'}${porRopa}${ventaja.length ? `, con ventaja (${ventaja.join(', ')})` : ''}.`,
   };
 }
 /** Manda al DM la TS de clima (antes de terminar el descanso, porque Fuego enano y Templado se acaban con él). */

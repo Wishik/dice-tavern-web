@@ -151,7 +151,7 @@ export function PanelDescansos({ partida, miembros, onCambio }: { partida: Parti
               onClick={() => hacer(() => cambiar((x) => ({ ...x, efectos: { ...(x.efectos ?? {}), [k]: !on } })))}>{on ? '✅' : '⛔'} {t}</button>;
           })}
         </div>
-        {!esNormal(c.clima) && c.efectos?.clima !== false && <p className="nota pequena">{L('Al finalizar cada descanso, al DM le sale la TS de CON de clima de cada jugador activo (CD 10, o 12 en los extremos; +1 por cada fallo).', 'В конце каждого отдыха мастер получит спасбросок ТЕЛ от климата для каждого активного игрока.')}</p>}
+        {c.efectos?.clima !== false && <p className="nota pequena">{L('Al finalizar cada descanso, al DM le sale la TS de CON de clima de cada jugador activo: CD 10 (12 en los extremos), +2 por cada paso de ropa equivocada (templada en un extremo +2, la del clima contrario +4, sin ropa +6) y +1 por cada fallo. En clima Normal solo la hace quien no lleva ropa templada.', 'В конце каждого отдыха мастер получит спасбросок ТЕЛ от климата для каждого активного игрока.')}</p>}
       </div>
       <div className="calendario">
         <h4>📅 {L('Calendario', 'Календарь')}</h4>

@@ -27,6 +27,7 @@ export function AvisosDM({ miembros, onCambio }: { miembros: Miembro[]; onCambio
     <Modal titulo={L('🎲 Tiradas de salvación para el DM', '🎲 Спасброски для мастера')} onClose={() => setOculto(clave)}
       pie={<button className="btn" onClick={() => setOculto(clave)}>{L('Más tarde', 'Позже')}</button>}>
       <p className="nota">{L('El jugador tira en la mesa; marca el resultado y la app lo aplica en su hoja.', 'Игрок бросает за столом; отметь результат.')}</p>
+      {lista.some(({ a }) => a.tipo === 'clima') && <p className="nota aviso-carga">🌡️ {L('Clima: ten en cuenta si usan manta (ventaja contra el frío extremo), saco de dormir o petate, tienda, hoguera, refugio… Pueden darles ventaja o hacer que la superen.', 'Климат: учти одеяло, спальник, палатку, костёр, укрытие…')}</p>}
       <ul className="lista-avisos-dm">
         {lista.map(({ m, a }) => (
           <li key={a.id} className="aviso-dm">
