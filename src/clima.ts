@@ -42,8 +42,8 @@ export function avisoClima(p: Personaje, clima: string | undefined): Omit<AvisoT
   const ropa = climaRopa(p);
   const { pasos, frio } = pasosRopa(ropa, clima);
   const extremo = clima === 'calidoExtremo' || clima === 'frioExtremo';
-  // Con la ropa adecuada no hay TS salvo en los extremos (y en Normal, solo si la ropa no es la templada).
-  if (!pasos && !extremo) return null;
+  // Катя 29-dic: siempre hay TS si el clima no es Normal, aunque la ropa sea la adecuada (entonces con la CD base). En Normal, solo con la ropa equivocada.
+  if (!pasos && esNormal(clima)) return null;
   const est = p.estados ?? [];
   if (clima === 'frio' && est.includes('fuegoEnano')) return null;
   const cd = (extremo ? 12 : 10) + pasos * CD_POR_PASO + (p.estadosDetalle?._clima?.contador ?? 0);

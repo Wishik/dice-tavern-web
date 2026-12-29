@@ -7,7 +7,7 @@ import { uid } from '../rules';
 import { supabase } from '../store';
 import { cargarPartida, type Miembro } from '../partidas';
 import { borrarAlijo, cambiarAlijo, cambiarItems, cargarAlijos, crearAlijo, juntarSuelo, partidaDe, sueloDe, yo, type Alijo } from '../alijos';
-import { nombreBotin } from '../botin';
+import { nombreBotin, nombreConLiquido } from '../botin';
 import { esBiblioteca } from '../bibliotecaObjetos';
 import type { Item, Personaje } from '../types';
 import { cabe, poner } from './TabInventario';
@@ -93,7 +93,7 @@ export function SeccionAlijos({ soloSuelo }: { soloSuelo?: boolean } = {}) {
   const listaItems = (items: Item[], alijo: Alijo | null, borrable = false) => items.length === 0
     ? <p className="vacio">{L('Vacío.', 'Пусто.')}</p>
     : <ul className="lista-alijo">{items.map((it) => (
-        <li key={it.id}><span>{it.bolsa ? nombreBotin(it) : <>{td(it.nombre)}{it.cantidad > 1 && <span className="cant"> ×{it.cantidad}</span>}</>}{it.tiradoPor && <small className="nota pequena"> · {L('de', 'от')} {it.tiradoPor}</small>}</span>
+        <li key={it.id}><span>{it.bolsa ? nombreBotin(it) : <>{nombreConLiquido(it)}{it.cantidad > 1 && <span className="cant"> ×{it.cantidad}</span>}</>}{it.tiradoPor && <small className="nota pequena"> · {L('de', 'от')} {it.tiradoPor}</small>}</span>
           <span className="acciones-fila">
             <button className="btn pequeno" onClick={() => setCogiendo({ it, alijo })}>{L('Coger', 'Взять')}</button>
             {borrable && <button className="btn pequeno peligro" title={L('Eliminar', 'Удалить')} onClick={() => eliminar(it)}>🗑</button>}

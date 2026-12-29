@@ -4,7 +4,8 @@ import { L } from '../i18n';
 import { td } from '../datosRu';
 import { backend } from '../store';
 import { cambiarJugador, type Miembro } from '../partidas';
-import { aprobar, nombreEnganche, peticiones, rechazar, validar } from '../permisosAtado';
+import { aprobar, nombreEnganche, peticiones, rechazar } from '../permisosAtado';
+import { cambiarCampana } from '../campanaDatos';
 import { meterEnMochila, cabeEnMochila } from '../rules';
 import type { Personaje } from '../types';
 
@@ -13,13 +14,14 @@ import type { Personaje } from '../types';
  * - peticiones para atar algo que no es lo pensado para el enganche (Permitir / No);
  * - lo que ya llevan atado sin validar (al entrar o activarse): Validar / Quitar (a la mochila, o al suelo si no cabe).
  */
-export function AvisosAtado({ miembros, onCambio }: { miembros: Miembro[]; onCambio: () => void }) {
+export function AvisosAtado({ partida, revisado, miembros, onCambio }: { partida: string; revisado: Record<string, string[]>; miembros: Miembro[]; onCambio: () => void }) {
   const [oculto, setOculto] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const pets = miembros.flatMap((m) => (m.pj && m.personaje ? peticiones(m.pj).map((a) => ({ m, a })) : []));
-  const raros = miembros.flatMap((m) => (m.pj && m.personaje ? (m.pj.atadoRaro ?? []).map((a) => ({ m, a })) : []));
+  const raros = miembros.flatMap((m) => (m.pj && m.personaje ? (m.pj.atadoRaro ?? []).filter((a) => !(revisado[m.personaje!] ?? []).includes(a.id)).map((a) => ({ m, a })) : []));
   const clave = [...pets.map((x) => x.a.id), ...raros.map((x) => x.a.id)].join(',');
   if (!clave || oculto === clave) return null;
+  const revisar = (pj: string, id: string) => cambiarCampana(partida, (c) => ({ ...c, atadoRevisado: { ...(c.atadoRevisado ?? {}), [pj]: [...new Set([...(c.atadoRevisado?.[pj] ?? []), id])] } }));
   const hacer = async (m: Miembro, f: (x: Personaje) => string | null | void) => {
     if (!m.personaje) return;
     setOcupado(true);
@@ -48,16 +50,16 @@ export function AvisosAtado({ miembros, onCambio }: { miembros: Miembro[]; onCam
           <li key={a.id} className="aviso-dm">
             <p><strong>{m.pj!.nombre}</strong> {L(`quiere atar «${td(a.nombre)}»${a.cantidad > 1 ? ` ×${a.cantidad}` : ''} en el enganche ${nombreEnganche(a.e)}.`, `хочет привязать «${td(a.nombre)}» (${nombreEnganche(a.e)}).`)}</p>
             <div className="fila-botones">
-              <button className="btn" disabled={ocupado} onClick={() => hacer(m, (x) => aprobar(x, a.id))}>✓ {L('Permitir', 'Разрешить')}</button>
+              <button className="btn" disabled={ocupado} onClick={() => { let nuevo: string | undefined; hacer(m, (x) => { const r = aprobar(x, a.id); nuevo = r.id; return r.error ?? null; }).then(() => { if (nuevo && m.personaje) revisar(m.personaje, nuevo).then(onCambio).catch(() => {}); }); }}>✓ {L('Permitir', 'Разрешить')}</button>
               <button className="btn peligro" disabled={ocupado} onClick={() => hacer(m, (x) => { rechazar(x, a.id); })}>✗ {L('No', 'Нет')}</button>
             </div>
           </li>
         ))}
         {raros.map(({ m, a }) => (
           <li key={a.id} className="aviso-dm">
-            <p><strong>{m.pj!.nombre}</strong> {L(`lleva «${td(a.nombre)}» atado en el enganche ${nombreEnganche(a.e)}, que no es lo pensado para él.`, `носит «${td(a.nombre)}» на креплении ${nombreEnganche(a.e)}.`)}</p>
+            <p><strong>{m.pj!.nombre}</strong> {L(`lleva «${td(a.nombre)}» atado en el enganche ${nombreEnganche(a.e)}, que no es lo pensado para él. Revísalo.`, `носит «${td(a.nombre)}» на креплении ${nombreEnganche(a.e)}.`)}</p>
             <div className="fila-botones">
-              <button className="btn" disabled={ocupado} onClick={() => hacer(m, (x) => { validar(x, a.id); })}>✓ {L('Validar', 'Разрешить')}</button>
+              <button className="btn" disabled={ocupado} onClick={async () => { setOcupado(true); try { await revisar(m.personaje!, a.id); onCambio(); } catch (e) { alert(String((e as Error).message ?? e)); } finally { setOcupado(false); } }}>✓ {L('Visto, se queda', 'Оставить')}</button>
               <button className="btn peligro" disabled={ocupado} onClick={() => hacer(m, (x) => { quitar(x, a.id); })}>✗ {L('Quitar (a su mochila)', 'Снять (в рюкзак)')}</button>
             </div>
           </li>

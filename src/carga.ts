@@ -1,4 +1,5 @@
 import { CALIDADES, TAMANOS, type Item } from './types';
+import { indiceCalidad } from './huecos';
 
 /**
  * Sistema de carga por huecos (manual casero «Sistema de carga por huecos, mochilas y cinturones», 2026-12).
@@ -22,4 +23,16 @@ export function datosCarga(it: Partial<Omit<Item, 'liquido'>>): Record<string, s
   return d;
 }
 /** Ficha completa: datos de carga y luego los detalles propios. */
-export const datosObjeto = (it: Partial<Omit<Item, 'liquido'>>): Record<string, string> => ({ ...datosCarga(it), ...(it.detalles ?? {}) });
+export const datosObjeto = (it: Partial<Omit<Item, 'liquido'>>): Record<string, string> => ({ ...datosCarga(it), ...(it.detalles ?? {}), ...datosRopa(it) });
+/** Ropa (Катя 29-dic): si es acorazada y sus bolsillos ocultos y normales, con la CD para encontrar lo escondido. */
+function datosRopa(it: Partial<Omit<Item, 'liquido'>>): Record<string, string> {
+  if (it.tipo !== 'ropa') return {};
+  const q = CALIDADES[indiceCalidad(it.calidad)];
+  const b = [0, 1].map((i) => it.bolsillos?.[i] ?? { item: null });
+  const ocultos = b.filter((x) => x.oculto);
+  return {
+    'Acorazada': it.acorazada ? 'Sí (−2 al daño contundente, perforante o cortante no mágico; −5 pies)' : 'No',
+    'Bolsillos': `${ocultos.length} oculto${ocultos.length === 1 ? '' : 's'} y ${2 - ocultos.length} normal${2 - ocultos.length === 1 ? '' : 'es'}`,
+    ...(ocultos.length ? { 'CD para encontrar lo escondido': ocultos.map((x) => x.cd ?? q.ropa.cd).join(' / ') } : {}),
+  };
+}

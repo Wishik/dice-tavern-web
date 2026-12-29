@@ -21,6 +21,8 @@ export interface Campana {
   cortosHoy?: number;
   /** Personajes inactivos (congelados). */
   inactivos?: string[];
+  /** Lo atado a la mochila que no es lo pensado y que el máster ya ha revisado, por personaje (ids). Se borra al cambiar Activo/Inactivo (Катя 29-dic). */
+  atadoRevisado?: Record<string, string[]>;
   clima?: string;
   calendario?: { inicio: Fecha; hoy: Fecha };
   /** Efectos que el DM apaga (false); sin valor = encendido. clima: TS de clima; comida: Desnutrido; bebida: Deshidratado. */

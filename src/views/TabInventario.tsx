@@ -17,7 +17,7 @@ import { CALIDADES, CATEGORIAS_ITEM, TAMANOS, type Enganche, type Tamano, MONEDA
 import { L, T, idioma, RU_MONEDAS, RU_ATRIBUTOS } from '../i18n';
 import { tr } from '../ru';
 import { td } from '../datosRu';
-import { nombreBotin, useBotin } from '../botin';
+import { nombreBotin, nombreConLiquido, useBotin } from '../botin';
 import { CATS_ARMA, CATS_ARMADURA, EditorBonos, EditorObjeto, SelectorRecuperable, ponerSubcategoria, valorCategoria } from './EditorObjeto';
 import { fijoBono, opcionesBono, porcBono } from '../bonosObjetos';
 import { ModalDejar, SeccionAlijos, useAlijos } from './Alijos';
@@ -319,6 +319,8 @@ function textoCuartos(it: Item): string | null {
 }
 const resumenItem = (it: Item) => <>
   {!!it.canalizadores?.length && <span className="cant canal"> · {it.canalizadores.map((c) => c.clase).join(' · ')}</span>}
+  {it.tipo === 'ropa' && it.acorazada && <span className="cant"> {L('acorazada', 'бронированная')}</span>}
+  {it.tipo === 'ropa' && !!it.bolsillos?.some((x) => x.oculto) && <span className="cant"> · {L(`${it.bolsillos.filter((x) => x.oculto).length} bolsillo${it.bolsillos.filter((x) => x.oculto).length > 1 ? 's' : ''} oculto${it.bolsillos.filter((x) => x.oculto).length > 1 ? 's' : ''}`, 'потайные карманы')}</span>}
   {it.cantidad > 1 && <span className="cant"> ×{it.cantidad}</span>}
   {it.liquido && <span className="cant"> · 💧 {td(it.liquido.item.nombre)} {it.liquido.usos}/{usosCaben(it)}</span>}
   {!!it.diasMal && <span className="cant mal-estado"> {L('(en mal estado)', '(испорчено)')}</span>}
@@ -933,8 +935,10 @@ function ModalAnadir({ destino, onClose }: { destino: Destino; onClose: () => vo
   if (liquido && base) return <ModalComprarLiquido o={liquido} base={base} destino={destino} onClose={onClose} />;
   if (borrador) return (
     <Modal titulo={L(`Añadir a ${nombreDestino}`, `Добавить: ${nombreDestino}`)} onClose={onClose}
-      pie={<button className="btn primario" disabled={!borrador.nombre.trim()} onClick={() => {
-        const b: Item = { ...borrador, cantidad: destino.zona === 'mochila' ? borrador.cantidad : 1 };
+      pie={<div className="fila-botones">{[true, false].map((comprar) => { const b0: Item = { ...borrador, cantidad: destino.zona === 'mochila' ? borrador.cantidad : 1 }; const coste = precioPC(b0.precio) * (b0.cantidad || 1) + (extra && !claseCanal(b0) ? precioPC(PRECIO_CANAL[extra]) * (b0.cantidad || 1) : 0); return comprar && !coste ? null : <button key={String(comprar)} className={`btn ${comprar ? 'primario' : ''}`} disabled={!borrador.nombre.trim()} onClick={() => {
+        // Катя 29-dic: en cualquier hueco, lo nuevo se compra (paga su precio) o se añade gratis (encontrado).
+        if (comprar && !simular(p, (x) => pagar(x, coste))) { alert(L(`No te llega: cuesta ${textoPC(coste)} y llevas ${textoPC(valorTotalPC(p))}.`, `Не хватает: ${textoPC(coste)}.`)); return; }
+        const b: Item = { ...b0 };
         if (!cabe(p, b, destino)) return;
         // Canalizador suelto: activo si no hay otro activo de su clase. «Añadir extra»: va unido al objeto y se suma su precio.
         const cl = claseCanal(b);
@@ -945,9 +949,9 @@ function ModalAnadir({ destino, onClose }: { destino: Destino; onClose: () => vo
           if (total) b.precio = textoPC(total).replace(/\s+/g, '');
         }
         // Los objetos creados (o editados) se marcan «propio» y van solos a la biblioteca de la partida.
-        upd((x) => poner(x, nuevo || b.bonos?.length ? { ...b, propio: true } : b, destino));
+        upd((x) => { if (comprar) pagar(x, coste); poner(x, nuevo || b.bonos?.length ? { ...b, propio: true } : b, destino); });
         onClose();
-      }}>{L('Añadir', 'Добавить')}</button>}>
+      }}>{comprar ? L(`🪙 Comprar (${textoPC(coste)})`, `🪙 Купить (${textoPC(coste)})`) : L('🎁 Añadir gratis', '🎁 Добавить бесплатно')}</button>; })}</div>}>
       <ListaDatos datos={['arma', 'armadura', 'escudo'].includes(borrador.tipo) ? datosCarga(borrador) : datosObjeto(borrador)} />
       <div className="rejilla-campos">
         <Etiqueta texto="Nombre"><input className="campo" value={borrador.nombre} onChange={(e) => setBorrador({ ...borrador, nombre: e.target.value })} /></Etiqueta>
@@ -996,7 +1000,7 @@ function ModalAnadir({ destino, onClose }: { destino: Destino; onClose: () => vo
         <>
           <h4>{L('De tu inventario', 'Из инвентаря')}</h4>
           <div className="lista-opciones">
-            {sueltos.map(({ it, l }) => <button key={it.id} className="btn" onClick={() => { if (moverParte(p, upd, it, l, destino)) onClose(); }}>{td(it.nombre)} <small>({l.zona === 'mochila' ? L('mochila', 'рюкзак') : L('cinturón', 'пояс')})</small></button>)}
+            {sueltos.map(({ it, l }) => <button key={it.id} className="btn" onClick={() => { if (moverParte(p, upd, it, l, destino)) onClose(); }}>{nombreConLiquido(it)}{it.cantidad > 1 ? ` ×${it.cantidad}` : ''} <small>({l.zona === 'mochila' ? L('mochila', 'рюкзак') : L('cinturón', 'пояс')})</small></button>)}
           </div>
           <h4>{L('Nuevo objeto', 'Новый предмет')}</h4>
         </>
@@ -1159,7 +1163,7 @@ function ModalElegirSuelto({ titulo, motivo, onElegir, onClose, principal, titul
     <Modal titulo={titulo} onClose={onClose}>
       {validos.length === 0 ? <p className="nota">{L('No llevas en la mochila ni en el cinturón nada que quepa aquí.', 'В рюкзаке и на поясе нет ничего подходящего.')}</p>
         : (() => {
-          const boton = (s: Suelto) => <button key={s.it.id} className="btn" onClick={() => onElegir(s)}>{td(s.it.nombre)}{s.it.cantidad > 1 ? ` ×${s.it.cantidad}` : ''} <small>({s.l.zona === 'mochila' ? L('mochila', 'рюкзак') : L('cinturón', 'пояс')})</small></button>;
+          const boton = (s: Suelto) => <button key={s.it.id} className="btn" onClick={() => onElegir(s)}>{nombreConLiquido(s.it)}{s.it.cantidad > 1 ? ` ×${s.it.cantidad}` : ''} <small>({s.l.zona === 'mochila' ? L('mochila', 'рюкзак') : L('cinturón', 'пояс')})</small></button>;
           if (!principal) return <div className="lista-opciones">{validos.map(boton)}</div>;
           const a = validos.filter((s) => principal(s.it)), b = validos.filter((s) => !principal(s.it));
           return <>
@@ -1364,7 +1368,7 @@ function SeccionBolsillos() {
             <span className="ranura-icono">{b.oculto ? '🕵️' : '👖'}</span>
             <div className="ranura-cuerpo">
               <small>{L(`Bolsillo ${i + 1}`, `Карман ${i + 1}`)}{b.oculto ? L(` · oculto (CD ${b.cd ?? q.ropa.cd})`, ` · потайной (СЛ ${b.cd ?? q.ropa.cd})`) : ''}</small>
-              {objetosBolsillo(b).map((y) => <button key={y.id} className="item-boton" onClick={() => setVer({ i, id: y.id })}>{td(y.nombre)}{y.cantidad > 1 ? ` ×${y.cantidad}` : ''}</button>)}
+              {objetosBolsillo(b).map((y) => <button key={y.id} className="item-boton" onClick={() => setVer({ i, id: y.id })}>{nombreConLiquido(y)}{y.cantidad > 1 ? ` ×${y.cantidad}` : ''}</button>)}
               {cabenEnBolsillo(b, { nombre: '', tipo: 'otro', tamano: 'diminuto', cantidad: 1 } as Item) > 0 && <button className="btn enlace" onClick={() => setGuardar(i)}>+ {L('Guardar', 'Положить')}{objetosBolsillo(b).length ? <small> ({objetosBolsillo(b).reduce((t, y) => t + y.cantidad, 0)}/{MAX_DIMINUTOS_BOLSILLO})</small> : null}</button>}
             </div>
           </li>
@@ -1412,7 +1416,7 @@ export function BolsillosCombate() {
       <ul className="lista-cinturon-combate">
         {filas.map(({ y, i, oculto }) => (
           <li key={y.id}>
-            <span>{oculto ? '🕵️' : '👖'} {td(y.nombre)}{y.cantidad > 1 ? <span className="cant"> ×{y.cantidad}</span> : null} <small>({L(`bolsillo ${i + 1}`, `карман ${i + 1}`)})</small></span>
+            <span>{oculto ? '🕵️' : '👖'} {nombreConLiquido(y)}{y.cantidad > 1 ? <span className="cant"> ×{y.cantidad}</span> : null} <small>({L(`bolsillo ${i + 1}`, `карман ${i + 1}`)})</small></span>
             <button className="btn pequeno" onClick={() => setVer({ i, id: y.id })}>{L('Sacar', 'Достать')}</button>
           </li>
         ))}
@@ -1446,7 +1450,7 @@ function BloqueContenido({ it, monedero }: { it: Item; monedero: boolean }) {
       </>}
       {admiteObjetos(it) && <>
         <span>📦 {L('Dentro', 'Внутри')}: {dentro.length ? '' : L('nada.', 'ничего.')}</span>
-        {dentro.map((y) => <button key={y.id} className="btn" onClick={() => setVer(y)}>{td(y.nombre)}{y.cantidad > 1 ? ` ×${y.cantidad}` : ''}</button>)}
+        {dentro.map((y) => <button key={y.id} className="btn" onClick={() => setVer(y)}>{nombreConLiquido(y)}{y.cantidad > 1 ? ` ×${y.cantidad}` : ''}</button>)}
         <button className="btn" onClick={() => setMeter(true)}>＋ {L('Meter algo', 'Положить внутрь')}</button>
         {!esRecipiente(it) && <small className="nota pequena">{L(`Lleva ${Math.round(unidadesDentro(it))} de ${capacidadU(it)} unidades y usa ${huecosUsadosEn(it)} de ${huecosCapacidad(it)} huecos. Cada hueco (100 unidades) lleva un solo tipo de objeto: diminuto 1, pequeño 20, mediano 100, grande 200, enorme 300${esRigido(it) ? '; en un rígido, lo mediano o mayor ocupa el 80 %' : ''}.`, `${Math.round(unidadesDentro(it))} / ${capacidadU(it)} ед.`)}</small>}
       </>}

@@ -37,10 +37,10 @@ export function pedirPermiso(p: Personaje, e: Enganche, it: Item, cantidad = 1) 
 }
 export const quitarRechazos = (p: ConDet) => poner(p, peticiones(p), []);
 
-/** Lo atado que no es lo pensado y aún no ha validado el máster (al entrar en la campaña o activarse). */
+/** Lo atado que no es lo pensado (el máster lo revisa al entrar el jugador en la campaña o activarse: campana.atadoRevisado). */
 export function atadoSinValidar(p: Pick<Personaje, 'equipo'>): { e: Enganche; id: string; nombre: string }[] {
   const at = p.equipo.mochila?.atado ?? {};
-  return (Object.entries(at) as [Enganche, Item[] | undefined][]).flatMap(([e, l]) => (l ?? []).filter((y) => !esPensado(e, y) && !y.validadoMaster).map((y) => ({ e, id: y.id, nombre: y.nombre })));
+  return (Object.entries(at) as [Enganche, Item[] | undefined][]).flatMap(([e, l]) => (l ?? []).filter((y) => !esPensado(e, y)).map((y) => ({ e, id: y.id, nombre: y.nombre })));
 }
 
 /** Saca n unidades del objeto (por id) de donde esté: listas, contenedores o un hueco del equipo. */
@@ -62,27 +62,29 @@ function sacarN(x: Personaje, id: string, n: number): Item | null {
 }
 
 /** Ata ya (sin preguntar): mueve n unidades al enganche y las junta con las iguales si son antorchas. */
-export function atarYa(x: Personaje, e: Enganche, id: string, n: number, validado = false): boolean {
-  const m = x.equipo.mochila; if (!m) return false;
-  const y = sacarN(x, id, n); if (!y) return false;
+export function atarYa(x: Personaje, e: Enganche, id: string, n: number, validado = false): string | null {
+  const m = x.equipo.mochila; if (!m) return null;
+  const y = sacarN(x, id, n); if (!y) return null;
   if (validado) y.validadoMaster = true;
   m.atado ??= {};
   const lista = m.atado[e] ??= [];
   const igual = e === 'antorchas' ? lista.find((z) => firmaObjeto(z) === firmaObjeto(y)) : undefined;
-  if (igual) igual.cantidad += y.cantidad; else lista.push(y);
-  return true;
+  if (igual) { igual.cantidad += y.cantidad; return igual.id; }
+  lista.push(y);
+  return y.id;
 }
 
-/** El máster dice que sí: se ata (si aún se puede). Devuelve un texto si no se ha podido. */
-export function aprobar(x: Personaje, pid: string): string | null {
+/** El máster dice que sí: se ata (si aún se puede). Devuelve el id de lo atado, o un texto si no se ha podido. */
+export function aprobar(x: Personaje, pid: string): { id?: string; error?: string } {
   const pet = peticiones(x).find((z) => z.id === pid);
   poner(x, peticiones(x).filter((z) => z.id !== pid), rechazos(x));
-  if (!pet) return null;
+  if (!pet) return {};
   const it = porId(x, pet.item);
-  if (!it) return `«${pet.nombre}» ya no está en su inventario.`;
+  if (!it) return { error: `«${pet.nombre}» ya no está en su inventario.` };
   const motivo = cabeEnEnganche(pet.e, { ...it, cantidad: pet.cantidad }, x.equipo.mochila?.atado?.[pet.e] ?? []);
-  if (motivo) return motivo;
-  return atarYa(x, pet.e, pet.item, pet.cantidad, true) ? null : 'No se ha podido atar.';
+  if (motivo) return { error: motivo };
+  const id = atarYa(x, pet.e, pet.item, pet.cantidad, true);
+  return id ? { id } : { error: 'No se ha podido atar.' };
 }
 /** El máster dice que no: el jugador verá el aviso. */
 export function rechazar(x: ConDet, pid: string) {

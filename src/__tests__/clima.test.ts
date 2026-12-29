@@ -24,7 +24,7 @@ describe('clima (v1.5)', () => {
   it('ropa: cada paso de abrigo equivocado sube la CD 2 (Катя 29-dic)', () => {
     const p = pj();
     p.equipo.ropa = ropa('Ropa de clima frío');
-    expect(avisoClima(p, 'frio')).toBeNull();
+    expect(avisoClima(p, 'frio')!.cd).toBe(10);
     expect(avisoClima(p, 'frioExtremo')!.cd).toBe(12);
     expect(avisoClima(p, 'calido')!.cd).toBe(14);
     p.equipo.ropa = ropa('Ropa de clima templado');

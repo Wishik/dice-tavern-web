@@ -93,7 +93,7 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
 
   // Máster: a la izquierda los jugadores (como antes), a la derecha los combates con el historial de tiradas debajo.
   const inactivos = partida.combate?.campana?.inactivos ?? [];
-  const avisosDM = soyMaster && <><AvisosDM miembros={miembros} onCambio={recargar} /><AvisosAtado miembros={activosDe(miembros, partida.combate?.campana ?? {})} onCambio={recargar} /></>;
+  const avisosDM = soyMaster && <><AvisosDM miembros={miembros} onCambio={recargar} /><AvisosAtado partida={partida.id} revisado={partida.combate?.campana?.atadoRevisado ?? {}} miembros={activosDe(miembros, partida.combate?.campana ?? {})} onCambio={recargar} /></>;
   const zonaCombate = soyMaster && <PanelCombate partida={partida} miembros={miembros} onRecargar={recargar} usuarioId={usuario.id} />;
   const zonaSuelo = soyMaster && <><PanelSuelo partida={partida} miembros={miembros} /><PanelBotines partida={partida} miembros={miembros} /><PanelBotines partida={partida} miembros={miembros} taberna /></>;
   const zonaConocimientos = soyMaster && <Conocimientos />;
@@ -198,7 +198,7 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
                 </button>
                 {soyMaster && m.personaje && m.pj && <div className="botones-miembro">
                   <button className={`btn pequeno interruptor-activo ${inactivos.includes(m.personaje) ? 'inactivo' : 'activo'}`} title={(inactivos.includes(m.personaje) ? L('Inactivo. ', 'Неактивен. ') : L('Activo. ', 'Активен. ')) + L('Un jugador inactivo queda congelado: los descansos, el Amanecer, la Conserva, los contadores y el clima no le afectan.', 'Неактивный игрок заморожен: отдых, рассвет, сроки хранения, счётчики и климат его не касаются.')}
-                    onClick={() => { const id = m.personaje!; accion(() => cambiarCampana(partida.id, (c) => ({ ...c, inactivos: (c.inactivos ?? []).includes(id) ? (c.inactivos ?? []).filter((x) => x !== id) : [...(c.inactivos ?? []), id] }))); }}
+                    onClick={() => { const id = m.personaje!; accion(() => cambiarCampana(partida.id, (c) => { const rev = { ...(c.atadoRevisado ?? {}) }; delete rev[id]; return { ...c, atadoRevisado: rev, inactivos: (c.inactivos ?? []).includes(id) ? (c.inactivos ?? []).filter((x) => x !== id) : [...(c.inactivos ?? []), id] }; })); }}
                     aria-label={inactivos.includes(m.personaje) ? L('Inactivo', 'Неактивен') : L('Activo', 'Активен')}>
                     {inactivos.includes(m.personaje) ? '💤' : '✅'}</button>
                   {!esMaster && m.usuario !== partida.master && <button className="btn peligro pequeno" onClick={() => expulsar(m)}>{L('Expulsar', 'Исключить')}</button>}

@@ -42,6 +42,10 @@ export function useBotin(activo = true) {
 }
 
 /** Nombre para mostrar en el botín: las monedas salen como bolsita con la cantidad. */
+/** Nombre con lo que lleva dentro si es un recipiente con líquido (Катя 29-dic: «Vial (Poción de curación, 1/1 usos)»), sin la cantidad. */
+export function nombreConLiquido(it: Item): string {
+  return `${td(it.nombre)}${it.liquido ? ` (${td(it.liquido.item.nombre)}, ${Math.round(it.liquido.usos * 100) / 100} ${L('usos', 'исп.')})` : ''}`;
+}
 export function nombreBotin(it: Item): string {
   if (it.bolsa) return `💰 ${L(`Bolsa de ${NOMBRE_MONEDA[it.bolsa.moneda].toLowerCase()}`, `Мешочек: ${T(RU_MONEDAS, NOMBRE_MONEDA[it.bolsa.moneda]).toLowerCase()}`)} (${it.bolsa.cantidad} ${it.bolsa.moneda})`;
   return `${td(it.nombre)}${it.liquido ? ` (${td(it.liquido.item.nombre)}, ${Math.round(it.liquido.usos * 100) / 100} ${L('usos', 'исп.')})` : ''}${it.cantidad > 1 ? ` ×${it.cantidad}` : ''}`;
