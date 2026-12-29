@@ -2,7 +2,7 @@ import { ATRIBUTOS, TIPO_RANURA, type Atributo, type Item, type Montura, type Pe
 import { migrarRaza } from './aliasRazas';
 import { migrarLiquido } from './contenedores';
 import { migrarComidaBebida } from './comidaBebida';
-import { HABILIDADES, repartirPilas, uid } from './rules';
+import { HABILIDADES, compactarPilas, repartirPilas, uid } from './rules';
 
 export function nuevoPersonaje(nombre = ''): Personaje {
   const ahora = new Date().toISOString();
@@ -81,6 +81,7 @@ export function normalizar(p: Partial<Personaje>): Personaje {
   migrarObjetos(out);
   // Cantidad máxima por pila: en la mochila no se pasa del máximo; fuera de ella, una unidad.
   out.mochila = structuredClone(out.mochila ?? []); out.cinturon = structuredClone(out.cinturon); out.equipo = structuredClone(out.equipo);
+  out.mochila = compactarPilas(out.mochila);
   repartirPilas(out);
   // Los PG actuales nunca pueden pasar de los máximos: si pasa (datos antiguos), el máximo sube.
   if (out.pg.actual > out.pg.max) out.pg.max = out.pg.actual;

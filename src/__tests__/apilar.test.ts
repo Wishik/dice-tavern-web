@@ -20,3 +20,15 @@ describe('apilar', () => {
     expect(p.mochila.map((x) => x.cantidad)).toEqual([2]);
   });
 });
+import { compactarPilas } from '../rules';
+describe('viales con poción', () => {
+  const vial = (): Item => ({ id: Math.random().toString(), nombre: 'Vial', descripcion: '', precio: '1po', cantidad: 1, tipo: 'recipiente', tamano: 'pequeno', litros: 0.1, liquido: { item: { id: Math.random().toString(), nombre: 'Poción de curación', descripcion: '', precio: '150po', cantidad: 1, tipo: 'consumible' }, usos: 1 } } as Item);
+  it('se apilan al añadir', () => {
+    const p = nuevoPersonaje('X');
+    meterEnMochila(p, vial()); meterEnMochila(p, vial());
+    expect(p.mochila.map((x) => x.cantidad)).toEqual([2]);
+  });
+  it('se juntan los ya separados', () => {
+    expect(compactarPilas([vial(), vial()]).map((x) => x.cantidad)).toEqual([2]);
+  });
+});

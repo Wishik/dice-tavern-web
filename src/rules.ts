@@ -230,13 +230,14 @@ export const maxEn = (it: Item, zona: 'mochila' | 'cinturon' | 'equipo') => zona
 export const espaciosItem = (it: Item) => huecosSuelto(it);
 /** Mismo objeto (para apilar): todo igual salvo id y cantidad. */
 /** JSON con las claves ordenadas y sin valores vacíos: lo guardado en la nube vuelve con las claves en otro orden (jsonb). */
-export const jsonEstable = (v: unknown): string => {
-  if (Array.isArray(v)) return `[${v.map(jsonEstable).join(',')}]`;
-  if (v && typeof v === 'object') return `{${Object.keys(v as object).sort().filter((k) => (v as Record<string, unknown>)[k] !== undefined).map((k) => `${JSON.stringify(k)}:${jsonEstable((v as Record<string, unknown>)[k])}`).join(',')}}`;
+export const jsonEstable = (v: unknown, sinIds = false): string => {
+  if (Array.isArray(v)) return `[${v.map((x) => jsonEstable(x, sinIds)).join(',')}]`;
+  if (v && typeof v === 'object') return `{${Object.keys(v as object).sort().filter((k) => (v as Record<string, unknown>)[k] !== undefined && !(sinIds && k === 'id')).map((k) => `${JSON.stringify(k)}:${jsonEstable((v as Record<string, unknown>)[k], sinIds)}`).join(',')}}`;
   return JSON.stringify(v ?? null);
 };
 /** Lo que hace iguales dos objetos para apilarlos (sin id, cantidad ni marcas de quién lo tenía). */
-export const firmaObjeto = (it: Item) => jsonEstable({ ...it, id: '', cantidad: 0, propio: undefined, tiradoPor: undefined, robadoA: undefined, nombre: it.nombre.trim().toLowerCase() });
+/** Los ids de dentro (el líquido de un vial, p. ej.) no cuentan: dos viales de poción de curación son iguales. */
+export const firmaObjeto = (it: Item) => jsonEstable({ ...it, cantidad: 0, propio: undefined, tiradoPor: undefined, robadoA: undefined, nombre: it.nombre.trim().toLowerCase() }, true);
 /** Contenedor vacío (bolsa, saco…): los iguales se apilan; al meter algo dentro se separa uno. */
 const contenedorVacio = (it: Item) => it.tipo === 'contenedor' && !it.contenido?.length && !it.liquido && !it.atado && !it.bolsillos;
 const firmaPila = (it: Item) => it.tipo === 'municion' ? `municion:${it.nombre.trim().toLowerCase()}` : firmaObjeto(it);
@@ -250,6 +251,17 @@ export function espaciosNuevosMochila(p: Personaje, it: Item): number {
   return Math.ceil(resto / max);
 }
 /** Mete en la mochila: completa sus pilas y, con lo que sobra, hace pilas nuevas (de como mucho la cantidad máxima). */
+/** Junta en la lista las pilas iguales que se quedaron separadas (datos guardados antes del arreglo). */
+export function compactarPilas(lista: Item[]): Item[] {
+  const out: Item[] = [];
+  for (const it of lista) {
+    if (it.bolsa || it.tipo === 'municion' || it.envase || !esApilable(it) || (['contenedor', 'contenedorMunicion', 'mochila'].includes(it.tipo) && !contenedorVacio(it))) { out.push(it); continue; }
+    const max = maxPila(it); let resto = it.cantidad || 1;
+    for (const y of pilasCon(out, it)) { const n = Math.min(resto, Math.max(0, max - y.cantidad)); y.cantidad += n; resto -= n; if (!resto) break; }
+    if (resto) out.push({ ...it, cantidad: resto });
+  }
+  return out;
+}
 export function meterEnMochila(p: Personaje, it: Item, excluir?: string) {
   if (it.bolsa) { p.mochila.push(it); return; }
   // Un contenedor de munición recoge la munición suelta que le sirva.
