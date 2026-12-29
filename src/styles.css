@@ -1644,3 +1644,13 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .ranura-cuerpo small.enganche-ayuda { text-transform: none; letter-spacing: 0; font-variant: normal; font-family: inherit; }
 .enganche-ayuda { display: block; font-size: 11px; line-height: 1.25; opacity: .8; margin-bottom: 2px; }
 .ranura-cuerpo > .lista-items { align-self: stretch; margin: 2px 0 0; }
+.tabla-pagar { width: 100%; border-collapse: collapse; }
+.tabla-pagar th { text-align: left; font-size: 11px; text-transform: uppercase; color: var(--tinta-suave); padding: 2px 4px; }
+.tabla-pagar td { padding: 2px 4px; }
+.tabla-pagar td:nth-child(2) { text-align: center; width: 3.5em; }
+.tabla-pagar td:last-child { width: 6em; }
+.tabla-pagar input.campo { width: 100%; text-align: center; }
+.tabla-pagar tr.sin td { opacity: 0.5; }
+.tabla-pagar tr.malo td { color: #b3261e; }
+.total-pagar { font-size: 16px; margin: 6px 0 2px; text-align: right; }
+.resultado-convertir { font-size: 15px; margin: 6px 0; }

@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom';
+import { quitarRechazos, rechazos } from '../permisosAtado';
 import { chipsEfectosCar } from '../efectosCar';
 import { setPersonajeActivo } from '../tiradasPartida';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
@@ -226,6 +227,7 @@ export function Ficha({ id, onVolver, volverTexto, ajeno, soloPestanas, destinoP
         {!ajeno && <SincronizarBiblioteca />}
         {dados && <Modal titulo={L('Dados', 'Кубики')} onClose={() => setDados(false)}><PanelDados /></Modal>}
         {!ajeno && <AvisoMuerto />}
+        {!ajeno && <AvisoRechazos />}
       </div>
     </PenalD20Ctx.Provider>
     </Ctx.Provider>
@@ -394,6 +396,18 @@ function SincronizarConjuros() {
     if (sincronizarConjuros(prueba, razas, todos)) upd((x) => { sincronizarConjuros(x, razas, todos); });
   }, [p, razas, todos, upd]);
   return null;
+}
+
+/** Lo que el máster no ha permitido atar (Катя 29-dic): sale una ventana y, al cerrarla, se borra. */
+function AvisoRechazos() {
+  const { p, upd } = useFicha();
+  const l = rechazos(p);
+  if (!l.length) return null;
+  const cerrar = () => upd((x) => quitarRechazos(x));
+  return <Modal titulo={`🚫 ${L('Cambio no permitido', 'Изменение не разрешено')}`} onClose={cerrar} pie={<button className="btn primario" onClick={cerrar}>{L('Vale', 'Ок')}</button>}>
+    <p>{L('El máster no lo permite actualmente:', 'Мастер сейчас не разрешает:')}</p>
+    <ul>{l.map((t, i) => <li key={i}>{t}</li>)}</ul>
+  </Modal>;
 }
 
 /** Ventana flotante «Estás muerto» cuando el personaje pasa a Muerto (p. ej. agotamiento 6). Sale una vez cada vez que muere. */

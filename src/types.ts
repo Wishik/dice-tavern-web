@@ -18,6 +18,7 @@ export interface DetalleEstado {
   /** Intoxicado: puntos. */ puntos?: number;
   /** Alcohol: Inconsciente por el alcohol (TS fallada). */ inc?: boolean;
   /** «_dm»: TS que tiene que resolver el DM (Superada/Fallada). */ pend?: AvisoTS[];
+  /** «_permisos»: peticiones al máster para atar algo no pensado para el enganche, y las que dijo que no (Катя 29-dic). */ peticiones?: PeticionAtado[]; rechazos?: string[];
   /** «_dia»: lo comido y bebido desde el último Amanecer. */ dia?: DiaComida;
 }
 export type ClaseComida = 'pobre' | 'comun' | 'comerciante' | 'noble' | 'realeza';
@@ -37,6 +38,7 @@ export const NOMBRE_ATRIBUTO: Record<Atributo, string> = {
 export type Moneda = 'PM' | 'PL' | 'PO' | 'PE' | 'PP' | 'PC';
 export const MONEDAS: Moneda[] = ['PM', 'PL', 'PO', 'PE', 'PP', 'PC'];
 
+export interface PeticionAtado { id: string; e: Enganche; item: string; nombre: string; cantidad: number }
 export interface Item {
   id: string;
   /** Solo en las tabernas del máster: sin límite de existencias (la cantidad no se gasta). */
@@ -97,6 +99,8 @@ export interface Item {
   gasto?: Gasto;
   /** Lo que queda de su gasto (usos o piezas); sin valor = lleno. */
   queda?: number;
+  /** Atado en un enganche que no es el suyo, con permiso del máster (Катя 29-dic). */
+  validadoMaster?: boolean;
   /** Veneno (u otra sustancia) untado en el arma o en la munición: daño extra en cada impacto mientras dure. */
   untado?: { nombre: string; /** Daño extra en cada impacto (Veneno básico). */ dano?: string; tipo: string; /** Munición: piezas untadas que quedan. */ piezas?: number; /** Venenos con TS: actúan en el primer impacto y se quitan. */ unaVez?: boolean; cd?: number; efecto?: string };
   alAgotarse?: string;

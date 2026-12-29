@@ -1,3 +1,5 @@
+import { activosDe } from './PanelDescansos';
+import { AvisosAtado } from './AvisosAtado';
 import { nombreBotin, useBotin } from '../botin';
 import { datosObjeto } from '../carga';
 import { td } from '../datosRu';
@@ -91,7 +93,7 @@ export function PantallaPartida({ id, usuario, onVolver, onAbrirFicha }: { id: s
 
   // Máster: a la izquierda los jugadores (como antes), a la derecha los combates con el historial de tiradas debajo.
   const inactivos = partida.combate?.campana?.inactivos ?? [];
-  const avisosDM = soyMaster && <AvisosDM miembros={miembros} onCambio={recargar} />;
+  const avisosDM = soyMaster && <><AvisosDM miembros={miembros} onCambio={recargar} /><AvisosAtado miembros={activosDe(miembros, partida.combate?.campana ?? {})} onCambio={recargar} /></>;
   const zonaCombate = soyMaster && <PanelCombate partida={partida} miembros={miembros} onRecargar={recargar} usuarioId={usuario.id} />;
   const zonaSuelo = soyMaster && <><PanelSuelo partida={partida} miembros={miembros} /><PanelBotines partida={partida} miembros={miembros} /><PanelBotines partida={partida} miembros={miembros} taberna /></>;
   const zonaConocimientos = soyMaster && <Conocimientos />;

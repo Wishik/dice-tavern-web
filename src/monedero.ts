@@ -30,7 +30,7 @@ export function itemMoneda(m: Moneda, cantidad: number): Item {
 export const bolsasMonedero = (p: Personaje) => [p.equipo.monedero, p.equipo.monedero2].filter((b): b is Item => !!b);
 /** Puede ir en el Monedero: una bolsa o una bolsa grande con solo riquezas. */
 export const esBolsaMonedero = (it: Item) => it.tipo === 'contenedor' && /^bolsa( grande)?$/i.test((it.subtipo ?? it.nombre).trim()) && (it.contenido ?? []).every(esRiqueza);
-export const esBolsaGrande = (it: Item) => /grande/i.test(it.subtipo ?? it.nombre);
+export const esBolsaGrande = (it: Item) => it.tamano === 'grande' || /grande/i.test(it.subtipo ?? it.nombre);
 
 /** Todas las listas donde puede haber monedas, en orden de pago: primero el Monedero, luego lo demás. */
 export function listasConMonedas(p: Personaje): Item[][] {
@@ -124,6 +124,19 @@ export function pagar(p: Personaje, precioPC: number): { cambio: number; donde: 
   limpiar(p);
   const cambio = Math.max(0, -falta);
   return { cambio, donde: recibir(p, desglose(cambio)) };
+}
+
+/** Paga con las monedas que elige el jugador (Катя 29-dic: «2 de oro, 5 de plata y 3 de cobre»): primero las del Monedero. Devuelve un error o null. */
+export function pagarCon(p: Personaje, cuantas: Partial<Record<Moneda, number>>): string | null {
+  const hay = contarMonedas(p);
+  for (const [m, n] of Object.entries(cuantas) as [Moneda, number][]) if ((n ?? 0) > hay[m]) return `No tienes tantas monedas de ${MONEDAS_OBJ.find((x) => x.m === m)!.nombre.toLowerCase()} (llevas ${hay[m]}).`;
+  const falta = { ...cuantas } as Record<Moneda, number>;
+  for (const l of listasConMonedas(p)) for (const it of l) {
+    const i = infoMoneda(it); if (!i || !falta[i.m]) continue;
+    const k = Math.min(it.cantidad, falta[i.m]); it.cantidad -= k; falta[i.m] -= k;
+  }
+  limpiar(p);
+  return null;
 }
 
 /** Cambia monedas de un metal a otro dentro de la misma bolsa. Devuelve un error o null si se hizo. */
