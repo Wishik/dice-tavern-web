@@ -1055,7 +1055,7 @@ function SeccionMonedero({ onPonerBolsa, onAbrir }: { onPonerBolsa: (r: 'moneder
       <div className="ranura-cuerpo">
         <small>{r === 'monedero' ? L('Bolsa', 'Мешочек') : L('Segunda bolsa', 'Второй мешочек')}</small>
         {b ? <>
-          <button className="item-boton" onClick={() => onAbrir(r)}>{td(b.nombre)}<span className="precio">{(b.contenido ?? []).reduce((s, y) => s + y.cantidad, 0)}/{capacidadU(b)}</span></button>
+          <button className="item-boton" onClick={() => onAbrir(r)}>{td(b.nombre)}<span className="precio">{String(Math.round(unidadesDentro(b) * 10) / 10).replace('.', ',')}/{capacidadU(b)} vol.</span></button>
           {(b.contenido ?? []).length > 0 && <small className="nota pequena">{b.contenido!.map((y) => `${y.cantidad} ${td(y.nombre).toLowerCase()}`).join(' · ')}</small>}
         </> : <button className="btn enlace" onClick={() => onPonerBolsa(r)}>+ {L('Poner una bolsa', 'Положить мешочек')}</button>}
       </div>
