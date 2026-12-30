@@ -12,7 +12,7 @@ import { NOMBRE_TAMANO, tipoContenedor } from '../contenedoresTam';
 import { firmaObjeto } from '../rules';
 import { activoEnCampana, esPensado, necesitaPermiso, nombreEnganche, pedirPermiso, peticiones } from '../permisosAtado';
 import { MAX_DIMINUTOS_BOLSILLO, cabenEnBolsillo, meterEnBolsillo, motivoBolsillo, objetosBolsillo, sacarDeBolsillo } from '../bolsillos';
-import { bloquesContenedor, efectoGuardar, esApilable, porHuecoSuelto, resumenContenedor, tiemposMochila, NIVELES_CARGA, cabeTamanoCinturon, capacidadU, esRigido, huecosCapacidad, huecosCinturon, huecosUsadosEn, indiceCalidad, tamanoDe, unidadesDentro } from '../huecos';
+import { bloquesContenedor, claveSuelto, huecosSueltos, efectoGuardar, esApilable, porHuecoSuelto, resumenContenedor, tiemposMochila, NIVELES_CARGA, cabeTamanoCinturon, capacidadU, esRigido, huecosCapacidad, huecosCinturon, huecosUsadosEn, indiceCalidad, tamanoDe, unidadesDentro } from '../huecos';
 import { CALIDADES, CATEGORIAS_ITEM, TAMANOS, type Enganche, type Tamano, MONEDAS, RANURAS_EQUIPO, TIPO_RANURA, cabeEnRanura, ATRIBUTOS, type Atributo, type Item, type Moneda, type Personaje, type RanuraEquipo } from '../types';
 import { L, T, idioma, RU_MONEDAS, RU_ATRIBUTOS } from '../i18n';
 import { tr } from '../ru';
@@ -184,7 +184,7 @@ export function cabe(p: Personaje, it: Item, d: Destino, desde?: Lugar): boolean
   if (d.zona === 'mochila') necesita = it;
   else if (d.zona === 'equipo' && p.equipo[d.r] && desde?.zona !== 'mochila') necesita = p.equipo[d.r];
   if (!necesita) return true;
-  const libres = espaciosLibresMochila(p) + (desde?.zona === 'mochila' ? espaciosItem(it) : 0);
+  const libres = espaciosLibresMochila(p) + (desde?.zona === 'mochila' ? huecosSueltos(p.mochila) - huecosSueltos(p.mochila.filter((y) => y.id !== it.id)) : 0);
   if (espaciosNuevosMochila(p, necesita) <= libres) return true;
   alert(mochilaLlena(p));
   return false;
@@ -285,7 +285,7 @@ export function TabInventario() {
         </>}
       </Seccion>
 
-      <Seccion titulo="Cinturón (acceso rápido)" extra={<span className={`contador-limite ${usadosCint > capCint ? 'malo' : ''}`}>{usadosCint}/{capCint}</span>}>
+      <Seccion titulo="Cinturón" extra={<span className={`contador-limite ${usadosCint > capCint ? 'malo' : ''}`}>{usadosCint}/{capCint}</span>}>
         {p.equipo.cinto
           ? <p className="nota">{L(`${td(p.equipo.cinto.nombre)} · ${nombreCalidad(p.equipo.cinto)}: ${capCint} huecos. Sacar algo cuesta una acción adicional. Nada se apila suelto (un objeto por hueco; los grandes ocupan 2) y no cuenta para la carga.`, `«${td(p.equipo.cinto.nombre)}» · ${nombreCalidad(p.equipo.cinto)}: ${capCint} ячеек. Достать — бонусное действие. Ничего не складывается в стопку (один предмет на ячейку; большие — 2), в груз не считается.`)}</p>
           : <p className="nota">{sinCinturon()}</p>}
@@ -391,7 +391,7 @@ export const POR_QUE_MOCHILA = 'Sueltos en la mochila, solo se apilan objetos id
 export function PorQue({ lineas }: { lineas: string[] }) {
   const [ver, setVer] = useState(false);
   return <>
-    <button type="button" className="btn-porque" onClick={(e) => { e.stopPropagation(); setVer(!ver); }}>{L('¿Por qué?', 'Почему?')}</button>
+    <button type="button" className="btn-porque" title={L('¿Por qué?', 'Почему?')} aria-label={L('¿Por qué?', 'Почему?')} aria-expanded={ver} onClick={(e) => { e.stopPropagation(); setVer(!ver); }}>ℹ️</button>
     {ver && <span className="porque-texto">{lineas.map((l) => <span key={l}>{l}</span>)}</span>}
   </>;
 }
@@ -547,10 +547,30 @@ function ListaItems({ items, limites, capacidad, huecos = espaciosItem, onAbrir,
   let pos = 0, tramo = 0;
   const cap = capacidad ?? limites[limites.length - 1];
   if (items.length === 0) return <ol className="lista-items vacia" data-zona={zona || undefined}><li className="vacio">{L('Vacío.', 'Пусто.')}</li></ol>;
+  // Mochila (Катя 30-dic): el mismo objeto con otro contenido o días comparte hueco: un bloque con una línea por cada uno.
+  const grupos: number[][] = [];
+  if (verHuecos) {
+    const donde = new Map<string, number[]>();
+    items.forEach((it, i) => { const k = claveSuelto(it); const g = k ? donde.get(k) : undefined; if (g) g.push(i); else { const n = [i]; grupos.push(n); if (k) donde.set(k, n); } });
+  } else items.forEach((_, i) => grupos.push([i]));
+  const fila = (it: Item, i: number, clase: string, extra?: React.ReactNode) => {
+    const abre = !!onAbrirDentro && desplegable(it) && (it.cantidad || 1) <= 1;
+    const abierto = abre && abiertos.includes(it.id);
+    return (<Fragment key={it.id}>
+      <li data-i={i} data-contenedor={admiteObjetos(it) ? '' : undefined} className={`${clase}${arrastre?.dz === zona && arrastre.de === i ? ' arrastrando' : ''}${arrastre?.dz === zona && arrastre.a === i && arrastre.de !== i ? (arrastre.de < i ? ' destino-abajo' : ' destino-arriba') : ''}`}>
+        {!sinAsa && asa(i, zona)}
+        {abre && botonDesplegar(it)}
+        <button className="item-boton" onClick={() => onAbrir(i)}>{td(it.nombre)}{resumenItem(it, verHuecos)}</button>
+        {extra}
+      </li>
+      {abierto && listaDentro(it)}
+    </Fragment>);
+  };
   return (
     <ol className="lista-items" data-zona={zona || undefined}>
-      {items.map((it, i) => {
-        const n = huecos(it);
+      {grupos.map((g) => {
+        const lista = g.map((i) => items[i]);
+        const n = g.length > 1 ? huecosSueltos(lista) : huecos(items[g[0]]);
         pos += n;
         const nivel = mostrarTramos ? limites.findIndex((h) => pos <= h) : -1;
         const fuera = pos > cap;
@@ -559,18 +579,18 @@ function ListaItems({ items, limites, capacidad, huecos = espaciosItem, onAbrir,
         const t = fuera ? 99 : vel;
         const separador = t !== tramo && (fuera || vel < 0) ? (fuera ? L('No cabe', 'Не влезает') : L(`Reducción de velocidad: −${-vel} pies`, `Снижение скорости: −${-vel} фт`)) : null;
         tramo = t;
-        const abre = !!onAbrirDentro && desplegable(it) && (it.cantidad || 1) <= 1;
-        const abierto = abre && abiertos.includes(it.id);
-        return (<Fragment key={it.id}>
-          {separador && <li className={`separador-carga ${fuera ? 't3' : `t${nivel - 1}`}`}>{separador}</li>}
-          <li data-i={i} data-contenedor={admiteObjetos(it) ? '' : undefined} className={`${fuera ? 'sobre t3' : nivel > 0 ? `sobre t${nivel - 1}` : ''}${arrastre?.dz === zona && arrastre.de === i ? ' arrastrando' : ''}${arrastre?.dz === zona && arrastre.a === i && arrastre.de !== i ? (arrastre.de < i ? ' destino-abajo' : ' destino-arriba') : ''}`}>
-            {!sinAsa && asa(i, zona)}
-            {abre && botonDesplegar(it)}
-            <button className="item-boton" onClick={() => onAbrir(i)}>{td(it.nombre)}{resumenItem(it, verHuecos)}</button>
-            {verHuecos && <span className="hueco-fila">{huecoFila(it, n)}</span>}
+        const clase = fuera ? 'sobre t3' : nivel > 0 ? `sobre t${nivel - 1}` : '';
+        const sep = separador && <li key={`sep${g[0]}`} className={`separador-carga ${fuera ? 't3' : `t${nivel - 1}`}`}>{separador}</li>;
+        if (g.length === 1) return <Fragment key={items[g[0]].id}>{sep}{fila(items[g[0]], g[0], clase, verHuecos && <span className="hueco-fila">{huecoFila(items[g[0]], n)}</span>)}</Fragment>;
+        const total = lista.reduce((s2, y) => s2 + Math.max(1, y.cantidad || 1), 0);
+        const por = porHuecoSuelto(lista[0]);
+        const rellenos = Array.from({ length: n }, (_, k) => Math.max(0, Math.min(1, total / por - k)));
+        return <Fragment key={lista.map((y) => y.id).join()}>{sep}
+          <li className={`bloque-h grupo ${clase}`}>
+            <div className="bloque-cab"><span>{td(lista[0].nombre)} · {total} {L('de', 'из')} {por * n}</span><Cubos rellenos={rellenos} titulo={n === 1 ? L(`1 hueco compartido: ${total} de ${por}`, `1 общая ячейка: ${total} из ${por}`) : L(`${n} huecos compartidos: ${total} de ${por * n}`, `${n} общих ячеек`)} /></div>
+            <ul className="bloque-lineas">{g.map((i) => fila(items[i], i, ''))}</ul>
           </li>
-          {abierto && listaDentro(it)}
-        </Fragment>);
+        </Fragment>;
       })}
     </ol>
   );

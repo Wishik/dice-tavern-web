@@ -1,7 +1,7 @@
 import { competenteConArma } from './competencias';
 import { ajustarMulticlase, asignarNivel, clasesDe, conSubclase, nivelEn, nivelTotal } from './multiclase';
 import type { Atributo, Item, Moneda, Personaje, RanuraEquipo } from './types';
-import { calcularCarga, esApilable, huecosCinturon, huecosCinturonCalidad, huecosSuelto, porHuecoSuelto, UMBRALES_FUE, type Carga } from './huecos';
+import { calcularCarga, huecosSueltos, esApilable, huecosCinturon, huecosCinturonCalidad, huecosSuelto, porHuecoSuelto, UMBRALES_FUE, type Carga } from './huecos';
 import { ventajaIniciativa, ventajasRasgos, bonoAtaqueArma, bonoAtaqueConjuro, bonoCdConjuro, bonoFuerzaCarga, bonoHabilidad, bonoPrueba, bonoSalvacion, bonosCA, bonosActivos, lineasBonos, aplicaFiltro, type InfoConjuro } from './bonos';
 import { NOMBRE_ATRIBUTO } from './types';
 import { avisosEstados, estadosEfectivos } from './estadosBase';
@@ -244,11 +244,8 @@ const firmaPila = (it: Item) => it.tipo === 'municion' ? `municion:${it.nombre.t
 const pilasCon = (lista: Item[], it: Item) => { const f = firmaPila(it); return lista.filter((y) => !y.bolsa && firmaPila(y) === f); };
 /** Huecos nuevos que ocuparía en la mochila (primero rellena las pilas que ya tienes de ese objeto). */
 export function espaciosNuevosMochila(p: Personaje, it: Item): number {
-  if (it.bolsa || !esApilable(it) || it.envase || (['contenedor', 'contenedorMunicion', 'mochila'].includes(it.tipo) && !contenedorVacio(it))) return huecosSuelto(it);
-  const max = maxPila(it);
-  const hueco = pilasCon(p.mochila, it).reduce((s, y) => s + Math.max(0, max - y.cantidad), 0);
-  const resto = Math.max(0, (it.cantidad || 1) - hueco);
-  return Math.ceil(resto / max);
+  // El mismo objeto comparte hueco aunque lleve otro contenido o días (huecos.claveSuelto).
+  return huecosSueltos([...p.mochila, it]) - huecosSueltos(p.mochila);
 }
 /** Mete en la mochila: completa sus pilas y, con lo que sobra, hace pilas nuevas (de como mucho la cantidad máxima). */
 /** Junta en la lista las pilas iguales que se quedaron separadas (datos guardados antes del arreglo). */
@@ -290,7 +287,7 @@ export function repartirPilas(p: Personaje) {
   for (const r of Object.keys(p.equipo) as (keyof Personaje['equipo'])[]) { const it = p.equipo[r]; if (it && !it.bolsa && it.cantidad > 1) { meterEnMochila(p, { ...it, id: uid(), cantidad: it.cantidad - 1 }); it.cantidad = 1; } }
 }
 
-export const espaciosUsados = (items: Item[]) => items.reduce((s, it) => s + espaciosItem(it), 0);
+export const espaciosUsados = (items: Item[]) => huecosSueltos(items);
 export const espaciosCinturon = (items: Item[]) => items.reduce((s, it) => s + huecosCinturon(it), 0);
 
 export interface EstadoCarga extends Carga {

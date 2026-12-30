@@ -37,7 +37,7 @@ function huecosContenedor(it: Item): number | null {
     const usados = huecosUsadosEn(it);
     return dentro.every((y) => tamanoDe(y) === 'diminuto') ? Math.max(1, usados) : 1 + usados;
   }
-  if (it.tipo === 'mochila') return 1 + (it.contenido ?? []).reduce((s, y) => s + huecosSuelto(y), 0);
+  if (it.tipo === 'mochila') return 1 + huecosSueltos(it.contenido ?? []);
   return null;
 }
 
@@ -139,8 +139,28 @@ export function limitesNiveles(nFue: number, morral: boolean): number[] {
 export const nivelDe = (usados: number, limites: number[]) => { const i = limites.findIndex((h) => usados <= h); return i < 0 ? limites.length - 1 : i; };
 
 /** Estado de carga con la mochila puesta y la FUE (ya con sus bonos para cargar). */
+/**
+ * Sueltos en la mochila (Катя 30-dic): el mismo objeto (mismo nombre, tipo, subtipo y tamaño) comparte hueco aunque
+ * lleve otro contenido (frasco de aceite y frasco vacío) o lleve otros días (comida). null = no se apila con nada.
+ */
+export const claveSuelto = (it: Item): string | null =>
+  it.bolsa || it.envase || !esApilable(it) || it.tipo === 'mochila' || it.tipo === 'contenedorMunicion' || (it.tipo === 'contenedor' && (!!it.contenido?.length || !!it.atado))
+    ? null : `${it.tipo}|${(it.subtipo ?? '').toLowerCase()}|${it.nombre.trim().toLowerCase()}|${tamanoDe(it)}`;
+/** Huecos de una lista de sueltos, con los grupos de claveSuelto compartiendo hueco. */
+export function huecosSueltos(lista: Item[]): number {
+  const g = new Map<string, { n: number; por: number }>();
+  let total = 0;
+  for (const it of lista) {
+    const k = claveSuelto(it);
+    if (!k) { total += huecosSuelto(it); continue; }
+    const x = g.get(k) ?? { n: 0, por: porHuecoSuelto(it) };
+    x.n += Math.max(1, it.cantidad || 1); g.set(k, x);
+  }
+  for (const x of g.values()) total += Math.max(1, Math.ceil(x.n / x.por));
+  return total;
+}
 export function calcularCarga(mochila: Item | null, contenido: Item[], fue: number): Carga {
-  const usados = contenido.reduce((s, it) => s + huecosSuelto(it), 0);
+  const usados = huecosSueltos(contenido);
   const tipo = mochila ? tipoMochila(mochila) : null;
   const nFue = mochila ? huecosFue(mochila.calidad, fue) : 0;
   const base = mochila ? (mochila.huecos ?? HUECOS_MOCHILA[tipo!]) : 0;
