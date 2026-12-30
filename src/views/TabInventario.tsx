@@ -245,7 +245,7 @@ export function TabInventario() {
                   {it && desplegable(it) && (it.cantidad || 1) <= 1
                     // Un contenedor en el equipo (en la mano, la espalda…) también se despliega y se llena arrastrando (Катя 29-dic).
                     ? <ListaItems sinAsa zona={`equipo:${r.id}`} items={[it]} limites={[Infinity]} capacidad={Infinity} huecos={() => 0} onSoltar={soltar} onAbrirDentro={(c, y) => setVerDentro({ c, it: y })} onAbrir={() => setAbierto({ zona: 'equipo', r: r.id })} />
-                    : it ? <button className="item-boton" onClick={() => setAbierto({ zona: 'equipo', r: r.id })}>{td(it.nombre)}{resumenItem(it)}{r.id === 'mochila' && it.tipo === 'mochila' && <span className="cant tiempos-mochila"> · {L(`Quitar: ${tiemposMochila(it).quitar} · Poner: ${tiemposMochila(it).poner}`, `Снять: ${tiemposMochila(it).quitar} · Надеть: ${tiemposMochila(it).poner}`)}</span>}</button>
+                    : it ? <button className="item-boton" onClick={() => setAbierto({ zona: 'equipo', r: r.id })}>{td(it.nombre)}{resumenItem(it)}</button>
                     : <button className="btn enlace" onClick={() => setAnadir({ zona: 'equipo', r: r.id })}>+ {L('Equipar', 'Надеть')}</button>}
                 </div>
               </li>
@@ -260,6 +260,7 @@ export function TabInventario() {
           {p.mochila.length > 0 && <ListaItems items={p.mochila} limites={[0]} onAbrir={(i) => setAbierto({ zona: 'mochila', i })} />}
         </> : <>
           <p className="nota">{td(carga.mochila.nombre)} · {nombreCalidad(carga.mochila)}: {carga.capacidad - carga.huecosFue} {L('huecos', 'ячеек')} + {carga.huecosFue} {L('de FUE', 'за Силу')}{carga.tipo === 'morral' ? L(' (todos sin penalización)', ' (все без штрафа)') : ''}.</p>
+          <p className="nota pequena">⏱ {L(`Quitártela: ${tiemposMochila(carga.mochila).quitar} · Ponértela: ${tiemposMochila(carga.mochila).poner}`, `Снять: ${tiemposMochila(carga.mochila).quitar} · Надеть: ${tiemposMochila(carga.mochila).poner}`)}</p>
           <BarraCarga carga={carga} />
           <p className={carga.nivel > 0 ? 'aviso-carga' : 'nota'}><strong>{L(NIVELES_CARGA[carga.nivel].es, NIVELES_CARGA[carga.nivel].ru)}</strong>
             {carga.nivelEfectos !== carga.nivel || carga.nivelVelocidad !== carga.nivel ? L(' (tu mochila te lo rebaja)', ' (рюкзак снижает уровень)') : ''}

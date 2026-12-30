@@ -10,7 +10,7 @@ import type { Miembro, Partida } from '../partidas';
 import type { ClaseComida, Personaje } from '../types';
 import { cambiarCampana, type Campana } from '../campanaDatos';
 import { amanecer as amanecerPj } from '../amanecer';
-import { CLIMAS, campDefecto, climaNormal, dgTienda, diasEntre, esNormal, estacion, pedirTSClima, sumarDias, type Campamento, type Momento, type TipoClima, textoFecha, DIAS_MES, MESES, SEMANA, type Fecha } from '../clima';
+import { CLIMAS, campDefecto, dgTienda, diasEntre, estacion, pedirTSClima, sumarDias, type Campamento, type Momento, type TipoClima, textoFecha, DIAS_MES, MESES, SEMANA, type Fecha } from '../clima';
 import { CLAVE_DESCANSO, finCorto, finLargo, type ModoLargo } from '../descansosDM';
 import { VentanaCampamento } from './VentanaCampamento';
 
@@ -108,11 +108,6 @@ export function PanelDescansos({ partida, miembros, onCambio }: { partida: Parti
     setFecha(null);
   });
   const cambiarClima = (nuevo: string) => hacer(async () => {
-    // Al volver a Normal: la CD vuelve a la inicial y se pregunta si quitar los niveles de Agotamiento (calor/frío).
-    if (esNormal(nuevo) && !esNormal(c.clima)) {
-      const quitar = confirm(L('¿Quitar los niveles de Agotamiento (calor) y (frío) de los jugadores activos?', 'Снять уровни истощения от жары и холода у активных игроков?'));
-      for (const m of activos) await cambiarHoja(m.personaje!, (x) => climaNormal(x, quitar));
-    }
     await cambiar((x) => ({ ...x, clima: nuevo }));
   });
   const abrirFin = () => { setEfectivo({}); setModos({}); setVentana(d?.tipo === 'corto' ? 'finCorto' : 'finLargo'); };
@@ -171,7 +166,7 @@ export function PanelDescansos({ partida, miembros, onCambio }: { partida: Parti
         </div>
         {c.efectos?.clima !== false && <>
           <button className="btn pequeno" disabled={ocupado || !activos.length} onClick={() => setVentana('ahora')}>🌡️ {L('TS de clima ahora', 'Спасбросок от климата сейчас')}</button>
-          <p className="nota pequena">{L('Valor de clima = clima + ropa, manta, petate y tienda + entorno (solo si acerca a 0) + resistencias en los extremos. CD 10 + distancia a 0 (máx. 16), +1 por cada TS superada y el recargo del descanso largo (+4 sin TS previas, +2 con una). Fuera de Normal tiran en cada descanso; en Normal, solo a 2 o más de 0.', 'Значение климата и СЛ считаются автоматически.')}</p>
+          <p className="nota pequena">{L('Valor de clima = clima + ropa, manta, petate y tienda + entorno (solo si acerca a 0) + resistencias en los extremos. CD 10 + distancia a 0 (máx. 16), +1 por cada TS superada y el recargo del descanso largo (+4 sin TS previas, +2 con una). Fuera de Templado tiran en cada descanso; en Templado, solo a 2 o más de 0. El Agotamiento de clima no se quita solo.', 'Значение климата и СЛ считаются автоматически.')}</p>
         </>}
       </div>
       <div className="calendario">

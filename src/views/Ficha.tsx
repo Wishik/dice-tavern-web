@@ -215,7 +215,7 @@ export function Ficha({ id, onVolver, volverTexto, ajeno, soloPestanas, destinoP
         {!enAsistente && !destinoPestanas && navPestanas}
         </div>
         {!enAsistente && destinoPestanas && createPortal(navPestanas, destinoPestanas)}
-        <main className="contenido">{enSubida ? <SubidaPasos /> : enAsistente ? <Asistente /> : soloPestanas && Tab.id === 'inventario' ? <SeccionesPlegables.Provider value="dicetavern.inventarioPlegado"><Tab.C /></SeccionesPlegables.Provider> : <Tab.C />}</main>
+        <main className="contenido">{enSubida ? <SubidaPasos /> : enAsistente ? <Asistente /> : Tab.id === 'inventario' ? <SeccionesPlegables.Provider value="dicetavern.inventarioPlegado"><Tab.C /></SeccionesPlegables.Provider> : <Tab.C />}</main>
         {!enAsistente && <button className="fab" onClick={() => setDados(true)} aria-label={L('Dados', 'Кубики')}><DadoIcono caras={20} size={40} /></button>}
         <SubidaNivel />
         <SincronizarMana />

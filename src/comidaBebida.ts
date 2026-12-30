@@ -113,16 +113,24 @@ export function resolverAviso(p: P, id: string, superada: boolean): string {
   fallarMalEstado(p, a.comida ?? 'comida', a.puntos ?? 1);
   return `falla la TS: Intoxicado +${a.puntos ?? 1}`;
 }
-/** TS de clima: «No tira» (aclimatado). Cuenta como superada, el acumulado vuelve a 0 y se quitan los niveles de Agotamiento de ese clima (Катя 30-dic). */
-export function noTiraAviso(p: P, id: string): string {
+/**
+ * TS de clima: «No tira» (aclimatado). Cuenta como superada y el acumulado vuelve a 0. El Agotamiento de clima NO se quita solo:
+ * el DM elige cuál quitar (frío, calor, los dos o ninguno) (Катя 30-dic tarde).
+ */
+export function noTiraAviso(p: P, id: string, quitar: { frio?: boolean; calor?: boolean } = {}): string {
   const a = pendientes(p).find((x) => x.id === id);
   ponerPend(p, pendientes(p).filter((x) => x.id !== id));
   if (!a || a.tipo !== 'clima') return '';
-  const k = a.clima === 'calor' ? 'calor' : 'frio';
   det(p)._clima = { ...(det(p)._clima ?? {}), contador: 0 };
-  const n = det(p)._agot?.[k] ?? 0;
-  if (n) { p.agotamiento = Math.max(0, (p.agotamiento ?? 0) - n); det(p)._agot = { ...det(p)._agot, [k]: 0 }; }
-  return `no tira la TS de clima (aclimatado)${n ? `: se quita Agotamiento (${k === 'calor' ? 'calor' : 'frío'}) −${n}` : ''}`;
+  const quitado: string[] = [];
+  for (const k of ['frio', 'calor'] as const) {
+    const n = det(p)._agot?.[k] ?? 0;
+    if (!quitar[k] || !n) continue;
+    p.agotamiento = Math.max(0, (p.agotamiento ?? 0) - n);
+    det(p)._agot = { ...det(p)._agot, [k]: 0 };
+    quitado.push(`Agotamiento (${k === 'calor' ? 'calor' : 'frío'}) −${n}`);
+  }
+  return `no tira la TS de clima${quitado.length ? `: se quita ${quitado.join(', ')}` : ''}`;
 }
 /** El DM sube o baja los puntos de Intoxicado (0 = se quita). */
 export function cambiarIntoxicado(p: P, n: number) { if (n <= 0) quitarEstado(p, 'intoxicado'); else ponerEstado(p, 'intoxicado', { puntos: n }); }

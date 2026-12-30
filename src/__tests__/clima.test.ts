@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { nuevoPersonaje } from '../personaje';
-import { calcularClima, climaNormal, diasEntre, estacion, pedirTSClima, sumarDias, textoFecha } from '../clima';
+import { calcularClima, diasEntre, estacion, pedirTSClima, sumarDias, textoFecha } from '../clima';
 import { noTiraAviso, pendientes, ponerEstado, resolverAviso } from '../comidaBebida';
 
 const ropa = (n: string) => ({ id: 'r', nombre: n, subtipo: n } as never);
@@ -20,9 +20,13 @@ describe('clima (Катя 30-dic)', () => {
     expect(calcularClima(p, 'normal', 'largo', { manta: true, tienda: { clima: 'frio', calidad: 'corriente' } })).toMatchObject({ valor: 5, cd: 15, modo: 'desventaja' });
     expect(calcularClima(p, 'calido', 'corto')).toMatchObject({ valor: 4, cd: 14, modo: 'desventaja' });
     p.equipo.ropa = null;
-    expect(calcularClima(p, 'frioExtremo', 'corto')).toMatchObject({ valor: -6, cd: 16, modo: 'desventaja' });
+    expect(calcularClima(p, 'frio', 'corto')).toMatchObject({ valor: -6, cd: 16, modo: 'desventaja' });
+    expect(calcularClima(p, 'calido', 'corto')).toMatchObject({ valor: 4, cd: 14, modo: 'desventaja' });
+    expect(calcularClima(p, 'normal', 'corto')).toMatchObject({ valor: -2, cd: 12 });
     ts(p, 0);
     expect(calcularClima(p, 'frioExtremo', 'largo')!.cd).toBe(20);
+    p.equipo.ropa = ropa('Ropa de clima cálido'); ts(p, 2);
+    expect(calcularClima(p, 'frio', 'corto')).toMatchObject({ valor: -3, cd: 13, modo: 'desventaja' });
   });
   it('Normal: sin TS cerca de 0; entorno solo acerca; refugio completo no tira', () => {
     const p = pj();
@@ -45,12 +49,15 @@ describe('clima (Катя 30-dic)', () => {
     pedirTSClima(p, 'calidoExtremo', 'corto');
     expect(pendientes(p)[0].cd).toBe(15);
     noTiraAviso(p, pendientes(p)[0].id);
+    expect(p.agotamiento).toBe(1);
+    pedirTSClima(p, 'calido', 'corto', {}, { refugio: 'completo' });
+    expect(pendientes(p)[0].noTira).toBe('refugio completo');
+    noTiraAviso(p, pendientes(p)[0].id, { calor: true });
     expect(p.agotamiento).toBe(0);
     expect(calcularClima(p, 'calido', 'corto')!.cd).toBe(12);
     // Cambiar de calor a frío reinicia el acumulado.
     p.estadosDetalle!._clima = { contador: 3, nota: 'calor', pg: 2 };
     expect(calcularClima(p, 'frio', 'corto')!.cd).toBe(12);
-    climaNormal(p, true);
   });
 });
 describe('calendario', () => {

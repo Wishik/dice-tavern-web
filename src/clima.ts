@@ -5,7 +5,7 @@ import { pedirTS } from './comidaBebida';
 
 /** Clima de la campaña (v1.5). */
 export const CLIMAS = [
-  { id: 'normal', es: 'Normal', ru: 'Обычный' },
+  { id: 'normal', es: 'Templado', ru: 'Умеренный' },
   { id: 'calido', es: 'Cálido', ru: 'Жаркий' },
   { id: 'calidoExtremo', es: 'Cálido extremo', ru: 'Очень жаркий' },
   { id: 'frio', es: 'Frío', ru: 'Холодный' },
@@ -95,19 +95,20 @@ const firmado = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
 export const estadoClima = (p: Personaje) => { const c = p.estadosDetalle?._clima; return { acumulado: c?.contador ?? 0, ultimo: (c?.nota as TipoClima | undefined) ?? null, previas: c?.pg ?? 0 }; };
 
 /**
- * Valor de clima, CD y ventaja o desventaja de un personaje (Катя 30-dic). null si no le toca tirar (clima Normal a menos de 2 de 0).
+ * Valor de clima, CD y ventaja o desventaja de un personaje (Катя 30-dic). null si no le toca tirar (clima Templado a menos de 2 de 0).
  * corto: manta y mojarse; largo: también petate y tienda; ahora (botón «TS de clima ahora»): como el corto.
  */
 export function calcularClima(p: Personaje, clima: string | undefined, momento: Momento, camp: CampPj = {}, grupo: GrupoCamp = {}, adaptado: TipoClima[] = []): CalculoClima | null {
   const tc = tipoClima(clima), largo = momento === 'largo';
   const partes: string[] = [];
   let v = VALOR_CLIMA[clima ?? 'normal'] ?? 0;
-  partes.push(`${CLIMAS.find((x) => x.id === (clima ?? 'normal'))?.es ?? 'Normal'} ${firmado(v)}`);
+  partes.push(`${CLIMAS.find((x) => x.id === (clima ?? 'normal'))?.es ?? 'Templado'} ${firmado(v)}`);
   const sumar = (n: number, t: string) => { if (!n) return; v += n; partes.push(`${t} ${firmado(n)}`); };
   const ropa = climaRopa(p);
   if (ropa === 'calido') sumar(-1, 'Ropa de clima cálido');
   else if (ropa === 'frio') sumar(2, 'Ropa de clima frío');
-  else if (!ropa) sumar(tc === 'calor' ? 1 : -2, tc === 'calor' ? 'Sin ropa (el sol)' : 'Sin ropa');
+  // Катя 30-dic tarde: sin ropa −4 en frío, −2 en templado, +2 en calor (quemaduras y deshidratación).
+  else if (!ropa) sumar(tc === 'calor' ? 2 : tc === 'frio' ? -4 : -2, tc === 'calor' ? 'Sin ropa (el sol)' : 'Sin ropa');
   if (camp.manta) sumar(1, 'Manta');
   if (largo && camp.petate === 'frio') sumar(2, 'Petate de clima frío');
   if (largo && camp.petate === 'templado' && tc === 'frio') sumar(1, 'Petate de clima templado');
@@ -165,23 +166,21 @@ function apuntarTS(p: Personaje, clima: string | undefined, momento: Momento) {
   const e = estadoClima(p), tc = tipoClima(clima);
   p.estadosDetalle = { ...(p.estadosDetalle ?? {}), _clima: { contador: e.ultimo && e.ultimo !== tc ? 0 : e.acumulado, nota: tc, pg: momento === 'largo' ? 0 : e.previas + 1 } };
 }
-/** «No tira» (o un caso sin TS): cuenta como superada, el acumulado vuelve a 0 y se quitan sus niveles de Agotamiento de ese clima. */
-export function noTiraClima(p: Personaje, tipo: 'frio' | 'calor') {
-  const c = p.estadosDetalle?._clima ?? {};
-  p.estadosDetalle = { ...(p.estadosDetalle ?? {}), _clima: { ...c, contador: 0 } };
-  const a = p.estadosDetalle._agot;
-  const n = a?.[tipo] ?? 0;
-  if (n) { p.agotamiento = Math.max(0, (p.agotamiento ?? 0) - n); p.estadosDetalle._agot = { ...a, [tipo]: 0 }; }
-}
 /**
  * Pide al DM la TS de clima (al final de un descanso o con «TS de clima ahora»). Los casos sin TS se aplican ya como «No tira».
- * En el largo sin TS (Normal) solo se reinicia la cuenta de TS previas. Devuelve el cálculo.
+ * En el largo sin TS (Templado) solo se reinicia la cuenta de TS previas. Devuelve el cálculo.
  */
 export function pedirTSClima(p: Personaje, clima: string | undefined, momento: Momento, camp?: CampPj, grupo?: GrupoCamp, adaptado?: TipoClima[]): CalculoClima | null {
   const r = calcularClima(p, clima, momento, camp, grupo, adaptado);
   if (!r) { if (momento === 'largo') { const c = p.estadosDetalle?._clima; if (c) p.estadosDetalle = { ...(p.estadosDetalle ?? {}), _clima: { ...c, pg: 0 } }; } return null; }
   apuntarTS(p, clima, momento);
-  if (!r.tira) { noTiraClima(p, r.tipo); return r; }
+  if (!r.tira) {
+    // Cuenta como «No tira»: el acumulado vuelve a 0; si tiene Agotamiento de clima, el DM elige si quitarlo (Катя 30-dic tarde).
+    p.estadosDetalle = { ...(p.estadosDetalle ?? {}), _clima: { ...(p.estadosDetalle?._clima ?? {}), contador: 0 } };
+    const a = p.estadosDetalle._agot;
+    if ((a?.frio ?? 0) + (a?.calor ?? 0) > 0) pedirTS(p, { tipo: 'clima', clima: r.tipo, cd: null, noTira: r.motivo, texto: textoClima(p.nombre || 'Personaje', r) });
+    return r;
+  }
   pedirTS(p, { tipo: 'clima', clima: r.tipo, cd: r.cd, modo: r.modo, texto: textoClima(p.nombre || 'Personaje', r) });
   return r;
 }
@@ -192,13 +191,6 @@ export function dgTienda(clima: string | undefined, camp?: CampPj): number {
   return ({ frio: 'frio', calido: 'calor', templado: 'normal' } as const)[t.clima] === tipoClima(clima) ? 1 : 0;
 }
 
-/** Vuelta a Normal: si el DM quiere, se quitan los niveles de Agotamiento (calor/frío). */
-export function climaNormal(p: Personaje, quitarNiveles: boolean) {
-  p.estados = [...(p.estados ?? [])];
-  p.estadosDetalle = { ...(p.estadosDetalle ?? {}) };
-  const a = p.estadosDetalle._agot;
-  if (quitarNiveles && a) { p.agotamiento = Math.max(0, (p.agotamiento ?? 0) - (a.calor ?? 0) - (a.frio ?? 0)); delete p.estadosDetalle._agot; }
-}
 
 // ---------------------------------------------------------------- Calendario
 export interface Fecha { semana: number; dia: number; mes: number; anio: number; texto?: string }
