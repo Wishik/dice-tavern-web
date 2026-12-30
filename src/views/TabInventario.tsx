@@ -198,6 +198,7 @@ export function TabInventario() {
   /** Soltar lo arrastrado: dentro de un contenedor, o a la otra lista (mochila ↔ cinturón, con las mismas reglas que los botones). */
   /** Lo de dentro de un contenedor desplegado, abierto en su ventana (sacar, usar…). */
   const [verDentro, setVerDentro] = useState<{ c: string; it: Item } | null>(null);
+  const aviso = useAviso();
   /** Al arrastrar un montón dentro de un contenedor: cuántos meter (Катя 30-dic). */
   const [cuantos, setCuantos] = useState<{ it: Item; max: number; hacer: (n: number) => void } | null>(null);
   const soltar = (d: Soltar) => {
@@ -221,8 +222,8 @@ export function TabInventario() {
       const contiene = (x: Item, id: string): boolean => (x.contenido ?? []).some((y) => y.id === id || contiene(y, id));
       if (destinoC.id === it.id || destinoC.id === deDentro || contiene(it, destinoC.id)) return;
       let n = 0; while (n < it.cantidad && !motivoNoCabe(destinoC, { ...it, cantidad: n + 1 })) n++;
-      if (!n) { alert(motivoNoCabe(destinoC, { ...it, cantidad: 1 }) ?? L('No cabe.', 'Не влезает.')); return; }
-      const meter = (k: number) => { const e = efectoGuardar(destinoC, { ...it, cantidad: k }); if (e && !confirm(e)) return; upd((x) => { const y = sacar(x, k); const cc = unoDe(x, destinoC.id); if (cc && y) meterDentro(cc, y); }); };
+      if (!n) { aviso.info(motivoNoCabe(destinoC, { ...it, cantidad: 1 }) ?? L('No cabe.', 'Не влезает.')); return; }
+      const meter = (k: number) => { aviso.pedir(efectoGuardar(destinoC, { ...it, cantidad: k }), () => upd((x) => { const y = sacar(x, k); const cc = unoDe(x, destinoC.id); if (cc && y) meterDentro(cc, y); })); };
       if (it.cantidad > 1) { setCuantos({ it, max: n, hacer: meter }); return; }
       meter(n);
       return;
@@ -233,12 +234,13 @@ export function TabInventario() {
     // Sacar de un contenedor a la mochila (todo) o al cinturón (una unidad).
     const parte = aZona === 'cinturon' && it.cantidad > 1 ? 1 : it.cantidad;
     if (!cabe(p, { ...it, cantidad: parte }, { zona: aZona })) return;
-    { const c = porId(p, deDentro); const e = c ? efectoGuardar(c, { ...it, cantidad: parte }, true) : null; if (e && !confirm(e)) return; }
-    upd((x) => { const y = sacar(x, parte); if (y) poner(x, y, { zona: aZona }); });
+    const c = porId(p, deDentro);
+    aviso.pedir(c ? efectoGuardar(c, { ...it, cantidad: parte }, true) : null, () => upd((x) => { const y = sacar(x, parte); if (y) poner(x, y, { zona: aZona }); }));
   };
 
   return (
     <div className="tab">
+      {aviso.nodo}
       {cuantos && <ModalCantidad titulo={L(`¿Cuántos metes? ${td(cuantos.it.nombre)}`, `Сколько положить? ${td(cuantos.it.nombre)}`)} it={{ ...cuantos.it, cantidad: cuantos.max }}
         boton={L('Meter', 'Положить')} onClose={() => setCuantos(null)} onOk={(n) => { cuantos.hacer(Math.max(1, Math.min(cuantos.max, n))); setCuantos(null); }} />}
             <Seccion titulo="Equipo">
@@ -365,6 +367,16 @@ function BarraCarga({ carga }: { carga: EstadoCarga }) {
   );
 }
 
+/** Aviso con la ventana de la app (no la del navegador): pedir(texto, ok) muestra «Seguir» / «Cancelar». */
+function useAviso() {
+  const [a, setA] = useState<{ texto: string; ok?: () => void } | null>(null);
+  const nodo = a && <Modal titulo={a.ok ? L('Antes de guardar', 'Перед тем как положить') : L('No cabe', 'Не влезает')} onClose={() => setA(null)}
+    pie={a.ok ? <><button className="btn" onClick={() => setA(null)}>{L('Cancelar', 'Отмена')}</button><button className="btn primario" onClick={() => { const f = a.ok!; setA(null); f(); }}>{L('Seguir', 'Продолжить')}</button></>
+      : <button className="btn primario" onClick={() => setA(null)}>{L('Vale', 'Ок')}</button>}>
+    <p>{a.texto.replace(/^No cabe: /, '')}</p>
+  </Modal>;
+  return { nodo, pedir: (texto: string | null, ok: () => void) => { if (texto) setA({ texto, ok }); else ok(); }, info: (texto: string) => setA({ texto }) };
+}
 const POR_QUE_CONT = [
   'Si todo es del mismo tipo, se guarda junto y se aprovecha el volumen (pequeño = 20, diminuto = 1; 100 por hueco).',
   'Si mezclas tipos, cada tipo va en sus propios huecos: 5 pequeños o 100 diminutos por hueco.',
@@ -387,11 +399,12 @@ export function VistaContenedor({ c }: { c: Item }) {
   const barra = (n: number, de: number) => <span className="vc-barra"><span style={{ width: `${Math.min(100, (n / Math.max(1, de)) * 100)}%` }} /></span>;
   return (
     <div className="vista-cont">
-      <div className="vc-cabecera">📦 {td(c.nombre)} · <b>{r.huecosUsados} / {r.huecosTotal}</b> {L('huecos', 'ячеек')}</div>
+      {/* Solo un tipo: cuenta el volumen (los huecos confunden si hay más objetos que huecos); mezcla: cuentan los huecos. */}
+      <div className="vc-cabecera">📦 {td(c.nombre)} · {r.exclusivo ? <><b>{String(Math.round(r.volUsado * 10) / 10).replace('.', ',')} / {r.volTotal}</b> vol.</> : <><b>{r.huecosUsados} / {r.huecosTotal}</b> {L('huecos', 'ячеек')}</>}</div>
       {r.vacio ? <div className="vc-modo">{L('Vacío', 'Пусто')} · 0 / {r.volTotal} vol. <PorQue lineas={POR_QUE_CONT} /></div>
         : r.exclusivo ? <>
           <div className="vc-modo verde">✅ {L(`Solo ${r.deQue}: todo junto, se aprovecha el volumen`, `Только ${r.deQue}: всё вместе`)} <PorQue lineas={POR_QUE_CONT} /></div>
-          <div className="vc-linea">{barra(r.volUsado, r.volTotal)}<small>{r.lista} — {String(Math.round(r.volUsado * 10) / 10).replace('.', ',')} / {r.volTotal} vol.</small></div>
+          <div className="vc-linea">{barra(r.volUsado, r.volTotal)}<small>{r.lista}</small></div>
         </> : <>
           <div className="vc-modo amarillo">🔀 {L('Mezcla objetos: cada tipo va en sus propios huecos', 'Смесь: каждый тип в своих ячейках')} <PorQue lineas={POR_QUE_CONT} /></div>
           <div className="vc-huecos">
@@ -1528,6 +1541,7 @@ export function BolsillosCombate() {
 function BloqueContenido({ it, monedero }: { it: Item; monedero: boolean }) {
   const { p, upd } = useFicha();
   const [meter, setMeter] = useState(false);
+  const aviso = useAviso();
   const [ver, setVer] = useState<Item | null>(null);
   const [pasar, setPasar] = useState(false);
   const [rellenar, setRellenar] = useState(false);
@@ -1551,13 +1565,14 @@ function BloqueContenido({ it, monedero }: { it: Item; monedero: boolean }) {
         <button className="btn" onClick={() => setMeter(true)}>＋ {L('Meter algo', 'Положить внутрь')}</button>
         {!esRecipiente(it) && <VistaContenedor c={it} />}
       </>}
+      {aviso.nodo}
       {meter && <ModalElegirSuelto titulo={L(`Meter en ${td(it.nombre)}`, `Положить в «${td(it.nombre)}»`)} motivo={(y) => y.id === it.id ? 'x' : motivoNoCabe(it, y, monedero)}
         onElegir={(s) => {
           const n = cuantasCaben(s.it);
-          if (n < s.it.cantidad) alert(L(`Solo caben ${n} de ${s.it.cantidad}: el resto se queda donde estaba.`, `Влезает только ${n} из ${s.it.cantidad}.`));
-          { const e = efectoGuardar(it, { ...s.it, cantidad: n }); if (e && !e.startsWith('No cabe') && !confirm(e)) return; }
-          upd((x) => { const y = sacarSuelto(x, s.l, n); const c = unoDe(x, it.id); if (c && y) meterDentro(c, y); });
+          const e0 = efectoGuardar(it, { ...s.it, cantidad: n });
+          const e = [n < s.it.cantidad && L(`Solo caben ${n} de ${s.it.cantidad}: el resto se queda donde estaba.`, `Влезает только ${n} из ${s.it.cantidad}.`), e0 && !e0.startsWith('No cabe') && e0].filter(Boolean).join(' ');
           setMeter(false);
+          aviso.pedir(e || null, () => upd((x) => { const y = sacarSuelto(x, s.l, n); const c = unoDe(x, it.id); if (c && y) meterDentro(c, y); }));
         }} onClose={() => setMeter(false)} />}
       {ver && <ModalDevolver donde="contenedor" it={ver} onClose={() => setVer(null)} onSacar={(x, n) => sacarDeLista(porId(x, it.id)?.contenido, ver.id, n)} />}
       {rellenar && <ModalRellenarLiquido it={it} onClose={() => setRellenar(false)} />}

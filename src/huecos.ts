@@ -229,7 +229,8 @@ export const unidadesDentro = (c: Item, dentro: Item[] = c.contenido ?? []) => {
 export function huecosUsadosEn(c: Item, dentro: Item[] = c.contenido ?? []): number {
   if (esExclusivo(dentro, c)) return Math.ceil(unidadesDentro(c, dentro) / 100 - 1e-9);
   const g = new Map<string, number>();
-  for (const y of dentro) g.set(claveHueco(y, c), (g.get(claveHueco(y, c)) ?? 0) + unidadesEn(c, y, false));
+  // En mezcla, también en los rígidos, cada tipo y subtipo va aparte (viales y frascos no comparten hueco; Катя 30-dic).
+  for (const y of dentro) g.set(claveHueco(y), (g.get(claveHueco(y)) ?? 0) + unidadesEn(c, y, false));
   let n = 0; for (const u of g.values()) n += Math.ceil(u / 100 - 1e-9);
   return n;
 }
@@ -257,7 +258,7 @@ export function resumenContenedor(c: Item): ResumenContenedor {
   }
   if (!exclusivo) {
     const g = new Map<string, Item[]>();
-    for (const y of dentro) { const k = claveHueco(y, c); g.set(k, [...(g.get(k) ?? []), y]); }
+    for (const y of dentro) { const k = claveHueco(y); g.set(k, [...(g.get(k) ?? []), y]); }
     for (const items of g.values()) {
       const una = unidadesEn(c, { ...items[0], cantidad: 1 }, false);
       const cabe = Math.max(1, Math.floor(100 / una + 1e-9));

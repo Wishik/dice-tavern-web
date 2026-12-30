@@ -28,7 +28,7 @@ describe('contenedores por unidades', () => {
     cofre.contenido = [obj('mediano', 5)];
     expect(motivoNoCabe(cofre, { ...obj('pequeno', 5), nombre: 'Daga' })).toBeNull();
     expect(motivoNoCabe(cofre, { ...obj('pequeno', 6), nombre: 'Daga' })).toMatch(/No cabe/);
-    expect(motivoNoCabe(cofre, { ...obj('pequeno', 1), nombre: 'Yelmo', tipo: 'yelmo' })).toMatch(/pasaría a mezcla.*80 %.*ocuparía 520 de volumen \(ahora 400\)/);
+    expect(motivoNoCabe(cofre, { ...obj('pequeno', 1), nombre: 'Yelmo', tipo: 'yelmo' })).toMatch(/pasaría a mezcla.*80 %.*necesitaría 6 huecos y tiene 5/);
   });
   it('no cabe lo más grande que el contenedor', () => {
     const bolsa = ajustarContenedor(c('Bolsa', { clase: 'flexible' }), 'pequeno', 100);
