@@ -2982,7 +2982,7 @@
    "tipo": "ninguno",
    "texto": "Ninguno"
   },
-  "precio": "1po",
+  "precio": "5pp",
   "descripcion": "Si todo lo que lleva es del mismo tipo y subtipo (pociones de curación distintas, o solo riquezas), dentro se apilan 5 pequeños o 100 diminutos por hueco; si mezcla, cada tipo y subtipo se apila a 2 pequeños o 50 diminutos por hueco. En el cinturón, sacar algo de ella cuesta una acción.\nEs la bolsa en la que vienen abrojos, bolas de metal y puntas de hierro.",
   "seccion": "Contenedores",
   "detalles": {
@@ -3004,13 +3004,13 @@
    "tipo": "ninguno",
    "texto": "Ninguno"
   },
-  "precio": "2pc",
+  "precio": "2po6pp2pc",
   "descripcion": "Si todo lo que lleva es del mismo tipo y subtipo, dentro se apilan 5 pequeños o 100 diminutos por hueco; si mezcla, cada tipo y subtipo se apila a 2 pequeños o 50 diminutos por hueco. Se puede cargar en la mano o al hombro, fuera de la mochila.",
   "seccion": "Contenedores",
   "detalles": {
    "Capacidad": "300 unidades (se elige al añadirlo)",
    "Ocupa": "vacío 1 hueco; con algo dentro, 1 + 1 por cada 100 unidades usadas",
-   "Tamaño": "Mediano (se elige: pequeño a grande)"
+   "Tamaño": "Mediano (se elige: pequeño a enorme)"
   },
   "capacidad": 3,
   "clase": "flexible",
@@ -3026,7 +3026,7 @@
    "tipo": "ninguno",
    "texto": "Ninguno"
   },
-  "precio": "3.24po",
+  "precio": "89po3pp5pc",
   "descripcion": "Admite líquidos y objetos sumergidos (ver reglas generales). Sellado es estanco.",
   "seccion": "Contenedores",
   "detalles": {
@@ -3049,7 +3049,7 @@
    "tipo": "ninguno",
    "texto": "Ninguno"
   },
-  "precio": "32pc",
+  "precio": "2po3pp",
   "seccion": "Contenedores",
   "detalles": {
    "Capacidad": "200 unidades (se elige al añadirlo)",
@@ -3061,6 +3061,28 @@
   "capacidadU": 200
  },
  {
+  "nombre": "Caja",
+  "tipoM": "Contenedor rígido",
+  "subtipo": "Caja",
+  "tipo": "contenedor",
+  "tamano": "grande",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "7po4pp",
+  "descripcion": "Caja de madera: más barata que un cofre; se cierra con clavos o una cuerda, no con cerradura.",
+  "seccion": "Contenedores",
+  "detalles": {
+   "Capacidad": "500 de volumen (se elige al añadirlo)",
+   "Ocupa": "6 huecos",
+   "Tamaño": "Grande (se elige: pequeño a gargantuesco)"
+  },
+  "capacidad": 5,
+  "clase": "rigido",
+  "capacidadU": 500
+ },
+ {
   "nombre": "Cofre",
   "tipoM": "Contenedor rígido",
   "subtipo": "Cofre",
@@ -3070,13 +3092,15 @@
    "tipo": "ninguno",
    "texto": "Ninguno"
   },
-  "precio": "6.66po",
-  "descripcion": "Se puede cerrar con una cerradura.",
+  "precio": "62po5pp6pc",
+  "descripcion": "Cofre con cerradura (incluye llave). Al añadirlo se elige el tamaño y la cerradura: Simple, Normal, De calidad o Excelente. Sin cerradura sería una caja.",
   "seccion": "Contenedores",
   "detalles": {
    "Capacidad": "1500 unidades (se elige al añadirlo)",
    "Ocupa": "16 huecos",
-   "Tamaño": "Enorme (se elige: diminuto a gargantuesco)"
+   "Tamaño": "Enorme (se elige: diminuto a gargantuesco)",
+   "Cerradura": "Simple",
+   "CD para forzarla": "15"
   },
   "capacidad": 15,
   "clase": "rigido",

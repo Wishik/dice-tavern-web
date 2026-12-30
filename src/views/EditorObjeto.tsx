@@ -51,7 +51,8 @@ function SelectorCompetencia({ donde, valor, set }: { donde: string; valor: stri
 }
 /** «-1d4» ↔ signo, cantidad y caras. */
 import { tr } from '../ru';
-import { TIPOS_CONTENEDOR, TRAMOS, ajustarContenedor, litrosDe, nombreContenedor, tipoContenedor, tramoCercano } from '../contenedoresTam';
+import { CERRADURAS, cerraduraDe, TIPOS_CONTENEDOR, TRAMOS, ajustarContenedor, litrosDe, nombreContenedor, tipoContenedor, tramoCercano } from '../contenedoresTam';
+import { textoPC } from '../monedero';
 import { capacidadU } from '../huecos';
 import { leerPrecio } from '../rules';
 import { Numero } from '../ui';
@@ -392,6 +393,11 @@ function EditorContenedor({ it, set }: { it: Item; set: (f: (y: Item) => void) =
           {t.tamanos.flatMap((x) => TRAMOS[x].map((c) => <option key={`${x}:${c}`} value={`${x}:${c}`}>{nombreContenedor(tipo, x)} · {L('volumen', 'объём')} {c}</option>))}
         </select>
       </Etiqueta>
+      {t.cerradura && <Etiqueta texto={L('Cerradura', 'Замок')}>
+        <select className="campo" value={cerraduraDe(it).nombre} onChange={(e) => { const v = e.target.value; set((y) => { y.detalles = { ...(y.detalles ?? {}), Cerradura: v }; ajustarContenedor(y, tam, cap); }); }}>
+          {CERRADURAS.map((c) => <option key={c.nombre} value={c.nombre}>{c.nombre} · CD {c.cd} · +{textoPC(c.pc)}</option>)}
+        </select>
+      </Etiqueta>}
       <p className="nota pequena ancho-completo">{L(`Volumen: cada 100 es un hueco y cada hueco lleva un solo tipo de objeto. Moneda ½, diminuto 1, pequeño 20, mediano 100, grande 200, enorme 300${t.clase === 'rigido' ? ' (en este rígido, lo mediano o mayor ocupa el 80 %)' : ''}. Precio: ${it.precio}${t.litros ? ` · ${litrosDe(cap)} L` : ''}.`, `Цена: ${it.precio}`)}</p>
     </div>
   );

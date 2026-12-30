@@ -39,7 +39,8 @@ export function datosArrojar(it: Item, modFue: number): DatosArrojar {
     litros,
     liquido: it.liquido?.item.nombre,
     inflamable: it.liquido ? inflamableDe(it.liquido.item) : 0,
-    caCasilla: Math.max(5, (t === 'diminuto' || t === 'pequeno' ? 10 : t === 'mediano' ? 12 : t === 'enorme' ? 16 : 14) - modFue),
+    // CA de casilla siempre 10, sea cual sea el tamaño y la FUE (Катя 30-dic: como una criatura sin armadura que no se mueve).
+    caCasilla: 10,
     dano: !['diminuto', 'pequeno'].includes(t),
     fragil: esRecipiente(it) && esFragil(it),
     contenido: (it.contenido ?? []).length,
