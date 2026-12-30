@@ -11,10 +11,11 @@ import { cambiarJugador, type Miembro } from '../partidas';
 export function AvisosDM({ miembros, onCambio }: { miembros: Miembro[]; onCambio: () => void }) {
   const [oculto, setOculto] = useState<string>('');
   const [ocupado, setOcupado] = useState(false);
+  // Antes de cualquier return: el número de hooks no puede cambiar entre renders.
+  const [elegir, setElegir] = useState<{ id: string; frio: boolean; calor: boolean } | null>(null);
   const lista = miembros.flatMap((m) => (m.pj && m.personaje ? pendientes(m.pj).map((a) => ({ m, a })) : []));
   const clave = lista.map((x) => x.a.id).join(',');
   if (!lista.length || oculto === clave) return null;
-  const [elegir, setElegir] = useState<{ id: string; frio: boolean; calor: boolean } | null>(null);
   const resolver = async (m: Miembro, id: string, superada: boolean | 'noTira', quitar: { frio?: boolean; calor?: boolean } = {}) => {
     if (!m.pj || !m.personaje) return;
     const x = { estados: [...m.pj.estados], estadosDetalle: structuredClone(m.pj.estadosDetalle ?? {}), agotamiento: m.pj.agotamiento, pg: { ...m.pj.pg } };
