@@ -39,7 +39,6 @@ import { useDados } from '../dice';
 import { registrarPago, registrarUso } from '../tiradasPartida';
 import { ModalCantidad } from './BotinMaster';
 import { avisar, preguntar, repetible } from '../dialogos';
-import { diasConserva } from '../amanecer';
 import { estaPodrida, malSeVe } from '../estadosBase';
 import { bebidaDe } from '../estadosBase';
 import { beber } from '../comidaBebida';
@@ -336,9 +335,11 @@ function textoCuartos(it: Item): string | null {
  * Lo que ve el jugador (Катя 30-dic): la comida que solo se diferencia en los días (o en un mal estado que aún no se nota)
  * sale en UNA línea; el máster ve cada una aparte. Devuelve, por línea, el índice del primero y el objeto como se ve.
  */
-const malVisible = (d?: number) => (!d || !malSeVe(d) ? 0 : estaPodrida(d) ? 2 : 1);
+const malJugador = (d?: number) => (!d || !malSeVe(d) ? 0 : estaPodrida(d) ? 2 : 1);
+/** El máster: buena, en mal estado o podrida (sin días; Катя 30-dic). */
+const malMaster = (d?: number) => (!d ? 0 : estaPodrida(d) ? 2 : 1);
 function lineasVisibles(items: Item[], indices: number[], ajeno?: boolean): { i: number; it: Item }[] {
-  if (ajeno) return indices.map((i) => ({ i, it: items[i] }));
+  const malVisible = ajeno ? malMaster : malJugador;
   const out: { i: number; it: Item; f: string }[] = [];
   for (const i of indices) {
     const y = items[i];
@@ -353,15 +354,10 @@ function lineasVisibles(items: Item[], indices: number[], ajeno?: boolean): { i:
 function MalEstado({ dias, it }: { dias: number; it: Item }) {
   // Fuera de una hoja (suelo, alijos) no hay contexto: se ve como lo vería el jugador.
   const ajeno = (useFicha() as ReturnType<typeof useFicha> | undefined)?.ajeno;
-  const dd = dias === 1 ? '1 día' : `${dias} días`;
   // El máster ve también la comida aún buena: cuántos días lleva y cuántos le quedan (Катя 30-dic).
-  if (ajeno && !dias) {
-    if (!comidaDe(it) || it.dias == null) return null;
-    const queda = diasConserva(it.detalles?.['Conserva']) - it.dias;
-    return <span className="cant buena-estado"> {L(`(buena · ${it.dias === 1 ? '1 día' : `${it.dias} días`}${Number.isFinite(queda) ? `, se estropea en ${queda + 1} ${queda + 1 === 1 ? 'día' : 'días'}` : ''})`, `(свежее · ${it.dias} дн.)`)}</span>;
-  }
+  if (ajeno && !dias) return comidaDe(it) ? <span className="cant buena-estado"> {L('(en buen estado)', '(свежее)')}</span> : null;
   if (!dias) return null;
-  if (ajeno) return <span className="cant mal-estado"> {estaPodrida(dias) ? L(`(podrida · ${dd})`, `(гнилое · ${dias} дн.)`) : L(`(en mal estado · ${dd}${malSeVe(dias) ? '' : ', el jugador no lo ve'})`, `(испорчено · ${dias} дн.)`)}</span>;
+  if (ajeno) return <span className="cant mal-estado"> {estaPodrida(dias) ? L('(podrida)', '(гнилое)') : L('(en mal estado)', '(испорчено)')}</span>;
   if (!malSeVe(dias)) return null;
   return <span className="cant mal-estado"> {estaPodrida(dias) ? L('(podrida)', '(гнилое)') : L('(en mal estado)', '(испорчено)')}</span>;
 }
