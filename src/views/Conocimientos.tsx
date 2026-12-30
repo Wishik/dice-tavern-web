@@ -193,7 +193,7 @@ async function entradas(cat: string): Promise<Entrada[]> {
     }
     case 'objetos': {
       const o = await cargarObjetos();
-      return o.map((x: ObjetoBase) => ({ id: `${x.categoria}:${x.nombre}`, nombre: td(x.nombre), filtros: { [L('Categoría', 'Категория')]: [mayus(td(x.categoria))] }, sub: [mayus(td(x.categoria)), x.precio].filter(Boolean).join(' · '), buscar: x.categoria, ver: () => <>
+      return o.map((x: ObjetoBase) => ({ id: `${x.categoria}:${x.nombre}`, nombre: td(x.nombre), filtros: { [L('Categoría', 'Категория')]: [mayus(td(x.categoria))], ...(x.tipoM ? { [L('Tipo', 'Тип')]: [td(x.tipoM)] } : {}) }, sub: [mayus(td(x.categoria)), x.precio].filter(Boolean).join(' · '), buscar: `${x.categoria} ${x.tipoM ?? ''} ${x.subtipo ?? ''}`, ver: () => <>
         <ListaDatos datos={{ 'Categoría': mayus(x.categoria), 'Precio': x.precioTexto ?? x.precio, ...datosObjeto(x) }} />
         {x.descripcion && <TextoLargo texto={x.descripcion} />}
       </> }));
@@ -248,9 +248,13 @@ export function Conocimientos({ apartados = CATEGORIAS, cargarEntradas = entrada
   // Opciones de cada filtro, en el orden en que salen.
   const grupos = useMemo(() => {
     const m = new Map<string, string[]>();
-    for (const e of lista ?? []) for (const [k, vs] of Object.entries(e.filtros ?? {})) { const l = m.get(k) ?? []; vs.forEach((v) => { if (!l.includes(v)) l.push(v); }); m.set(k, l); }
-    return [...m.entries()].map(([k, l]) => [k, k === L('Clase', 'Класс') || k === L('Escuela', 'Школа') ? [...l].sort((a, b) => a.localeCompare(b, 'es')) : l] as const);
-  }, [lista]);
+    // Cada filtro ofrece solo lo que queda con los demás filtros puestos (p. ej. los tipos de la categoría elegida).
+    const otrosOk = (e: Entrada, k: string) => Object.entries(filtro).every(([f, v]) => !v || f === k || e.filtros?.[f]?.includes(v));
+    for (const e of lista ?? []) for (const [k, vs] of Object.entries(e.filtros ?? {})) { const l = m.get(k) ?? []; if (otrosOk(e, k)) vs.forEach((v) => { if (!l.includes(v)) l.push(v); }); m.set(k, l); }
+    return [...m.entries()].map(([k, l]) => [k, k === L('Clase', 'Класс') || k === L('Escuela', 'Школа') || k === L('Tipo', 'Тип') ? [...l].sort((a, b) => a.localeCompare(b, 'es')) : l] as const);
+  }, [lista, filtro]);
+  /** Pone un filtro y quita los que van detrás (al cambiar de categoría, el tipo vuelve a «Todos»). */
+  const poner = (k: string, v: string) => { const i = grupos.findIndex(([g]) => g === k); const n = { ...filtro, [k]: v }; grupos.slice(i + 1).forEach(([g]) => { n[g] = ''; }); return n; };
   const alternar = (id: string) => setAbiertas((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
   const c = apartados.find((x) => x.id === cat);
   return (
@@ -267,8 +271,8 @@ export function Conocimientos({ apartados = CATEGORIAS, cargarEntradas = entrada
         <input className="campo con-buscar" type="search" value={q} placeholder={L(`Buscar en ${c ? c.es.toLowerCase() : ''}…`, `Поиск: ${c ? c.ru.toLowerCase() : ''}…`)} onChange={(e) => setQ(e.target.value)} />
         {grupos.map(([k, l]) => l.length > 1 && <div key={k} className="con-filtros">
           {grupos.length > 1 && <span className="etq-filtro">{k}:</span>}
-          <button type="button" className={`chip-filtro ${!filtro[k] ? 'activo' : ''}`} onClick={() => setFiltro({ ...filtro, [k]: '' })}>{L('Todos', 'Все')}</button>
-          {l.map((g) => <button key={g} type="button" className={`chip-filtro ${filtro[k] === g ? 'activo' : ''}`} onClick={() => setFiltro({ ...filtro, [k]: filtro[k] === g ? '' : g })}>{g}</button>)}
+          <button type="button" className={`chip-filtro ${!filtro[k] ? 'activo' : ''}`} onClick={() => setFiltro(poner(k, ''))}>{L('Todos', 'Все')}</button>
+          {l.map((g) => <button key={g} type="button" className={`chip-filtro ${filtro[k] === g ? 'activo' : ''}`} onClick={() => setFiltro(poner(k, filtro[k] === g ? '' : g))}>{g}</button>)}
         </div>)}
         {error && <p className="error">{error}</p>}
         {!lista && !error && <p className="vacio">{L('Cargando…', 'Загрузка…')}</p>}
