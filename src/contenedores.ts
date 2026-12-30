@@ -1,6 +1,6 @@
 import { baseCargada, itemDeBase, type ObjetoBase } from './data';
 import type { Item, Personaje, Tamano } from './types';
-import { capacidadU, esContenedorAlgo, esRiqueza, huecosCapacidad, huecosSuelto, huecosUsadosEn, tamanoDe, unidadesDentro } from './huecos';
+import { NOMBRE_TIPO, capacidadU, esContenedorAlgo, esExclusivo, esRigido, esRiqueza, huecosCapacidad, huecosSuelto, huecosUsadosEn, tamanoDe, unidadesDentro } from './huecos';
 import { firmaObjeto, leerPrecio, uid } from './rules';
 
 /**
@@ -71,10 +71,19 @@ export function motivoNoCabe(c: Item, it: Item, soloRiquezas = false): string | 
   if (c.tipo !== 'contenedor') return 'Aquí no se puede guardar nada.';
   if (c.tamano && !hasta(it, c.tamano)) return `No cabe: es más grande que el contenedor (${c.tamano}).`;
   const cap = capacidadU(c);
-  const usados = unidadesDentro(c, [...dentro, it]);
-  if (usados > cap + 1e-9) return `No cabe: ocuparía ${Math.round(usados)} de volumen y caben ${cap}.`;
-  const huecos = huecosUsadosEn(c, [...dentro, it]), hc = huecosCapacidad(c);
-  if (huecos > hc) return `No cabe: cada hueco lleva un solo tipo de objeto; ocuparía ${huecos} huecos y tiene ${hc}.`;
+  const despues = [...dentro, it];
+  const usados = unidadesDentro(c, despues), antes = unidadesDentro(c, dentro);
+  const huecos = huecosUsadosEn(c, despues), hc = huecosCapacidad(c);
+  const vol = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',');
+  // Катя 30-dic: explicar el porqué cuando el contenedor pasaría de «solo un tipo» a mezcla (se pierde el aprovechamiento).
+  const pasaAMezcla = dentro.length > 0 && esExclusivo(dentro, c) && !esExclusivo(despues, c);
+  if (pasaAMezcla && (usados > cap + 1e-9 || huecos > hc)) {
+    const de = esRiqueza(dentro[0]) ? 'riquezas' : esRigido(c) ? `la misma categoría que lo de dentro (${NOMBRE_TIPO[dentro[0].tipo] ?? dentro[0].tipo})` : `«${dentro[0].subtipo ?? dentro[0].nombre}»`;
+    const ochenta = esRigido(c) && dentro.some((y) => ['mediano', 'grande', 'enorme', 'gargantuesco'].includes(tamanoDe(y)));
+    return `No cabe: «${it.nombre}» no es de ${de}, así que ${c.nombre} pasaría a mezcla. En mezcla ${ochenta ? 'lo mediano o mayor deja de ocupar solo el 80 % y ' : ''}cada tipo va en sus propios huecos: ${usados > cap + 1e-9 ? `ocuparía ${vol(usados)} de volumen (ahora ${vol(antes)}) y caben ${cap}` : `necesitaría ${huecos} huecos y tiene ${hc}`}. Guárdalo en otro sitio o saca algo antes.`;
+  }
+  if (usados > cap + 1e-9) return `No cabe: ocuparía ${vol(usados)} de volumen (ahora lleva ${vol(antes)}) y caben ${cap}.`;
+  if (huecos > hc) return `No cabe: hay objetos de tipos distintos y cada tipo va en sus propios huecos; con «${it.nombre}» necesitaría ${huecos} huecos y tiene ${hc}.`;
   if ((c.litros ?? 0) > 0 && c.liquido && litrosLibres(c) + EPS < desplaza(it)) return `No cabe: el líquido deja ${fmtL(Math.max(0, litrosLibres(c)))} libres.`;
   return null;
 }

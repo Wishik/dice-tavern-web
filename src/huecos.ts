@@ -244,7 +244,7 @@ export interface ResumenContenedor {
   /** Mezcla: un hueco por tarjeta. */ huecos: HuecoVisto[];
   /** Exclusivo: lo que lleva («Daga ×8 · Hacha de mano ×2»). */ lista: string;
 }
-const NOMBRE_TIPO: Record<string, string> = { arma: 'armas', armadura: 'armaduras', escudo: 'escudos', municion: 'munición', consumible: 'consumibles', herramienta: 'herramientas', ropa: 'ropa', util: 'útiles', joya: 'joyas' };
+export const NOMBRE_TIPO: Record<string, string> = { arma: 'armas', armadura: 'armaduras', escudo: 'escudos', municion: 'munición', consumible: 'consumibles', herramienta: 'herramientas', ropa: 'ropa', util: 'útiles', joya: 'joyas' };
 /** Para la vista: modo (exclusivo o mezcla), huecos usados y, en mezcla, cada hueco con lo que lleva y cuánto cabe. */
 export function resumenContenedor(c: Item): ResumenContenedor {
   const dentro = c.contenido ?? [];
