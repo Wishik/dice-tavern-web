@@ -237,7 +237,7 @@ export const jsonEstable = (v: unknown, sinIds = false): string => {
 };
 /** Lo que hace iguales dos objetos para apilarlos (sin id, cantidad ni marcas de quién lo tenía). */
 /** Los ids de dentro (el líquido de un vial, p. ej.) no cuentan: dos viales de poción de curación son iguales. */
-export const firmaObjeto = (it: Item) => jsonEstable({ ...it, cantidad: 0, propio: undefined, tiradoPor: undefined, robadoA: undefined, nombre: it.nombre.trim().toLowerCase() }, true);
+export const firmaObjeto = (it: Item) => jsonEstable({ ...it, contenido: it.contenido?.length ? it.contenido : undefined, cantidad: 0, propio: undefined, tiradoPor: undefined, robadoA: undefined, nombre: it.nombre.trim().toLowerCase() }, true);
 /** Contenedor vacío (bolsa, saco…): los iguales se apilan; al meter algo dentro se separa uno. */
 const contenedorVacio = (it: Item) => it.tipo === 'contenedor' && !it.contenido?.length && !it.liquido && !it.atado && !it.bolsillos;
 const firmaPila = (it: Item) => it.tipo === 'municion' ? `municion:${it.nombre.trim().toLowerCase()}` : firmaObjeto(it);

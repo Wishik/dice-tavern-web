@@ -476,7 +476,7 @@ export interface Soltar { deZona: string; de: number; aZona: string; a: number |
 /** En la mochila (Катя 30-dic): un montón que comparte hueco, «1 de 2» y su cuadradito a medias; lo que ocupa huecos enteros, su tamaño y un cuadradito por hueco. */
 const huecoFila = (it: Item, n: number) => {
   const por = porHuecoSuelto(it);
-  if (esApilable(it) && !it.bolsa && it.tipo !== 'contenedor') { const h = Math.max(1, n); return <><small>{it.cantidad} {L('de', 'из')} {por * h}</small><Cubos rellenos={Array.from({ length: h }, (_, k) => Math.max(0, Math.min(1, it.cantidad / por - k)))} titulo={h === 1 ? L(`1 hueco compartido: ${it.cantidad} de ${por}`, `1 общая ячейка: ${it.cantidad} из ${por}`) : L(`${h} huecos: ${it.cantidad} de ${por * h}`, `${h} ячеек`)} /></>; }
+  if (esApilable(it) && !it.bolsa && (it.tipo !== 'contenedor' || !it.contenido?.length)) { const h = Math.max(1, n); return <><small>{it.cantidad} {L('de', 'из')} {por * h}</small><Cubos rellenos={Array.from({ length: h }, (_, k) => Math.max(0, Math.min(1, it.cantidad / por - k)))} titulo={h === 1 ? L(`1 hueco compartido: ${it.cantidad} de ${por}`, `1 общая ячейка: ${it.cantidad} из ${por}`) : L(`${h} huecos: ${it.cantidad} de ${por * h}`, `${h} ячеек`)} /></>; }
   return <>{!tipoContenedor(it) && <small className="tam-gris">{NOMBRE_TAMANO[tamanoDe(it)]}</small>}{n > 0 && <Cubos rellenos={Array(n).fill(1)} titulo={L(`Ocupa ${nHuecos(n)}`, `Занимает ${n}`)} />}</>;
 };
 const desplegable = (it: Item) => !it.liquido && (it.tipo === 'contenedor' || !!it.contenido?.length);

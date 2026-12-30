@@ -14,7 +14,7 @@ import { DadoIcono, PanelDados, PenalD20Ctx, useDados } from '../dice';
 import { Asistente, BarraAsistente } from './Asistente';
 import { SubidaPasos } from './SubidaPasos';
 import { ModalMejoraNivel, mejorasPendientes } from './MejoraNivel';
-import { calcularCA, percepcionPasiva, subirUnNivel, ajustarCinturon, capacidadCinturon, car, conSigno, espaciosUsados, modificador, pgExtra, pgPorDefecto, cambiarPgMax } from '../rules';
+import { compactarPilas, calcularCA, percepcionPasiva, subirUnNivel, ajustarCinturon, capacidadCinturon, car, conSigno, espaciosUsados, modificador, pgExtra, pgPorDefecto, cambiarPgMax } from '../rules';
 import { Etiqueta, Modal, PuntoRojo, SeccionesPlegables } from '../ui';
 import { fijarRazas } from '../recursosTexto';
 import { GANAS_MULTICLASE, clasesDe, cumpleRequisito, fijarClases, textoClases, textoRequisito } from '../multiclase';
@@ -144,6 +144,8 @@ export function Ficha({ id, onVolver, volverTexto, ajeno, soloPestanas, destinoP
       if (!prev) return prev;
       const n = structuredClone(prev);
       f(n);
+      // Los montones iguales que quedan sueltos (p. ej. una bolsa que se vacía) se juntan en packs.
+      if (Array.isArray(n.mochila)) n.mochila = compactarPilas(n.mochila);
       ajustarMaltrecho(n);
       n.actualizado = new Date().toISOString();
       ultimo.current = n;

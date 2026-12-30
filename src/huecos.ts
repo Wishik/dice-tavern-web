@@ -33,7 +33,8 @@ function huecosContenedor(it: Item): number | null {
   if (it.tipo === 'contenedor') {
     // Flexible: vacío 1; con algo, 1 + los huecos usados dentro (si solo lleva diminutos, solo los usados).
     const dentro = it.contenido ?? [];
-    if (!dentro.length) return 1;
+    // Vacío: se apila como cualquier objeto de su tamaño (2 bolsas pequeñas por hueco; Катя 30-dic).
+    if (!dentro.length) return esApilable(it) ? null : 1;
     const usados = huecosUsadosEn(it);
     return dentro.every((y) => tamanoDe(y) === 'diminuto') ? Math.max(1, usados) : 1 + usados;
   }
