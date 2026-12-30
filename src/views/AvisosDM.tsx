@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Modal } from '../ui';
 import { L } from '../i18n';
-import { pendientes, resolverAviso } from '../comidaBebida';
+import { noTiraAviso, pendientes, resolverAviso } from '../comidaBebida';
 import { cambiarJugador, type Miembro } from '../partidas';
 
 /**
@@ -14,10 +14,10 @@ export function AvisosDM({ miembros, onCambio }: { miembros: Miembro[]; onCambio
   const lista = miembros.flatMap((m) => (m.pj && m.personaje ? pendientes(m.pj).map((a) => ({ m, a })) : []));
   const clave = lista.map((x) => x.a.id).join(',');
   if (!lista.length || oculto === clave) return null;
-  const resolver = async (m: Miembro, id: string, superada: boolean) => {
+  const resolver = async (m: Miembro, id: string, superada: boolean | 'noTira') => {
     if (!m.pj || !m.personaje) return;
     const x = { estados: [...m.pj.estados], estadosDetalle: structuredClone(m.pj.estadosDetalle ?? {}), agotamiento: m.pj.agotamiento, pg: { ...m.pj.pg } };
-    resolverAviso(x, id, superada);
+    if (superada === 'noTira') noTiraAviso(x, id); else resolverAviso(x, id, superada);
     setOcupado(true);
     try { await cambiarJugador(m.personaje, { estados: x.estados, estadosDetalle: x.estadosDetalle, agotamiento: x.agotamiento }); onCambio(); }
     catch (e) { alert(String((e as Error).message ?? e)); }
@@ -27,7 +27,7 @@ export function AvisosDM({ miembros, onCambio }: { miembros: Miembro[]; onCambio
     <Modal titulo={L('🎲 Tiradas de salvación para el DM', '🎲 Спасброски для мастера')} onClose={() => setOculto(clave)}
       pie={<button className="btn" onClick={() => setOculto(clave)}>{L('Más tarde', 'Позже')}</button>}>
       <p className="nota">{L('El jugador tira en la mesa; marca el resultado y la app lo aplica en su hoja.', 'Игрок бросает за столом; отметь результат.')}</p>
-      {lista.some(({ a }) => a.tipo === 'clima') && <p className="nota aviso-carga">🌡️ {L('Clima: ten en cuenta si usan manta (ventaja contra el frío extremo), saco de dormir o petate, tienda, hoguera, refugio… Pueden darles ventaja o hacer que la superen.', 'Климат: учти одеяло, спальник, палатку, костёр, укрытие…')}</p>}
+      {lista.some(({ a }) => a.tipo === 'clima') && <p className="nota pequena">🌡️ {L('Clima: superada → su CD sube +1 para la siguiente; fallada → Agotamiento (frío o calor) +1. «No tira» (aclimatado): cuenta como superada, la CD acumulada vuelve a 0 y se le quitan los niveles de Agotamiento de ese clima.', 'Климат: успех → СЛ +1; провал → истощение +1; «Не бросает» — сброс.')}</p>}
       <ul className="lista-avisos-dm">
         {lista.map(({ m, a }) => (
           <li key={a.id} className="aviso-dm">
@@ -35,6 +35,7 @@ export function AvisosDM({ miembros, onCambio }: { miembros: Miembro[]; onCambio
             <div className="fila-botones">
               <button className="btn" disabled={ocupado} onClick={() => resolver(m, a.id, true)}>✓ {L('Superada', 'Успех')}</button>
               <button className="btn peligro" disabled={ocupado} onClick={() => resolver(m, a.id, false)}>✗ {L('Fallada', 'Провал')}</button>
+              {a.tipo === 'clima' && <button className="btn" disabled={ocupado} onClick={() => resolver(m, a.id, 'noTira')}>🏕 {L('No tira', 'Не бросает')}</button>}
             </div>
           </li>
         ))}

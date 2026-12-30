@@ -1655,3 +1655,9 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .total-pagar { font-size: 16px; margin: 6px 0 2px; text-align: right; }
 .resultado-convertir { font-size: 15px; margin: 6px 0; }
 .tabla-pagar tr.grupo-pagar td { font-family: var(--fuente-titulo); font-size: 11px; text-transform: uppercase; color: var(--tinta-suave); padding-top: 6px; border-bottom: 1px solid rgba(0,0,0,.12); }
+
+/* Campamento (Катя 30-dic) */
+.campamento-grupo, .campamento-pj { border-bottom: 1px solid #e3d3b0; padding: 6px 0; }
+.fila-chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 4px; }
+.fila-chips .chip-filtro { padding: 3px 9px; font-size: 12.5px; }
+.campo.mini-sel { width: auto; max-width: 100%; padding: 3px 6px; font-size: 13px; }

@@ -10,8 +10,9 @@ import type { Miembro, Partida } from '../partidas';
 import type { ClaseComida, Personaje } from '../types';
 import { cambiarCampana, type Campana } from '../campanaDatos';
 import { amanecer as amanecerPj } from '../amanecer';
-import { CLIMAS, climaNormal, diasEntre, esNormal, estacion, pedirTSClima, sumarDias, textoFecha, DIAS_MES, MESES, SEMANA, type Fecha } from '../clima';
+import { CLIMAS, campDefecto, climaNormal, dgTienda, diasEntre, esNormal, estacion, pedirTSClima, sumarDias, type Campamento, type Momento, type TipoClima, textoFecha, DIAS_MES, MESES, SEMANA, type Fecha } from '../clima';
 import { CLAVE_DESCANSO, finCorto, finLargo, type ModoLargo } from '../descansosDM';
+import { VentanaCampamento } from './VentanaCampamento';
 
 /** Máximo de descansos cortos al día (fijo, también para el DM). */
 export const CORTOS_DIA = 2;
@@ -29,7 +30,7 @@ async function cambiarHoja(id: string, f: (x: Personaje) => void) {
   await backend.guardarMaster(x);
 }
 
-type Ventana = null | 'inicioCorto' | 'inicioLargo' | 'amanecer' | 'finCorto' | 'finLargo';
+type Ventana = null | 'inicioCorto' | 'inicioLargo' | 'amanecer' | 'finCorto' | 'finLargo' | 'preguntaAmanecer' | 'preguntaCorto' | 'campamento' | 'campamentoAmanecer' | 'campamentoCorto' | 'ahora';
 
 /**
  * Panel de descansos del DM (Sistema de carga v1.5): corto (máx. 2 al día) con pausa y PG previstos;
@@ -72,17 +73,33 @@ export function PanelDescansos({ partida, miembros, onCambio }: { partida: Parti
     setResumen(res);
     setVentana('amanecer');
   });
+  /** Campamento de este descanso (si el DM no lo ha tocado, lo que lleva cada uno). */
+  const camp = d && c.campamento?.descanso === d.id ? c.campamento : null;
+  const climaDe = (x: Personaje, momento: Momento) => pedirTSClima(x, c.clima, momento, camp?.pj?.[x.id] ?? campDefecto(x, c.clima, momento), camp?.grupo, c.adaptados?.[x.id]);
+  const guardarCamp = (n: Campamento, adaptados: Record<string, TipoClima[]>) => cambiar((x) => ({ ...x, campamento: { ...n, descanso: d?.id }, adaptados }));
+  /** «¿Se ha montado el campamento?» → Sí: queda fijo (con lo marcado o lo que lleva cada uno). */
+  const campFijo = () => cambiar((x) => ({ ...x, campamento: { grupo: {}, pj: {}, ...(x.campamento?.descanso === d?.id ? x.campamento : {}), descanso: d?.id, fijo: true } }));
+  const tsAhora = (n: Campamento, adaptados: Record<string, TipoClima[]>) => hacer(async () => {
+    await cambiar((x) => ({ ...x, adaptados }));
+    for (const m of activos) await cambiarHoja(m.personaje!, (x) => { pedirTSClima(x, c.clima, 'ahora', n.pj[m.personaje!], n.grupo, adaptados[m.personaje!]); });
+    setVentana(null);
+  });
   const finalizarCorto = () => hacer(async () => {
     if (!d) return;
-    for (const m of activos) await cambiarHoja(m.personaje!, (x) => { if (c.efectos?.clima !== false) pedirTSClima(x, c.clima); finCorto(x, d.id, buscarClase(clases, x.clase), efectivo[m.personaje!] ?? true); });
-    await cambiar((x) => ({ ...x, descanso: null }));
+    for (const m of activos) await cambiarHoja(m.personaje!, (x) => { if (c.efectos?.clima !== false) climaDe(x, 'corto'); finCorto(x, d.id, buscarClase(clases, x.clase), efectivo[m.personaje!] ?? true); });
+    await cambiar((x) => ({ ...x, descanso: null, campamento: null }));
     setVentana(null);
   });
   const finalizarLargo = () => hacer(async () => {
     if (!d) return;
-    for (const m of activos) await cambiarHoja(m.personaje!, (x) => { if (c.efectos?.clima !== false) pedirTSClima(x, c.clima); finLargo(x, buscarClase(clases, x.clase), modos[m.personaje!] ?? 'efectivo', d.ajustes?.[m.personaje!] ?? 0); });
+    for (const m of activos) await cambiarHoja(m.personaje!, (x) => {
+      if (c.efectos?.clima !== false) climaDe(x, 'largo');
+      // Tienda Excelente u Obra maestra de su clima: 1 dado de golpe más.
+      const extra = dgTienda(c.clima, camp?.pj?.[x.id] ?? campDefecto(x, c.clima, 'largo'));
+      finLargo(x, buscarClase(clases, x.clase), modos[m.personaje!] ?? 'efectivo', (d.ajustes?.[m.personaje!] ?? 0) + extra);
+    });
     // Se suma 1 día al calendario, efectivo o no.
-    await cambiar((x) => ({ ...x, descanso: null, ...(x.calendario ? { calendario: { ...x.calendario, hoy: sumarDias(x.calendario.hoy, 1) } } : {}) }));
+    await cambiar((x) => ({ ...x, descanso: null, campamento: null, ...(x.calendario ? { calendario: { ...x.calendario, hoy: sumarDias(x.calendario.hoy, 1) } } : {}) }));
     setVentana(null);
   });
   const [fecha, setFecha] = useState<{ cual: 'hoy' | 'inicio'; f: Fecha } | null>(null);
@@ -123,9 +140,10 @@ export function PanelDescansos({ partida, miembros, onCambio }: { partida: Parti
             {d.pausa
               ? <button className="btn primario" disabled={ocupado} onClick={() => pausar(false)}>▶ {L('Reanudar', 'Продолжить')}</button>
               : <>
-                {d.tipo === 'corto' && <button className="btn primario" disabled={ocupado} onClick={abrirFin}>☀️ {L('Finalizar descanso corto', 'Закончить короткий отдых')}</button>}
-                {d.tipo === 'largo' && !d.amanecer && <button className="btn primario" disabled={ocupado} onClick={amanecer}>🌅 {L('Amanecer', 'Рассвет')}</button>}
+                {d.tipo === 'corto' && <button className="btn primario" disabled={ocupado} onClick={() => setVentana('preguntaCorto')}>☀️ {L('Finalizar descanso corto', 'Закончить короткий отдых')}</button>}
+                {d.tipo === 'largo' && !d.amanecer && <button className="btn primario" disabled={ocupado} onClick={() => setVentana('preguntaAmanecer')}>🌅 {L('Amanecer', 'Рассвет')}</button>}
                 {d.tipo === 'largo' && d.amanecer && <button className="btn primario" disabled={ocupado} onClick={abrirFin}>🌙 {L('Finalizar descanso largo', 'Закончить долгий отдых')}</button>}
+                {!(d.tipo === 'largo' && d.amanecer) && <button className="btn" disabled={ocupado} onClick={() => setVentana('campamento')}>⛺ {L('Campamento', 'Лагерь')}{camp?.fijo ? ' ✓' : ''}</button>}
                 <button className="btn" disabled={ocupado} onClick={() => pausar(true)}>⏸ {L('Pausar', 'Пауза')}</button>
               </>}
           </div>
@@ -151,7 +169,10 @@ export function PanelDescansos({ partida, miembros, onCambio }: { partida: Parti
               onClick={() => hacer(() => cambiar((x) => ({ ...x, efectos: { ...(x.efectos ?? {}), [k]: !on } })))}>{on ? '✅' : '⛔'} {t}</button>;
           })}
         </div>
-        {c.efectos?.clima !== false && <p className="nota pequena">{L('Al finalizar cada descanso, al DM le sale la TS de CON de clima de cada jugador activo: CD 10 (12 en los extremos), +2 por cada paso de ropa equivocada (templada en un extremo +2, la del clima contrario +4, sin ropa +6) y +1 por cada fallo. Con la ropa adecuada también la hacen (CD base). En clima Normal solo la hace quien no lleva ropa templada.', 'В конце каждого отдыха мастер получит спасбросок ТЕЛ от климата для каждого активного игрока.')}</p>}
+        {c.efectos?.clima !== false && <>
+          <button className="btn pequeno" disabled={ocupado || !activos.length} onClick={() => setVentana('ahora')}>🌡️ {L('TS de clima ahora', 'Спасбросок от климата сейчас')}</button>
+          <p className="nota pequena">{L('Valor de clima = clima + ropa, manta, petate y tienda + entorno (solo si acerca a 0) + resistencias en los extremos. CD 10 + distancia a 0 (máx. 16), +1 por cada TS superada y el recargo del descanso largo (+4 sin TS previas, +2 con una). Fuera de Normal tiran en cada descanso; en Normal, solo a 2 o más de 0.', 'Значение климата и СЛ считаются автоматически.')}</p>
+        </>}
       </div>
       <div className="calendario">
         <h4>📅 {L('Calendario', 'Календарь')}</h4>
@@ -173,6 +194,19 @@ export function PanelDescansos({ partida, miembros, onCambio }: { partida: Parti
           <input className="campo" value={fecha.f.texto ?? ''} placeholder={L('p. ej. del Valle', 'напр. Долины')} onChange={(e) => setFecha({ ...fecha, f: { ...fecha.f, texto: e.target.value } })} /></label>
       </Modal>}
 
+      {(ventana === 'preguntaAmanecer' || ventana === 'preguntaCorto') && <Modal titulo={L('Campamento', 'Лагерь')} onClose={() => setVentana(null)}
+        pie={<>
+          <button className="btn" onClick={() => setVentana(ventana === 'preguntaAmanecer' ? 'campamentoAmanecer' : 'campamentoCorto')}>{L('No', 'Нет')}</button>
+          <button className="btn primario" disabled={ocupado} onClick={() => { const a = ventana === 'preguntaAmanecer'; hacer(async () => { await campFijo(); }).then(() => { if (a) amanecer(); else abrirFin(); }); }}>{L('Sí', 'Да')}</button>
+        </>}>
+        <p>{ventana === 'preguntaAmanecer' ? L('Vas a pasar al Amanecer. ¿Se ha montado el campamento?', 'Переходим к рассвету. Лагерь разбит?') : L('Vas a finalizar el descanso corto. ¿Se ha montado el campamento?', 'Заканчиваем короткий отдых. Лагерь разбит?')}</p>
+      </Modal>}
+      {d && (ventana === 'campamento' || ventana === 'campamentoAmanecer' || ventana === 'campamentoCorto') && <VentanaCampamento momento={d.tipo} activos={activos} clima={c.clima} inicial={camp ?? undefined} adaptados={c.adaptados}
+        textoBoton={ventana === 'campamentoAmanecer' ? L('✓ Listo y pasar al Amanecer', '✓ Готово, к рассвету') : ventana === 'campamentoCorto' ? L('✓ Listo y finalizar', '✓ Готово, закончить') : L('✓ Guardar', '✓ Сохранить')}
+        onClose={() => setVentana(null)}
+        onListo={(n, ad) => { const v = ventana; hacer(async () => { await guardarCamp(n, ad); }).then(() => { if (v === 'campamentoAmanecer') amanecer(); else if (v === 'campamentoCorto') abrirFin(); else setVentana(null); }); }} />}
+      {ventana === 'ahora' && <VentanaCampamento momento="ahora" activos={activos} clima={c.clima} adaptados={c.adaptados} titulo={L('🌡️ TS de clima ahora', '🌡️ Спасбросок от климата')}
+        textoBoton={L('🎲 Pedir las TS', '🎲 Запросить спасброски')} onClose={() => setVentana(null)} onListo={tsAhora} />}
       {ventana === 'inicioCorto' && <Modal titulo={L('Descanso corto', 'Короткий отдых')} onClose={() => setVentana(null)} pie={<button className="btn primario" onClick={() => setVentana(null)}>{L('Vale', 'Ок')}</button>}>
         <p>{L('Empieza el descanso corto: preparar el campamento, comer y descansar.', 'Начинается короткий отдых: разбить лагерь, поесть и отдохнуть.')}</p>
         <p className="nota">{L('Los jugadores gastan dados de golpe y comen. Los PG se muestran como previstos y se aplican al finalizar.', 'Игроки тратят кости хитов и едят. Хиты видны как ожидаемые и прибавятся в конце.')}</p>

@@ -1,47 +1,56 @@
 import { describe, expect, it } from 'vitest';
 import { nuevoPersonaje } from '../personaje';
-import { avisoClima, climaNormal, diasEntre, estacion, pedirTSClima, sumarDias, textoFecha } from '../clima';
-import { pendientes, ponerEstado, resolverAviso } from '../comidaBebida';
+import { calcularClima, climaNormal, diasEntre, estacion, pedirTSClima, sumarDias, textoFecha } from '../clima';
+import { noTiraAviso, pendientes, ponerEstado, resolverAviso } from '../comidaBebida';
 
 const ropa = (n: string) => ({ id: 'r', nombre: n, subtipo: n } as never);
 const pj = () => { const p = nuevoPersonaje('z'); p.nombre = 'Lyra'; p.estados = []; p.estadosDetalle = {}; p.agotamiento = 0; p.equipo.ropa = ropa('Ropa de clima templado'); return p; };
 
-describe('clima (v1.5)', () => {
-  it('CD 10/12, +1 por fallo; fallo da Agotamiento (calor) aparte', () => {
+describe('clima (Катя 30-dic)', () => {
+  const ts = (p: ReturnType<typeof pj>, n: number) => { p.estadosDetalle = { ...p.estadosDetalle, _clima: { contador: 0, nota: 'frio', pg: n } }; };
+  it('ejemplos del documento', () => {
+    const p = pj(); p.equipo.ropa = ropa('Ropa de clima frío');
+    ts(p, 2);
+    expect(calcularClima(p, 'frio', 'largo')).toMatchObject({ valor: 0, cd: 10, modo: 'ventaja' });
+    ts(p, 0);
+    expect(calcularClima(p, 'frio', 'largo')).toMatchObject({ cd: 14, modo: 'ventaja' });
+    ponerEstado(p, 'fuegoEnano', {});
+    expect(calcularClima(p, 'frioExtremo', 'corto')).toMatchObject({ valor: 0, cd: 10, modo: 'ventaja' });
+    p.estados = []; ts(p, 2);
+    expect(calcularClima(p, 'normal', 'largo', { manta: true, tienda: { clima: 'frio', calidad: 'corriente' } })).toMatchObject({ valor: 5, cd: 15, modo: 'desventaja' });
+    expect(calcularClima(p, 'calido', 'corto')).toMatchObject({ valor: 4, cd: 14, modo: 'desventaja' });
+    p.equipo.ropa = null;
+    expect(calcularClima(p, 'frioExtremo', 'corto')).toMatchObject({ valor: -6, cd: 16, modo: 'desventaja' });
+    ts(p, 0);
+    expect(calcularClima(p, 'frioExtremo', 'largo')!.cd).toBe(20);
+  });
+  it('Normal: sin TS cerca de 0; entorno solo acerca; refugio completo no tira', () => {
     const p = pj();
-    expect(avisoClima(p, 'normal')).toBeNull();
-    expect(avisoClima(p, 'calido')!.cd).toBe(12);
-    expect(avisoClima(p, 'frioExtremo')!.cd).toBe(14);
-    pedirTSClima(p, 'calido');
+    expect(calcularClima(p, 'normal', 'corto')).toBeNull();
+    expect(calcularClima(p, 'normal', 'corto', {}, { hoguera: true })).toBeNull();
+    expect(calcularClima(p, 'frio', 'corto', {}, { hoguera: true })).toMatchObject({ valor: 0 });
+    expect(calcularClima(p, 'frio', 'corto', {}, { hoguera: true, sombra: true })).toMatchObject({ valor: 0 });
+    expect(calcularClima(p, 'frio', 'corto', {}, { refugio: 'completo' })).toMatchObject({ tira: false });
+    expect(calcularClima(p, 'frio', 'largo', { tienda: { clima: 'frio', calidad: 'obra' } })).toMatchObject({ tira: false });
+  });
+  it('superada sube la CD; fallada da Agotamiento sin subirla; No tira reinicia y quita niveles', () => {
+    const p = pj(); ts(p, 2);
+    pedirTSClima(p, 'calido', 'corto');
+    expect(pendientes(p)[0].cd).toBe(12);
+    resolverAviso(p, pendientes(p)[0].id, true);
+    pedirTSClima(p, 'calido', 'corto');
+    expect(pendientes(p)[0].cd).toBe(13);
     resolverAviso(p, pendientes(p)[0].id, false);
     expect(p.agotamiento).toBe(1);
-    expect(p.estadosDetalle!._agot.calor).toBe(1);
-    expect(avisoClima(p, 'calido')!.cd).toBe(13);
-    climaNormal(p, true);
+    pedirTSClima(p, 'calidoExtremo', 'corto');
+    expect(pendientes(p)[0].cd).toBe(15);
+    noTiraAviso(p, pendientes(p)[0].id);
     expect(p.agotamiento).toBe(0);
-    expect(avisoClima(p, 'calido')!.cd).toBe(12);
-  });
-  it('ropa: cada paso de abrigo equivocado sube la CD 2 (Катя 29-dic)', () => {
-    const p = pj();
-    p.equipo.ropa = ropa('Ropa de clima frío');
-    expect(avisoClima(p, 'frio')!.cd).toBe(10);
-    expect(avisoClima(p, 'frioExtremo')!.cd).toBe(12);
-    expect(avisoClima(p, 'calido')!.cd).toBe(14);
-    p.equipo.ropa = ropa('Ropa de clima templado');
-    expect(avisoClima(p, 'frioExtremo')!.cd).toBe(14);
-    expect(avisoClima(p, 'normal')).toBeNull();
-    p.equipo.ropa = ropa('Ropa de clima cálido');
-    expect(avisoClima(p, 'frioExtremo')!.cd).toBe(16);
-    expect(avisoClima(p, 'normal')).toMatchObject({ clima: 'frio', cd: 12 });
-    p.equipo.ropa = null;
-    expect(avisoClima(p, 'frioExtremo')!.cd).toBe(18);
-    expect(avisoClima(p, 'calidoExtremo')!.cd).toBe(18);
-    expect(avisoClima(p, 'normal')).toMatchObject({ clima: 'frio', cd: 14 });
-  });
-  it('Fuego enano: sin TS con Frío, ventaja con Frío extremo', () => {
-    const p = pj(); ponerEstado(p, 'fuegoEnano', {});
-    expect(avisoClima(p, 'frio')).toBeNull();
-    expect(avisoClima(p, 'frioExtremo')!.texto).toContain('ventaja');
+    expect(calcularClima(p, 'calido', 'corto')!.cd).toBe(12);
+    // Cambiar de calor a frío reinicia el acumulado.
+    p.estadosDetalle!._clima = { contador: 3, nota: 'calor', pg: 2 };
+    expect(calcularClima(p, 'frio', 'corto')!.cd).toBe(12);
+    climaNormal(p, true);
   });
 });
 describe('calendario', () => {

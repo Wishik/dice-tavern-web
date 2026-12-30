@@ -102,16 +102,27 @@ export function resolverAviso(p: P, id: string, superada: boolean): string {
   if (a.tipo === 'ebrio') { if (!superada) ponerEstado(p, 'ebrio', { causa: 'Alcohol' }); return superada ? 'supera la TS contra Ebrio' : 'falla la TS: queda Ebrio'; }
   if (a.tipo === 'inconsciente') { if (!superada) det(p).alcohol = { ...(det(p).alcohol ?? { modo: 'inf' }), inc: true }; return superada ? 'supera la TS contra Inconsciente' : 'falla la TS: queda Inconsciente por el alcohol'; }
   if (a.tipo === 'clima') {
-    if (superada) return `supera la TS de clima (${a.clima === 'calor' ? 'calor' : 'frío'})`;
+    // Катя 30-dic: superada → acumulado +1; fallada → Agotamiento (calor/frío) +1 y el acumulado no cambia.
+    if (superada) { det(p)._clima = { ...(det(p)._clima ?? {}), contador: (det(p)._clima?.contador ?? 0) + 1 }; return `supera la TS de clima (${a.clima === 'calor' ? 'calor' : 'frío'})`; }
     const k = a.clima === 'calor' ? 'calor' : 'frio';
     det(p)._agot = { ...(det(p)._agot ?? {}), [k]: (det(p)._agot?.[k] ?? 0) + 1 };
     p.agotamiento = (p.agotamiento ?? 0) + 1;
-    det(p)._clima = { contador: (det(p)._clima?.contador ?? 0) + 1 };
     return `falla la TS de clima: Agotamiento (${a.clima === 'calor' ? 'calor' : 'frío'}) +1`;
   }
   if (superada) { comer(p, `${a.comida} (en mal estado)`, 'pobre'); return `supera la TS: ${a.comida} cuenta como comida Pobre`; }
   fallarMalEstado(p, a.comida ?? 'comida', a.puntos ?? 1);
   return `falla la TS: Intoxicado +${a.puntos ?? 1}`;
+}
+/** TS de clima: «No tira» (aclimatado). Cuenta como superada, el acumulado vuelve a 0 y se quitan los niveles de Agotamiento de ese clima (Катя 30-dic). */
+export function noTiraAviso(p: P, id: string): string {
+  const a = pendientes(p).find((x) => x.id === id);
+  ponerPend(p, pendientes(p).filter((x) => x.id !== id));
+  if (!a || a.tipo !== 'clima') return '';
+  const k = a.clima === 'calor' ? 'calor' : 'frio';
+  det(p)._clima = { ...(det(p)._clima ?? {}), contador: 0 };
+  const n = det(p)._agot?.[k] ?? 0;
+  if (n) { p.agotamiento = Math.max(0, (p.agotamiento ?? 0) - n); det(p)._agot = { ...det(p)._agot, [k]: 0 }; }
+  return `no tira la TS de clima (aclimatado)${n ? `: se quita Agotamiento (${k === 'calor' ? 'calor' : 'frío'}) −${n}` : ''}`;
 }
 /** El DM sube o baja los puntos de Intoxicado (0 = se quita). */
 export function cambiarIntoxicado(p: P, n: number) { if (n <= 0) quitarEstado(p, 'intoxicado'); else ponerEstado(p, 'intoxicado', { puntos: n }); }

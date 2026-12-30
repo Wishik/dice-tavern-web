@@ -1,6 +1,6 @@
 import { supabase } from './store';
 import type { ClaseComida } from './types';
-import type { Fecha } from './clima';
+import type { Campamento, Fecha, TipoClima } from './clima';
 
 /**
  * Datos de la campaña (Sistema de carga v1.5): descanso en marcha, descansos cortos del día, jugadores inactivos,
@@ -24,6 +24,10 @@ export interface Campana {
   /** Lo atado a la mochila que no es lo pensado y que el máster ya ha revisado, por personaje (ids). Se borra al cambiar Activo/Inactivo (Катя 29-dic). */
   atadoRevisado?: Record<string, string[]>;
   clima?: string;
+  /** Campamento del descanso en marcha (lo rellena el DM; Катя 30-dic). */
+  campamento?: Campamento | null;
+  /** Adaptaciones al clima que marca el DM a mano (cuentan como resistencia), por personaje. */
+  adaptados?: Record<string, TipoClima[]>;
   calendario?: { inicio: Fecha; hoy: Fecha };
   /** Efectos que el DM apaga (false); sin valor = encendido. clima: TS de clima; comida: Desnutrido; bebida: Deshidratado. */
   efectos?: { clima?: boolean; comida?: boolean; bebida?: boolean };
