@@ -338,15 +338,20 @@ function textoCuartos(it: Item): string | null {
 const malJugador = (d?: number) => (!d || !malSeVe(d) ? 0 : estaPodrida(d) ? 2 : 1);
 /** El máster: buena, en mal estado o podrida (sin días; Катя 30-dic). */
 const malMaster = (d?: number) => (!d ? 0 : estaPodrida(d) ? 2 : 1);
-function lineasVisibles(items: Item[], indices: number[], ajeno?: boolean): { i: number; it: Item }[] {
+function lineasVisibles(items: Item[], indices: number[], ajeno?: boolean): { i: number; it: Item; elegir: () => number }[] {
   const malVisible = ajeno ? malMaster : malJugador;
-  const out: { i: number; it: Item; f: string }[] = [];
+  const out: { i: number; it: Item; f: string; ids: number[]; elegir: () => number }[] = [];
   for (const i of indices) {
     const y = items[i];
     const f = firmaObjeto({ ...y, dias: undefined, diasMal: malVisible(y.diasMal) || undefined });
     const ya = out.find((x) => x.f === f);
-    if (ya) ya.it = { ...ya.it, cantidad: (ya.it.cantidad || 1) + (y.cantidad || 1), diasMal: Math.max(ya.it.diasMal ?? 0, malVisible(y.diasMal) ? y.diasMal ?? 0 : 0) || undefined };
-    else out.push({ i, f, it: { ...y, diasMal: malVisible(y.diasMal) ? y.diasMal : undefined } });
+    if (ya) { ya.it = { ...ya.it, cantidad: (ya.it.cantidad || 1) + (y.cantidad || 1), diasMal: Math.max(ya.it.diasMal ?? 0, malVisible(y.diasMal) ? y.diasMal ?? 0 : 0) || undefined }; ya.ids.push(i); }
+    else {
+      const ids = [i];
+      // Varias en la misma línea: al abrirla se coge una al azar (según cuántas hay de cada; Катя 30-dic).
+      const elegir = () => { const pesos = ids.map((k) => Math.max(1, items[k].cantidad || 1)); let x = Math.random() * pesos.reduce((a, b) => a + b, 0); for (let k = 0; k < ids.length; k++) { x -= pesos[k]; if (x < 0) return ids[k]; } return ids[ids.length - 1]; };
+      out.push({ i, f, ids, elegir, it: { ...y, diasMal: malVisible(y.diasMal) ? y.diasMal : undefined } });
+    }
   }
   return out;
 }
@@ -369,6 +374,7 @@ const resumenItem = (it: Item, sinTam = false) => <>
   {it.liquido && <span className="cant"> · 💧 {td(it.liquido.item.nombre)} {it.liquido.usos}/{usosCaben(it)}</span>}
   {(!!it.diasMal || it.dias != null) && <MalEstado dias={it.diasMal ?? 0} it={it} />}
   {textoCuartos(it) && <span className="cant"> · {it.cantidad > 1 && it.queda != null ? L('una empezada: ', 'одна начата: ') : ''}{textoCuartos(it)}{it.cantidad > 1 && it.queda == null ? L(' cada una', ' каждая') : ''}</span>}
+  {it.queda != null && (it.gasto?.n ?? 1) === 1 && it.queda < 1 && !!it.detalles?.['Puntos'] && <span className="cant"> · {it.cantidad > 1 ? L('una empezada: ', 'одна начата: ') : ''}{it.queda === 0.5 ? L('queda media', 'осталась половина') : L(`queda ${String(it.queda).replace('.', ',')}`, `осталось ${it.queda}`)}</span>}
   {it.queda != null && (it.gasto?.n ?? 1) > 1 && it.queda < (it.gasto?.n ?? 1) && !!it.detalles?.['Puntos'] && <span className="cant"> · {L(`una empezada (${it.queda}/${it.gasto?.n})`, `начатый (${it.queda}/${it.gasto?.n})`)}</span>}
   {tipoContenedor(it) && !sinTam && <span className="cant"> · {NOMBRE_TAMANO[tamanoDe(it)].toLowerCase()}</span>}
   {!tipoContenedor(it) && !!it.contenido?.length && it.tipo !== 'mochila' && <span className="cant"> · {L(`${it.contenido.reduce((s2, y) => s2 + y.cantidad, 0)} dentro`, `внутри: ${it.contenido.reduce((s2, y) => s2 + y.cantidad, 0)}`)}</span>}
@@ -443,10 +449,10 @@ export function VistaContenedor({ c }: { c: Item }) {
  * sus cuadraditos) o por grupo que comparte hueco («Frasco · 2 de 5»), con una línea por objeto. En exclusivo, un bloque.
  * `linea(y, j, extra)` pinta cada objeto (un <li>); `extra` va a la derecha.
  */
-function BloquesContenedor({ c, linea }: { c: Item; linea: (y: Item, j: number, extra?: React.ReactNode) => React.ReactNode }) {
+function BloquesContenedor({ c, linea }: { c: Item; linea: (y: Item, j: number, extra?: React.ReactNode, elegir?: () => number) => React.ReactNode }) {
   const dentro = c.contenido ?? [];
   const ajeno = (useFicha() as ReturnType<typeof useFicha> | undefined)?.ajeno;
-  const lineas = (ids: number[]) => lineasVisibles(dentro, ids, ajeno).map(({ i, it }) => linea(it, i));
+  const lineas = (ids: number[]) => lineasVisibles(dentro, ids, ajeno).map(({ i, it, elegir }) => linea(it, i, undefined, elegir));
   const b = bloquesContenedor(c);
   return <>{b.bloques.map((bl) => {
     if (b.exclusivo) return <li key="ex" className="bloque-h"><ul className="bloque-lineas">{lineas(bl.indices)}</ul></li>;
@@ -551,13 +557,13 @@ function ListaItems({ items, limites, capacidad, huecos = espaciosItem, onAbrir,
         <VistaContenedor c={c} />
         <ol className={`lista-items lista-dentro${dentro.length ? '' : ' vacia'}`} data-zona={dz}>
           {dentro.length === 0 ? <li className="vacio">{L('Vacío: arrastra algo aquí.', 'Пусто: перетащи сюда.')}</li>
-            : <BloquesContenedor c={c} linea={(y, j, extra) => {
+            : <BloquesContenedor c={c} linea={(y, j, extra, elegir) => {
               const abre = prof < 6 && desplegable(y) && (y.cantidad || 1) <= 1;
               return (<Fragment key={y.id}>
                 <li data-i={j} data-contenedor={admiteObjetos(y) ? '' : undefined} className={arrastre?.dz === dz && arrastre.de === j ? 'arrastrando' : ''}>
                   {asa(j, dz)}
                   {abre && botonDesplegar(y)}
-                  <button className="item-boton" onClick={() => onAbrirDentro?.(c.id, y)}>{td(y.nombre)}{resumenItem(y, !!extra)}</button>
+                  <button className="item-boton" onClick={() => onAbrirDentro?.(c.id, elegir ? dentro[elegir()] : y)}>{td(y.nombre)}{resumenItem(y, !!extra)}</button>
                   {extra}
                 </li>
                 {abre && abiertos.includes(y.id) && listaDentro(y, prof + 1)}
@@ -577,14 +583,14 @@ function ListaItems({ items, limites, capacidad, huecos = espaciosItem, onAbrir,
     const donde = new Map<string, number[]>();
     items.forEach((it, i) => { const k = claveSuelto(it); const g = k ? donde.get(k) : undefined; if (g) g.push(i); else { const n = [i]; grupos.push(n); if (k) donde.set(k, n); } });
   } else items.forEach((_, i) => grupos.push([i]));
-  const fila = (it: Item, i: number, clase: string, extra?: React.ReactNode) => {
+  const fila = (it: Item, i: number, clase: string, extra?: React.ReactNode, elegir?: () => number) => {
     const abre = !!onAbrirDentro && desplegable(it) && (it.cantidad || 1) <= 1;
     const abierto = abre && abiertos.includes(it.id);
     return (<Fragment key={it.id}>
       <li data-i={i} data-contenedor={admiteObjetos(it) ? '' : undefined} className={`${clase}${arrastre?.dz === zona && arrastre.de === i ? ' arrastrando' : ''}${arrastre?.dz === zona && arrastre.a === i && arrastre.de !== i ? (arrastre.de < i ? ' destino-abajo' : ' destino-arriba') : ''}`}>
         {!sinAsa && asa(i, zona)}
         {abre && botonDesplegar(it)}
-        <button className="item-boton" onClick={() => onAbrir(i)}>{td(it.nombre)}{resumenItem(it, verHuecos)}</button>
+        <button className="item-boton" onClick={() => onAbrir(elegir ? elegir() : i)}>{td(it.nombre)}{resumenItem(it, verHuecos)}</button>
         {extra}
       </li>
       {abierto && listaDentro(it)}
@@ -612,7 +618,7 @@ function ListaItems({ items, limites, capacidad, huecos = espaciosItem, onAbrir,
         return <Fragment key={lista.map((y) => y.id).join()}>{sep}
           <li className={`bloque-h grupo ${clase}`}>
             <div className="bloque-cab"><span>{td(lista[0].nombre)} · {total} {L('de', 'из')} {por * n}</span><Cubos rellenos={rellenos} titulo={n === 1 ? L(`1 hueco compartido: ${total} de ${por}`, `1 общая ячейка: ${total} из ${por}`) : L(`${n} huecos compartidos: ${total} de ${por * n}`, `${n} общих ячеек`)} /></div>
-            <ul className="bloque-lineas">{lineasVisibles(items, g, ajenoF).map(({ i, it }) => fila(it, i, ''))}</ul>
+            <ul className="bloque-lineas">{lineasVisibles(items, g, ajenoF).map(({ i, it, elegir }) => fila(it, i, '', undefined, elegir))}</ul>
           </li>
         </Fragment>;
       })}
@@ -1630,7 +1636,7 @@ function BloqueContenido({ it, monedero }: { it: Item; monedero: boolean }) {
         </> : <div className="vista-modal">
           <VistaContenedor c={it} />
           {dentro.length > 0 && <ol className="lista-items lista-dentro">
-            <BloquesContenedor c={it} linea={(y, j, extra) => <li key={y.id}><button className="item-boton" onClick={() => setVer(y)}>{nombreConLiquido(y)}{resumenItem(y, !!extra)}</button>{extra}</li>} />
+            <BloquesContenedor c={it} linea={(y, j, extra, elegir) => <li key={y.id}><button className="item-boton" onClick={() => setVer(elegir ? dentro[elegir()] : y)}>{nombreConLiquido(y)}{resumenItem(y, !!extra)}</button>{extra}</li>} />
           </ol>}
         </div>}
         <button className="btn" onClick={() => setMeter(true)}>＋ {L('Meter algo', 'Положить внутрь')}</button>
