@@ -331,13 +331,22 @@ function textoCuartos(it: Item): string | null {
   const num = ent && fr ? `${ent} ${FRAC[fr]}` : fr ? FRAC[fr] : String(ent);
   return L(`${num}/${n} ${n === 1 ? 'uso' : 'usos'} (${Math.round(q * 60)} min)`, `${num}/${n} исп. (${Math.round(q * 60)} мин)`);
 }
+/** Comida estropeada (Катя 30-dic): el jugador la ve los días 4–5 («en mal estado») y desde el 6.º («podrida»); el máster, siempre, con los días. */
+function MalEstado({ dias }: { dias: number }) {
+  // Fuera de una hoja (suelo, alijos) no hay contexto: se ve como lo vería el jugador.
+  const ajeno = (useFicha() as ReturnType<typeof useFicha> | undefined)?.ajeno;
+  const dd = dias === 1 ? '1 día' : `${dias} días`;
+  if (ajeno) return <span className="cant mal-estado"> {estaPodrida(dias) ? L(`(podrida · ${dd})`, `(гнилое · ${dias} дн.)`) : L(`(en mal estado · ${dd}${malSeVe(dias) ? '' : ', el jugador no lo ve'})`, `(испорчено · ${dias} дн.)`)}</span>;
+  if (!malSeVe(dias)) return null;
+  return <span className="cant mal-estado"> {estaPodrida(dias) ? L('(podrida)', '(гнилое)') : L('(en mal estado)', '(испорчено)')}</span>;
+}
 const resumenItem = (it: Item, sinTam = false) => <>
   {!!it.canalizadores?.length && <span className="cant canal"> · {it.canalizadores.map((c) => c.clase).join(' · ')}</span>}
   {it.tipo === 'ropa' && it.acorazada && <span className="cant"> {L('acorazada', 'бронированная')}</span>}
   {it.tipo === 'ropa' && !!it.bolsillos?.some((x) => x.oculto) && <span className="cant"> · {L(`${it.bolsillos.filter((x) => x.oculto).length} bolsillo${it.bolsillos.filter((x) => x.oculto).length > 1 ? 's' : ''} oculto${it.bolsillos.filter((x) => x.oculto).length > 1 ? 's' : ''}`, 'потайные карманы')}</span>}
   {it.cantidad > 1 && <span className="cant"> ×{it.cantidad}</span>}
   {it.liquido && <span className="cant"> · 💧 {td(it.liquido.item.nombre)} {it.liquido.usos}/{usosCaben(it)}</span>}
-  {!!it.diasMal && malSeVe(it.diasMal) && <span className="cant mal-estado"> {estaPodrida(it.diasMal) ? L('(podrida)', '(гнилое)') : L('(en mal estado)', '(испорчено)')}</span>}
+  {!!it.diasMal && <MalEstado dias={it.diasMal} />}
   {textoCuartos(it) && <span className="cant"> · {it.cantidad > 1 && it.queda != null ? L('una empezada: ', 'одна начата: ') : ''}{textoCuartos(it)}{it.cantidad > 1 && it.queda == null ? L(' cada una', ' каждая') : ''}</span>}
   {it.queda != null && (it.gasto?.n ?? 1) > 1 && it.queda < (it.gasto?.n ?? 1) && !!it.detalles?.['Puntos'] && <span className="cant"> · {L(`una empezada (${it.queda}/${it.gasto?.n})`, `начатый (${it.queda}/${it.gasto?.n})`)}</span>}
   {tipoContenedor(it) && !sinTam && <span className="cant"> · {NOMBRE_TAMANO[tamanoDe(it)].toLowerCase()}</span>}

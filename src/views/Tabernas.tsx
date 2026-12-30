@@ -114,7 +114,7 @@ function ModalUsarTaberna({ a, it, onClose, onCambio }: { a: Alijo; it: Item; on
       const hacer = (x: Personaje) => (comida.diasMal ? comerMalEstado(x, it.nombre, p.nombre, comida.diasMal) : clase ? comer(x, it.nombre, clase) : `ha comido ${it.nombre} (${c.g} de ${c.toca}): no le alimenta`);
       const texto = hacer(structuredClone(p));
       upd((x) => { if (total > 0) pagar(x, total); hacer(x); });
-      registrarUso(`${comida.diasMal && !malSeVe(comida.diasMal) ? `ha comido ${it.nombre}` : texto} en ${nombreTaberna(a)}${total > 0 ? ` y ha pagado ${textoPC(total)}` : ''}`);
+      registrarUso(`${comida.diasMal && !malSeVe(comida.diasMal) ? `${texto} (día ${comida.diasMal} en mal estado: el jugador no lo sabe)` : texto} en ${nombreTaberna(a)}${total > 0 ? ` y ha pagado ${textoPC(total)}` : ''}`);
       lineas.push(comida.diasMal ? (malSeVe(comida.diasMal) ? L('Le sale al DM la TS de CON (Superada o Fallada).', 'Мастер решит спасбросок ТЕЛ.') : L(`Te has comido ${td(it.nombre)}.`, `Съедено: ${td(it.nombre)}.`)) : clase ? L(`Estado: ${CLASES_COMIDA[clase].estado}${c.g < c.toca ? ' (era menos de lo que te toca)' : ''}.`, CLASES_COMIDA[clase].estado) : L('Era muy poco: no te ha alimentado.', 'Слишком мало: не насытило.'));
     } else {
       upd((x) => { if (total > 0) pagar(x, total); });

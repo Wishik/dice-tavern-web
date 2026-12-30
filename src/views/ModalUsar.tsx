@@ -119,8 +119,8 @@ export function ModalUsar({ id, donde, onClose }: { id: string; donde: DondeUso;
       const hacer = (x: Personaje) => (comida.diasMal ? comerMalEstado(x, fijo.o.nombre, p.nombre, comida.diasMal) : comer(x, fijo.o.nombre, clase!));
       const texto = hacer(structuredClone(p));
       upd((x) => { hacer(x); });
-      // Los días 1–3 en mal estado no se notan: el historial (que ven todos) no lo dice; el DM lo ve en su ventana.
-      registrarUso(comida.diasMal && !malSeVe(comida.diasMal) ? `ha comido ${fijo.o.nombre}` : texto);
+      // El historial solo lo ve el máster: dice siempre si estaba en mal estado, también los días 1–3 que el jugador no nota (Катя 30-dic).
+      registrarUso(comida.diasMal && !malSeVe(comida.diasMal) ? `${texto} (día ${comida.diasMal} en mal estado: el jugador no lo sabe)` : texto);
       setExtra([comida.diasMal ? (malSeVe(comida.diasMal) ? L('Le sale al DM la TS de CON (Superada o Fallada).', 'Мастер решит спасбросок ТЕЛ.') : L(`Te has comido ${td(fijo.o.nombre)}.`, `Съедено: ${td(fijo.o.nombre)}.`)) : poco + L(`Estado: ${CLASES_COMIDA[clase!].estado} (${texto.match(/\((.*)\)$/)?.[1] ?? ''}).`, texto)]);
       setRes(r);
       return;
