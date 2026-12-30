@@ -84,7 +84,7 @@ function FichaMontura({ m, onBorrada }: { m: Montura; onBorrada: () => void }) {
 
   return (
     <>
-      <Seccion titulo="Montura">
+      <Seccion titulo="Montura" extra={<button className="btn peligro btn-quitar-montura" onClick={() => { if (confirm(L(`¿Borrar a ${m.nombre || 'esta montura'}? Su inventario se perderá.`, `Удалить ${m.nombre || 'этого скакуна'}? Его инвентарь пропадёт.`))) { upd((p) => { p.monturas = p.monturas.filter((x) => x.id !== m.id); }); onBorrada(); } }}>🗑 {L('Quitar montura', 'Убрать скакуна')}</button>}>
         <div className="cabecera-personaje">
           <button className="retrato grande" onClick={() => inputFoto.current?.click()} aria-label={L('Foto', 'Фото')}>
             {m.foto ? <img src={m.foto} alt="" /> : <span className="sin-foto">🐎<small>{L('Añadir foto', 'Добавить фото')}</small></span>}
@@ -166,9 +166,6 @@ function FichaMontura({ m, onBorrada }: { m: Montura; onBorrada: () => void }) {
         <Texto multilinea filas={4} valor={m.notas} set={(s) => set((x) => { x.notas = s; })} placeholder="Carácter, adiestramiento, dónde se compró…" />
       </Seccion>
 
-      <div className="pie-borrar">
-        <button className="btn peligro" onClick={() => { if (confirm(L(`¿Borrar a ${m.nombre || 'esta montura'}? Su inventario se perderá.`, `Удалить ${m.nombre || 'этого скакуна'}? Его инвентарь пропадёт.`))) { upd((p) => { p.monturas = p.monturas.filter((x) => x.id !== m.id); }); onBorrada(); } }}>{L('Borrar montura', 'Удалить скакуна')}</button>
-      </div>
 
       {rasgo !== null && m.rasgos[rasgo] && (
         <Modal titulo="Habilidad de la montura" onClose={() => setRasgo(null)}

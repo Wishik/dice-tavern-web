@@ -21,6 +21,7 @@ import { nombreBotin, nombreConLiquido, useBotin } from '../botin';
 import { CATS_ARMA, CATS_ARMADURA, EditorBonos, EditorObjeto, SelectorRecuperable, ponerSubcategoria, valorCategoria } from './EditorObjeto';
 import { fijoBono, opcionesBono, porcBono } from '../bonosObjetos';
 import { ModalDejar, SeccionAlijos, useAlijos } from './Alijos';
+import { cambiarItems } from '../alijos';
 import { SeccionBiblioteca } from './BibliotecaObjetos';
 import { useSoyMaster } from '../useSoyMaster';
 import { visiblesBiblioteca } from '../bibliotecaObjetos';
@@ -1333,17 +1334,33 @@ function ModalConvertirBolsa({ onClose }: { onClose: () => void }) {
 }
 
 // ------------------------------------------------------------ Elegir un objeto suelto (mochila o cinturón)
-type Suelto = { it: Item; l: { zona: 'mochila' | 'cinturon'; i: number } };
+/** De dónde se coge algo: mochila, cinturón, dentro de un contenedor, el suelo local o un alijo (o el suelo compartido) de la partida. */
+type Suelto = { it: Item; l: { zona: 'mochila' | 'cinturon'; i: number } | { zona: 'dentro'; c: string; id: string } | { zona: 'sueloLocal'; id: string } | { zona: 'alijo'; a: string; id: string }; donde?: string };
 const avisoPeticion = (it: Item, e: Enganche) => L(`«${td(it.nombre)}» no es lo pensado para el enganche ${nombreEnganche(e)}: se lo he pedido al máster. Se atará cuando diga que sí.`, `«${td(it.nombre)}» — не для этого крепления: запрос отправлен мастеру.`);
-function ModalElegirSuelto({ titulo, motivo, onElegir, onClose, principal, titulo2 }: { titulo: string; motivo: (it: Item) => string | null; onElegir: (s: Suelto) => void; onClose: () => void; /** Lo que va primero (lo pensado); el resto sale aparte bajo titulo2. */ principal?: (it: Item) => boolean; titulo2?: string }) {
+function ModalElegirSuelto(props: Parameters<typeof ElegirSueltoBase>[0] & { /** También lo de dentro de bolsas y cofres, el suelo y los alijos (Катя 30-dic: bolsillos). */ ampliado?: boolean }) {
+  return props.ampliado ? <ElegirSueltoAmpliado {...props} /> : <ElegirSueltoBase {...props} />;
+}
+/** Con lo de dentro de los contenedores, el suelo y los alijos (necesita la partida: solo se carga al abrir). */
+function ElegirSueltoAmpliado(props: Parameters<typeof ElegirSueltoBase>[0]) {
   const { p } = useFicha();
-  const todos: Suelto[] = [...p.mochila.map((it, i) => ({ it, l: { zona: 'mochila' as const, i } })), ...p.cinturon.items.map((it, i) => ({ it, l: { zona: 'cinturon' as const, i } }))];
+  const { suelo, alijos } = useAlijos();
+  const extra: Suelto[] = [];
+  const dentro = (c: Item, prof = 0) => { if (prof > 6) return; for (const y of c.contenido ?? []) { if (!esRecipiente(c)) extra.push({ it: y, l: { zona: 'dentro', c: c.id, id: y.id }, donde: c.nombre }); dentro(y, prof + 1); } };
+  for (const it of [...p.mochila, ...p.cinturon.items, ...Object.values(p.equipo).filter((y): y is Item => !!y && y.tipo !== 'mochila')]) dentro(it);
+  for (const y of p.suelo ?? []) extra.push({ it: y, l: { zona: 'sueloLocal', id: y.id }, donde: L('suelo', 'пол') });
+  for (const y of suelo?.items ?? []) extra.push({ it: y, l: { zona: 'alijo', a: suelo!.id, id: y.id }, donde: L('suelo', 'пол') });
+  for (const a of alijos ?? []) for (const y of a.items) extra.push({ it: y, l: { zona: 'alijo', a: a.id, id: y.id }, donde: a.nombre });
+  return <ElegirSueltoBase {...props} extra={extra} />;
+}
+function ElegirSueltoBase({ titulo, motivo, onElegir, onClose, principal, titulo2, extra = [] }: { extra?: Suelto[]; titulo: string; motivo: (it: Item) => string | null; onElegir: (s: Suelto) => void; onClose: () => void; /** Lo que va primero (lo pensado); el resto sale aparte bajo titulo2. */ principal?: (it: Item) => boolean; titulo2?: string }) {
+  const { p } = useFicha();
+  const todos: Suelto[] = [...p.mochila.map((it, i) => ({ it, l: { zona: 'mochila' as const, i } })), ...p.cinturon.items.map((it, i) => ({ it, l: { zona: 'cinturon' as const, i } })), ...extra];
   const validos = todos.filter((s) => !s.it.bolsa && !motivo({ ...s.it, cantidad: 1 }));
   return (
     <Modal titulo={titulo} onClose={onClose}>
       {validos.length === 0 ? <p className="nota">{L('No llevas en la mochila ni en el cinturón nada que quepa aquí.', 'В рюкзаке и на поясе нет ничего подходящего.')}</p>
         : (() => {
-          const boton = (s: Suelto) => <button key={s.it.id} className="btn" onClick={() => onElegir(s)}>{nombreConLiquido(s.it)}{s.it.cantidad > 1 ? ` ×${s.it.cantidad}` : ''} <small>({s.l.zona === 'mochila' ? L('mochila', 'рюкзак') : L('cinturón', 'пояс')})</small></button>;
+          const boton = (s: Suelto) => <button key={s.it.id} className="btn" onClick={() => onElegir(s)}>{nombreConLiquido(s.it)}{s.it.cantidad > 1 ? ` ×${s.it.cantidad}` : ''} <small>({s.donde ? td(s.donde) : s.l.zona === 'mochila' ? L('mochila', 'рюкзак') : L('cinturón', 'пояс')})</small></button>;
           if (!principal) return <div className="lista-opciones">{validos.map(boton)}</div>;
           const a = validos.filter((s) => principal(s.it)), b = validos.filter((s) => !principal(s.it));
           return <>
@@ -1356,6 +1373,9 @@ function ModalElegirSuelto({ titulo, motivo, onElegir, onClose, principal, titul
 }
 /** Saca n unidades de la mochila o del cinturón. */
 function sacarSuelto(x: Personaje, l: Suelto['l'], n: number): Item | null {
+  if (l.zona === 'dentro') return sacarDeLista(porId(x, l.c)?.contenido, l.id, n);
+  if (l.zona === 'sueloLocal') return sacarDeLista(x.suelo, l.id, n);
+  if (l.zona === 'alijo') return null;
   const arr = l.zona === 'mochila' ? x.mochila : x.cinturon.items;
   const y = arr[l.i]; if (!y) return null;
   if (n >= y.cantidad) return arr.splice(l.i, 1)[0];
@@ -1528,15 +1548,26 @@ function SeccionBolsillos() {
   const [ver, setVer] = useState<{ i: number; id: string } | null>(null);
   const [pendiente, setPendiente] = useState<{ s: Suelto; i: number; n: number } | null>(null);
   const [cuantos, setCuantos] = useState<{ s: Suelto; i: number; max: number; n: number } | null>(null);
-  const meter = (s: Suelto, i: number, n: number, cd?: number) => upd((x) => {
-    const r = x.equipo.ropa; if (!r) return;
-    r.bolsillos = [0, 1].map((k) => r.bolsillos?.[k] ?? { item: null });
-    const b = r.bolsillos[i];
-    const orig = (s.l.zona === 'mochila' ? x.mochila : x.cinturon.items)[s.l.i]; if (!orig) return;
-    const y = sacarSuelto(x, s.l, Math.min(n, cabenEnBolsillo(b, { ...orig, cantidad: 1 }))); if (!y) return;
-    if (cd !== undefined && !objetosBolsillo(b).length) b.cd = cd;
-    meterEnBolsillo(b, y);
-  });
+  const meter = async (s: Suelto, i: number, n: number, cd?: number) => {
+    const k = Math.min(n, cabenEnBolsillo(bolsillos[i], { ...s.it, cantidad: 1 }));
+    // De un alijo o del suelo de la partida: primero se quita de allí (puede que otro lo haya cogido antes).
+    let traido: Item | null = null;
+    if (s.l.zona === 'alijo') {
+      const l0 = s.l; let estaba = false;
+      try { await cambiarItems(l0.a, (l) => { const y = l.find((x) => x.id === l0.id); estaba = !!y && y.cantidad >= k; if (!estaba) return l; return y!.cantidad > k ? l.map((x) => (x.id === l0.id ? { ...x, cantidad: x.cantidad - k } : x)) : l.filter((x) => x.id !== l0.id); }); }
+      catch (e) { alert((e as Error).message); return; }
+      if (!estaba) { alert(L('Alguien lo ha cogido antes que tú.', 'Кто-то уже забрал это.')); return; }
+      traido = { ...structuredClone(s.it), id: uid(), cantidad: k, tiradoPor: undefined };
+    }
+    upd((x) => {
+      const r = x.equipo.ropa; if (!r) return;
+      r.bolsillos = [0, 1].map((q) => r.bolsillos?.[q] ?? { item: null });
+      const b = r.bolsillos[i];
+      const y = traido ?? sacarSuelto(x, s.l, k); if (!y) return;
+      if (cd !== undefined && !objetosBolsillo(b).length) b.cd = cd;
+      meterEnBolsillo(b, y);
+    });
+  };
   const elegido = (s: Suelto, i: number, n: number) => { if (bolsillos[i].oculto && !objetosBolsillo(bolsillos[i]).length) setPendiente({ s, i, n }); else meter(s, i, n); };
   return (
     <Seccion titulo="Ropa y bolsillos">
@@ -1555,7 +1586,7 @@ function SeccionBolsillos() {
         ))}
       </ul>
 
-      {guardar !== null && <ModalElegirSuelto titulo={L('Guardar en el bolsillo', 'Положить в карман')}
+      {guardar !== null && <ModalElegirSuelto ampliado titulo={L('Guardar en el bolsillo', 'Положить в карман')}
         motivo={(it) => motivoBolsillo(bolsillos[guardar], it)}
         onElegir={(s) => { const max = Math.min(s.it.cantidad, cabenEnBolsillo(bolsillos[guardar], { ...s.it, cantidad: 1 })); if (max > 1) setCuantos({ s, i: guardar, max, n: max }); else elegido(s, guardar, 1); setGuardar(null); }} onClose={() => setGuardar(null)} />}
       {cuantos && (

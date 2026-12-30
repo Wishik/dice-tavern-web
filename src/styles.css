@@ -1704,3 +1704,4 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .hueco-fila { margin-left: auto; font-size: 11px; color: #7a6a52; white-space: nowrap; padding-right: 6px; }
 .porque-mochila { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .cant.buena-estado { color: #4f7a2e; }
+.btn-quitar-montura { padding: 2px 10px; font-size: 13px; min-height: 0; }
