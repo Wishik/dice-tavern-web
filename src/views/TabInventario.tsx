@@ -39,6 +39,7 @@ import { useDados } from '../dice';
 import { registrarPago, registrarUso } from '../tiradasPartida';
 import { ModalCantidad } from './BotinMaster';
 import { avisar, preguntar, repetible } from '../dialogos';
+import { estaPodrida, malSeVe } from '../estadosBase';
 import { bebidaDe } from '../estadosBase';
 import { beber } from '../comidaBebida';
 
@@ -336,7 +337,7 @@ const resumenItem = (it: Item, sinTam = false) => <>
   {it.tipo === 'ropa' && !!it.bolsillos?.some((x) => x.oculto) && <span className="cant"> · {L(`${it.bolsillos.filter((x) => x.oculto).length} bolsillo${it.bolsillos.filter((x) => x.oculto).length > 1 ? 's' : ''} oculto${it.bolsillos.filter((x) => x.oculto).length > 1 ? 's' : ''}`, 'потайные карманы')}</span>}
   {it.cantidad > 1 && <span className="cant"> ×{it.cantidad}</span>}
   {it.liquido && <span className="cant"> · 💧 {td(it.liquido.item.nombre)} {it.liquido.usos}/{usosCaben(it)}</span>}
-  {!!it.diasMal && <span className="cant mal-estado"> {L('(en mal estado)', '(испорчено)')}</span>}
+  {!!it.diasMal && malSeVe(it.diasMal) && <span className="cant mal-estado"> {estaPodrida(it.diasMal) ? L('(podrida)', '(гнилое)') : L('(en mal estado)', '(испорчено)')}</span>}
   {textoCuartos(it) && <span className="cant"> · {it.cantidad > 1 && it.queda != null ? L('una empezada: ', 'одна начата: ') : ''}{textoCuartos(it)}{it.cantidad > 1 && it.queda == null ? L(' cada una', ' каждая') : ''}</span>}
   {it.queda != null && (it.gasto?.n ?? 1) > 1 && it.queda < (it.gasto?.n ?? 1) && !!it.detalles?.['Puntos'] && <span className="cant"> · {L(`una empezada (${it.queda}/${it.gasto?.n})`, `начатый (${it.queda}/${it.gasto?.n})`)}</span>}
   {tipoContenedor(it) && !sinTam && <span className="cant"> · {NOMBRE_TAMANO[tamanoDe(it)].toLowerCase()}</span>}

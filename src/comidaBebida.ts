@@ -33,8 +33,10 @@ const ponerPend = (p: P, l: AvisoTS[]) => { if (l.length) det(p)._dm = { pend: l
 
 const ORDINAL = ['1.ª', '2.ª', '3.ª', '4.ª', '5.ª', '6.ª', '7.ª', '8.ª', '9.ª'];
 /** Aplica el estado de una comida (sustituye al anterior) y la apunta para la media del día. Devuelve el texto para el historial. */
-export function comer(p: P, nombre: string, clase: ClaseComida, puntos = CLASES_COMIDA[clase].puntos): string {
+export function comer(p: P, nombre: string, clase: ClaseComida, puntos = CLASES_COMIDA[clase].puntos, mala = false): string {
   const c = CLASES_COMIDA[clase];
+  // Una comida normal vuelve la CD de la comida en mal estado a la de siempre (Катя 30-dic).
+  if (!mala) delete det(p)._malSeguidas;
   ponerEstado(p, 'comida', { clase, descansos: 0, ...(c.ventaja ? { ventaja: true } : {}), fuente: nombre });
   const d = diaDe(p);
   ponerDia(p, { ...d, comidas: [...d.comidas, { nombre, puntos }] });
@@ -43,9 +45,19 @@ export function comer(p: P, nombre: string, clase: ClaseComida, puntos = CLASES_
 /** Quiere comer algo en mal estado: el DM resuelve la TS (6 días o más: falla sola). Devuelve el texto. */
 export function comerMalEstado(p: P, nombre: string, quien: string, dias: number): string {
   const m = malEstado(dias);
-  if (m.cd === null) { fallarMalEstado(p, nombre, m.puntos); return `ha comido ${nombre} podrida: Intoxicado +${m.puntos}`; }
-  ponerPend(p, [...pendientes(p), { id: id36(), tipo: 'malEstado', cd: m.cd, comida: nombre, puntos: m.puntos, texto: `${quien} quiere comer ${nombre} en mal estado: TS de CON CD ${m.cd}` }]);
-  return `quiere comer ${nombre} en mal estado (TS de CON CD ${m.cd}, la resuelve el DM)`;
+  // Comidas en mal estado seguidas: +2 a la CD por cada una de antes (Катя 30-dic); una comida normal lo reinicia.
+  const seguidas = det(p)._malSeguidas?.contador ?? 0;
+  det(p)._malSeguidas = { contador: seguidas + 1 };
+  if (m.cd === null) {
+    fallarMalEstado(p, nombre, m.puntos);
+    // El DM también ve la ventana, aunque no haya TS (Катя 30-dic).
+    ponerPend(p, [...pendientes(p), { id: id36(), tipo: 'malEstado', cd: null, noTira: 'podrida', comida: nombre, puntos: m.puntos, texto: `${quien} ha comido ${nombre} podrida: Intoxicado +${m.puntos} (sin TS)` }]);
+    return `ha comido ${nombre} podrida: Intoxicado +${m.puntos}`;
+  }
+  const cd = m.cd + 2 * seguidas;
+  const extra = seguidas ? ` (+${2 * seguidas} por ${seguidas === 1 ? '1 comida' : `${seguidas} comidas`} en mal estado seguidas)` : '';
+  ponerPend(p, [...pendientes(p), { id: id36(), tipo: 'malEstado', cd, comida: nombre, puntos: m.puntos, texto: `${quien} quiere comer ${nombre} en mal estado (${dias} ${dias === 1 ? 'día' : 'días'}): TS de CON CD ${cd}${extra}` }]);
+  return `quiere comer ${nombre} en mal estado (TS de CON CD ${cd}, la resuelve el DM)`;
 }
 function fallarMalEstado(p: P, nombre: string, puntos: number) {
   const d = diaDe(p);
@@ -109,7 +121,7 @@ export function resolverAviso(p: P, id: string, superada: boolean): string {
     p.agotamiento = (p.agotamiento ?? 0) + 1;
     return `falla la TS de clima: Agotamiento (${a.clima === 'calor' ? 'calor' : 'frío'}) +1`;
   }
-  if (superada) { comer(p, `${a.comida} (en mal estado)`, 'pobre'); return `supera la TS: ${a.comida} cuenta como comida Pobre`; }
+  if (superada) { comer(p, `${a.comida} (en mal estado)`, 'pobre', undefined, true); return `supera la TS: ${a.comida} cuenta como comida Pobre`; }
   fallarMalEstado(p, a.comida ?? 'comida', a.puntos ?? 1);
   return `falla la TS: Intoxicado +${a.puntos ?? 1}`;
 }

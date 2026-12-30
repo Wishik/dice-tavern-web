@@ -225,6 +225,9 @@ export function efectoMedia(m: number): { dg: number; desnutrido: number } {
   return [{ dg: -1, desnutrido: 0 }, { dg: 0, desnutrido: -1 }, { dg: 1, desnutrido: -2 }, { dg: 1, desnutrido: -3 }, { dg: 2, desnutrido: -4 }][Math.min(5, m) - 1];
 }
 /** Comida en mal estado: CD de la TS de CON y puntos de Intoxicado si falla (6 días o más: falla siempre). */
+/** Катя 30-dic: los días 1–3 en mal estado no se notan; los días 4–5 sí («en mal estado») y desde el 6.º está podrida (se ve a simple vista). */
+export const malSeVe = (dias: number) => dias >= 4;
+export const estaPodrida = (dias: number) => dias >= 6;
 export const malEstado = (dias: number) => ({ cd: dias >= 6 ? null : 8 + 2 * Math.max(1, dias), puntos: Math.min(6, Math.max(1, dias)) });
 /** El DM (o el Amanecer) cambia un contador con máximo (Desnutrido, Deshidratado). 0 = se quita; al bajar del máximo se quitan los niveles de Agotamiento que dio. */
 export function cambiarContador(d: DetalleEstado, n: number, max: number): { det: DetalleEstado | null; agotMenos: number } {

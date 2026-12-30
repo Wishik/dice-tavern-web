@@ -7,7 +7,7 @@ import { L } from '../i18n';
 import { td } from '../datosRu';
 import { estadosPorVida } from '../estados';
 import { esRecipiente, porId } from '../contenedores';
-import { bebidaDe, claseComida, claseReducida, CLASES_COMIDA } from '../estadosBase';
+import { bebidaDe, claseComida, claseReducida, CLASES_COMIDA, malSeVe } from '../estadosBase';
 import { beber, comer, comerMalEstado } from '../comidaBebida';
 import { campanaActual, descansoEnMarcha, factorTamano } from '../campana';
 import type { Personaje } from '../types';
@@ -119,8 +119,9 @@ export function ModalUsar({ id, donde, onClose }: { id: string; donde: DondeUso;
       const hacer = (x: Personaje) => (comida.diasMal ? comerMalEstado(x, fijo.o.nombre, p.nombre, comida.diasMal) : comer(x, fijo.o.nombre, clase!));
       const texto = hacer(structuredClone(p));
       upd((x) => { hacer(x); });
-      registrarUso(texto);
-      setExtra([comida.diasMal ? L('Le sale al DM la TS de CON (Superada o Fallada).', 'Мастер решит спасбросок ТЕЛ.') : poco + L(`Estado: ${CLASES_COMIDA[clase!].estado} (${texto.match(/\((.*)\)$/)?.[1] ?? ''}).`, texto)]);
+      // Los días 1–3 en mal estado no se notan: el historial (que ven todos) no lo dice; el DM lo ve en su ventana.
+      registrarUso(comida.diasMal && !malSeVe(comida.diasMal) ? `ha comido ${fijo.o.nombre}` : texto);
+      setExtra([comida.diasMal ? (malSeVe(comida.diasMal) ? L('Le sale al DM la TS de CON (Superada o Fallada).', 'Мастер решит спасбросок ТЕЛ.') : L(`Te has comido ${td(fijo.o.nombre)}.`, `Съедено: ${td(fijo.o.nombre)}.`)) : poco + L(`Estado: ${CLASES_COMIDA[clase!].estado} (${texto.match(/\((.*)\)$/)?.[1] ?? ''}).`, texto)]);
       setRes(r);
       return;
     }

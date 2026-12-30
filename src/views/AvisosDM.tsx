@@ -33,13 +33,13 @@ export function AvisosDM({ miembros, onCambio }: { miembros: Miembro[]; onCambio
       <ul className="lista-avisos-dm">
         {lista.map(({ m, a }) => (
           <li key={a.id} className="aviso-dm">
-            <p><strong>{a.texto}</strong>{a.tipo === 'malEstado' && <small> · {L(`si falla: Intoxicado +${a.puntos ?? 1} y cuenta como Nada (−1); si la supera, cuenta como comida Pobre`, `провал: интоксикация +${a.puntos ?? 1}`)}</small>}</p>
+            <p><strong>{a.texto}</strong>{a.tipo === 'malEstado' && !a.noTira && <small> · {L(`si falla: Intoxicado +${a.puntos ?? 1} y cuenta como Nada (−1); si la supera, cuenta como comida Pobre`, `провал: интоксикация +${a.puntos ?? 1}`)}</small>}</p>
             {(a.noTira || elegir?.id === a.id) && (() => {
               const ag = m.pj?.estadosDetalle?._agot ?? {};
               const e = elegir?.id === a.id ? elegir : { id: a.id, frio: false, calor: false };
               const niv = (n: number) => (n === 1 ? '1 nivel' : `${n} niveles`);
               return <div className="fila-chips">
-                {(['frio', 'calor'] as const).filter((k) => (ag[k] ?? 0) > 0).map((k) => <label key={k}><input type="checkbox" checked={e[k]} onChange={(ev) => setElegir({ ...e, [k]: ev.target.checked })} /> {L(`Quitar Agotamiento (${k === 'frio' ? 'frío' : 'calor'}) (${niv(ag[k] ?? 0)})`, `Снять истощение (${k}) (${ag[k]})`)}</label>)}
+                {(['frio', 'calor'] as const).filter((k) => a.tipo === 'clima' && (ag[k] ?? 0) > 0).map((k) => <label key={k}><input type="checkbox" checked={e[k]} onChange={(ev) => setElegir({ ...e, [k]: ev.target.checked })} /> {L(`Quitar Agotamiento (${k === 'frio' ? 'frío' : 'calor'}) (${niv(ag[k] ?? 0)})`, `Снять истощение (${k}) (${ag[k]})`)}</label>)}
                 <button className="btn primario" disabled={ocupado} onClick={() => resolver(m, a.id, 'noTira', e)}>✓ {a.noTira ? L('Vale', 'Ок') : L('No tira', 'Не бросает')}</button>
               </div>;
             })()}

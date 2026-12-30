@@ -39,12 +39,19 @@ describe('comida v1.5', () => {
     const p = pj();
     comerMalEstado(p, 'Potaje y pan', 'Lyra', 2);
     const a = pendientes(p)[0];
-    expect(a.texto).toBe('Lyra quiere comer Potaje y pan en mal estado: TS de CON CD 12');
+    expect(a.texto).toBe('Lyra quiere comer Potaje y pan en mal estado (2 días): TS de CON CD 12');
     resolverAviso(p, a.id, false);
     expect(p.estadosDetalle!.intoxicado.puntos).toBe(2);
     expect(diaDe(p).comidas[0].puntos).toBe(-1);
     comerMalEstado(p, 'Manjares', 'Lyra', 7);
     expect(p.estadosDetalle!.intoxicado.puntos).toBe(8);
+    expect(pendientes(p).some((x) => x.noTira === 'podrida')).toBe(true);
+    // Seguidas: la tercera en mal estado sube +4; una comida normal lo reinicia.
+    comerMalEstado(p, 'Pan', 'Lyra', 2);
+    expect(pendientes(p).slice(-1)[0].cd).toBe(16);
+    comer(p, 'Pan', 'comun');
+    comerMalEstado(p, 'Pan', 'Lyra', 2);
+    expect(pendientes(p).slice(-1)[0].cd).toBe(12);
     finDescanso(p, { intox: 2, alcohol: 'cero' });
     expect(p.estadosDetalle!.intoxicado.puntos).toBe(6);
   });

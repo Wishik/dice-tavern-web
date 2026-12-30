@@ -191,7 +191,10 @@ export function Buscador<T>({ items, texto, onElegir, placeholder, render, filtr
   const [q, setQ] = useState('');
   const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const nq = norm(q.trim());
-  const res = items.filter((i) => (!filtro || filtro(i)) && (!nq || norm(texto(i)).includes(nq) || norm(td(texto(i))).includes(nq))).slice(0, 60);
+  // Primero lo que empieza por lo escrito, luego lo que tiene una palabra que empieza así y al final el resto (Катя 30-dic: «rac» → Raciones antes que Pociones de curación).
+  const orden = (i: T) => { const t = norm(texto(i)), t2 = norm(td(texto(i))); return t.startsWith(nq) || t2.startsWith(nq) ? 0 : new RegExp(`(^|[^a-z0-9])${nq.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(`${t} ${t2}`) ? 1 : 2; };
+  const res = items.filter((i) => (!filtro || filtro(i)) && (!nq || norm(texto(i)).includes(nq) || norm(td(texto(i))).includes(nq)))
+    .map((i, k) => ({ i, k, o: nq ? orden(i) : 0 })).sort((a, b) => a.o - b.o || a.k - b.k).map((x) => x.i).slice(0, 60);
   return (
     <div className="buscador">
       {crear && <button type="button" className="btn crear-nuevo" onClick={() => onElegir(q.trim())}>✏️ {L(`Crear nuevo ${crear}`, `Создать: ${crear}`)}</button>}
