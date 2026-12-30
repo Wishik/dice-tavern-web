@@ -9,10 +9,11 @@ import { esFragil, esRecipiente, litrosUso } from './contenedores';
  */
 const EXCLUIDOS = /^(ácido|acido|fuego de alquimista|agua bendita)/i;
 const liquidoExcluido = (it: Item) => !!it.liquido && EXCLUIDOS.test(it.liquido.item.subtipo ?? it.liquido.item.nombre);
-export function puedeArrojar(it: Item | null | undefined): boolean {
+/** Enorme: solo con FUE 17 o más (Катя 30-dic), y como mucho a 10 pies. Gargantuesco, nunca. */
+export function puedeArrojar(it: Item | null | undefined, fue = 10): boolean {
   if (!it) return false;
   if (!esRecipiente(it) && it.tipo !== 'contenedor') return false;
-  if (['enorme', 'gargantuesco'].includes(tamanoDe(it))) return false;
+  if (tamanoDe(it) === 'gargantuesco' || (tamanoDe(it) === 'enorme' && fue < 17)) return false;
   return !liquidoExcluido(it);
 }
 export type ZonaArrojar = 'objetivo' | 'casilla' | 'zona2x2';
@@ -32,13 +33,13 @@ export function datosArrojar(it: Item, modFue: number): DatosArrojar {
   const litros = it.liquido ? it.liquido.usos * litrosUso(it.liquido.item) : 0;
   const zona: ZonaArrojar = !litros || litros <= 0.25 + 1e-9 ? 'objetivo' : litros <= 2 + 1e-9 ? 'casilla' : 'zona2x2';
   return {
-    alcance: (grande ? 5 : 10) + 5 * f,
+    alcance: t === 'enorme' ? 10 : (grande ? 5 : 10) + 5 * f,
     zona,
     zonaTexto: zona === 'objetivo' ? '1 objetivo' : zona === 'casilla' ? '1 casilla (5×5 pies)' : '10×10 pies (2×2 casillas)',
     litros,
     liquido: it.liquido?.item.nombre,
     inflamable: it.liquido ? inflamableDe(it.liquido.item) : 0,
-    caCasilla: Math.max(5, (t === 'diminuto' || t === 'pequeno' ? 10 : t === 'mediano' ? 12 : 14) - modFue),
+    caCasilla: Math.max(5, (t === 'diminuto' || t === 'pequeno' ? 10 : t === 'mediano' ? 12 : t === 'enorme' ? 16 : 14) - modFue),
     dano: !['diminuto', 'pequeno'].includes(t),
     fragil: esRecipiente(it) && esFragil(it),
     contenido: (it.contenido ?? []).length,

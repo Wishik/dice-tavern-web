@@ -276,7 +276,7 @@ export function TabCombate() {
           {improvisadas(p).map(([donde, it]) => (
             <li key={it.id} className="ataque auto improvisada">
               <div className="ataque-titulo"><strong>{td(it.nombre)}</strong><small>{tr(donde)} · {L('Arma improvisada', 'Импровизированное оружие')}</small></div>
-              {puedeArrojar(it) && <div className="fila-botones"><button className="btn" onClick={() => setArrojar({ it, mano: donde === 'Mano hábil' ? 'manoHabil' : 'manoTorpe' })}>🫗 {L('Arrojar', 'Метнуть')}</button></div>}
+              {puedeArrojar(it, car(p, 'FUE')) && <div className="fila-botones"><button className="btn" onClick={() => setArrojar({ it, mano: donde === 'Mano hábil' ? 'manoHabil' : 'manoTorpe' })}>🫗 {L('Arrojar', 'Метнуть')}</button></div>}
             </li>
           ))}
         </ul>}
