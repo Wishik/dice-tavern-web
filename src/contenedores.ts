@@ -72,7 +72,7 @@ export function motivoNoCabe(c: Item, it: Item, soloRiquezas = false): string | 
   if (c.tamano && !hasta(it, c.tamano)) return `No cabe: es más grande que el contenedor (${c.tamano}).`;
   const cap = capacidadU(c);
   const usados = unidadesDentro(c, [...dentro, it]);
-  if (usados > cap + 1e-9) return `No cabe: ocuparía ${Math.round(usados)} unidades y caben ${cap}.`;
+  if (usados > cap + 1e-9) return `No cabe: ocuparía ${Math.round(usados)} de volumen y caben ${cap}.`;
   const huecos = huecosUsadosEn(c, [...dentro, it]), hc = huecosCapacidad(c);
   if (huecos > hc) return `No cabe: cada hueco lleva un solo tipo de objeto; ocuparía ${huecos} huecos y tiene ${hc}.`;
   if ((c.litros ?? 0) > 0 && c.liquido && litrosLibres(c) + EPS < desplaza(it)) return `No cabe: el líquido deja ${fmtL(Math.max(0, litrosLibres(c)))} libres.`;

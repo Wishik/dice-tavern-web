@@ -243,7 +243,7 @@ export function convertirEn(b: Item, de: Moneda, a: Moneda, n: number): string |
   if (pc % h.pc) return `${n} ${de} no dan un número exacto de ${a}.`;
   const nuevas = pc / h.pc;
   const antes = (b.contenido ?? []).reduce((s, y) => s + unidades(y), 0);
-  if (antes - n + nuevas > unidadesCapacidad(b)) return `No caben: quedarían ${antes - n + nuevas} unidades y en la bolsa caben ${unidadesCapacidad(b)}.`;
+  if (antes - n + nuevas > unidadesCapacidad(b)) return `No caben: quedarían ${antes - n + nuevas} de volumen y en la bolsa caben ${unidadesCapacidad(b)}.`;
   pila.cantidad -= n;
   if (pila.cantidad <= 0) b.contenido = b.contenido!.filter((y) => y !== pila);
   meterEnContenedor(b, itemMoneda(a, nuevas));

@@ -180,7 +180,7 @@ export const esRiqueza = (it: Item) => it.tipo === 'joya' || it.tipoM === 'Rique
 /** Unidades que ocupa (diminuto 1, pequeño 20…; 100 unidades = 1 hueco). */
 export const unidades = (it: Item) => Math.max(1, it.cantidad || 1) * unidadesUna(it);
 /** Las monedas ocupan media unidad (Катя 30-dic): en una bolsa de 100 caben 200 monedas. */
-const unidadesUna = (it: Item) => (it.subtipo === 'Moneda' ? 0.5 : UNIDADES_TAMANO[tamanoDe(it)]);
+export const unidadesUna = (it: Pick<Item, 'subtipo' | 'tamano'>) => (it.subtipo === 'Moneda' ? 0.5 : UNIDADES_TAMANO[tamanoDe(it)]);
 const grupo = (it: Item) => esRiqueza(it) && esApilable(it) ? 'riqueza' : `${it.tipo}|${(it.subtipo ?? it.nombre).toLowerCase()}`;
 /**
  * Huecos usados dentro de un contenedor. Exclusivo (todo del mismo tipo y subtipo, o solo riquezas):

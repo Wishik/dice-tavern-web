@@ -53,8 +53,8 @@ export function ajustarContenedor(it: Item, tamano: Tamano, cap: number, conserv
   delete it.ocupa;
   if (t.litros) it.litros = litrosDe(c);
   if (!conservarPrecio) it.precio = textoPC(precioContenedor(tipo, c)).replace(/\s+/g, '');
-  const ocupa = t.clase === 'rigido' ? `${c < 100 ? 1 : Math.ceil(c / 100) + 1} huecos` : 'vacío 1 hueco; con algo dentro, 1 + 1 por cada 100 unidades usadas';
-  it.detalles = { ...(it.detalles ?? {}), Capacidad: `${c} unidades${t.litros ? ` o ${litrosDe(c)} L` : ''}`, Ocupa: ocupa, Tamaño: NOMBRE_TAMANO[tamano] };
+  const ocupa = t.clase === 'rigido' ? `${c < 100 ? 1 : Math.ceil(c / 100) + 1} huecos` : 'vacío 1 hueco; con algo dentro, 1 + 1 por cada 100 de volumen usado';
+  it.detalles = { ...(it.detalles ?? {}), Capacidad: `${c} de volumen${t.litros ? ` o ${litrosDe(c)} L` : ''}`, Ocupa: ocupa, Tamaño: NOMBRE_TAMANO[tamano] };
   return it;
 }
 

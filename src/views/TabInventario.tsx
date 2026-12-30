@@ -37,6 +37,7 @@ import { porCuartos, aplicarUso, estaDesafinado, estaRota, precioReparar, repara
 import { costeMateriales, fabricables } from '../fabricar';
 import { useDados } from '../dice';
 import { registrarPago, registrarUso } from '../tiradasPartida';
+import { ModalCantidad } from './BotinMaster';
 import { bebidaDe } from '../estadosBase';
 import { beber } from '../comidaBebida';
 
@@ -134,8 +135,8 @@ function okMonedero(p: Personaje, d: Destino, it: Item): boolean {
   if (d.zona === 'equipo' && (d.r === 'monedero' || d.r === 'monedero2')) {
     if (!esBolsaMonedero(it)) { alert(L('En el Monedero solo va una bolsa o una bolsa grande, y solo con riquezas (monedas, gemas, joyas…).', 'В кошелёк — только мешочек или большой мешок, и только с ценностями.')); return false; }
     const otra = d.r === 'monedero' ? p.equipo.monedero2 : p.equipo.monedero;
-    if (otra && otra.id !== it.id && capacidadU(otra) + capacidadU(it) > MAX_MONEDERO) { alert(L(`En el Monedero van como mucho 2 bolsas que entre las dos no pasen de ${MAX_MONEDERO} unidades: ${capacidadU(otra)} + ${capacidadU(it)} = ${capacidadU(otra) + capacidadU(it)}.`, `В кошельке — до 2 мешочков, вместе не больше ${MAX_MONEDERO} единиц.`)); return false; }
-    if (capacidadU(it) > MAX_MONEDERO) { alert(L(`Esta bolsa es de ${capacidadU(it)} unidades: en el Monedero caben como mucho ${MAX_MONEDERO}.`, `Слишком большой мешок для кошелька.`)); return false; }
+    if (otra && otra.id !== it.id && capacidadU(otra) + capacidadU(it) > MAX_MONEDERO) { alert(L(`En el Monedero van como mucho 2 bolsas que entre las dos no pasen de ${MAX_MONEDERO} de volumen: ${capacidadU(otra)} + ${capacidadU(it)} = ${capacidadU(otra) + capacidadU(it)}.`, `В кошельке — до 2 мешочков, вместе не больше ${MAX_MONEDERO} единиц.`)); return false; }
+    if (capacidadU(it) > MAX_MONEDERO) { alert(L(`Esta bolsa es de ${capacidadU(it)} de volumen: en el Monedero caben como mucho ${MAX_MONEDERO}.`, `Слишком большой мешок для кошелька.`)); return false; }
   }
   return true;
 }
@@ -197,6 +198,8 @@ export function TabInventario() {
   /** Soltar lo arrastrado: dentro de un contenedor, o a la otra lista (mochila ↔ cinturón, con las mismas reglas que los botones). */
   /** Lo de dentro de un contenedor desplegado, abierto en su ventana (sacar, usar…). */
   const [verDentro, setVerDentro] = useState<{ c: string; it: Item } | null>(null);
+  /** Al arrastrar un montón dentro de un contenedor: cuántos meter (Катя 30-dic). */
+  const [cuantos, setCuantos] = useState<{ it: Item; max: number; hacer: (n: number) => void } | null>(null);
   const soltar = (d: Soltar) => {
     const lista = (z: string): Item[] => (z.startsWith('dentro:') ? porId(p, z.slice(7))?.contenido ?? [] : z.startsWith('equipo:') ? [p.equipo[z.slice(7) as RanuraEquipo]].filter((y): y is Item => !!y) : z.startsWith('atado:') ? p.equipo.mochila?.atado?.[z.slice(6) as Enganche] ?? [] : z === 'cinturon' ? p.cinturon.items : p.mochila);
     if (d.deZona.startsWith('equipo:') || d.deZona.startsWith('atado:')) return;
@@ -219,8 +222,9 @@ export function TabInventario() {
       if (destinoC.id === it.id || destinoC.id === deDentro || contiene(it, destinoC.id)) return;
       let n = 0; while (n < it.cantidad && !motivoNoCabe(destinoC, { ...it, cantidad: n + 1 })) n++;
       if (!n) { alert(motivoNoCabe(destinoC, { ...it, cantidad: 1 }) ?? L('No cabe.', 'Не влезает.')); return; }
-      if (n < it.cantidad) alert(L(`Solo caben ${n} de ${it.cantidad}: el resto se queda donde estaba.`, `Влезает только ${n} из ${it.cantidad}.`));
-      upd((x) => { const y = sacar(x, n); const cc = unoDe(x, destinoC.id); if (cc && y) meterDentro(cc, y); });
+      const meter = (k: number) => upd((x) => { const y = sacar(x, k); const cc = unoDe(x, destinoC.id); if (cc && y) meterDentro(cc, y); });
+      if (it.cantidad > 1) { setCuantos({ it, max: n, hacer: meter }); return; }
+      meter(n);
       return;
     }
     if (d.aZona.startsWith('dentro:') || d.aZona.startsWith('equipo:') || d.aZona.startsWith('atado:') || d.aZona === d.deZona) return;
@@ -234,7 +238,9 @@ export function TabInventario() {
 
   return (
     <div className="tab">
-      <Seccion titulo="Equipo">
+      {cuantos && <ModalCantidad titulo={L(`¿Cuántos metes? ${td(cuantos.it.nombre)}`, `Сколько положить? ${td(cuantos.it.nombre)}`)} it={{ ...cuantos.it, cantidad: cuantos.max }}
+        boton={L('Meter', 'Положить')} onClose={() => setCuantos(null)} onOk={(n) => { cuantos.hacer(Math.max(1, Math.min(cuantos.max, n))); setCuantos(null); }} />}
+            <Seccion titulo="Equipo">
         <ul className="ranuras">
           {RANURAS_EQUIPO.filter((r) => r.id !== 'monedero' && r.id !== 'monedero2').map((r) => {
             const it = p.equipo[r.id];
@@ -328,7 +334,7 @@ const resumenItem = (it: Item) => <>
   {!!it.diasMal && <span className="cant mal-estado"> {L('(en mal estado)', '(испорчено)')}</span>}
   {textoCuartos(it) && <span className="cant"> · {it.cantidad > 1 && it.queda != null ? L('una empezada: ', 'одна начата: ') : ''}{textoCuartos(it)}{it.cantidad > 1 && it.queda == null ? L(' cada una', ' каждая') : ''}</span>}
   {it.queda != null && (it.gasto?.n ?? 1) > 1 && it.queda < (it.gasto?.n ?? 1) && !!it.detalles?.['Puntos'] && <span className="cant"> · {L(`una empezada (${it.queda}/${it.gasto?.n})`, `начатый (${it.queda}/${it.gasto?.n})`)}</span>}
-  {tipoContenedor(it) && <span className="cant"> · {NOMBRE_TAMANO[tamanoDe(it)].toLowerCase()}, {Math.round(unidadesDentro(it))}/{capacidadU(it)} u.</span>}
+  {tipoContenedor(it) && <span className="cant"> · {NOMBRE_TAMANO[tamanoDe(it)].toLowerCase()}, {Math.round(unidadesDentro(it))}/{capacidadU(it)} vol.</span>}
   {!tipoContenedor(it) && !!it.contenido?.length && it.tipo !== 'mochila' && <span className="cant"> · {L(`${it.contenido.reduce((s2, y) => s2 + y.cantidad, 0)} dentro`, `внутри: ${it.contenido.reduce((s2, y) => s2 + y.cantidad, 0)}`)}</span>}
   {esContenedor(it) && <span className="cant"> · 🏹 {it.municion ?? 0}/{CAP_CONTENEDOR}</span>}
   {it.precio && <span className="precio">{it.precio}</span>}
@@ -1057,7 +1063,7 @@ function SeccionMonedero({ onPonerBolsa, onAbrir }: { onPonerBolsa: (r: 'moneder
   );
   return (
     <Seccion titulo="Monedero" extra={<span className="contador-limite">{textoPC(total)}</span>}>
-      <p className="nota">{L('Las monedas son objetos: van en el Monedero (hasta 2 bolsas que entre las dos no pasen de 500 unidades, solo con riquezas; no cuenta para la carga) o donde las guardes. Cada moneda ocupa media unidad: en una bolsa de 100 caben 200.', 'Монеты — это предметы: лежат в кошельке (1 большой мешок или 1–2 мешочка, только ценности; в груз не считается) или там, куда их положишь. В мешочек влезает 100, в большой — 200.')}</p>
+      <p className="nota">{L('Las monedas son objetos: van en el Monedero (hasta 2 bolsas que entre las dos no pasen de 500 de volumen, solo con riquezas; no cuenta para la carga) o donde las guardes. Cada moneda tiene ½ de volumen: en una bolsa de 100 caben 200.', 'Монеты — это предметы: лежат в кошельке (1 большой мешок или 1–2 мешочка, только ценности; в груз не считается) или там, куда их положишь. В мешочек влезает 100, в большой — 200.')}</p>
       <ul className="ranuras">
         {fila('monedero', bolsa1)}
         {(bolsa2 || (bolsa1 && capacidadU(bolsa1) < MAX_MONEDERO)) && fila('monedero2', bolsa2)}
@@ -1491,7 +1497,7 @@ function BloqueContenido({ it, monedero }: { it: Item; monedero: boolean }) {
         <span>📦 {L('Dentro', 'Внутри')}: {dentro.length ? '' : L('nada.', 'ничего.')}</span>
         {dentro.map((y) => <button key={y.id} className="btn" onClick={() => setVer(y)}>{nombreConLiquido(y)}{y.cantidad > 1 ? ` ×${y.cantidad}` : ''}</button>)}
         <button className="btn" onClick={() => setMeter(true)}>＋ {L('Meter algo', 'Положить внутрь')}</button>
-        {!esRecipiente(it) && <small className="nota pequena">{L(`Lleva ${Math.round(unidadesDentro(it))} de ${capacidadU(it)} unidades y usa ${huecosUsadosEn(it)} de ${huecosCapacidad(it)} huecos. Cada hueco (100 unidades) lleva un solo tipo de objeto: diminuto 1, pequeño 20, mediano 100, grande 200, enorme 300${esRigido(it) ? '; en un rígido, lo mediano o mayor ocupa el 80 %' : ''}.`, `${Math.round(unidadesDentro(it))} / ${capacidadU(it)} ед.`)}</small>}
+        {!esRecipiente(it) && <small className="nota pequena">{L(`Lleva ${Math.round(unidadesDentro(it))} de ${capacidadU(it)} de volumen y usa ${huecosUsadosEn(it)} de ${huecosCapacidad(it)} huecos. Cada hueco (100 de volumen) lleva un solo tipo de objeto: diminuto 1, pequeño 20, mediano 100, grande 200, enorme 300${esRigido(it) ? '; en un rígido, lo mediano o mayor ocupa el 80 %' : ''}.`, `${Math.round(unidadesDentro(it))} / ${capacidadU(it)} ед.`)}</small>}
       </>}
       {meter && <ModalElegirSuelto titulo={L(`Meter en ${td(it.nombre)}`, `Положить в «${td(it.nombre)}»`)} motivo={(y) => y.id === it.id ? 'x' : motivoNoCabe(it, y, monedero)}
         onElegir={(s) => {

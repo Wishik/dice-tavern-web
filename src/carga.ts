@@ -1,5 +1,5 @@
 import { CALIDADES, TAMANOS, type Item } from './types';
-import { indiceCalidad, tiemposMochila } from './huecos';
+import { huecosUnidad, indiceCalidad, porHuecoSuelto, tiemposMochila, unidadesUna } from './huecos';
 
 /**
  * Sistema de carga por huecos (manual casero «Sistema de carga por huecos, mochilas y cinturones», 2026-12).
@@ -23,7 +23,19 @@ export function datosCarga(it: Partial<Omit<Item, 'liquido'>>): Record<string, s
   return d;
 }
 /** Ficha completa: datos de carga y luego los detalles propios. */
-export const datosObjeto = (it: Partial<Omit<Item, 'liquido'>>): Record<string, string> => ({ ...datosCarga(it), ...sinTiemposViejos(it), ...datosRopa(it), ...datosMochila(it) });
+export const datosObjeto = (it: Partial<Omit<Item, 'liquido'>>): Record<string, string> => {
+  const d = { ...datosCarga(it), ...sinTiemposViejos(it), ...datosRopa(it), ...datosMochila(it) };
+  if (d['Tamaño']) d['Tamaño'] = tamanoConHuecos(it, d['Tamaño']);
+  return d;
+};
+/** «Pequeño (2 por hueco · volumen 20)» (Катя 30-dic): lo que ocupa suelto en la mochila y su volumen dentro de un contenedor. */
+function tamanoConHuecos(it: Partial<Omit<Item, 'liquido'>>, texto: string): string {
+  if (!it.tamano || it.tipo === 'mochila' || it.tipo === 'contenedor' || /\(/.test(texto)) return texto;
+  const por = porHuecoSuelto({ tamano: it.tamano, tipo: it.tipo ?? 'otro' });
+  const h = por > 1 ? `${por} por hueco` : `${huecosUnidad({ tamano: it.tamano, ocupa: it.ocupa })} hueco${huecosUnidad({ tamano: it.tamano, ocupa: it.ocupa }) === 1 ? '' : 's'}`;
+  const v = unidadesUna({ tamano: it.tamano, subtipo: it.subtipo });
+  return `${texto} (${h} · volumen ${String(v).replace('.', ',')})`;
+}
 /** Mochilas: los tiempos viejos de la ficha («Ponérsela…») se sustituyen por los de quitar y poner (Катя 30-dic). */
 const sinTiemposViejos = (it: Partial<Omit<Item, 'liquido'>>) => Object.fromEntries(Object.entries(it.detalles ?? {}).filter(([k]) => it.tipo !== 'mochila' || !/^Pon[eé]rs/.test(k)));
 const datosMochila = (it: Partial<Omit<Item, 'liquido'>>): Record<string, string> => {

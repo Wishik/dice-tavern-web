@@ -389,10 +389,10 @@ function EditorContenedor({ it, set }: { it: Item; set: (f: (y: Item) => void) =
     <div className="rejilla-campos">
       <Etiqueta texto={L('Tamaño y capacidad', 'Размер и вместимость')}>
         <select className="campo" value={valor} onChange={(e) => { const [n, c] = e.target.value.split(':'); set((y) => { ajustarContenedor(y, n as Tamano, Number(c)); }); }}>
-          {t.tamanos.flatMap((x) => TRAMOS[x].map((c) => <option key={`${x}:${c}`} value={`${x}:${c}`}>{nombreContenedor(tipo, x)} · {c} {L('unidades', 'ед.')}</option>))}
+          {t.tamanos.flatMap((x) => TRAMOS[x].map((c) => <option key={`${x}:${c}`} value={`${x}:${c}`}>{nombreContenedor(tipo, x)} · {L('volumen', 'объём')} {c}</option>))}
         </select>
       </Etiqueta>
-      <p className="nota pequena ancho-completo">{L(`Cada 100 unidades es un hueco y cada hueco lleva un solo tipo de objeto. Moneda ½ unidad, diminuto 1, pequeño 20, mediano 100, grande 200, enorme 300${t.clase === 'rigido' ? ' (en este rígido, lo mediano o mayor ocupa el 80 %)' : ''}. Precio: ${it.precio}${t.litros ? ` · ${litrosDe(cap)} L` : ''}.`, `Цена: ${it.precio}`)}</p>
+      <p className="nota pequena ancho-completo">{L(`Volumen: cada 100 es un hueco y cada hueco lleva un solo tipo de objeto. Moneda ½, diminuto 1, pequeño 20, mediano 100, grande 200, enorme 300${t.clase === 'rigido' ? ' (en este rígido, lo mediano o mayor ocupa el 80 %)' : ''}. Precio: ${it.precio}${t.litros ? ` · ${litrosDe(cap)} L` : ''}.`, `Цена: ${it.precio}`)}</p>
     </div>
   );
 }
