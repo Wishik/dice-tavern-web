@@ -193,7 +193,9 @@ async function entradas(cat: string): Promise<Entrada[]> {
     }
     case 'objetos': {
       const o = await cargarObjetos();
-      return o.map((x: ObjetoBase) => ({ id: `${x.categoria}:${x.nombre}`, nombre: td(x.nombre), filtros: { [L('Categoría', 'Категория')]: [mayus(td(x.categoria))], ...(x.tipoM ? { [L('Tipo', 'Тип')]: [td(x.tipoM)] } : {}) }, sub: [mayus(td(x.categoria)), x.precio].filter(Boolean).join(' · '), buscar: `${x.categoria} ${x.tipoM ?? ''} ${x.subtipo ?? ''}`, ver: () => <>
+      // Subtipos que comparten varios objetos (Gema, Veneno, Tienda…); los que son el propio nombre no sirven de filtro.
+      const cuenta = new Map<string, number>(); o.forEach((x) => { if (x.subtipo) cuenta.set(x.subtipo, (cuenta.get(x.subtipo) ?? 0) + 1); });
+      return o.map((x: ObjetoBase) => ({ id: `${x.categoria}:${x.nombre}`, nombre: td(x.nombre), filtros: { [L('Categoría', 'Категория')]: [mayus(td(x.categoria))], ...(x.tipoM ? { [L('Tipo', 'Тип')]: [td(x.tipoM)] } : {}), ...(x.subtipo && (cuenta.get(x.subtipo) ?? 0) > 1 ? { [L('Subtipo', 'Подтип')]: [td(x.subtipo)] } : {}) }, sub: [mayus(td(x.categoria)), x.precio].filter(Boolean).join(' · '), buscar: `${x.categoria} ${x.tipoM ?? ''} ${x.subtipo ?? ''}`, ver: () => <>
         <ListaDatos datos={{ 'Categoría': mayus(x.categoria), 'Precio': x.precioTexto ?? x.precio, ...datosObjeto(x) }} />
         {x.descripcion && <TextoLargo texto={x.descripcion} />}
       </> }));
@@ -227,7 +229,8 @@ export function Conocimientos({ apartados = CATEGORIAS, cargarEntradas = entrada
   const [lista, setLista] = useState<Entrada[] | null>(null);
   const [error, setError] = useState('');
   const [q, setQ] = useState('');
-  const [filtro, setFiltro] = useState<Record<string, string>>({});
+  /** Varios valores por filtro (Катя 30-dic): dentro de un filtro vale cualquiera; entre filtros, todos. */
+  const [filtro, setFiltro] = useState<Record<string, string[]>>({});
   const [abiertas, setAbiertas] = useState<string[]>([]);
   useEffect(() => {
     try { localStorage.setItem(clave, cat); } catch { /* sin almacenamiento */ }
@@ -241,20 +244,19 @@ export function Conocimientos({ apartados = CATEGORIAS, cargarEntradas = entrada
   }, [cat, version, cargarEntradas]);
   const filtradas = useMemo(() => {
     const t = normalizarTexto(q.trim());
-    const activos = Object.entries(filtro).filter(([, v]) => v);
-    const l = activos.length && lista ? lista.filter((e) => activos.every(([k, v]) => e.filtros?.[k]?.includes(v))) : lista;
+    const activos = Object.entries(filtro).filter(([, v]) => v.length);
+    const l = activos.length && lista ? lista.filter((e) => activos.every(([k, v]) => v.some((x) => e.filtros?.[k]?.includes(x)))) : lista;
     return !t || !l ? l : l.filter((e) => normalizarTexto(`${e.nombre} ${e.id} ${e.sub ?? ''} ${e.buscar ?? ''}`).includes(t));
   }, [lista, q, filtro]);
   // Opciones de cada filtro, en el orden en que salen.
   const grupos = useMemo(() => {
     const m = new Map<string, string[]>();
     // Cada filtro ofrece solo lo que queda con los demás filtros puestos (p. ej. los tipos de la categoría elegida).
-    const otrosOk = (e: Entrada, k: string) => Object.entries(filtro).every(([f, v]) => !v || f === k || e.filtros?.[f]?.includes(v));
+    const otrosOk = (e: Entrada, k: string) => Object.entries(filtro).every(([f, v]) => !v.length || f === k || v.some((x) => e.filtros?.[f]?.includes(x)));
     for (const e of lista ?? []) for (const [k, vs] of Object.entries(e.filtros ?? {})) { const l = m.get(k) ?? []; if (otrosOk(e, k)) vs.forEach((v) => { if (!l.includes(v)) l.push(v); }); m.set(k, l); }
     return [...m.entries()].map(([k, l]) => [k, k === L('Clase', 'Класс') || k === L('Escuela', 'Школа') || k === L('Tipo', 'Тип') ? [...l].sort((a, b) => a.localeCompare(b, 'es')) : l] as const);
   }, [lista, filtro]);
-  /** Pone un filtro y quita los que van detrás (al cambiar de categoría, el tipo vuelve a «Todos»). */
-  const poner = (k: string, v: string) => { const i = grupos.findIndex(([g]) => g === k); const n = { ...filtro, [k]: v }; grupos.slice(i + 1).forEach(([g]) => { n[g] = ''; }); return n; };
+  const alternarFiltro = (k: string, v: string) => setFiltro((f) => { const l = f[k] ?? []; return { ...f, [k]: l.includes(v) ? l.filter((x) => x !== v) : [...l, v] }; });
   const alternar = (id: string) => setAbiertas((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
   const c = apartados.find((x) => x.id === cat);
   return (
@@ -269,11 +271,11 @@ export function Conocimientos({ apartados = CATEGORIAS, cargarEntradas = entrada
       {cat && <>
         {arriba?.(cat)}
         <input className="campo con-buscar" type="search" value={q} placeholder={L(`Buscar en ${c ? c.es.toLowerCase() : ''}…`, `Поиск: ${c ? c.ru.toLowerCase() : ''}…`)} onChange={(e) => setQ(e.target.value)} />
-        {grupos.map(([k, l]) => l.length > 1 && <div key={k} className="con-filtros">
-          {grupos.length > 1 && <span className="etq-filtro">{k}:</span>}
-          <button type="button" className={`chip-filtro ${!filtro[k] ? 'activo' : ''}`} onClick={() => setFiltro(poner(k, ''))}>{L('Todos', 'Все')}</button>
-          {l.map((g) => <button key={g} type="button" className={`chip-filtro ${filtro[k] === g ? 'activo' : ''}`} onClick={() => setFiltro(poner(k, filtro[k] === g ? '' : g))}>{g}</button>)}
-        </div>)}
+        {grupos.map(([k, l]) => (l.length > 1 || (filtro[k] ?? []).length > 0) && <details key={k} className="con-filtros grupo-filtro" open={grupos.length === 1 || l.length <= 8 || undefined}>
+          <summary><span className="etq-filtro">{k}</span>{(filtro[k] ?? []).length ? <b> · {filtro[k].join(', ')}</b> : <span className="nota pequena"> · {L('todos', 'все')}</span>}</summary>
+          <button type="button" className={`chip-filtro ${!(filtro[k] ?? []).length ? 'activo' : ''}`} onClick={() => setFiltro({ ...filtro, [k]: [] })}>{L('Todos', 'Все')}</button>
+          {[...l, ...(filtro[k] ?? []).filter((g) => !l.includes(g))].map((g) => <button key={g} type="button" className={`chip-filtro ${(filtro[k] ?? []).includes(g) ? 'activo' : ''}`} onClick={() => alternarFiltro(k, g)}>{g}</button>)}
+        </details>)}
         {error && <p className="error">{error}</p>}
         {!lista && !error && <p className="vacio">{L('Cargando…', 'Загрузка…')}</p>}
         {filtradas && <p className="nota pequena">{filtradas.length} {L('entradas', 'записей')}{q ? L(' con esa búsqueda', ' по запросу') : ''}</p>}

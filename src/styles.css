@@ -1661,3 +1661,7 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .fila-chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 4px; }
 .fila-chips .chip-filtro { padding: 3px 9px; font-size: 12.5px; }
 .campo.mini-sel { width: auto; max-width: 100%; padding: 3px 6px; font-size: 13px; }
+/* Conocimientos: filtros plegables con varios valores (Катя 30-dic) */
+.grupo-filtro { display: block; }
+.grupo-filtro > summary { cursor: pointer; margin-bottom: 4px; }
+.grupo-filtro > .chip-filtro { margin: 0 4px 4px 0; }
