@@ -331,6 +331,23 @@ function textoCuartos(it: Item): string | null {
   const num = ent && fr ? `${ent} ${FRAC[fr]}` : fr ? FRAC[fr] : String(ent);
   return L(`${num}/${n} ${n === 1 ? 'uso' : 'usos'} (${Math.round(q * 60)} min)`, `${num}/${n} исп. (${Math.round(q * 60)} мин)`);
 }
+/**
+ * Lo que ve el jugador (Катя 30-dic): la comida que solo se diferencia en los días (o en un mal estado que aún no se nota)
+ * sale en UNA línea; el máster ve cada una aparte. Devuelve, por línea, el índice del primero y el objeto como se ve.
+ */
+const malVisible = (d?: number) => (!d || !malSeVe(d) ? 0 : estaPodrida(d) ? 2 : 1);
+function lineasVisibles(items: Item[], indices: number[], ajeno?: boolean): { i: number; it: Item }[] {
+  if (ajeno) return indices.map((i) => ({ i, it: items[i] }));
+  const out: { i: number; it: Item; f: string }[] = [];
+  for (const i of indices) {
+    const y = items[i];
+    const f = firmaObjeto({ ...y, dias: undefined, diasMal: malVisible(y.diasMal) || undefined });
+    const ya = out.find((x) => x.f === f);
+    if (ya) ya.it = { ...ya.it, cantidad: (ya.it.cantidad || 1) + (y.cantidad || 1), diasMal: Math.max(ya.it.diasMal ?? 0, malVisible(y.diasMal) ? y.diasMal ?? 0 : 0) || undefined };
+    else out.push({ i, f, it: { ...y, diasMal: malVisible(y.diasMal) ? y.diasMal : undefined } });
+  }
+  return out;
+}
 /** Comida estropeada (Катя 30-dic): el jugador la ve los días 4–5 («en mal estado») y desde el 6.º («podrida»); el máster, siempre, con los días. */
 function MalEstado({ dias }: { dias: number }) {
   // Fuera de una hoja (suelo, alijos) no hay contexto: se ve como lo vería el jugador.
@@ -424,9 +441,11 @@ export function VistaContenedor({ c }: { c: Item }) {
  */
 function BloquesContenedor({ c, linea }: { c: Item; linea: (y: Item, j: number, extra?: React.ReactNode) => React.ReactNode }) {
   const dentro = c.contenido ?? [];
+  const ajeno = (useFicha() as ReturnType<typeof useFicha> | undefined)?.ajeno;
+  const lineas = (ids: number[]) => lineasVisibles(dentro, ids, ajeno).map(({ i, it }) => linea(it, i));
   const b = bloquesContenedor(c);
   return <>{b.bloques.map((bl) => {
-    if (b.exclusivo) return <li key="ex" className="bloque-h"><ul className="bloque-lineas">{bl.indices.map((j) => linea(dentro[j], j))}</ul></li>;
+    if (b.exclusivo) return <li key="ex" className="bloque-h"><ul className="bloque-lineas">{lineas(bl.indices)}</ul></li>;
     if (!bl.grupo) {
       const j = bl.indices[0], y = dentro[j];
       return <li key={y.id} className="bloque-h"><ul className="bloque-lineas">{linea(y, j, <span className="bloque-der">{!tipoContenedor(y) && <small className="tam-gris">{NOMBRE_TAMANO[tamanoDe(y)]}</small>}<Cubos rellenos={bl.rellenos} titulo={L(`Ocupa ${nHuecos(bl.rellenos.length)}`, `Занимает ${bl.rellenos.length}`)} /></span>)}</ul></li>;
@@ -434,7 +453,7 @@ function BloquesContenedor({ c, linea }: { c: Item; linea: (y: Item, j: number, 
     const tit = bl.rellenos.length === 1 ? L(`1 hueco compartido: ${bl.cuantos} de ${bl.caben}`, `1 общая ячейка: ${bl.cuantos} из ${bl.caben}`) : L(`${bl.rellenos.length} huecos compartidos: ${bl.cuantos} de ${bl.caben}`, `${bl.rellenos.length} общих ячеек: ${bl.cuantos} из ${bl.caben}`);
     return <li key={bl.indices.map((j) => dentro[j].id).join()} className="bloque-h grupo">
       <div className="bloque-cab"><span>{td(bl.nombre)} · {bl.cuantos} {L('de', 'из')} {bl.caben}</span><Cubos rellenos={bl.rellenos} titulo={tit} /></div>
-      <ul className="bloque-lineas">{bl.indices.map((j) => linea(dentro[j], j))}</ul>
+      <ul className="bloque-lineas">{lineas(bl.indices)}</ul>
     </li>;
   })}</>;
 }
@@ -545,6 +564,7 @@ function ListaItems({ items, limites, capacidad, huecos = espaciosItem, onAbrir,
     );
   };
   let pos = 0, tramo = 0;
+  const ajenoF = (useFicha() as ReturnType<typeof useFicha> | undefined)?.ajeno;
   const cap = capacidad ?? limites[limites.length - 1];
   if (items.length === 0) return <ol className="lista-items vacia" data-zona={zona || undefined}><li className="vacio">{L('Vacío.', 'Пусто.')}</li></ol>;
   // Mochila (Катя 30-dic): el mismo objeto con otro contenido o días comparte hueco: un bloque con una línea por cada uno.
@@ -588,7 +608,7 @@ function ListaItems({ items, limites, capacidad, huecos = espaciosItem, onAbrir,
         return <Fragment key={lista.map((y) => y.id).join()}>{sep}
           <li className={`bloque-h grupo ${clase}`}>
             <div className="bloque-cab"><span>{td(lista[0].nombre)} · {total} {L('de', 'из')} {por * n}</span><Cubos rellenos={rellenos} titulo={n === 1 ? L(`1 hueco compartido: ${total} de ${por}`, `1 общая ячейка: ${total} из ${por}`) : L(`${n} huecos compartidos: ${total} de ${por * n}`, `${n} общих ячеек`)} /></div>
-            <ul className="bloque-lineas">{g.map((i) => fila(items[i], i, ''))}</ul>
+            <ul className="bloque-lineas">{lineasVisibles(items, g, ajenoF).map(({ i, it }) => fila(it, i, ''))}</ul>
           </li>
         </Fragment>;
       })}
