@@ -70,10 +70,10 @@ describe('contenedores', () => {
     migrarLiquido(viejo);
     expect(viejo.litros).toBe(2); expect(viejo.liquido!.usos).toBe(8);
   });
-  it('bolsa: 100 monedas por hueco; en el Monedero solo riquezas', () => {
+  it('bolsa: 200 monedas en 100 unidades (media unidad cada una); en el Monedero solo riquezas', () => {
     const bolsa = it_({ nombre: 'Bolsa', tipo: 'contenedor', clase: 'flexible', capacidad: 1, tamano: 'pequeno' });
-    expect(motivoNoCabe(bolsa, itemMoneda('PO', 100), true)).toBeNull();
-    meterDentro(bolsa, itemMoneda('PO', 100));
+    expect(motivoNoCabe(bolsa, itemMoneda('PO', 200), true)).toBeNull();
+    meterDentro(bolsa, itemMoneda('PO', 200));
     expect(motivoNoCabe(bolsa, itemMoneda('PP', 1), true)).toMatch(/No cabe/);
     expect(motivoNoCabe(it_({ tipo: 'contenedor', capacidad: 1 }), it_({ tamano: 'pequeno' }), true)).toMatch(/riquezas/);
   });

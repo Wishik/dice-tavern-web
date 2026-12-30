@@ -178,7 +178,9 @@ export const huecosCinturonCalidad = (calidad: Calidad | string | undefined) => 
 export const UNIDADES_TAMANO: Record<Tamano, number> = { diminuto: 1, pequeno: 20, mediano: 100, grande: 200, enorme: 300, gargantuesco: 400 };
 export const esRiqueza = (it: Item) => it.tipo === 'joya' || it.tipoM === 'Riqueza';
 /** Unidades que ocupa (diminuto 1, pequeño 20…; 100 unidades = 1 hueco). */
-export const unidades = (it: Item) => Math.max(1, it.cantidad || 1) * UNIDADES_TAMANO[tamanoDe(it)];
+export const unidades = (it: Item) => Math.max(1, it.cantidad || 1) * unidadesUna(it);
+/** Las monedas ocupan media unidad (Катя 30-dic): en una bolsa de 100 caben 200 monedas. */
+const unidadesUna = (it: Item) => (it.subtipo === 'Moneda' ? 0.5 : UNIDADES_TAMANO[tamanoDe(it)]);
 const grupo = (it: Item) => esRiqueza(it) && esApilable(it) ? 'riqueza' : `${it.tipo}|${(it.subtipo ?? it.nombre).toLowerCase()}`;
 /**
  * Huecos usados dentro de un contenedor. Exclusivo (todo del mismo tipo y subtipo, o solo riquezas):
@@ -205,28 +207,29 @@ export const capacidadU = (c: Pick<Item, 'capacidadU' | 'capacidad'>) => c.capac
 export const unidadesCapacidad = capacidadU;
 export const esRigido = (c: Pick<Item, 'clase' | 'tipoM'>) => c.clase === 'rigido' || /r[ií]gido/i.test(c.tipoM ?? '');
 /** Clave de hueco dentro de un contenedor: un solo tipo de objeto (o solo riquezas, que se mezclan siempre). */
-const claveHueco = (it: Item) => (esRiqueza(it) ? 'riqueza' : `${it.tipo}|${(it.subtipo ?? it.nombre).toLowerCase()}`);
+/** En un rígido basta la misma categoría (todo armas, todo armaduras, todo arte…) para aprovechar los huequecillos (Катя 30-dic). */
+const claveHueco = (it: Item, c?: Pick<Item, 'clase' | 'tipoM'>) => (esRiqueza(it) ? 'riqueza' : c && esRigido(c) ? it.tipo : `${it.tipo}|${(it.subtipo ?? it.nombre).toLowerCase()}`);
 /** ¿Lleva un solo tipo de objeto (o solo riquezas)? Entonces cuenta todo por unidades (Катя 29-dic). */
-export const esExclusivo = (dentro: Item[]) => new Set(dentro.map(claveHueco)).size <= 1;
+export const esExclusivo = (dentro: Item[], c?: Pick<Item, 'clase' | 'tipoM'>) => new Set(dentro.map((y) => claveHueco(y, c))).size <= 1;
 /**
  * Unidades que ocupa `it` dentro de `c`. Si el contenedor lleva solo ese tipo de objeto (`exclusivo`) y es rígido,
  * lo mediano o mayor ocupa el 80 % (un cofre solo de espadas lleva alguna más). Un flexible lleno ocupa lo de dentro.
  */
 export function unidadesEn(c: Item, it: Item, exclusivo = true): number {
   const n = Math.max(1, it.cantidad || 1);
-  const propio = UNIDADES_TAMANO[tamanoDe(it)] * (exclusivo && esRigido(c) && ['mediano', 'grande', 'enorme', 'gargantuesco'].includes(tamanoDe(it)) ? 0.8 : 1);
+  const propio = unidadesUna(it) * (exclusivo && esRigido(c) && ['mediano', 'grande', 'enorme', 'gargantuesco'].includes(tamanoDe(it)) ? 0.8 : 1);
   const dentro = it.tipo === 'contenedor' && !esRigido(it) && it.contenido?.length ? unidadesDentro(it) : 0;
   return n * Math.max(propio, dentro);
 }
-export const unidadesDentro = (c: Item, dentro: Item[] = c.contenido ?? []) => { const ex = esExclusivo(dentro); return dentro.reduce((s, y) => s + unidadesEn(c, y, ex), 0); };
+export const unidadesDentro = (c: Item, dentro: Item[] = c.contenido ?? []) => { const ex = esExclusivo(dentro, c); return dentro.reduce((s, y) => s + unidadesEn(c, y, ex), 0); };
 /**
  * Huecos usados dentro (100 unidades = 1 hueco). Un solo tipo de objeto: por unidades. Si mezcla, cada tipo va en sus
  * propios huecos (tipos distintos nunca comparten hueco). Las riquezas cuentan como un solo tipo.
  */
 export function huecosUsadosEn(c: Item, dentro: Item[] = c.contenido ?? []): number {
-  if (esExclusivo(dentro)) return Math.ceil(unidadesDentro(c, dentro) / 100 - 1e-9);
+  if (esExclusivo(dentro, c)) return Math.ceil(unidadesDentro(c, dentro) / 100 - 1e-9);
   const g = new Map<string, number>();
-  for (const y of dentro) g.set(claveHueco(y), (g.get(claveHueco(y)) ?? 0) + unidadesEn(c, y, false));
+  for (const y of dentro) g.set(claveHueco(y, c), (g.get(claveHueco(y, c)) ?? 0) + unidadesEn(c, y, false));
   let n = 0; for (const u of g.values()) n += Math.ceil(u / 100 - 1e-9);
   return n;
 }

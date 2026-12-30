@@ -11,10 +11,10 @@ describe('contenedores por unidades', () => {
   it('migra los antiguos', () => {
     const a = c('Arcón', { clase: 'rigido', capacidad: 40, ocupa: 41, tamano: 'gargantuesco' });
     migrarContenedor(a);
-    expect([a.nombre, a.tamano, a.capacidadU, a.precio]).toEqual(['Cofre', 'gargantuesco', 4000, '1po']);
+    expect([a.nombre, a.tamano, a.capacidadU, a.precio]).toEqual(['Cofre gargantuesco', 'gargantuesco', 4000, '1po']);
     const b = c('Bolsa grande', { clase: 'flexible', capacidad: 2, tamano: 'mediano' });
     migrarContenedor(b);
-    expect([b.nombre, b.tamano, b.capacidadU]).toEqual(['Bolsa', 'mediano', 200]);
+    expect([b.nombre, b.tamano, b.capacidadU]).toEqual(['Bolsa mediana', 'mediano', 200]);
   });
   it('en un rígido lo mediano ocupa el 80 %', () => {
     const cofre = ajustarContenedor(c('Cofre', { clase: 'rigido' }), 'grande', 400);
@@ -22,6 +22,13 @@ describe('contenedores por unidades', () => {
     expect(unidadesDentro(cofre)).toBe(400);
     expect(motivoNoCabe(cofre, obj('pequeno'))).toMatch(/No cabe/);
     expect(huecosSuelto(cofre)).toBe(5);
+  });
+  it('en un rígido se aprovecha el hueco con objetos de la misma categoría (Катя 30-dic)', () => {
+    const cofre = ajustarContenedor(c('Cofre', { clase: 'rigido' }), 'grande', 500);
+    cofre.contenido = [obj('mediano', 5)];
+    expect(motivoNoCabe(cofre, { ...obj('pequeno', 5), nombre: 'Daga' })).toBeNull();
+    expect(motivoNoCabe(cofre, { ...obj('pequeno', 6), nombre: 'Daga' })).toMatch(/No cabe/);
+    expect(motivoNoCabe(cofre, { ...obj('pequeno', 1), nombre: 'Yelmo', tipo: 'yelmo' })).toMatch(/No cabe/);
   });
   it('no cabe lo más grande que el contenedor', () => {
     const bolsa = ajustarContenedor(c('Bolsa', { clase: 'flexible' }), 'pequeno', 100);
@@ -49,7 +56,7 @@ describe('exclusivo por unidades', () => {
     expect(motivoNoCabe(cofre, espadas(1))).toMatch(/No cabe/);
     cofre.contenido = [espadas(11)];
     expect(motivoNoCabe(cofre, espadas(1))).toBeNull();
-    cofre.contenido = [espadas(9), { ...obj('pequeno'), nombre: 'Daga', subtipo: 'Daga' }];
+    cofre.contenido = [espadas(9), { ...obj('pequeno'), nombre: 'Yelmo', subtipo: 'Yelmo', tipo: 'yelmo' }];
     expect(motivoNoCabe(cofre, espadas(1))).toMatch(/No cabe/);
   });
 });

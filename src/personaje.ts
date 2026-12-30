@@ -1,7 +1,8 @@
 import { ATRIBUTOS, TIPO_RANURA, type Atributo, type Item, type Montura, type Personaje, type RanuraEquipo } from './types';
 import { migrarRaza } from './aliasRazas';
 import { compactarDentro, migrarLiquido } from './contenedores';
-import { migrarContenedor } from './contenedoresTam';
+import { migrarContenedor, nombreContenedor, tipoContenedor } from './contenedoresTam';
+import type { Tamano } from './types';
 import { migrarComidaBebida } from './comidaBebida';
 import { HABILIDADES, compactarPilas, repartirPilas, uid } from './rules';
 
@@ -64,6 +65,8 @@ export function normalizar(p: Partial<Personaje>): Personaje {
     if ('dosisMax' in o || (o.liquido && typeof o.liquido === 'object' && 'dosis' in (o.liquido as object))) migrarLiquido(o as unknown as Item);
     // 29-dic: contenedores de tamaño ajustable (Bolsa grande → Bolsa mediana, Arcón → Cofre gargantuesco…).
     if (o.tipo === 'contenedor' && o.capacidadU === undefined) migrarContenedor(o as unknown as Item);
+    // 30-dic: los contenedores ajustables se llaman por su tamaño («Bolsa pequeña»).
+    { const t = tipoContenedor(o as unknown as Item); if (t && o.nombre === t && o.tamano) o.nombre = nombreContenedor(t, o.tamano as Tamano); }
     // 30-dic: el petate se divide en tres (frío, templado, cálido); el antiguo pasa a ser el templado.
     if (o.nombre === 'Petate o saco de dormir') { o.nombre = 'Petate de clima templado'; o.descripcion = 'Dormir en él (solo en descanso largo, en el Campamento): +1 contra el frío en el valor de clima.'; delete o.calidad; }
     for (const k of ['contenido', 'atado', 'bolsillos', 'item', 'mas', 'items']) if (o[k]) recorrer(o[k], prof + 1);

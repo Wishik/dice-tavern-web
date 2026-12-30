@@ -28,9 +28,10 @@ export function itemMoneda(m: Moneda, cantidad: number): Item {
 
 /** Bolsas del monedero (hueco Monedero y, si es una bolsa normal, la segunda). */
 export const bolsasMonedero = (p: Personaje) => [p.equipo.monedero, p.equipo.monedero2].filter((b): b is Item => !!b);
-/** Puede ir en el Monedero: una bolsa o una bolsa grande con solo riquezas. */
-export const esBolsaMonedero = (it: Item) => it.tipo === 'contenedor' && /^bolsa( grande)?$/i.test((it.subtipo ?? it.nombre).trim()) && (it.contenido ?? []).every(esRiqueza);
-export const esBolsaGrande = (it: Item) => it.tamano === 'grande' || /grande/i.test(it.subtipo ?? it.nombre);
+/** Puede ir en el Monedero: una bolsa (de cualquier tamaño) con solo riquezas. */
+export const esBolsaMonedero = (it: Item) => it.tipo === 'contenedor' && /^bolsa\b/i.test((it.subtipo ?? it.nombre).trim()) && (it.contenido ?? []).every(esRiqueza);
+/** Capacidad máxima del Monedero: 2 bolsas que entre las dos no pasen de 500 unidades (Катя 30-dic). */
+export const MAX_MONEDERO = 500;
 
 /** Todas las listas donde puede haber monedas, en orden de pago: primero el Monedero, luego lo demás. */
 export function listasConMonedas(p: Personaje): Item[][] {

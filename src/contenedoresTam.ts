@@ -15,6 +15,18 @@ export const TIPOS_CONTENEDOR: Record<string, TipoContenedor> = {
 };
 /** Capacidad máxima (unidades) según el tamaño del contenedor. */
 export const MAX_CAPACIDAD: Record<Tamano, number> = { diminuto: 20, pequeno: 100, mediano: 300, grande: 600, enorme: 1500, gargantuesco: 4000 };
+/**
+ * Tramos de capacidad por tamaño (Катя 30-dic): al elegir el tamaño se elige directamente uno de estos.
+ * Enorme y gargantuesco (cofres, cestas, barriles) siguen el mismo escalado (propuesta de Claude).
+ */
+export const TRAMOS: Record<Tamano, number[]> = { diminuto: [10, 20], pequeno: [50, 100], mediano: [200, 300], grande: [400, 500, 600], enorme: [900, 1200, 1500], gargantuesco: [2000, 3000, 4000] };
+/** Femenino de cada tamaño (bolsa pequeña, cesta mediana). */
+const ADJ: Record<Tamano, [string, string]> = { diminuto: ['diminuto', 'diminuta'], pequeno: ['pequeño', 'pequeña'], mediano: ['mediano', 'mediana'], grande: ['grande', 'grande'], enorme: ['enorme', 'enorme'], gargantuesco: ['gargantuesco', 'gargantuesca'] };
+const FEMENINO = new Set(['Bolsa', 'Cesta']);
+/** «Bolsa pequeña», «Cofre mediano». */
+export const nombreContenedor = (tipo: string, tamano: Tamano) => `${tipo} ${ADJ[tamano][FEMENINO.has(tipo) ? 1 : 0]}`;
+/** El tramo más cercano de ese tamaño. */
+export const tramoCercano = (tamano: Tamano, cap: number) => TRAMOS[tamano].reduce((a, b) => (Math.abs(b - cap) < Math.abs(a - cap) ? b : a));
 export const NOMBRE_TAMANO: Record<Tamano, string> = { diminuto: 'Diminuto', pequeno: 'Pequeño', mediano: 'Mediano', grande: 'Grande', enorme: 'Enorme', gargantuesco: 'Gargantuesco' };
 /** Los antiguos, que pasan a uno de los de arriba. */
 const ANTIGUOS: Record<string, string> = { 'bolsa grande': 'Bolsa', 'cesta pequeña': 'Cesta', 'cofre pequeño': 'Cofre', arqueta: 'Cofre', 'arcón': 'Cofre', barrica: 'Barril', barrilete: 'Barril' };
@@ -35,7 +47,7 @@ export function ajustarContenedor(it: Item, tamano: Tamano, cap: number, conserv
   if (!tipo) return it;
   const t = TIPOS_CONTENEDOR[tipo];
   const c = Math.max(1, Math.min(MAX_CAPACIDAD[tamano], Math.round(cap)));
-  it.nombre = tipo; it.subtipo = tipo;
+  it.nombre = nombreContenedor(tipo, tamano); it.subtipo = tipo;
   it.tamano = tamano; it.capacidadU = c; it.capacidad = Math.max(1, Math.ceil(c / 100));
   it.clase = t.clase; it.tipoM = t.clase === 'rigido' ? 'Contenedor rígido' : 'Contenedor flexible';
   delete it.ocupa;

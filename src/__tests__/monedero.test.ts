@@ -13,10 +13,10 @@ describe('monedas como objetos', () => {
     const p = nuevoPersonaje();
     p.equipo.monedero = bolsa();
     ponerEnRanura(p, 'mochila', it_({ nombre: 'Morral', subtipo: 'Morral', tipo: 'mochila', huecos: 7 }));
-    const r = recibir(p, [{ m: 'PO', n: 160 }]);
-    expect(r).toEqual({ monedero: 100, mochila: 60, suelo: 0 });
+    const r = recibir(p, [{ m: 'PO', n: 260 }]);
+    expect(r).toEqual({ monedero: 200, mochila: 60, suelo: 0 });
     expect(huecosSuelto(p.mochila[0]) + (p.mochila[1] ? huecosSuelto(p.mochila[1]) : 0)).toBe(2); // 50 + 10
-    expect(valorTotalPC(p)).toBe(16000);
+    expect(valorTotalPC(p)).toBe(26000);
     const q = nuevoPersonaje();
     expect(recibir(q, [{ m: 'PC', n: 5 }]).suelo).toBe(5); // sin monedero ni mochila
   });

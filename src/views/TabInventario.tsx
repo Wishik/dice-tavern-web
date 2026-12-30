@@ -26,7 +26,7 @@ import { useSoyMaster } from '../useSoyMaster';
 import { visiblesBiblioteca } from '../bibliotecaObjetos';
 import { CAP_CONTENEDOR, PILA_MUNICION_CINTURON, esContenedor, huecoEnContenedores, meterMunicionCinturon, municionDentro, nombreMunicion, recogerSueltas } from '../municion';
 import { ModalVaciar } from './Rellenar';
-import { MONEDAS_OBJ, bolsasMonedero, contarMonedas, convertirEn, esBolsaGrande, esBolsaMonedero, infoMoneda, pagar, pagarCon, recibir, fuentesPago, propuestaPago, riquezasMonedero, textoNoLlega, textoPC, valorEleccion, valorParaPagar, valorTotalPC } from '../monedero';
+import { MONEDAS_OBJ, bolsasMonedero, contarMonedas, convertirEn, esBolsaMonedero, MAX_MONEDERO, infoMoneda, pagar, pagarCon, recibir, fuentesPago, propuestaPago, riquezasMonedero, textoNoLlega, textoPC, valorEleccion, valorParaPagar, valorTotalPC } from '../monedero';
 import { ENGANCHES, ENGANCHE_FAROL, cabeEnEnganche, tieneFarol } from '../huecos';
 import { valorHabilidad } from '../rules';
 import { admiteObjetos, puedeVerter, usosLibres, usosCaben, usosEnBase, fmtL, textoLiquido, envasar, esFragil, esLiquidoBase, esRecipiente, itemLiquido, listaDe, meterDentro, motivoNoCabe, porId, precioUso, precioEnvasado, precioGranel, recipienteHabitual, recipientesBase, recipientesPara, separarUno, trasvasar, verter, precioPC } from '../contenedores';
@@ -133,8 +133,9 @@ const versatil = (x: Item | null | undefined) => !!x && /vers[aá]til|униве
 function okMonedero(p: Personaje, d: Destino, it: Item): boolean {
   if (d.zona === 'equipo' && (d.r === 'monedero' || d.r === 'monedero2')) {
     if (!esBolsaMonedero(it)) { alert(L('En el Monedero solo va una bolsa o una bolsa grande, y solo con riquezas (monedas, gemas, joyas…).', 'В кошелёк — только мешочек или большой мешок, и только с ценностями.')); return false; }
-    if (d.r === 'monedero2' && (!p.equipo.monedero || esBolsaGrande(p.equipo.monedero) || esBolsaGrande(it))) { alert(L('El Monedero admite 1 bolsa grande, o 1 o 2 bolsas normales.', 'Кошелёк: 1 большой мешок или 1–2 обычных мешочка.')); return false; }
-    if (d.r === 'monedero' && esBolsaGrande(it) && p.equipo.monedero2) { alert(L('Con una bolsa grande en el Monedero no cabe una segunda bolsa: saca antes la otra.', 'С большим мешком вторая сумка не помещается: сначала убери другую.')); return false; }
+    const otra = d.r === 'monedero' ? p.equipo.monedero2 : p.equipo.monedero;
+    if (otra && otra.id !== it.id && capacidadU(otra) + capacidadU(it) > MAX_MONEDERO) { alert(L(`En el Monedero van como mucho 2 bolsas que entre las dos no pasen de ${MAX_MONEDERO} unidades: ${capacidadU(otra)} + ${capacidadU(it)} = ${capacidadU(otra) + capacidadU(it)}.`, `В кошельке — до 2 мешочков, вместе не больше ${MAX_MONEDERO} единиц.`)); return false; }
+    if (capacidadU(it) > MAX_MONEDERO) { alert(L(`Esta bolsa es de ${capacidadU(it)} unidades: en el Monedero caben como mucho ${MAX_MONEDERO}.`, `Слишком большой мешок для кошелька.`)); return false; }
   }
   return true;
 }
@@ -1056,10 +1057,10 @@ function SeccionMonedero({ onPonerBolsa, onAbrir }: { onPonerBolsa: (r: 'moneder
   );
   return (
     <Seccion titulo="Monedero" extra={<span className="contador-limite">{textoPC(total)}</span>}>
-      <p className="nota">{L('Las monedas son objetos: van en el Monedero (1 bolsa grande, o 1 o 2 bolsas, solo con riquezas; no cuenta para la carga) o donde las guardes. En una bolsa caben 100; en la grande, 200.', 'Монеты — это предметы: лежат в кошельке (1 большой мешок или 1–2 мешочка, только ценности; в груз не считается) или там, куда их положишь. В мешочек влезает 100, в большой — 200.')}</p>
+      <p className="nota">{L('Las monedas son objetos: van en el Monedero (hasta 2 bolsas que entre las dos no pasen de 500 unidades, solo con riquezas; no cuenta para la carga) o donde las guardes. Cada moneda ocupa media unidad: en una bolsa de 100 caben 200.', 'Монеты — это предметы: лежат в кошельке (1 большой мешок или 1–2 мешочка, только ценности; в груз не считается) или там, куда их положишь. В мешочек влезает 100, в большой — 200.')}</p>
       <ul className="ranuras">
         {fila('monedero', bolsa1)}
-        {bolsa1 && !esBolsaGrande(bolsa1) && fila('monedero2', bolsa2)}
+        {(bolsa2 || (bolsa1 && capacidadU(bolsa1) < MAX_MONEDERO)) && fila('monedero2', bolsa2)}
       </ul>
       <p className="nota">{L('Total que llevas', 'Всего с собой')}: <strong>{textoPC(total)}</strong>{MONEDAS_OBJ.some((x) => cuenta[x.m]) ? ` (${MONEDAS_OBJ.filter((x) => cuenta[x.m]).map((x) => `${cuenta[x.m]} ${x.m}`).join(', ')})` : ''}</p>
       <div className="fila-botones">

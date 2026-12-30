@@ -51,7 +51,7 @@ function SelectorCompetencia({ donde, valor, set }: { donde: string; valor: stri
 }
 /** «-1d4» ↔ signo, cantidad y caras. */
 import { tr } from '../ru';
-import { MAX_CAPACIDAD, NOMBRE_TAMANO, TIPOS_CONTENEDOR, ajustarContenedor, litrosDe, tipoContenedor } from '../contenedoresTam';
+import { TIPOS_CONTENEDOR, TRAMOS, ajustarContenedor, litrosDe, nombreContenedor, tipoContenedor, tramoCercano } from '../contenedoresTam';
 import { capacidadU } from '../huecos';
 import { leerPrecio } from '../rules';
 import { Numero } from '../ui';
@@ -381,18 +381,18 @@ function EditorContenedor({ it, set }: { it: Item; set: (f: (y: Item) => void) =
   const tipo = tipoContenedor(it)!;
   const t = TIPOS_CONTENEDOR[tipo];
   const tam = (it.tamano && t.tamanos.includes(it.tamano) ? it.tamano : t.tamanos[0]) as Tamano;
-  const cap = Math.min(capacidadU(it), MAX_CAPACIDAD[tam]);
+  const cap = capacidadU(it);
+  // Катя 30-dic: el tamaño se elige por tramos y el objeto se llama «Bolsa pequeña», «Cofre mediano»…
+  const valor = `${tam}:${TRAMOS[tam].includes(cap) ? cap : tramoCercano(tam, cap)}`;
+  useEffect(() => { if (!TRAMOS[tam].includes(cap) || it.nombre !== nombreContenedor(tipo, tam)) set((y) => { ajustarContenedor(y, tam, tramoCercano(tam, cap), TRAMOS[tam].includes(cap)); }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="rejilla-campos">
-      <Etiqueta texto={L('Tamaño del contenedor', 'Размер контейнера')}>
-        <select className="campo" value={tam} onChange={(e) => { const n = e.target.value as Tamano; set((y) => { ajustarContenedor(y, n, MAX_CAPACIDAD[n]); }); }}>
-          {t.tamanos.map((x) => <option key={x} value={x}>{NOMBRE_TAMANO[x]} ({L('hasta', 'до')} {MAX_CAPACIDAD[x]} u.)</option>)}
+      <Etiqueta texto={L('Tamaño y capacidad', 'Размер и вместимость')}>
+        <select className="campo" value={valor} onChange={(e) => { const [n, c] = e.target.value.split(':'); set((y) => { ajustarContenedor(y, n as Tamano, Number(c)); }); }}>
+          {t.tamanos.flatMap((x) => TRAMOS[x].map((c) => <option key={`${x}:${c}`} value={`${x}:${c}`}>{nombreContenedor(tipo, x)} · {c} {L('unidades', 'ед.')}</option>))}
         </select>
       </Etiqueta>
-      <Etiqueta texto={L(`Capacidad (unidades, hasta ${MAX_CAPACIDAD[tam]})`, `Вместимость (до ${MAX_CAPACIDAD[tam]})`)}>
-        <Numero valor={cap} min={1} max={MAX_CAPACIDAD[tam]} set={(n) => set((y) => { ajustarContenedor(y, tam, n); })} />
-      </Etiqueta>
-      <p className="nota pequena ancho-completo">{L(`Cada 100 unidades es un hueco y cada hueco lleva un solo tipo de objeto. Diminuto 1 unidad, pequeño 20, mediano 100, grande 200, enorme 300${t.clase === 'rigido' ? ' (en este rígido, lo mediano o mayor ocupa el 80 %)' : ''}. Precio: ${it.precio}${t.litros ? ` · ${litrosDe(cap)} L` : ''}.`, `Цена: ${it.precio}`)}</p>
+      <p className="nota pequena ancho-completo">{L(`Cada 100 unidades es un hueco y cada hueco lleva un solo tipo de objeto. Moneda ½ unidad, diminuto 1, pequeño 20, mediano 100, grande 200, enorme 300${t.clase === 'rigido' ? ' (en este rígido, lo mediano o mayor ocupa el 80 %)' : ''}. Precio: ${it.precio}${t.litros ? ` · ${litrosDe(cap)} L` : ''}.`, `Цена: ${it.precio}`)}</p>
     </div>
   );
 }
