@@ -1340,17 +1340,39 @@ const avisoPeticion = (it: Item, e: Enganche) => L(`«${td(it.nombre)}» no es l
 function ModalElegirSuelto(props: Parameters<typeof ElegirSueltoBase>[0] & { /** También lo de dentro de bolsas y cofres, el suelo y los alijos (Катя 30-dic: bolsillos). */ ampliado?: boolean }) {
   return props.ampliado ? <ElegirSueltoAmpliado {...props} /> : <ElegirSueltoBase {...props} />;
 }
-/** Con lo de dentro de los contenedores, el suelo y los alijos (necesita la partida: solo se carga al abrir). */
-function ElegirSueltoAmpliado(props: Parameters<typeof ElegirSueltoBase>[0]) {
+/**
+ * Con lo de dentro de los contenedores, el suelo y los alijos (necesita la partida: solo se carga al abrir).
+ * Катя 30-dic: en desplegables (Mochila, Cinturón, Suelo, cada alijo) y cada cofre o bolsa, desplegable dentro.
+ */
+function ElegirSueltoAmpliado({ titulo, motivo, onElegir, onClose }: Parameters<typeof ElegirSueltoBase>[0]) {
   const { p } = useFicha();
   const { suelo, alijos } = useAlijos();
-  const extra: Suelto[] = [];
-  const dentro = (c: Item, prof = 0) => { if (prof > 6) return; for (const y of c.contenido ?? []) { if (!esRecipiente(c)) extra.push({ it: y, l: { zona: 'dentro', c: c.id, id: y.id }, donde: c.nombre }); dentro(y, prof + 1); } };
-  for (const it of [...p.mochila, ...p.cinturon.items, ...Object.values(p.equipo).filter((y): y is Item => !!y && y.tipo !== 'mochila')]) dentro(it);
-  for (const y of p.suelo ?? []) extra.push({ it: y, l: { zona: 'sueloLocal', id: y.id }, donde: L('suelo', 'пол') });
-  for (const y of suelo?.items ?? []) extra.push({ it: y, l: { zona: 'alijo', a: suelo!.id, id: y.id }, donde: L('suelo', 'пол') });
-  for (const a of alijos ?? []) for (const y of a.items) extra.push({ it: y, l: { zona: 'alijo', a: a.id, id: y.id }, donde: a.nombre });
-  return <ElegirSueltoBase {...props} extra={extra} />;
+  const vale = (it: Item) => !it.bolsa && !motivo({ ...it, cantidad: 1 });
+  const boton = (s: Suelto) => <button key={s.it.id} className="btn" onClick={() => onElegir(s)}>{nombreConLiquido(s.it)}{s.it.cantidad > 1 ? ` ×${s.it.cantidad}` : ''}</button>;
+  /** Un objeto: botón si cabe y, si lleva cosas dentro, un desplegable con ellas. null si no hay nada que elegir. */
+  const nodo = (it: Item, l: Suelto['l'], prof: number): React.ReactNode => {
+    const dentro = !esRecipiente(it) && prof < 6 ? (it.contenido ?? []).map((y) => nodo(y, { zona: 'dentro', c: it.id, id: y.id }, prof + 1)).filter(Boolean) : [];
+    const b = vale(it) ? boton({ it, l }) : null;
+    if (!dentro.length) return b;
+    return <Fragment key={it.id}>{b}<details className="elegir-grupo"><summary>📦 {td(it.nombre)}</summary><div className="lista-opciones">{dentro}</div></details></Fragment>;
+  };
+  const grupo = (clave: string, nombre: string, hijos: React.ReactNode[], abierto = false) => {
+    const h = hijos.filter(Boolean);
+    return h.length ? <details key={clave} className="elegir-grupo" open={abierto}><summary>{nombre} <small>({h.length})</small></summary><div className="lista-opciones">{h}</div></details> : null;
+  };
+  const equipados = Object.values(p.equipo).filter((y): y is Item => !!y && y.tipo !== 'mochila' && !!y.contenido?.length);
+  const grupos = [
+    grupo('mochila', L('🎒 Mochila', '🎒 Рюкзак'), p.mochila.map((it, i) => nodo(it, { zona: 'mochila', i }, 0)), true),
+    grupo('cinturon', L('🪢 Cinturón', '🪢 Пояс'), p.cinturon.items.map((it, i) => nodo(it, { zona: 'cinturon', i }, 0))),
+    grupo('equipo', L('🧥 Equipo', '🧥 Снаряжение'), equipados.map((it) => { const d = (it.contenido ?? []).map((y) => nodo(y, { zona: 'dentro', c: it.id, id: y.id }, 1)).filter(Boolean); return d.length ? <details key={it.id} className="elegir-grupo"><summary>📦 {td(it.nombre)}</summary><div className="lista-opciones">{d}</div></details> : null; })),
+    grupo('suelo', L('⬇️ Suelo', '⬇️ Пол'), [...(p.suelo ?? []).map((y) => (vale(y) ? boton({ it: y, l: { zona: 'sueloLocal', id: y.id } }) : null)), ...(suelo?.items ?? []).map((y) => (vale(y) ? boton({ it: y, l: { zona: 'alijo', a: suelo!.id, id: y.id } }) : null))]),
+    ...(alijos ?? []).map((a) => grupo(a.id, `🗃️ ${a.nombre}`, a.items.map((y) => (vale(y) ? boton({ it: y, l: { zona: 'alijo', a: a.id, id: y.id } }) : null)))),
+  ].filter(Boolean);
+  return (
+    <Modal titulo={titulo} onClose={onClose}>
+      {grupos.length ? <div className="elegir-arbol">{grupos}</div> : <p className="nota">{L('No tienes nada que quepa aquí.', 'Нет ничего подходящего.')}</p>}
+    </Modal>
+  );
 }
 function ElegirSueltoBase({ titulo, motivo, onElegir, onClose, principal, titulo2, extra = [] }: { extra?: Suelto[]; titulo: string; motivo: (it: Item) => string | null; onElegir: (s: Suelto) => void; onClose: () => void; /** Lo que va primero (lo pensado); el resto sale aparte bajo titulo2. */ principal?: (it: Item) => boolean; titulo2?: string }) {
   const { p } = useFicha();

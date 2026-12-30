@@ -1705,3 +1705,8 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .porque-mochila { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .cant.buena-estado { color: #4f7a2e; }
 .btn-quitar-montura { padding: 2px 10px; font-size: 13px; min-height: 0; }
+.elegir-arbol { display: flex; flex-direction: column; gap: 6px; }
+.elegir-grupo { border: 1px solid #d8c49a; border-radius: 8px; padding: 2px 8px; background: #fffaf0; }
+.elegir-grupo > summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.elegir-grupo .elegir-grupo { margin-top: 4px; }
+.elegir-grupo > .lista-opciones { padding-bottom: 6px; }
