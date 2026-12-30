@@ -36,7 +36,7 @@ describe('reglas', () => {
   it('meterEnMochila completa la pila y crea otra con lo que sobra', () => {
     const p = nuevoPersonaje('x'); p.mochila = [{ ...item('daga', 1), tamano: 'pequeno' }];
     meterEnMochila(p, { ...item('daga', 4), tamano: 'pequeno' });
-    expect(p.mochila.map((i) => i.cantidad)).toEqual([5]);
+    expect(p.mochila.map((i) => i.cantidad)).toEqual([2, 2, 1]);
     meterEnMochila(p, item('libro', 2));
     expect(p.mochila.filter((i) => i.nombre === 'libro').map((i) => i.cantidad)).toEqual([1, 1]);
   });

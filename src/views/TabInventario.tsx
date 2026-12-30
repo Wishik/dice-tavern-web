@@ -601,6 +601,17 @@ function ListaItems({ items, limites, capacidad, huecos = espaciosItem, onAbrir,
     <ol className="lista-items" data-zona={zona || undefined}>
       {grupos.map((g) => {
         const lista = g.map((i) => items[i]);
+        // Montones del MISMO objeto: cada línea es un pack (un hueco lleno, p. ej. 50 virotes) con sus cuadraditos (Катя 30-dic).
+        const firmaP = (y: Item) => y.tipo === 'municion' ? `m:${y.nombre.trim().toLowerCase()}` : firmaObjeto(y);
+        if (g.length > 1 && new Set(lista.map(firmaP)).size === 1) return <Fragment key={lista.map((y) => y.id).join()}>{g.map((i) => {
+          const y = items[i]; const n1 = huecos(y); pos += n1;
+          const niv = mostrarTramos ? limites.findIndex((h) => pos <= h) : -1; const fu = pos > cap;
+          const v = niv > 0 ? NIVELES_CARGA[Math.max(0, niv - bajaVel)].velocidad : 0; const t1 = fu ? 99 : v;
+          const sp = t1 !== tramo && (fu || v < 0) ? (fu ? L('No cabe', 'Не влезает') : L(`Reducción de velocidad: −${-v} pies`, `Снижение скорости: −${-v} фт`)) : null;
+          tramo = t1;
+          const cl = fu ? 'sobre t3' : niv > 0 ? `sobre t${niv - 1}` : '';
+          return <Fragment key={y.id}>{sp && <li className={`separador-carga ${fu ? 't3' : `t${niv - 1}`}`}>{sp}</li>}{fila(y, i, cl, verHuecos && <span className="hueco-fila">{huecoFila(y, n1)}</span>)}</Fragment>;
+        })}</Fragment>;
         const n = g.length > 1 ? huecosSueltos(lista) : huecos(items[g[0]]);
         pos += n;
         const nivel = mostrarTramos ? limites.findIndex((h) => pos <= h) : -1;
