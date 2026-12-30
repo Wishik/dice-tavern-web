@@ -11,9 +11,12 @@ import { CAP_CONTENEDOR, contenedorElegido, contenedoresDeArma, municionDentro, 
 import { ModalRellenar } from './Rellenar';
 import { SeccionAlijos } from './Alijos';
 import { useFicha } from './Ficha';
+import { caidaArrojar, datosArrojar, puedeArrojar } from '../arrojar';
+import { registrarUso } from '../tiradasPartida';
+import { textoLiquido } from '../contenedores';
 import { BotonAnadir, Etiqueta, Modal, Numero, Seccion, Texto } from '../ui';
 import { useDados } from '../dice';
-import { car, CARACTERISTICA_CONJUROS, gastarUnUso, textoBonos, bonosManoEn, claseTemporal, mediaDado, temporalesEn, conDados, textoMod, esArmaMonje, ataqueConjuros, avisosTirada, bonoArma, bonoMagicoArma, cdConjuros, uid, conSigno, parseFormula, usaMunicion } from '../rules';
+import { car, modificador, CARACTERISTICA_CONJUROS, gastarUnUso, textoBonos, bonosManoEn, claseTemporal, mediaDado, temporalesEn, conDados, textoMod, esArmaMonje, ataqueConjuros, avisosTirada, bonoArma, bonoMagicoArma, cdConjuros, uid, conSigno, parseFormula, usaMunicion } from '../rules';
 import { ATRIBUTOS, NOMBRE_ATRIBUTO, type Atributo, type Item, type Personaje } from '../types';
 import { L, T, RU_ATRIBUTOS, RU_CLASES, RU_NOMBRE_ATRIBUTO } from '../i18n';
 import { tr } from '../ru';
@@ -42,6 +45,7 @@ export function TabCombate() {
   const { p, upd, clases } = useFicha();
   // La base de armas del manual dice la categoría (sencilla, marcial…) para saber si eres competente.
   const [, setBaseLista] = useState(baseCargada());
+  const [arrojar, setArrojar] = useState<{ it: Item; mano: 'manoHabil' | 'manoTorpe' } | null>(null);
   useEffect(() => { if (!baseCargada()) cargarObjetos().then(setBaseLista); }, []);
   const clase = buscarClase(clases, p.clase);
   const disponibles = potenciadoresDisponibles(p, clase, clases);
@@ -272,9 +276,11 @@ export function TabCombate() {
           {improvisadas(p).map(([donde, it]) => (
             <li key={it.id} className="ataque auto improvisada">
               <div className="ataque-titulo"><strong>{td(it.nombre)}</strong><small>{tr(donde)} · {L('Arma improvisada', 'Импровизированное оружие')}</small></div>
+              {puedeArrojar(it) && <div className="fila-botones"><button className="btn" onClick={() => setArrojar({ it, mano: donde === 'Mano hábil' ? 'manoHabil' : 'manoTorpe' })}>🫗 {L('Arrojar', 'Метнуть')}</button></div>}
             </li>
           ))}
         </ul>}
+        {arrojar && <ModalArrojar it={arrojar.it} mano={arrojar.mano} onClose={() => setArrojar(null)} />}
         {llevadas.length > 0 && <p className="nota pequena">{L('Ataque = competencia + FUE (DES si es a distancia; la mejor si es sutil), o la característica que elijas en el arma (Inventario → el arma → «Ataque con»). Daño = dado del arma + el modificador de «Daño con». Cada disparo saca 1 de munición del contenedor elegido; si es recuperable (flechas, virotes, dardos) tiene entre un 10 y un 50 % (al azar) de caer al suelo para recogerla; si no, se destruye. En las arrojadizas, toca «Atacar / Arrojar» para cambiar: al arrojarlas van al suelo.', 'Атака = бонус мастерства + СИЛ (ЛОВ для дальнобойного; лучшая для фехтовального) или характеристика, выбранная в «Атака от». Урон = кость оружия + модификатор из «Урон от». Каждый выстрел берёт 1 боеприпас из выбранного контейнера; подбираемые (стрелы, болты, дротики) с шансом 10–50 % падают на пол, остальные уничтожаются. У метательного оружия есть «Атаковать / Метнуть»: брошенное падает на пол.')}</p>}
       </Seccion>
       {(p.cinturon.items.length > 0 || objetosBolsillo(p.equipo.ropa?.bolsillos?.[0]).length + objetosBolsillo(p.equipo.ropa?.bolsillos?.[1]).length > 0) && <Seccion titulo="Objetos del cinturón y bolsillos">
@@ -406,5 +412,62 @@ function SelectorDano({ valor, set }: { valor: string; set: (v: string) => void 
       <input className="campo" inputMode="numeric" value={bono ? String(bono) : ''} placeholder="0"
         onChange={(e) => { const t = e.target.value.replace(/[^\d-]/g, ''); const b = parseInt(t, 10); armar(n, caras, isNaN(b) ? 0 : b); }} />
     </span>
+  );
+}
+
+/**
+ * Arrojar un recipiente o contenedor que llevas en la mano (Катя 30-dic): confirmación con alcance, zona, líquido, CA de casilla
+ * y daño; tirada de DES sin competencia; el recipiente se rompe (frágil) o cae vacío al suelo, y lo de dentro de un contenedor, también.
+ */
+function ModalArrojar({ it, mano, onClose }: { it: Item; mano: 'manoHabil' | 'manoTorpe'; onClose: () => void }) {
+  const { p, upd } = useFicha();
+  const { tirar, tirarD20, trasCerrar } = useDados();
+  const modFue = modificador(car(p, 'FUE')), modDes = modificador(car(p, 'DES'));
+  const d = datosArrojar(it, modFue);
+  const [blanco, setBlanco] = useState<'criatura' | 'casilla'>('criatura');
+  const [res, setRes] = useState<{ total: number; blanco: 'criatura' | 'casilla' } | null>(null);
+  const lleva = it.liquido ? textoLiquido(it) : it.contenido?.length ? L(`con ${it.contenido.length} ${it.contenido.length === 1 ? 'cosa' : 'cosas'} dentro`, 'с содержимым') : L('vacío', 'пусто');
+  const destino = d.fragil ? L('Se romperá.', 'Разобьётся.') : L('Caerá vacío al Suelo.', 'Упадёт пустым на пол.');
+  const infl = d.inflamable === 2 ? L('🔥 Altamente inflamable', '🔥 Очень огнеопасно') : d.inflamable === 1 ? L('🔥 Inflamable', '🔥 Огнеопасно') : '';
+  const resumen = [td(it.nombre), d.liquido && td(d.liquido), L(`Alcance ${d.alcance} pies`, `Дальность ${d.alcance} фт`), L(`Cubre ${d.zonaTexto}`, `Зона: ${d.zonaTexto}`), blanco === 'casilla' && L(`CA de casilla ${d.caCasilla}`, `КД клетки ${d.caCasilla}`), blanco === 'casilla' || !d.dano ? L('Sin daño', 'Без урона') : L('1d4 contundente si acierta', '1d4 дробящего при попадании')].filter(Boolean).join(' · ');
+  const lanzar = () => {
+    tirarD20(`${L('Arrojar', 'Метнуть')}: ${td(it.nombre)} (${blanco === 'casilla' ? L('a una casilla', 'в клетку') : L('a una criatura', 'в существо')})`, modDes, [...avisosTirada(p, 'ataque', 'DES'), L('Arma improvisada: sin competencia', 'Импровизированное оружие: без бонуса мастерства')], (total) => {
+      // El objeto sale de la mano: se rompe o cae vacío al suelo; lo de dentro de un contenedor, también al suelo.
+      const caida = caidaArrojar(it, d, uid);
+      upd((x) => { const y = x.equipo[mano]; if (!y || y.id !== it.id) return; if ((y.cantidad || 1) > 1) y.cantidad -= 1; else x.equipo[mano] = null; });
+      if (caida.length) tirarAlSuelo(p.id, caida).then((ok) => { if (!ok) upd((x) => { x.suelo = juntarSuelo(x.suelo ?? [], caida); }); }).catch(() => upd((x) => { x.suelo = juntarSuelo(x.suelo ?? [], caida); }));
+      const acierta = blanco === 'casilla' ? total >= d.caCasilla : null;
+      registrarUso(`ha arrojado ${it.nombre} (${lleva}) ${blanco === 'casilla' ? `a una casilla: ${total} contra CA ${d.caCasilla}, ${acierta ? 'cae en la casilla elegida' : 'falla: cae en una casilla de al lado (la elige el DM)'}` : `a una criatura: ${total} contra su CA (lo decide el DM)`}; cubre ${d.zonaTexto}${d.inflamable ? `; ${d.inflamable === 2 ? 'altamente inflamable' : 'inflamable'}` : ''}${d.fragil ? '; se rompe' : '; cae al suelo'}`, total);
+      trasCerrar(() => setRes({ total, blanco }));
+    });
+  };
+  if (res) {
+    const acierta = res.blanco === 'casilla' && res.total >= d.caCasilla;
+    return (
+      <Modal titulo={L(`Arrojar: ${td(it.nombre)}`, `Метнуть: ${td(it.nombre)}`)} onClose={onClose}>
+        <p className="nota">{resumen}</p>
+        {infl && <p className="aviso-carga"><strong>{infl}</strong></p>}
+        {res.blanco === 'casilla' ? <p><strong>{res.total}</strong> {L(`contra CA ${d.caCasilla}:`, `против КД ${d.caCasilla}:`)} {acierta ? L('cae en la casilla elegida.', 'падает в выбранную клетку.') : L('falla, cae en una casilla de al lado (la elige el DM).', 'промах, падает в соседнюю клетку (решает мастер).')}</p>
+          : <>
+            <p><strong>{res.total}</strong> {L('contra la CA de la criatura (lo decide el DM).', 'против КД существа (решает мастер).')}</p>
+            <p className="nota">{L(`Si acierta: ${d.zona === 'objetivo' ? 'le da a la criatura' : `cubre ${d.zonaTexto} centrada en la criatura`}. Si falla: ${d.zona === 'objetivo' ? 'no pasa nada' : 'cae en una casilla junto a la criatura (la elige el DM)'}.`, 'При попадании — зона на существе; при промахе — решает мастер.')}</p>
+            {d.dano && <div className="lista-opciones"><button className="btn" onClick={() => tirar(`${L('Daño', 'Урон')}: ${td(it.nombre)} (${L('arrojado', 'брошено')})`, '1d4', 'normal', 'combate', [{ formula: '1d4', tipo: 'Contundente' }])}>🎲 {L('Si acierta: 1d4 contundente', 'При попадании: 1d4 дробящего')}</button></div>}
+          </>}
+        <p className="nota pequena">{d.fragil ? L('El recipiente se ha roto y el líquido se ha perdido.', 'Сосуд разбился.') : L('Ha caído al Suelo en la casilla de impacto', 'Упал на пол в клетке попадания')}{!d.fragil && d.contenido ? L(', con lo que llevaba dentro.', ', вместе с содержимым.') : !d.fragil ? '.' : ''} {L('Lo que pase en la zona (mojar, prender, resbalar) lo decide el DM.', 'Что происходит в зоне — решает мастер.')}</p>
+      </Modal>
+    );
+  }
+  return (
+    <Modal titulo={L(`Arrojar: ${td(it.nombre)}`, `Метнуть: ${td(it.nombre)}`)} onClose={onClose}
+      pie={<button className="btn primario" onClick={lanzar}>🫗 {L('Arrojar', 'Метнуть')}</button>}>
+      <div className="lista-opciones">
+        <button className={`btn${blanco === 'criatura' ? ' activo' : ''}`} aria-pressed={blanco === 'criatura'} onClick={() => setBlanco('criatura')}>🎯 {L('A una criatura', 'В существо')}</button>
+        <button className={`btn${blanco === 'casilla' ? ' activo' : ''}`} aria-pressed={blanco === 'casilla'} onClick={() => setBlanco('casilla')}>⬛ {L('A una casilla', 'В клетку')}</button>
+      </div>
+      <p className="nota">{resumen}</p>
+      {infl && <p className="aviso-carga"><strong>{infl}</strong></p>}
+      <p>{L(`¿Seguro que quieres arrojar ${td(it.nombre)} (${lleva})? ${destino}`, `Точно метнуть ${td(it.nombre)} (${lleva})? ${destino}`)}{!d.fragil && d.contenido ? L(' Lo de dentro caerá al Suelo.', ' Содержимое упадёт на пол.') : ''}</p>
+      <p className="nota pequena">{L(`Tirada: d20 ${textoMod(modDes)} (DES, sin competencia).`, `Бросок: d20 ${textoMod(modDes)} (ЛОВ, без мастерства).`)}</p>
+    </Modal>
   );
 }

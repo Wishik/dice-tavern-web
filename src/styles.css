@@ -1710,3 +1710,4 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .elegir-grupo > summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 .elegir-grupo .elegir-grupo { margin-top: 4px; }
 .elegir-grupo > .lista-opciones { padding-bottom: 6px; }
+.btn.activo { background: var(--oro, #c9a227); color: #2b1d0e; border-color: var(--oro, #c9a227); font-weight: 700; }
