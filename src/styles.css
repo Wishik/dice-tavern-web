@@ -1703,3 +1703,4 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .vc-hueco.libre { border-style: dashed; background: transparent; color: #8a7a62; }
 .hueco-fila { margin-left: auto; font-size: 11px; color: #7a6a52; white-space: nowrap; padding-right: 6px; }
 .porque-mochila { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.cant.buena-estado { color: #4f7a2e; }

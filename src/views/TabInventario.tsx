@@ -33,12 +33,13 @@ import { admiteObjetos, puedeVerter, usosLibres, usosCaben, usosEnBase, fmtL, te
 import { ModalRellenar } from './Rellenar';
 import { CLASES_CANAL, PRECIO_CANAL, activarCanal, cadaItem, canalesDe, claseCanal, debeActivarse, nombreConCanales, unirCanal, type ClaseCanal } from '../canalizadores';
 import { ModalRecargar, ModalUsar } from './ModalUsar';
-import { porCuartos, aplicarUso, estaDesafinado, estaRota, precioReparar, reparar, tieneUsar, usaCombustible, type DondeUso } from '../usar';
+import { comidaDe, porCuartos, aplicarUso, estaDesafinado, estaRota, precioReparar, reparar, tieneUsar, usaCombustible, type DondeUso } from '../usar';
 import { costeMateriales, fabricables } from '../fabricar';
 import { useDados } from '../dice';
 import { registrarPago, registrarUso } from '../tiradasPartida';
 import { ModalCantidad } from './BotinMaster';
 import { avisar, preguntar, repetible } from '../dialogos';
+import { diasConserva } from '../amanecer';
 import { estaPodrida, malSeVe } from '../estadosBase';
 import { bebidaDe } from '../estadosBase';
 import { beber } from '../comidaBebida';
@@ -349,10 +350,17 @@ function lineasVisibles(items: Item[], indices: number[], ajeno?: boolean): { i:
   return out;
 }
 /** Comida estropeada (Катя 30-dic): el jugador la ve los días 4–5 («en mal estado») y desde el 6.º («podrida»); el máster, siempre, con los días. */
-function MalEstado({ dias }: { dias: number }) {
+function MalEstado({ dias, it }: { dias: number; it: Item }) {
   // Fuera de una hoja (suelo, alijos) no hay contexto: se ve como lo vería el jugador.
   const ajeno = (useFicha() as ReturnType<typeof useFicha> | undefined)?.ajeno;
   const dd = dias === 1 ? '1 día' : `${dias} días`;
+  // El máster ve también la comida aún buena: cuántos días lleva y cuántos le quedan (Катя 30-dic).
+  if (ajeno && !dias) {
+    if (!comidaDe(it) || it.dias == null) return null;
+    const queda = diasConserva(it.detalles?.['Conserva']) - it.dias;
+    return <span className="cant buena-estado"> {L(`(buena · ${it.dias === 1 ? '1 día' : `${it.dias} días`}${Number.isFinite(queda) ? `, se estropea en ${queda + 1} ${queda + 1 === 1 ? 'día' : 'días'}` : ''})`, `(свежее · ${it.dias} дн.)`)}</span>;
+  }
+  if (!dias) return null;
   if (ajeno) return <span className="cant mal-estado"> {estaPodrida(dias) ? L(`(podrida · ${dd})`, `(гнилое · ${dias} дн.)`) : L(`(en mal estado · ${dd}${malSeVe(dias) ? '' : ', el jugador no lo ve'})`, `(испорчено · ${dias} дн.)`)}</span>;
   if (!malSeVe(dias)) return null;
   return <span className="cant mal-estado"> {estaPodrida(dias) ? L('(podrida)', '(гнилое)') : L('(en mal estado)', '(испорчено)')}</span>;
@@ -363,7 +371,7 @@ const resumenItem = (it: Item, sinTam = false) => <>
   {it.tipo === 'ropa' && !!it.bolsillos?.some((x) => x.oculto) && <span className="cant"> · {L(`${it.bolsillos.filter((x) => x.oculto).length} bolsillo${it.bolsillos.filter((x) => x.oculto).length > 1 ? 's' : ''} oculto${it.bolsillos.filter((x) => x.oculto).length > 1 ? 's' : ''}`, 'потайные карманы')}</span>}
   {it.cantidad > 1 && <span className="cant"> ×{it.cantidad}</span>}
   {it.liquido && <span className="cant"> · 💧 {td(it.liquido.item.nombre)} {it.liquido.usos}/{usosCaben(it)}</span>}
-  {!!it.diasMal && <MalEstado dias={it.diasMal} />}
+  {(!!it.diasMal || it.dias != null) && <MalEstado dias={it.diasMal ?? 0} it={it} />}
   {textoCuartos(it) && <span className="cant"> · {it.cantidad > 1 && it.queda != null ? L('una empezada: ', 'одна начата: ') : ''}{textoCuartos(it)}{it.cantidad > 1 && it.queda == null ? L(' cada una', ' каждая') : ''}</span>}
   {it.queda != null && (it.gasto?.n ?? 1) > 1 && it.queda < (it.gasto?.n ?? 1) && !!it.detalles?.['Puntos'] && <span className="cant"> · {L(`una empezada (${it.queda}/${it.gasto?.n})`, `начатый (${it.queda}/${it.gasto?.n})`)}</span>}
   {tipoContenedor(it) && !sinTam && <span className="cant"> · {NOMBRE_TAMANO[tamanoDe(it)].toLowerCase()}</span>}
