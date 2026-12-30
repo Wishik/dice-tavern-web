@@ -225,13 +225,20 @@ async function entradas(cat: string): Promise<Entrada[]> {
           <li>Las monedas tienen ½ de volumen: en una bolsa de 100 caben 200. Lo mediano o mayor nunca se apila y ocupa sus huecos.</li>
         </ul> },
         { id: 'verde', nombre: '✅ Etiqueta verde: solo un tipo', ver: () => <>
-          <p>Todo lo de dentro es del mismo tipo (o son riquezas, que siempre van juntas). En los cofres, cestas y barriles basta la misma categoría: todo armas, todo armaduras… Se cuenta todo junto por volumen y se ve una sola barra.</p>
-          <p className="nota">Ejemplo: Cofre pequeño (300 de volumen) con Daga ×8 y Hacha de mano ×2 → «Solo armas: todo junto» · 200 / 300 vol. · 2 / 3 huecos.</p>
+          <p>Todo lo de dentro es del mismo tipo (o son riquezas, que siempre van juntas). En los cofres, cestas y barriles basta la misma categoría: todo armas, todo armaduras… Se cuenta todo junto por volumen: los objetos salen en un solo bloque, una línea por objeto, y en la cabecera los cuadraditos se llenan según el volumen usado, con «340 / 400 vol.» al lado.</p>
+          <p className="nota">Ejemplo: Cofre grande (400 de volumen) con Espada larga, Cimitarra y Daga ×5 → «Solo armas: todo junto, se aprovecha el volumen» · ■■■◧ 340 / 400 vol.</p>
         </> },
         { id: 'amarilla', nombre: '🔀 Etiqueta amarilla: mezcla', ver: () => <>
-          <p>Hay objetos de tipos distintos: cada tipo va en sus propios huecos. Se ve una tarjeta por hueco con lo que lleva y cuánto cabe; si un hueco está a medias, solo caben más de ese mismo objeto ahí. Los huecos libres salen con borde discontinuo.</p>
-          <p className="nota">Ejemplo: Bolsa con Gema ×12 y Poción de curación ×1 → Hueco 1 · Gema ×12; Hueco 2 · Poción de curación ×1.</p>
+          <p>Hay objetos de tipos distintos: cada tipo va en sus propios huecos. Un objeto mediano o mayor sale en su propio bloque con un cuadradito por hueco que ocupa. Lo pequeño o diminuto del mismo tipo comparte hueco: sale en un bloque con cuántos lleva de cuántos caben («Frasco · 2 de 5») y una línea por objeto. En la mezcla no se habla de volumen: solo de objetos y huecos.</p>
+          <p className="nota">Ejemplo: Cofre grande con Espada larga (■■), Cimitarra (■) y 2 frascos (◧ Frasco · 2 de 5) → 4 de 4 huecos.</p>
         </> },
+        { id: 'cubos', nombre: '■ Los cuadraditos', ver: () => <ul>
+          <li>Cada cuadradito es un hueco.</li>
+          <li>■ Lleno: ese hueco está ocupado (o lleno del todo).</li>
+          <li>◧ A medias: se rellena de abajo arriba según lo que lleva (2 de 5 = 40 %). Solo caben más objetos de ese mismo grupo.</li>
+          <li>□ Vacío, solo el borde: hueco libre.</li>
+          <li>Los cuadraditos de cada objeto o grupo suman los llenos de la cabecera. En la mochila, el borde se pone rojo donde empieza cada tramo de carga.</li>
+        </ul> },
         { id: 'aviso', nombre: '⚠️ Aviso al guardar', ver: () => <p>Si al meter o sacar algo el contenedor cambia de modo o de huecos, la app te lo dice antes: «Si metes esta poción, el cofre pasará a mezcla y ocupará 1 hueco más».</p> },
       ];
     case 'estados':

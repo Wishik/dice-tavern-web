@@ -70,6 +70,9 @@ export function defensasPersonaje(p: Personaje): Defensa[] {
     const d = RASGOS[k];
     for (const x of typeof d === 'function' ? d(p) : d) out.push({ ...x, origen: k });
   }
+  // Ropa acorazada puesta (Катя 30-dic): −2 al daño contundente, perforante o cortante no mágico.
+  const ropa = p.equipo?.ropa;
+  if (ropa?.acorazada) out.push({ tipo: 'reduccion', que: 'Contundente, perforante y cortante no mágico', valor: 2, origen: `${ropa.nombre} (acorazada)` });
   for (const m of p.defensas ?? []) out.push({ tipo: m.tipo, que: m.que, valor: m.valor, origen: m.origen || 'Añadida a mano', id: m.id });
   return [...out, ...defensasEstados(p.estados ?? [], p.estadosDetalle ?? {})];
 }

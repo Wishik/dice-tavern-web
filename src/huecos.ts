@@ -270,6 +270,40 @@ export function resumenContenedor(c: Item): ResumenContenedor {
   }
   return r;
 }
+/**
+ * La lista de dentro como vista de huecos (Катя 30-dic): un bloque por objeto que ocupa sus propios huecos o por grupo
+ * que comparte hueco. `rellenos`: un cuadradito por hueco (1 = lleno, 0,4 = al 40 %). En exclusivo, un solo bloque.
+ */
+export interface BloqueHuecos { indices: number[]; grupo: boolean; nombre: string; cuantos: number; caben: number; rellenos: number[] }
+export function bloquesContenedor(c: Item): { exclusivo: boolean; bloques: BloqueHuecos[]; cabecera: number[]; total: number } {
+  const dentro = c.contenido ?? [];
+  const total = huecosCapacidad(c);
+  if (esExclusivo(dentro, c)) {
+    const vol = unidadesDentro(c, dentro) / 100;
+    const cabecera = Array.from({ length: Math.max(total, Math.ceil(vol - 1e-9)) }, (_, i) => Math.max(0, Math.min(1, vol - i)));
+    return { exclusivo: true, total, cabecera, bloques: dentro.length ? [{ indices: dentro.map((_, i) => i), grupo: false, nombre: '', cuantos: 0, caben: 0, rellenos: [] }] : [] };
+  }
+  const g = new Map<string, number[]>();
+  dentro.forEach((y, i) => { const k = claveHueco(y); g.set(k, [...(g.get(k) ?? []), i]); });
+  const bloques: BloqueHuecos[] = [];
+  for (const ids of g.values()) {
+    const items = ids.map((i) => dentro[i]);
+    const una = unidadesEn(c, { ...items[0], cantidad: 1 }, false);
+    if (una >= 100) {
+      // Lo mediano o mayor no comparte hueco: un bloque por objeto, con tantos cuadraditos como huecos ocupa.
+      for (const i of ids) { const y = dentro[i]; bloques.push({ indices: [i], grupo: false, nombre: y.nombre, cuantos: y.cantidad || 1, caben: 1, rellenos: Array(Math.ceil(unidadesEn(c, y, false) / 100 - 1e-9)).fill(1) }); }
+      continue;
+    }
+    const cabe = Math.max(1, Math.floor(100 / una + 1e-9));
+    const n = items.reduce((s, y) => s + Math.max(1, y.cantidad || 1), 0);
+    const nh = Math.ceil(items.reduce((s, y) => s + unidadesEn(c, y, false), 0) / 100 - 1e-9);
+    const rellenos = Array.from({ length: Math.max(1, nh) }, (_, i) => Math.max(0, Math.min(1, n / cabe - i)));
+    const nombre = items.every((y) => (y.subtipo ?? y.nombre) === (items[0].subtipo ?? items[0].nombre)) ? (items[0].subtipo ?? items[0].nombre) : (NOMBRE_TIPO[items[0].tipo] ?? items[0].tipo);
+    bloques.push({ indices: ids, grupo: true, nombre: esRiqueza(items[0]) ? 'Riquezas' : nombre, cuantos: n, caben: cabe * Math.max(1, nh), rellenos });
+  }
+  const usados = bloques.reduce((s, b) => s + b.rellenos.length, 0);
+  return { exclusivo: false, total, bloques, cabecera: Array.from({ length: Math.max(total, usados) }, (_, i) => (i < usados ? 1 : 0)) };
+}
 /** Una línea con lo que cambia al meter (o sacar) algo: el modo o los huecos. null si no cambia nada importante. */
 export function efectoGuardar(c: Item, it: Item, sacar = false): string | null {
   const antes = c.contenido ?? [];

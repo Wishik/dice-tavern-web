@@ -16,8 +16,20 @@ const avisarOyentes = () => oyentes.forEach((f) => f(cola));
 const abrir = (d: Omit<Dialogo, 'id'>) => { if (cola.some((x) => x.texto === d.texto)) return; cola = [...cola, { ...d, id: ++n }]; avisarOyentes(); };
 const cerrar = (id: number) => { cola = cola.filter((d) => d.id !== id); avisarOyentes(); };
 
-/** Último gesto del jugador (clic o cambio), para repetirlo al confirmar. */
-let gesto: { el: EventTarget; tipo: string } | null = null;
+/** Último gesto del jugador (clic o cambio), para repetirlo al confirmar; o la función que hay que repetir (arrastrar). */
+let gesto: { el: EventTarget; tipo: string } | { fn: () => void } | null = null;
+/** Aviso con el formato de la app. */
+export const avisar = (texto: string) => abrir({ texto, pregunta: false });
+/** Pregunta con el formato de la app: si dice «Sí», ok(). */
+export const preguntar = (texto: string, ok: () => void) => abrir({ texto, pregunta: true, ok });
+/**
+ * Ejecuta fn de forma que un confirm() dentro use la ventana de la app aunque no venga de un clic (al soltar algo arrastrado):
+ * si el jugador dice «Sí», se vuelve a ejecutar fn y ese confirm() devuelve true.
+ */
+export function repetible(fn: () => void) {
+  const antes = gesto; gesto = { fn };
+  try { fn(); } finally { gesto = antes; }
+}
 /** Preguntas ya contestadas con «Sí» en esta cadena de repeticiones (si un mismo clic hace dos preguntas seguidas, no vuelve a la primera). */
 let aprobados = new Set<string>();
 
@@ -27,7 +39,7 @@ export function instalarDialogos() {
     document.addEventListener(tipo, (e) => {
       if ((e.target as HTMLElement)?.closest?.('.dialogo-app')) return;
       gesto = { el: e.target!, tipo };
-      setTimeout(() => { if (gesto?.el === e.target) gesto = null; }, 0);
+      setTimeout(() => { if (gesto && 'el' in gesto && gesto.el === e.target) gesto = null; }, 0);
     }, true);
   }
   window.alert = (msg?: unknown) => abrir({ texto: String(msg ?? ''), pregunta: false });
@@ -35,9 +47,13 @@ export function instalarDialogos() {
     const texto = String(msg ?? '');
     if (aprobados.has(texto)) return true;
     const g = gesto;
+    const cadena = [...aprobados];
+    if (g && 'fn' in g) {
+      abrir({ texto, pregunta: true, ok: () => { aprobados = new Set([...cadena, texto]); try { repetible(g.fn); } finally { aprobados = new Set(); } } });
+      return false;
+    }
     // Sin un clic detrás no se puede repetir: se usa la pregunta del navegador.
     if (!g || !(g.el as Node).isConnected) return nativoConfirm(texto);
-    const cadena = [...aprobados];
     abrir({
       texto, pregunta: true, ok: () => {
         if (!(g.el as Node).isConnected) return;

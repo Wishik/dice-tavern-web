@@ -1668,7 +1668,28 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 
 /* Almacenamiento visual (Катя 30-dic) */
 .vista-cont { margin: 4px 0 6px; font-size: 13px; }
-.vc-cabecera { font-weight: 600; }
+.vc-cabecera { font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.vc-derecha { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.vc-derecha small { font-weight: 400; color: #7a6a52; }
+.cubos { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px; vertical-align: middle; flex-shrink: 0; max-width: 145px; }
+.cubos-mochila .cubos { max-width: none; justify-content: flex-start; }
+.cubo { position: relative; width: 11px; height: 11px; border: 1.5px solid #8a6a3e; border-radius: 2px; background: transparent; overflow: hidden; box-sizing: border-box; }
+.cubo > span { position: absolute; left: 0; right: 0; bottom: 0; background: #7a5130; }
+.cubo.t0 { border-color: #e19b85; } .cubo.t1 { border-color: #d47a63; } .cubo.t2 { border-color: #b9533e; } .cubo.fuera { border-color: #b00020; border-style: dashed; }
+.cubos-mochila { margin: 2px 0 4px; }
+.cubos-mochila .cubo { width: 13px; height: 13px; }
+.bloque-h { list-style: none; border: 1px solid #d8c49a; border-radius: 8px; margin: 3px 0; padding: 0 !important; background: #fffaf0; display: block !important; }
+.bloque-h.grupo { padding-top: 2px !important; }
+.bloque-cab { display: flex; align-items: center; gap: 6px; padding: 2px 8px; font-size: 12px; font-weight: 600; color: #5a4630; border-bottom: 1px dashed #e2d2ae; }
+.bloque-cab .cubos { margin-left: auto; }
+.bloque-lineas { list-style: none; margin: 0; padding: 0; }
+.bloque-lineas > li { display: flex; align-items: center; gap: 4px; min-height: 36px; }
+.bloque-lineas > li:last-child { border-bottom: none; }
+.bloque-lineas > li.dentro-contenedor { display: block; }
+.hueco-fila, .bloque-der { flex-shrink: 0; }
+.bloque-der { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding-right: 6px; white-space: nowrap; }
+.tam-gris { color: #8a7a62; font-size: 11px; }
+.hueco-fila { display: inline-flex; align-items: center; gap: 6px; }
 .vc-modo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 3px 0; padding: 3px 8px; border-radius: 8px; background: #f1e7d2; }
 .vc-modo.verde { background: #dcefd6; color: #1f5a1a; }
 .vc-modo.amarillo { background: #fbefc4; color: #6d4f00; }
