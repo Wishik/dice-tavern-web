@@ -17,6 +17,10 @@ export function registrarTirada(t: Tirada) {
 }
 
 /** «Usar» un consumible (v1.3): una línea en el historial con qué ha usado, cuánto y la tirada si la hay. */
+/** Катя 30-dic: cada pago sale en las tiradas del DM: cuánto, por qué y, si se sabe, con qué. */
+export function registrarPago(cuanto: string, que?: string, detalle?: string) {
+  registrarUso(`ha pagado ${cuanto}${que ? `: ${que}` : ''}${detalle ? ` (${detalle})` : ''}`);
+}
 export function registrarUso(texto: string, total = 0) {
   if (!activo || !supabase) return;
   supabase.rpc('registrar_tirada', { pj: activo, etiqueta: texto, formula: '', total, detalle: '', modo: 'uso', critico: null }).then(() => {}, () => {});

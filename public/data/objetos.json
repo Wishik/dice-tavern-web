@@ -479,7 +479,24 @@
   }
  },
  {
-  "nombre": "Petate o saco de dormir",
+  "nombre": "Petate de clima frío",
+  "tipoM": "Útil",
+  "subtipo": "Petate o saco de dormir",
+  "tipo": "util",
+  "tamano": "grande",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "5po",
+  "descripcion": "Dormir en él (solo en descanso largo, en el Campamento): +2 contra el frío en el valor de clima.",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Grande"
+  }
+ },
+ {
+  "nombre": "Petate de clima templado",
   "tipoM": "Útil",
   "subtipo": "Petate o saco de dormir",
   "tipo": "util",
@@ -489,7 +506,24 @@
    "texto": "Ninguno"
   },
   "precio": "1po",
-  "descripcion": "Dormir en él: superas automáticamente las TS contra el frío extremo.",
+  "descripcion": "Dormir en él (solo en descanso largo, en el Campamento): +1 contra el frío en el valor de clima.",
+  "seccion": "Útiles",
+  "detalles": {
+   "Tamaño": "Grande"
+  }
+ },
+ {
+  "nombre": "Petate de clima cálido",
+  "tipoM": "Útil",
+  "subtipo": "Petate o saco de dormir",
+  "tipo": "util",
+  "tamano": "grande",
+  "gasto": {
+   "tipo": "ninguno",
+   "texto": "Ninguno"
+  },
+  "precio": "3po",
+  "descripcion": "Dormir en él (solo en descanso largo, en el Campamento): −1 contra el calor en el valor de clima.",
   "seccion": "Útiles",
   "detalles": {
    "Tamaño": "Grande"
@@ -3613,7 +3647,8 @@
   "seccion": "Mochilas",
   "detalles": {
    "Huecos": "7",
-   "Ponérselo": "acción adicional. Soltarlo: gratis"
+   "Quitar": "gratis",
+   "Poner": "acción adicional"
   },
   "huecos": 7,
   "calidades": [
@@ -3660,7 +3695,8 @@
   "seccion": "Mochilas",
   "detalles": {
    "Huecos": "10",
-   "Ponérsela": "acción. Soltarla: gratis"
+   "Quitar": "acción adicional",
+   "Poner": "acción"
   },
   "huecos": 10,
   "calidades": [
@@ -3707,7 +3743,8 @@
   "seccion": "Mochilas",
   "detalles": {
    "Huecos": "13",
-   "Ponérsela": "acción. Soltarla: gratis"
+   "Quitar": "acción",
+   "Poner": "acción + acción adicional"
   },
   "huecos": 13,
   "calidades": [
@@ -3754,7 +3791,8 @@
   "seccion": "Mochilas",
   "detalles": {
    "Huecos": "18",
-   "Ponérsela": "acción. Soltarla: gratis"
+   "Quitar": "acción",
+   "Poner": "acción + acción adicional"
   },
   "huecos": 18,
   "calidades": [
@@ -3797,11 +3835,12 @@
   },
   "precio": "750po",
   "precioTexto": "750po + calidad",
-  "descripcion": "Armazón: todos los efectos de carga se calculan un nivel por debajo, si cumples la FUE mínima.\nMejoras por calidad:\nTosca: requiere FUE 15 Corriente: requiere FUE 14 Buena: requiere FUE 13 Excelente: ponértelo cuesta una acción Obra maestra: Porteador admite una criatura Mediana (10 huecos)\nPorteador: puedes cargar una criatura Pequeña (6 huecos).\nPenalizaciones fijas: desventaja en Sigilo y Acrobacias siempre.",
+  "descripcion": "Armazón: todos los efectos de carga se calculan un nivel por debajo, si cumples la FUE mínima.\nMejoras por calidad:\nTosca: requiere FUE 15 Corriente: requiere FUE 14 Buena: requiere FUE 13 Obra maestra: Porteador admite una criatura Mediana (10 huecos)\nPorteador: puedes cargar una criatura Pequeña (6 huecos).\nPenalizaciones fijas: desventaja en Sigilo y Acrobacias siempre.",
   "seccion": "Mochilas",
   "detalles": {
    "Huecos": "25",
-   "Ponérselo": "1 minuto (acción desde Excelente). Quitárselo: acción"
+   "Quitar": "turno entero (acción, acción adicional y movimiento)",
+   "Poner": "1 minuto (10 asaltos)"
   },
   "huecos": 25,
   "calidades": [

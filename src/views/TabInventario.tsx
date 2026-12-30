@@ -12,7 +12,7 @@ import { NOMBRE_TAMANO, tipoContenedor } from '../contenedoresTam';
 import { firmaObjeto } from '../rules';
 import { activoEnCampana, esPensado, necesitaPermiso, nombreEnganche, pedirPermiso, peticiones } from '../permisosAtado';
 import { MAX_DIMINUTOS_BOLSILLO, cabenEnBolsillo, meterEnBolsillo, motivoBolsillo, objetosBolsillo, sacarDeBolsillo } from '../bolsillos';
-import { NIVELES_CARGA, cabeTamanoCinturon, capacidadU, esRigido, huecosCapacidad, huecosCinturon, huecosUsadosEn, indiceCalidad, tamanoDe, unidadesDentro } from '../huecos';
+import { tiemposMochila, NIVELES_CARGA, cabeTamanoCinturon, capacidadU, esRigido, huecosCapacidad, huecosCinturon, huecosUsadosEn, indiceCalidad, tamanoDe, unidadesDentro } from '../huecos';
 import { CALIDADES, CATEGORIAS_ITEM, TAMANOS, type Enganche, type Tamano, MONEDAS, RANURAS_EQUIPO, TIPO_RANURA, cabeEnRanura, ATRIBUTOS, type Atributo, type Item, type Moneda, type Personaje, type RanuraEquipo } from '../types';
 import { L, T, idioma, RU_MONEDAS, RU_ATRIBUTOS } from '../i18n';
 import { tr } from '../ru';
@@ -36,7 +36,7 @@ import { ModalRecargar, ModalUsar } from './ModalUsar';
 import { porCuartos, aplicarUso, estaDesafinado, estaRota, precioReparar, reparar, tieneUsar, usaCombustible, type DondeUso } from '../usar';
 import { costeMateriales, fabricables } from '../fabricar';
 import { useDados } from '../dice';
-import { registrarUso } from '../tiradasPartida';
+import { registrarPago, registrarUso } from '../tiradasPartida';
 import { bebidaDe } from '../estadosBase';
 import { beber } from '../comidaBebida';
 
@@ -245,7 +245,7 @@ export function TabInventario() {
                   {it && desplegable(it) && (it.cantidad || 1) <= 1
                     // Un contenedor en el equipo (en la mano, la espalda…) también se despliega y se llena arrastrando (Катя 29-dic).
                     ? <ListaItems sinAsa zona={`equipo:${r.id}`} items={[it]} limites={[Infinity]} capacidad={Infinity} huecos={() => 0} onSoltar={soltar} onAbrirDentro={(c, y) => setVerDentro({ c, it: y })} onAbrir={() => setAbierto({ zona: 'equipo', r: r.id })} />
-                    : it ? <button className="item-boton" onClick={() => setAbierto({ zona: 'equipo', r: r.id })}>{td(it.nombre)}{resumenItem(it)}</button>
+                    : it ? <button className="item-boton" onClick={() => setAbierto({ zona: 'equipo', r: r.id })}>{td(it.nombre)}{resumenItem(it)}{r.id === 'mochila' && it.tipo === 'mochila' && <span className="cant tiempos-mochila"> · {L(`Quitar: ${tiemposMochila(it).quitar} · Poner: ${tiemposMochila(it).poner}`, `Снять: ${tiemposMochila(it).quitar} · Надеть: ${tiemposMochila(it).poner}`)}</span>}</button>
                     : <button className="btn enlace" onClick={() => setAnadir({ zona: 'equipo', r: r.id })}>+ {L('Equipar', 'Надеть')}</button>}
                 </div>
               </li>
@@ -621,12 +621,13 @@ export function ModalItem({ lugar: lugar0, onClose, equiparYa, soloEquipar }: { 
           if (!confirm(L(`${estaRota(it) ? 'Reparar' : 'Afinar'} «${it.nombre}» cuesta el 75 % de su precio: ${textoPC(pc)}. ¿Pagar?`, `Починить за ${textoPC(pc)}?`))) return;
           if (!simular(p, (x) => pagar(x, pc))) { alert(L('No te llega el dinero.', 'Не хватает денег.')); return; }
           upd((x) => { if (pagar(x, pc)) reparar(x, it.id); });
+          registrarPago(textoPC(pc), `${estaRota(it) ? 'reparar' : 'afinar'} ${it.nombre}`);
         }}>🔧 {estaRota(it) ? L('Reparar', 'Починить') : L('Afinar', 'Настроить')} ({textoPC(precioReparar(it))})</button>}
         {usaCombustible(it) && <button className="btn" onClick={() => setRecargar(true)}>🛢️ {L(`Recargar aceite (${it.queda ?? 0}/6 h)`, `Заправить масло (${it.queda ?? 0}/6 ч)`)}</button>}
-        {lugar.zona !== 'equipo' && <button className="btn" onClick={() => setEquipar(true)}>{L('Equipar', 'Надеть')}</button>}
+        {lugar.zona !== 'equipo' && <button className="btn" onClick={() => setEquipar(true)}>{L('Equipar', 'Надеть')}{it.tipo === 'mochila' ? ` (${tiemposMochila(it).poner})` : ''}</button>}
         {lugar.zona === 'equipo' && (lugar.r === 'manoHabil' || lugar.r === 'manoTorpe') && <button className="btn" onClick={() => mover({ zona: 'equipo', r: lugar.r === 'manoHabil' ? 'manoTorpe' : 'manoHabil' })}>{lugar.r === 'manoHabil' ? L('✋ A la mano torpe', '✋ В другую руку') : L('✋ A la mano hábil', '✋ В ведущую руку')}{(() => { const o = p.equipo[lugar.r === 'manoHabil' ? 'manoTorpe' : 'manoHabil']; return o ? L(` (cambia ${o.nombre})`, ` (заменит «${o.nombre}»)`) : ''; })()}</button>}
         {lugar.zona !== 'cinturon' && !(lugar.zona === 'equipo' && lugar.r === 'cinto') && <button className="btn" onClick={() => mover({ zona: 'cinturon' })}>{L('Al cinturón', 'На пояс')}</button>}
-        {lugar.zona !== 'mochila' && <button className="btn" onClick={() => mover({ zona: 'mochila' })}>{lugar.zona === 'equipo' ? L('Quitar del equipo (a la mochila)', 'Снять (в рюкзак)') : L('A la mochila', 'В рюкзак')}</button>}
+        {lugar.zona !== 'mochila' && <button className="btn" onClick={() => mover({ zona: 'mochila' })}>{lugar.zona === 'equipo' ? L('Quitar del equipo (a la mochila)', 'Снять (в рюкзак)') : L('A la mochila', 'В рюкзак')}{lugar.zona === 'equipo' && it.tipo === 'mochila' ? ` (${tiemposMochila(it).quitar})` : ''}</button>}
         <button className="btn" onClick={() => setDejar(true)}>🪨 {L('Tirar o dejar en alijo', 'Бросить или в тайник')}</button>
         {puedeRobar && <button className="btn robar" onClick={robar}>🫳 {L('Robar', 'Украсть')}</button>}
         <button className="btn vender" onClick={() => setVender(true)}>{L('Vender', 'Продать')}</button>
@@ -1104,6 +1105,10 @@ export function ModalPagar({ onClose, precio, que, alPagar, despues }: { onClose
     const r = simular(p, (x) => pagarCon(x, el, precio));
     if (r?.error) { alert(r.error); return; }
     upd((x) => { const rr = pagarCon(x, el, precio); if (!rr.error) alPagar?.(x); });
+    if (r && !r.error) {
+      const con = fuentes.filter((f) => (el[f.it.id] ?? 0) > 0).map((f) => `${el[f.it.id]} ${td(f.it.nombre)}`).join(', ');
+      registrarPago(textoPC(precio ?? total), que, [con && `con ${con}`, r.cambio > 0 && `cambio ${textoPC(r.cambio)}`].filter(Boolean).join('; '));
+    }
     if (r && r.cambio > 0) { alert(L(`Pagado. Te devuelven ${textoPC(r.cambio)} de cambio.`, `Оплачено. Сдача: ${textoPC(r.cambio)}.`)); if (r.donde) avisoMonedas(r.donde); }
     despues?.();
     onClose();
@@ -1525,6 +1530,7 @@ function ModalRellenarLiquido({ it, onClose }: { it: Item; onClose: () => void }
     if (!o) return;
     if (pagarlo && total > 0 && !simular(p, (x) => pagar(x, total))) { alert(L(`No te llega: cuesta ${textoPC(total)} y llevas ${textoPC(valorTotalPC(p))}.`, `Не хватает: ${textoPC(total)}.`)); return; }
     upd((x) => { const c = porId(x, it.id); const l = listaDe(x, it.id); if (!c || !l) return; if (pagarlo && total > 0) pagar(x, total); verter(separarUno(l, c), itemLiquido(o), n); });
+    if (pagarlo && total > 0) registrarPago(textoPC(total), `${n} usos de ${o.nombre} (rellenar ${it.nombre})`);
     onClose();
   };
   return (
@@ -1670,6 +1676,7 @@ function ModalFabricar({ toolId, onClose }: { toolId: string; onClose: () => voi
       } else if (d === 'suelo') x.suelo = [...(x.suelo ?? []), nuevo];
       else poner(x, nuevo, { zona: d });
     });
+    if (coste > 0) registrarPago(textoPC(coste), `materiales para fabricar ${o.nombre}`);
     onClose();
   };
   return (

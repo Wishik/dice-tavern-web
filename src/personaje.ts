@@ -64,6 +64,8 @@ export function normalizar(p: Partial<Personaje>): Personaje {
     if ('dosisMax' in o || (o.liquido && typeof o.liquido === 'object' && 'dosis' in (o.liquido as object))) migrarLiquido(o as unknown as Item);
     // 29-dic: contenedores de tamaño ajustable (Bolsa grande → Bolsa mediana, Arcón → Cofre gargantuesco…).
     if (o.tipo === 'contenedor' && o.capacidadU === undefined) migrarContenedor(o as unknown as Item);
+    // 30-dic: el petate se divide en tres (frío, templado, cálido); el antiguo pasa a ser el templado.
+    if (o.nombre === 'Petate o saco de dormir') { o.nombre = 'Petate de clima templado'; o.descripcion = 'Dormir en él (solo en descanso largo, en el Campamento): +1 contra el frío en el valor de clima.'; delete o.calidad; }
     for (const k of ['contenido', 'atado', 'bolsillos', 'item', 'mas', 'items']) if (o[k]) recorrer(o[k], prof + 1);
     if (o.atado && typeof o.atado === 'object') for (const l of Object.values(o.atado)) recorrer(l, prof + 1);
   };

@@ -1,5 +1,5 @@
 import { CALIDADES, TAMANOS, type Item } from './types';
-import { indiceCalidad } from './huecos';
+import { indiceCalidad, tiemposMochila } from './huecos';
 
 /**
  * Sistema de carga por huecos (manual casero «Sistema de carga por huecos, mochilas y cinturones», 2026-12).
@@ -23,7 +23,14 @@ export function datosCarga(it: Partial<Omit<Item, 'liquido'>>): Record<string, s
   return d;
 }
 /** Ficha completa: datos de carga y luego los detalles propios. */
-export const datosObjeto = (it: Partial<Omit<Item, 'liquido'>>): Record<string, string> => ({ ...datosCarga(it), ...(it.detalles ?? {}), ...datosRopa(it) });
+export const datosObjeto = (it: Partial<Omit<Item, 'liquido'>>): Record<string, string> => ({ ...datosCarga(it), ...sinTiemposViejos(it), ...datosRopa(it), ...datosMochila(it) });
+/** Mochilas: los tiempos viejos de la ficha («Ponérsela…») se sustituyen por los de quitar y poner (Катя 30-dic). */
+const sinTiemposViejos = (it: Partial<Omit<Item, 'liquido'>>) => Object.fromEntries(Object.entries(it.detalles ?? {}).filter(([k]) => it.tipo !== 'mochila' || !/^Pon[eé]rs/.test(k)));
+const datosMochila = (it: Partial<Omit<Item, 'liquido'>>): Record<string, string> => {
+  if (it.tipo !== 'mochila' || !it.nombre) return {};
+  const t = tiemposMochila({ nombre: it.nombre, subtipo: it.subtipo });
+  return { 'Quitar': t.quitar, 'Poner': t.poner };
+};
 /** Ropa (Катя 29-dic): si es acorazada y sus bolsillos ocultos y normales, con la CD para encontrar lo escondido. */
 function datosRopa(it: Partial<Omit<Item, 'liquido'>>): Record<string, string> {
   if (it.tipo !== 'ropa') return {};

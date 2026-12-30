@@ -107,18 +107,18 @@ function ModalUsarTaberna({ a, it, onClose, onCambio }: { a: Alijo; it: Item; on
       const nombre = c.u.nombre;
       const ef = beber(structuredClone(p), nombre, p.nombre, c.tragos, pg);
       upd((x) => { if (total > 0) pagar(x, total); beber(x, nombre, p.nombre, c.tragos, pg); });
-      registrarUso(`ha bebido ${nombre} en ${nombreTaberna(a)} (${c.texto})${ef.length ? `: ${ef.join(', ')}` : ''}`);
+      registrarUso(`ha bebido ${nombre} en ${nombreTaberna(a)} (${c.texto})${total > 0 ? ` y ha pagado ${textoPC(total)}` : ''}${ef.length ? `: ${ef.join(', ')}` : ''}`);
       if (ef.length) lineas.push(L(`Efectos: ${ef.join(', ')}.`, ef.join(', ')));
     } else if (comida) {
       const clase = claseReducida(claseComida(comida.clase) ?? 'comun', c.toca, c.g);
       const hacer = (x: Personaje) => (comida.diasMal ? comerMalEstado(x, it.nombre, p.nombre, comida.diasMal) : clase ? comer(x, it.nombre, clase) : `ha comido ${it.nombre} (${c.g} de ${c.toca}): no le alimenta`);
       const texto = hacer(structuredClone(p));
       upd((x) => { if (total > 0) pagar(x, total); hacer(x); });
-      registrarUso(`${texto} en ${nombreTaberna(a)}`);
+      registrarUso(`${texto} en ${nombreTaberna(a)}${total > 0 ? ` y ha pagado ${textoPC(total)}` : ''}`);
       lineas.push(comida.diasMal ? L('Le sale al DM la TS de CON (Superada o Fallada).', 'Мастер решит спасбросок ТЕЛ.') : clase ? L(`Estado: ${CLASES_COMIDA[clase].estado}${c.g < c.toca ? ' (era menos de lo que te toca)' : ''}.`, CLASES_COMIDA[clase].estado) : L('Era muy poco: no te ha alimentado.', 'Слишком мало: не насытило.'));
     } else {
       upd((x) => { if (total > 0) pagar(x, total); });
-      registrarUso(`ha usado ${it.nombre} en ${nombreTaberna(a)}`);
+      registrarUso(`ha usado ${it.nombre} en ${nombreTaberna(a)}${total > 0 ? ` y ha pagado ${textoPC(total)}` : ''}`);
       lineas.push(L(`Has usado ${td(it.nombre)}.`, `Использовано: ${td(it.nombre)}.`));
     }
     setHecho(lineas);

@@ -66,6 +66,15 @@ export const cabeTamanoCinturon = (it: Item) => it.tipo === 'arma' || !['enorme'
 
 // ---------------------------------------------------------------- Mochilas
 export type TipoMochila = 'morral' | 'contrabandista' | 'viaje' | 'explorador' | 'armazon';
+/** Lo que cuesta quitarse y ponerse la mochila (Катя 30-dic; la calidad no lo cambia). */
+export const TIEMPOS_MOCHILA: Record<TipoMochila, { quitar: string; poner: string }> = {
+  morral: { quitar: 'gratis', poner: 'acción adicional' },
+  contrabandista: { quitar: 'acción adicional', poner: 'acción' },
+  viaje: { quitar: 'acción', poner: 'acción + acción adicional' },
+  explorador: { quitar: 'acción', poner: 'acción + acción adicional' },
+  armazon: { quitar: 'turno entero (acción, acción adicional y movimiento)', poner: '1 minuto (10 asaltos)' },
+};
+export const tiemposMochila = (it: Pick<Item, 'subtipo' | 'nombre'>) => TIEMPOS_MOCHILA[tipoMochila(it)];
 export function tipoMochila(it: Pick<Item, 'subtipo' | 'nombre'>): TipoMochila {
   const s = (it.subtipo || it.nombre).toLowerCase();
   if (/morral/.test(s)) return 'morral';
