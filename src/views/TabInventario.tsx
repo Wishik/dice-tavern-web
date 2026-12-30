@@ -367,7 +367,8 @@ function BarraCarga({ carga }: { carga: EstadoCarga }) {
 
 const POR_QUE_CONT = [
   'Si todo es del mismo tipo, se guarda junto y se aprovecha el volumen (pequeño = 20, diminuto = 1; 100 por hueco).',
-  'Si mezclas tipos, cada tipo va en sus propios huecos.',
+  'Si mezclas tipos, cada tipo va en sus propios huecos: 5 pequeños o 100 diminutos por hueco.',
+  'En cofres, cestas y barriles basta la misma categoría (todo armas, todo armaduras…); en bolsas y sacos, mismo tipo y subtipo.',
 ];
 export const POR_QUE_MOCHILA = 'Sueltos en la mochila, solo se apilan objetos idénticos: 2 pequeños o 50 diminutos por hueco. Si los metes en un contenedor solo de ese tipo, se aprovecha el volumen.';
 /** Botón «¿Por qué?» que despliega la regla. */

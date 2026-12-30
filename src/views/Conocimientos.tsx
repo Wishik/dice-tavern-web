@@ -219,7 +219,8 @@ async function entradas(cat: string): Promise<Entrada[]> {
       return [
         { id: 'reglas', nombre: '📏 Las dos reglas', ver: () => <ul>
           <li>Si todo es del mismo tipo, se guarda junto y se aprovecha el volumen (pequeño = 20, diminuto = 1; 100 de volumen por hueco).</li>
-          <li>Si mezclas tipos, cada tipo va en sus propios huecos.</li>
+          <li>Si mezclas tipos, cada tipo va en sus propios huecos: 5 pequeños o 100 diminutos por hueco.</li>
+          <li>«Mismo tipo»: en cofres, cestas y barriles, la misma categoría (todo armas, todo armaduras…); en bolsas y sacos, el mismo tipo y subtipo.</li>
           <li>Sueltos en la mochila, solo se apilan objetos idénticos: 2 pequeños o 50 diminutos por hueco. Si los metes en un contenedor solo de ese tipo, se aprovecha el volumen.</li>
           <li>Las monedas tienen ½ de volumen: en una bolsa de 100 caben 200. Lo mediano o mayor nunca se apila y ocupa sus huecos.</li>
         </ul> },
