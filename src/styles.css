@@ -1665,3 +1665,21 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .grupo-filtro { display: block; }
 .grupo-filtro > summary { cursor: pointer; margin-bottom: 4px; }
 .grupo-filtro > .chip-filtro { margin: 0 4px 4px 0; }
+
+/* Almacenamiento visual (Катя 30-dic) */
+.vista-cont { margin: 4px 0 6px; font-size: 13px; }
+.vc-cabecera { font-weight: 600; }
+.vc-modo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 3px 0; padding: 3px 8px; border-radius: 8px; background: #f1e7d2; }
+.vc-modo.verde { background: #dcefd6; color: #1f5a1a; }
+.vc-modo.amarillo { background: #fbefc4; color: #6d4f00; }
+.btn-porque { border: 1px solid currentColor; background: transparent; color: inherit; border-radius: 999px; padding: 0 8px; font: inherit; font-size: 12px; cursor: pointer; }
+.porque-texto { flex-basis: 100%; display: flex; flex-direction: column; font-size: 12px; opacity: .9; }
+.vc-barra { display: block; height: 7px; border-radius: 4px; background: rgba(106,86,67,.18); overflow: hidden; margin: 2px 0; }
+.vc-barra > span { display: block; height: 100%; background: var(--oro, #c9a227); }
+.vc-linea small { display: block; }
+.vc-huecos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px; }
+.vc-hueco { border: 1px solid #d8c49a; border-radius: 8px; padding: 3px 6px; background: #fffaf0; }
+.vc-hueco small { display: block; }
+.vc-hueco.libre { border-style: dashed; background: transparent; color: #8a7a62; }
+.hueco-fila { margin-left: auto; font-size: 11px; color: #7a6a52; white-space: nowrap; padding-right: 6px; }
+.porque-mochila { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }

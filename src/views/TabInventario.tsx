@@ -12,7 +12,7 @@ import { NOMBRE_TAMANO, tipoContenedor } from '../contenedoresTam';
 import { firmaObjeto } from '../rules';
 import { activoEnCampana, esPensado, necesitaPermiso, nombreEnganche, pedirPermiso, peticiones } from '../permisosAtado';
 import { MAX_DIMINUTOS_BOLSILLO, cabenEnBolsillo, meterEnBolsillo, motivoBolsillo, objetosBolsillo, sacarDeBolsillo } from '../bolsillos';
-import { tiemposMochila, NIVELES_CARGA, cabeTamanoCinturon, capacidadU, esRigido, huecosCapacidad, huecosCinturon, huecosUsadosEn, indiceCalidad, tamanoDe, unidadesDentro } from '../huecos';
+import { efectoGuardar, esApilable, porHuecoSuelto, resumenContenedor, tiemposMochila, NIVELES_CARGA, cabeTamanoCinturon, capacidadU, esRigido, huecosCapacidad, huecosCinturon, huecosUsadosEn, indiceCalidad, tamanoDe, unidadesDentro } from '../huecos';
 import { CALIDADES, CATEGORIAS_ITEM, TAMANOS, type Enganche, type Tamano, MONEDAS, RANURAS_EQUIPO, TIPO_RANURA, cabeEnRanura, ATRIBUTOS, type Atributo, type Item, type Moneda, type Personaje, type RanuraEquipo } from '../types';
 import { L, T, idioma, RU_MONEDAS, RU_ATRIBUTOS } from '../i18n';
 import { tr } from '../ru';
@@ -222,7 +222,7 @@ export function TabInventario() {
       if (destinoC.id === it.id || destinoC.id === deDentro || contiene(it, destinoC.id)) return;
       let n = 0; while (n < it.cantidad && !motivoNoCabe(destinoC, { ...it, cantidad: n + 1 })) n++;
       if (!n) { alert(motivoNoCabe(destinoC, { ...it, cantidad: 1 }) ?? L('No cabe.', 'Не влезает.')); return; }
-      const meter = (k: number) => upd((x) => { const y = sacar(x, k); const cc = unoDe(x, destinoC.id); if (cc && y) meterDentro(cc, y); });
+      const meter = (k: number) => { const e = efectoGuardar(destinoC, { ...it, cantidad: k }); if (e && !confirm(e)) return; upd((x) => { const y = sacar(x, k); const cc = unoDe(x, destinoC.id); if (cc && y) meterDentro(cc, y); }); };
       if (it.cantidad > 1) { setCuantos({ it, max: n, hacer: meter }); return; }
       meter(n);
       return;
@@ -233,6 +233,7 @@ export function TabInventario() {
     // Sacar de un contenedor a la mochila (todo) o al cinturón (una unidad).
     const parte = aZona === 'cinturon' && it.cantidad > 1 ? 1 : it.cantidad;
     if (!cabe(p, { ...it, cantidad: parte }, { zona: aZona })) return;
+    { const c = porId(p, deDentro); const e = c ? efectoGuardar(c, { ...it, cantidad: parte }, true) : null; if (e && !confirm(e)) return; }
     upd((x) => { const y = sacar(x, parte); if (y) poner(x, y, { zona: aZona }); });
   };
 
@@ -267,6 +268,7 @@ export function TabInventario() {
           {p.mochila.length > 0 && <ListaItems items={p.mochila} limites={[0]} onAbrir={(i) => setAbierto({ zona: 'mochila', i })} />}
         </> : <>
           <p className="nota">{td(carga.mochila.nombre)} · {nombreCalidad(carga.mochila)}: {carga.capacidad - carga.huecosFue} {L('huecos', 'ячеек')} + {carga.huecosFue} {L('de FUE', 'за Силу')}{carga.tipo === 'morral' ? L(' (todos sin penalización)', ' (все без штрафа)') : ''}.</p>
+          <p className="nota pequena porque-mochila"><PorQue lineas={[POR_QUE_MOCHILA]} /></p>
           <p className="nota pequena">⏱ {L(`Quitártela: ${tiemposMochila(carga.mochila).quitar} · Ponértela: ${tiemposMochila(carga.mochila).poner}`, `Снять: ${tiemposMochila(carga.mochila).quitar} · Надеть: ${tiemposMochila(carga.mochila).poner}`)}</p>
           <BarraCarga carga={carga} />
           <p className={carga.nivel > 0 ? 'aviso-carga' : 'nota'}><strong>{L(NIVELES_CARGA[carga.nivel].es, NIVELES_CARGA[carga.nivel].ru)}</strong>
@@ -274,7 +276,7 @@ export function TabInventario() {
             {carga.penalizacion < 0 ? ` · ${L('Velocidad', 'Скорость')} ${carga.penalizacion} ${L('pies', 'фт')}` : ''}{carga.efecto ? ` · ${carga.efecto}` : ''}</p>
           {fijasMochila(carga) && <p className="nota pequena">{fijasMochila(carga)}</p>}
           {carga.sobreMaximo && <p className="error">{L(`Llevas ${carga.usados} huecos y tu mochila da ${carga.capacidad}. Saca o deja algo.`, `Занято ${carga.usados} ячеек, а рюкзак даёт ${carga.capacidad}. Вынь или оставь что-нибудь.`)}</p>}
-          <ListaItems zona="mochila" onSoltar={soltar} onAbrirDentro={(c, y) => setVerDentro({ c, it: y })} items={p.mochila} limites={carga.limites} capacidad={carga.capacidad} bajaVel={carga.nivel - carga.nivelVelocidad} onAbrir={(i) => setAbierto({ zona: 'mochila', i })} mostrarTramos onMover={(de, a) => upd((x) => { const [y] = x.mochila.splice(de, 1); x.mochila.splice(a, 0, y); })} />
+          <ListaItems verHuecos zona="mochila" onSoltar={soltar} onAbrirDentro={(c, y) => setVerDentro({ c, it: y })} items={p.mochila} limites={carga.limites} capacidad={carga.capacidad} bajaVel={carga.nivel - carga.nivelVelocidad} onAbrir={(i) => setAbierto({ zona: 'mochila', i })} mostrarTramos onMover={(de, a) => upd((x) => { const [y] = x.mochila.splice(de, 1); x.mochila.splice(a, 0, y); })} />
           <BotonAnadir onClick={() => carga.usados >= carga.capacidad ? alert(mochilaLlena(p)) : setAnadir({ zona: 'mochila' })}>Añadir a la mochila</BotonAnadir>
         </>}
       </Seccion>
@@ -363,13 +365,60 @@ function BarraCarga({ carga }: { carga: EstadoCarga }) {
   );
 }
 
+const POR_QUE_CONT = [
+  'Si todo es del mismo tipo, se guarda junto y se aprovecha el volumen (pequeño = 20, diminuto = 1; 100 por hueco).',
+  'Si mezclas tipos, cada tipo va en sus propios huecos.',
+];
+export const POR_QUE_MOCHILA = 'Sueltos en la mochila, solo se apilan objetos idénticos: 2 pequeños o 50 diminutos por hueco. Si los metes en un contenedor solo de ese tipo, se aprovecha el volumen.';
+/** Botón «¿Por qué?» que despliega la regla. */
+export function PorQue({ lineas }: { lineas: string[] }) {
+  const [ver, setVer] = useState(false);
+  return <>
+    <button type="button" className="btn-porque" onClick={(e) => { e.stopPropagation(); setVer(!ver); }}>{L('¿Por qué?', 'Почему?')}</button>
+    {ver && <span className="porque-texto">{lineas.map((l) => <span key={l}>{l}</span>)}</span>}
+  </>;
+}
+/** Cómo va un contenedor (Катя 30-dic): huecos usados, modo en verde (exclusivo) o amarillo (mezcla), barra de volumen o un hueco por tarjeta. */
+export function VistaContenedor({ c }: { c: Item }) {
+  if (c.tipo !== 'contenedor' || esRecipiente(c)) return null;
+  const r = resumenContenedor(c);
+  const libres = Math.max(0, r.huecosTotal - (r.exclusivo ? r.huecosUsados : r.huecos.length));
+  const barra = (n: number, de: number) => <span className="vc-barra"><span style={{ width: `${Math.min(100, (n / Math.max(1, de)) * 100)}%` }} /></span>;
+  return (
+    <div className="vista-cont">
+      <div className="vc-cabecera">📦 {td(c.nombre)} · <b>{r.huecosUsados} / {r.huecosTotal}</b> {L('huecos', 'ячеек')}</div>
+      {r.vacio ? <div className="vc-modo">{L('Vacío', 'Пусто')} · 0 / {r.volTotal} vol. <PorQue lineas={POR_QUE_CONT} /></div>
+        : r.exclusivo ? <>
+          <div className="vc-modo verde">✅ {L(`Solo ${r.deQue}: todo junto, se aprovecha el volumen`, `Только ${r.deQue}: всё вместе`)} <PorQue lineas={POR_QUE_CONT} /></div>
+          <div className="vc-linea">{barra(r.volUsado, r.volTotal)}<small>{r.lista} — {String(Math.round(r.volUsado * 10) / 10).replace('.', ',')} / {r.volTotal} vol.</small></div>
+        </> : <>
+          <div className="vc-modo amarillo">🔀 {L('Mezcla objetos: cada tipo va en sus propios huecos', 'Смесь: каждый тип в своих ячейках')} <PorQue lineas={POR_QUE_CONT} /></div>
+          <div className="vc-huecos">
+            {r.huecos.map((h, i) => <div key={i} className="vc-hueco">
+              <small><b>{L('Hueco', 'Ячейка')} {i + 1}</b> · {td(h.nombre)} ×{h.cantidad} — {h.cabe > 1 ? `${h.cantidad} ${L('de', 'из')} ${h.cabe}` : L('lleno', 'полная')}</small>
+              {barra(h.cantidad, h.cabe)}
+              {!h.lleno && <small className="nota pequena">{L(`Solo caben más ${td(h.nombre)} aquí`, `Сюда влезет только ${td(h.nombre)}`)}</small>}
+            </div>)}
+            {libres > 0 && <div className="vc-hueco libre"><small>{libres === 1 ? L('1 hueco libre', '1 свободная') : L(`${libres} huecos libres`, `Свободно: ${libres}`)}</small></div>}
+          </div>
+        </>}
+    </div>
+  );
+}
+
 /** Adónde se suelta un objeto arrastrado: otra lista (mochila o cinturón), una posición, o dentro de un contenedor. */
 export interface Soltar { deZona: string; de: number; aZona: string; a: number | null; dentro: boolean }
 /** Lista de objetos con sus huecos. `limites`: hasta qué hueco llega cada nivel (en el cinturón, solo su capacidad). */
 /** Contenedores que se pueden desplegar en la lista (bolsas, sacos, cofres… o lo que lleve algo dentro). */
+/** En la mochila: «1 de 2», «23 de 50» o «ocupa 2 huecos». */
+const huecoFila = (it: Item, n: number) => {
+  const por = porHuecoSuelto(it);
+  if (esApilable(it) && !it.bolsa && it.tipo !== 'contenedor' && n <= 1) return L(`${it.cantidad} de ${por}`, `${it.cantidad} из ${por}`);
+  return n === 1 ? L('ocupa 1 hueco', '1 ячейка') : L(`ocupa ${n} huecos`, `${n} ячеек`);
+};
 const desplegable = (it: Item) => !it.liquido && (it.tipo === 'contenedor' || !!it.contenido?.length);
 const CLAVE_ABIERTOS = 'dicetavern.contenedoresAbiertos';
-function ListaItems({ items, limites, capacidad, huecos = espaciosItem, onAbrir, onAbrirDentro, mostrarTramos, onMover, onSoltar, zona = '', bajaVel = 0, sinAsa }: { /** Fila de arriba sin asa (el contenedor del equipo: se despliega, pero no se arrastra). */ sinAsa?: boolean; items: Item[]; limites: number[]; capacidad?: number; bajaVel?: number; huecos?: (it: Item) => number; onAbrir: (i: number) => void; onAbrirDentro?: (contenedor: string, it: Item) => void; mostrarTramos?: boolean; onMover?: (de: number, a: number) => void; onSoltar?: (s: Soltar) => void; zona?: string }) {
+function ListaItems({ items, limites, capacidad, huecos = espaciosItem, onAbrir, onAbrirDentro, mostrarTramos, onMover, onSoltar, zona = '', bajaVel = 0, sinAsa, verHuecos }: { /** Mochila: en cada fila cuánto lleva de lo que cabe en su hueco (Катя 30-dic). */ verHuecos?: boolean; /** Fila de arriba sin asa (el contenedor del equipo: se despliega, pero no se arrastra). */ sinAsa?: boolean; items: Item[]; limites: number[]; capacidad?: number; bajaVel?: number; huecos?: (it: Item) => number; onAbrir: (i: number) => void; onAbrirDentro?: (contenedor: string, it: Item) => void; mostrarTramos?: boolean; onMover?: (de: number, a: number) => void; onSoltar?: (s: Soltar) => void; zona?: string }) {
   // Arrastrar: se coge del asa ⠿ (dedo o ratón). Se puede soltar en la misma lista (ordenar), en la otra (mochila ↔ cinturón),
   // encima de un contenedor (en el centro de su fila se mete dentro; en los bordes, se coloca al lado) o en un contenedor desplegado.
   // Lo de dentro de un contenedor desplegado (zona «dentro:<id>») se arrastra igual: fuera, a otra lista o a otro contenedor.
@@ -443,6 +492,7 @@ function ListaItems({ items, limites, capacidad, huecos = espaciosItem, onAbrir,
     const dentro = c.contenido ?? [];
     return (
       <li className="dentro-contenedor">
+        <VistaContenedor c={c} />
         <ol className={`lista-items lista-dentro${dentro.length ? '' : ' vacia'}`} data-zona={dz}>
           {dentro.length === 0 ? <li className="vacio">{L('Vacío: arrastra algo aquí.', 'Пусто: перетащи сюда.')}</li>
             : dentro.map((y, j) => {
@@ -483,6 +533,7 @@ function ListaItems({ items, limites, capacidad, huecos = espaciosItem, onAbrir,
             {!sinAsa && asa(i, zona)}
             {abre && botonDesplegar(it)}
             <button className="item-boton" onClick={() => onAbrir(i)}>{td(it.nombre)}{resumenItem(it)}</button>
+            {verHuecos && <span className="hueco-fila">{huecoFila(it, n)}</span>}
           </li>
           {abierto && listaDentro(it)}
         </Fragment>);
@@ -1497,12 +1548,13 @@ function BloqueContenido({ it, monedero }: { it: Item; monedero: boolean }) {
         <span>📦 {L('Dentro', 'Внутри')}: {dentro.length ? '' : L('nada.', 'ничего.')}</span>
         {dentro.map((y) => <button key={y.id} className="btn" onClick={() => setVer(y)}>{nombreConLiquido(y)}{y.cantidad > 1 ? ` ×${y.cantidad}` : ''}</button>)}
         <button className="btn" onClick={() => setMeter(true)}>＋ {L('Meter algo', 'Положить внутрь')}</button>
-        {!esRecipiente(it) && <small className="nota pequena">{L(`Lleva ${Math.round(unidadesDentro(it))} de ${capacidadU(it)} de volumen y usa ${huecosUsadosEn(it)} de ${huecosCapacidad(it)} huecos. Cada hueco (100 de volumen) lleva un solo tipo de objeto: diminuto 1, pequeño 20, mediano 100, grande 200, enorme 300${esRigido(it) ? '; en un rígido, lo mediano o mayor ocupa el 80 %' : ''}.`, `${Math.round(unidadesDentro(it))} / ${capacidadU(it)} ед.`)}</small>}
+        {!esRecipiente(it) && <VistaContenedor c={it} />}
       </>}
       {meter && <ModalElegirSuelto titulo={L(`Meter en ${td(it.nombre)}`, `Положить в «${td(it.nombre)}»`)} motivo={(y) => y.id === it.id ? 'x' : motivoNoCabe(it, y, monedero)}
         onElegir={(s) => {
           const n = cuantasCaben(s.it);
           if (n < s.it.cantidad) alert(L(`Solo caben ${n} de ${s.it.cantidad}: el resto se queda donde estaba.`, `Влезает только ${n} из ${s.it.cantidad}.`));
+          { const e = efectoGuardar(it, { ...s.it, cantidad: n }); if (e && !e.startsWith('No cabe') && !confirm(e)) return; }
           upd((x) => { const y = sacarSuelto(x, s.l, n); const c = unoDe(x, it.id); if (c && y) meterDentro(c, y); });
           setMeter(false);
         }} onClose={() => setMeter(false)} />}

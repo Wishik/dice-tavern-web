@@ -28,6 +28,7 @@ const CATEGORIAS: Apartado[] = [
   { id: 'monturas', es: 'Monturas', ru: 'Скакуны', icono: '🐴' },
   { id: 'criaturas', es: 'Criaturas', ru: 'Существа', icono: '🐉' },
   { id: 'estados', es: 'Estados', ru: 'Состояния', icono: '😵' },
+  { id: 'guardar', es: 'Cómo se guardan los objetos', ru: 'Как хранятся предметы', icono: '📦' },
 ];
 
 const mayus = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
@@ -213,6 +214,25 @@ async function entradas(cat: string): Promise<Entrada[]> {
       const ru = idioma() === 'ru';
       return m.map((x) => ({ id: x.id, nombre: ru ? x.ru : x.es, sub: `${ru ? x.tipo[1] : x.tipo[0]} · ${L('VD', 'ПО')} ${x.vd < 1 && x.vd > 0 ? `1/${Math.round(1 / x.vd)}` : x.vd}`, buscar: x.en, ver: () => <BloqueMonstruo m={x} /> }));
     }
+    case 'guardar':
+      // Ayuda del inventario (Катя 30-dic).
+      return [
+        { id: 'reglas', nombre: '📏 Las dos reglas', ver: () => <ul>
+          <li>Si todo es del mismo tipo, se guarda junto y se aprovecha el volumen (pequeño = 20, diminuto = 1; 100 de volumen por hueco).</li>
+          <li>Si mezclas tipos, cada tipo va en sus propios huecos.</li>
+          <li>Sueltos en la mochila, solo se apilan objetos idénticos: 2 pequeños o 50 diminutos por hueco. Si los metes en un contenedor solo de ese tipo, se aprovecha el volumen.</li>
+          <li>Las monedas tienen ½ de volumen: en una bolsa de 100 caben 200. Lo mediano o mayor nunca se apila y ocupa sus huecos.</li>
+        </ul> },
+        { id: 'verde', nombre: '✅ Etiqueta verde: solo un tipo', ver: () => <>
+          <p>Todo lo de dentro es del mismo tipo (o son riquezas, que siempre van juntas). En los cofres, cestas y barriles basta la misma categoría: todo armas, todo armaduras… Se cuenta todo junto por volumen y se ve una sola barra.</p>
+          <p className="nota">Ejemplo: Cofre pequeño (300 de volumen) con Daga ×8 y Hacha de mano ×2 → «Solo armas: todo junto» · 200 / 300 vol. · 2 / 3 huecos.</p>
+        </> },
+        { id: 'amarilla', nombre: '🔀 Etiqueta amarilla: mezcla', ver: () => <>
+          <p>Hay objetos de tipos distintos: cada tipo va en sus propios huecos. Se ve una tarjeta por hueco con lo que lleva y cuánto cabe; si un hueco está a medias, solo caben más de ese mismo objeto ahí. Los huecos libres salen con borde discontinuo.</p>
+          <p className="nota">Ejemplo: Bolsa con Gema ×12 y Poción de curación ×1 → Hueco 1 · Gema ×12; Hueco 2 · Poción de curación ×1.</p>
+        </> },
+        { id: 'aviso', nombre: '⚠️ Aviso al guardar', ver: () => <p>Si al meter o sacar algo el contenedor cambia de modo o de huecos, la app te lo dice antes: «Si metes esta poción, el cofre pasará a mezcla y ocupará 1 hueco más».</p> },
+      ];
     case 'estados':
       return ESTADOS.map((x) => ({ id: x.id, nombre: `${x.icono} ${L(x.es, x.ru)}`, ver: () => <p>{L(x.efEs, x.efRu)}</p> }));
   }

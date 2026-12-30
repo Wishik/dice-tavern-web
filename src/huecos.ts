@@ -236,6 +236,51 @@ export function huecosUsadosEn(c: Item, dentro: Item[] = c.contenido ?? []): num
 /** Huecos de capacidad de un contenedor (los de menos de 100 unidades, 1). */
 export const huecosCapacidad = (c: Item) => Math.max(1, Math.ceil(capacidadU(c) / 100 - 1e-9));
 
+// ---------------------------------------------------------------- Cómo se ve un contenedor (Катя 30-dic)
+export interface HuecoVisto { nombre: string; cantidad: number; cabe: number; lleno: boolean }
+export interface ResumenContenedor {
+  exclusivo: boolean; vacio: boolean; huecosUsados: number; huecosTotal: number; volUsado: number; volTotal: number;
+  /** Exclusivo: de qué es («armas», «riquezas», «Daga»). */ deQue: string;
+  /** Mezcla: un hueco por tarjeta. */ huecos: HuecoVisto[];
+  /** Exclusivo: lo que lleva («Daga ×8 · Hacha de mano ×2»). */ lista: string;
+}
+const NOMBRE_TIPO: Record<string, string> = { arma: 'armas', armadura: 'armaduras', escudo: 'escudos', municion: 'munición', consumible: 'consumibles', herramienta: 'herramientas', ropa: 'ropa', util: 'útiles', joya: 'joyas' };
+/** Para la vista: modo (exclusivo o mezcla), huecos usados y, en mezcla, cada hueco con lo que lleva y cuánto cabe. */
+export function resumenContenedor(c: Item): ResumenContenedor {
+  const dentro = c.contenido ?? [];
+  const exclusivo = esExclusivo(dentro, c);
+  const volUsado = unidadesDentro(c, dentro);
+  const r: ResumenContenedor = { exclusivo, vacio: !dentro.length, huecosUsados: huecosUsadosEn(c, dentro), huecosTotal: huecosCapacidad(c), volUsado, volTotal: capacidadU(c), deQue: '', huecos: [], lista: dentro.map((y) => `${y.nombre}${y.cantidad > 1 ? ` ×${y.cantidad}` : ''}`).join(' · ') };
+  if (dentro.length && exclusivo) {
+    const y = dentro[0];
+    r.deQue = esRiqueza(y) ? 'riquezas' : esRigido(c) && new Set(dentro.map((z) => (z.subtipo ?? z.nombre).toLowerCase())).size > 1 ? (NOMBRE_TIPO[y.tipo] ?? y.tipo) : (y.subtipo ?? y.nombre);
+  }
+  if (!exclusivo) {
+    const g = new Map<string, Item[]>();
+    for (const y of dentro) { const k = claveHueco(y, c); g.set(k, [...(g.get(k) ?? []), y]); }
+    for (const items of g.values()) {
+      const una = unidadesEn(c, { ...items[0], cantidad: 1 }, false);
+      const cabe = Math.max(1, Math.floor(100 / una + 1e-9));
+      let n = items.reduce((s2, y) => s2 + Math.max(1, y.cantidad || 1), 0);
+      const nombre = items[0].subtipo && items.every((y) => y.subtipo === items[0].subtipo) && items.length > 1 ? items[0].subtipo : items[0].nombre;
+      if (una >= 100) { for (let i = 0; i < n; i++) for (let h = 0; h < Math.ceil(una / 100 - 1e-9); h++) r.huecos.push({ nombre, cantidad: 1, cabe: 1, lleno: true }); continue; }
+      while (n > 0) { const k = Math.min(cabe, n); r.huecos.push({ nombre, cantidad: k, cabe, lleno: k >= cabe }); n -= k; }
+    }
+  }
+  return r;
+}
+/** Una línea con lo que cambia al meter (o sacar) algo: el modo o los huecos. null si no cambia nada importante. */
+export function efectoGuardar(c: Item, it: Item, sacar = false): string | null {
+  const antes = c.contenido ?? [];
+  const despues = sacar ? antes.map((y) => (y.id === it.id ? { ...y, cantidad: y.cantidad - it.cantidad } : y)).filter((y) => y.cantidad > 0) : [...antes, it];
+  const a = resumenContenedor(c), d = resumenContenedor({ ...c, contenido: despues });
+  const que = `${it.cantidad > 1 ? `estos ${it.cantidad} ` : 'este '}«${it.nombre}»`;
+  if (!sacar && d.huecosUsados > d.huecosTotal) return `No cabe: ${c.nombre} necesitaría ${d.huecosUsados} huecos y solo tiene ${d.huecosTotal}.`;
+  if (antes.length && a.exclusivo && !d.exclusivo) return `Si metes ${que}, ${c.nombre} pasará a mezcla y ocupará ${d.huecosUsados - a.huecosUsados === 1 ? '1 hueco más' : d.huecosUsados - a.huecosUsados > 1 ? `${d.huecosUsados - a.huecosUsados} huecos más` : 'los mismos huecos'}.`;
+  if (sacar && !a.exclusivo && d.exclusivo && despues.length) return `Si sacas ${que}, ${c.nombre} volverá a ser solo de ${d.deQue} y se aprovechará el volumen (pasará de ${a.huecosUsados} a ${d.huecosUsados} huecos).`;
+  return null;
+}
+
 // ---------------------------------------------------------------- Atado a la mochila
 const ORDEN_T: Tamano[] = ['diminuto', 'pequeno', 'mediano', 'grande', 'enorme', 'gargantuesco'];
 export const ENGANCHES: { id: Enganche; es: string; ru: string; pensado: RegExp; max: Tamano; cuantos: number }[] = [
