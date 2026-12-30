@@ -302,7 +302,9 @@ export function bloquesContenedor(c: Item): { exclusivo: boolean; bloques: Bloqu
     bloques.push({ indices: ids, grupo: true, nombre: esRiqueza(items[0]) ? 'Riquezas' : nombre, cuantos: n, caben: cabe * Math.max(1, nh), rellenos });
   }
   const usados = bloques.reduce((s, b) => s + b.rellenos.length, 0);
-  return { exclusivo: false, total, bloques, cabecera: Array.from({ length: Math.max(total, usados) }, (_, i) => (i < usados ? 1 : 0)) };
+  // Cabecera: primero los huecos llenos, luego los que van a medias (naranja) y al final los libres (Катя 30-dic).
+  const todos = bloques.flatMap((b) => b.rellenos).sort((a, b) => b - a);
+  return { exclusivo: false, total, bloques, cabecera: Array.from({ length: Math.max(total, usados) }, (_, i) => todos[i] ?? 0) };
 }
 /** Una línea con lo que cambia al meter (o sacar) algo: el modo o los huecos. null si no cambia nada importante. */
 export function efectoGuardar(c: Item, it: Item, sacar = false): string | null {

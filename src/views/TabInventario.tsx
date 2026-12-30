@@ -274,7 +274,7 @@ export function TabInventario() {
           <p className="nota">{td(carga.mochila.nombre)} · {nombreCalidad(carga.mochila)}: {carga.capacidad - carga.huecosFue} {L('huecos', 'ячеек')} + {carga.huecosFue} {L('de FUE', 'за Силу')}{carga.tipo === 'morral' ? L(' (todos sin penalización)', ' (все без штрафа)') : ''}.</p>
           <p className="nota pequena porque-mochila"><PorQue lineas={[POR_QUE_MOCHILA]} /></p>
           <p className="nota pequena">⏱ {L(`Quitártela: ${tiemposMochila(carga.mochila).quitar} · Ponértela: ${tiemposMochila(carga.mochila).poner}`, `Снять: ${tiemposMochila(carga.mochila).quitar} · Надеть: ${tiemposMochila(carga.mochila).poner}`)}</p>
-          <CubosMochila carga={carga} />
+          <BarraCarga carga={carga} />
           <p className={carga.nivel > 0 ? 'aviso-carga' : 'nota'}><strong>{L(NIVELES_CARGA[carga.nivel].es, NIVELES_CARGA[carga.nivel].ru)}</strong>
             {carga.nivelEfectos !== carga.nivel || carga.nivelVelocidad !== carga.nivel ? L(' (tu mochila te lo rebaja)', ' (рюкзак снижает уровень)') : ''}
             {carga.penalizacion < 0 ? ` · ${L('Velocidad', 'Скорость')} ${carga.penalizacion} ${L('pies', 'фт')}` : ''}{carga.efecto ? ` · ${carga.efecto}` : ''}</p>
@@ -357,11 +357,16 @@ function fijasMochila(c: EstadoCarga): string {
   return out.join(' ');
 }
 
-/** Cabecera de la mochila (Катя 30-dic): un cuadradito por hueco, lleno si está ocupado; el borde, del color de su tramo de carga. */
-function CubosMochila({ carga }: { carga: EstadoCarga }) {
-  const n = Math.max(carga.capacidad, carga.usados);
-  const clases = Array.from({ length: n }, (_, i) => { if (i >= carga.capacidad) return 'fuera'; const t = carga.limites.findIndex((h) => i + 1 <= h); return t > 0 ? `t${t - 1}` : ''; });
-  return <div className="cubos-mochila"><Cubos rellenos={Array.from({ length: n }, (_, i) => (i < carga.usados ? 1 : 0))} clases={clases} titulo={L(`${carga.usados} de ${carga.capacidad} huecos ocupados`, `Занято ${carga.usados} из ${carga.capacidad}`)} /></div>;
+/** Barra de huecos: cada tramo de color es un nivel de carga, hasta lo que da la mochila. */
+function BarraCarga({ carga }: { carga: EstadoCarga }) {
+  const max = Math.max(1, carga.capacidad, carga.usados);
+  const pct = (n: number) => `${(n / max) * 100}%`;
+  return (
+    <div className="barra-carga" title={L(`${carga.usados} huecos usados`, `Занято ячеек: ${carga.usados}`)}>
+      {carga.limites.map((h, i) => { const desde = i ? carga.limites[i - 1] : 0; const w = Math.max(0, Math.min(h, carga.capacidad) - Math.min(desde, carga.capacidad)); return w > 0 && <div key={i} className={`zona ${i ? `t${i - 1}` : 'libre'}`} style={{ width: pct(w) }} />; })}
+      <div className="relleno" style={{ width: pct(Math.min(carga.usados, max)) }} />
+    </div>
+  );
 }
 /** Avisos con el formato de la app (dialogos.tsx): pedir(texto, ok) pregunta Sí / No; info(texto) solo avisa. */
 function useAviso() {
@@ -383,7 +388,7 @@ export function PorQue({ lineas }: { lineas: string[] }) {
 }
 /** Cuadraditos de huecos (Катя 30-dic): uno por hueco; lleno, rellenado de abajo arriba en proporción, o solo el borde si está libre. */
 export function Cubos({ rellenos, titulo, clases }: { rellenos: number[]; titulo: string; clases?: string[] }) {
-  return <span className="cubos" title={titulo} aria-label={titulo} role="img">{rellenos.map((f, i) => <span key={i} className={`cubo${clases?.[i] ? ` ${clases[i]}` : ''}`}><span style={{ height: `${Math.round(Math.max(0, Math.min(1, f)) * 100)}%` }} /></span>)}</span>;
+  return <span className="cubos" title={titulo} aria-label={titulo} role="img">{rellenos.map((f, i) => <span key={i} className={`cubo ${f >= 1 - 1e-9 ? 'lleno' : f > 0 ? 'medio' : 'libre'}${clases?.[i] ? ` ${clases[i]}` : ''}`}><span style={{ height: `${Math.round(Math.max(0, Math.min(1, f)) * 100)}%` }} /></span>)}</span>;
 }
 const nHuecos = (n: number) => (n === 1 ? L('1 hueco', '1 ячейка') : L(`${n} huecos`, `${n} ячеек`));
 const fmtVol = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',');
@@ -415,7 +420,7 @@ function BloquesContenedor({ c, linea }: { c: Item; linea: (y: Item, j: number, 
     if (b.exclusivo) return <li key="ex" className="bloque-h"><ul className="bloque-lineas">{bl.indices.map((j) => linea(dentro[j], j))}</ul></li>;
     if (!bl.grupo) {
       const j = bl.indices[0], y = dentro[j];
-      return <li key={y.id} className="bloque-h"><ul className="bloque-lineas">{linea(y, j, <span className="bloque-der"><small className="tam-gris">{NOMBRE_TAMANO[tamanoDe(y)]}</small><Cubos rellenos={bl.rellenos} titulo={L(`Ocupa ${nHuecos(bl.rellenos.length)}`, `Занимает ${bl.rellenos.length}`)} /></span>)}</ul></li>;
+      return <li key={y.id} className="bloque-h"><ul className="bloque-lineas">{linea(y, j, <span className="bloque-der">{!tipoContenedor(y) && <small className="tam-gris">{NOMBRE_TAMANO[tamanoDe(y)]}</small>}<Cubos rellenos={bl.rellenos} titulo={L(`Ocupa ${nHuecos(bl.rellenos.length)}`, `Занимает ${bl.rellenos.length}`)} /></span>)}</ul></li>;
     }
     const tit = bl.rellenos.length === 1 ? L(`1 hueco compartido: ${bl.cuantos} de ${bl.caben}`, `1 общая ячейка: ${bl.cuantos} из ${bl.caben}`) : L(`${bl.rellenos.length} huecos compartidos: ${bl.cuantos} de ${bl.caben}`, `${bl.rellenos.length} общих ячеек: ${bl.cuantos} из ${bl.caben}`);
     return <li key={bl.indices.map((j) => dentro[j].id).join()} className="bloque-h grupo">
@@ -433,7 +438,7 @@ export interface Soltar { deZona: string; de: number; aZona: string; a: number |
 const huecoFila = (it: Item, n: number) => {
   const por = porHuecoSuelto(it);
   if (esApilable(it) && !it.bolsa && it.tipo !== 'contenedor' && n <= 1) return <><small>{it.cantidad} {L('de', 'из')} {por}</small><Cubos rellenos={[it.cantidad / por]} titulo={L(`1 hueco compartido: ${it.cantidad} de ${por}`, `1 общая ячейка: ${it.cantidad} из ${por}`)} /></>;
-  return <><small className="tam-gris">{NOMBRE_TAMANO[tamanoDe(it)]}</small>{n > 0 && <Cubos rellenos={Array(n).fill(1)} titulo={L(`Ocupa ${nHuecos(n)}`, `Занимает ${n}`)} />}</>;
+  return <>{!tipoContenedor(it) && <small className="tam-gris">{NOMBRE_TAMANO[tamanoDe(it)]}</small>}{n > 0 && <Cubos rellenos={Array(n).fill(1)} titulo={L(`Ocupa ${nHuecos(n)}`, `Занимает ${n}`)} />}</>;
 };
 const desplegable = (it: Item) => !it.liquido && (it.tipo === 'contenedor' || !!it.contenido?.length);
 const CLAVE_ABIERTOS = 'dicetavern.contenedoresAbiertos';

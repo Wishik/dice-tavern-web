@@ -1672,12 +1672,11 @@ select.campo:disabled { background: #d9ccb2; color: #7d6a55; cursor: not-allowed
 .vc-derecha { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
 .vc-derecha small { font-weight: 400; color: #7a6a52; }
 .cubos { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px; vertical-align: middle; flex-shrink: 0; max-width: 145px; }
-.cubos-mochila .cubos { max-width: none; justify-content: flex-start; }
-.cubo { position: relative; width: 11px; height: 11px; border: 1.5px solid #8a6a3e; border-radius: 2px; background: transparent; overflow: hidden; box-sizing: border-box; }
-.cubo > span { position: absolute; left: 0; right: 0; bottom: 0; background: #7a5130; }
-.cubo.t0 { border-color: #e19b85; } .cubo.t1 { border-color: #d47a63; } .cubo.t2 { border-color: #b9533e; } .cubo.fuera { border-color: #b00020; border-style: dashed; }
-.cubos-mochila { margin: 2px 0 4px; }
-.cubos-mochila .cubo { width: 13px; height: 13px; }
+/* Lleno = rojo, a medias = naranja (relleno en proporción), libre = solo borde verde (Катя 30-dic). */
+.cubo { position: relative; width: 11px; height: 11px; border: 1.5px solid #5f8f3e; border-radius: 2px; background: transparent; overflow: hidden; box-sizing: border-box; }
+.cubo > span { position: absolute; left: 0; right: 0; bottom: 0; }
+.cubo.lleno { border-color: #9e2b20; } .cubo.lleno > span { background: #b8382a; }
+.cubo.medio { border-color: #c8711c; } .cubo.medio > span { background: #e08a2e; }
 .bloque-h { list-style: none; border: 1px solid #d8c49a; border-radius: 8px; margin: 3px 0; padding: 0 !important; background: #fffaf0; display: block !important; }
 .bloque-h.grupo { padding-top: 2px !important; }
 .bloque-cab { display: flex; align-items: center; gap: 6px; padding: 2px 8px; font-size: 12px; font-weight: 600; color: #5a4630; border-bottom: 1px dashed #e2d2ae; }
