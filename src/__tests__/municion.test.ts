@@ -26,7 +26,7 @@ describe('munición', () => {
   it('al añadir se apila solo: 45+10 → 50 y 5 (50 por hueco suelta); 1+10 flechas → 11', () => {
     const p = nuevoPersonaje('x'); p.mochila = [itemMunicion('Flechas', 45)];
     meterEnMochila(p, itemMunicion('Flechas', 10));
-    expect(p.mochila.map((i) => i.cantidad)).toEqual([50, 5]);
+    expect(p.mochila.map((i) => i.cantidad)).toEqual([55]);
     const q = nuevoPersonaje('x'); q.mochila = [itemMunicion('Flechas', 1)];
     meterEnMochila(q, itemMunicion('Flechas', 10));
     expect(q.mochila.map((i) => i.cantidad)).toEqual([11]);

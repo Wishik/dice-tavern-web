@@ -476,7 +476,7 @@ export interface Soltar { deZona: string; de: number; aZona: string; a: number |
 /** En la mochila (Катя 30-dic): un montón que comparte hueco, «1 de 2» y su cuadradito a medias; lo que ocupa huecos enteros, su tamaño y un cuadradito por hueco. */
 const huecoFila = (it: Item, n: number) => {
   const por = porHuecoSuelto(it);
-  if (esApilable(it) && !it.bolsa && it.tipo !== 'contenedor' && n <= 1) return <><small>{it.cantidad} {L('de', 'из')} {por}</small><Cubos rellenos={[it.cantidad / por]} titulo={L(`1 hueco compartido: ${it.cantidad} de ${por}`, `1 общая ячейка: ${it.cantidad} из ${por}`)} /></>;
+  if (esApilable(it) && !it.bolsa && it.tipo !== 'contenedor') { const h = Math.max(1, n); return <><small>{it.cantidad} {L('de', 'из')} {por * h}</small><Cubos rellenos={Array.from({ length: h }, (_, k) => Math.max(0, Math.min(1, it.cantidad / por - k)))} titulo={h === 1 ? L(`1 hueco compartido: ${it.cantidad} de ${por}`, `1 общая ячейка: ${it.cantidad} из ${por}`) : L(`${h} huecos: ${it.cantidad} de ${por * h}`, `${h} ячеек`)} /></>; }
   return <>{!tipoContenedor(it) && <small className="tam-gris">{NOMBRE_TAMANO[tamanoDe(it)]}</small>}{n > 0 && <Cubos rellenos={Array(n).fill(1)} titulo={L(`Ocupa ${nHuecos(n)}`, `Занимает ${n}`)} />}</>;
 };
 const desplegable = (it: Item) => !it.liquido && (it.tipo === 'contenedor' || !!it.contenido?.length);
@@ -613,6 +613,9 @@ function ListaItems({ items, limites, capacidad, huecos = espaciosItem, onAbrir,
         const clase = fuera ? 'sobre t3' : nivel > 0 ? `sobre t${nivel - 1}` : '';
         const sep = separador && <li key={`sep${g[0]}`} className={`separador-carga ${fuera ? 't3' : `t${nivel - 1}`}`}>{separador}</li>;
         if (g.length === 1) return <Fragment key={items[g[0]].id}>{sep}{fila(items[g[0]], g[0], clase, verHuecos && <span className="hueco-fila">{huecoFila(items[g[0]], n)}</span>)}</Fragment>;
+        // Si para quien mira todo sale en una sola línea, una fila normal (sin cabecera de grupo).
+        const vis = lineasVisibles(items, g, ajenoF);
+        if (vis.length === 1) return <Fragment key={lista.map((y) => y.id).join()}>{sep}{fila(vis[0].it, vis[0].i, clase, <span className="hueco-fila">{huecoFila(vis[0].it, n)}</span>, vis[0].elegir)}</Fragment>;
         const total = lista.reduce((s2, y) => s2 + Math.max(1, y.cantidad || 1), 0);
         const por = porHuecoSuelto(lista[0]);
         const rellenos = Array.from({ length: n }, (_, k) => Math.max(0, Math.min(1, total / por - k)));

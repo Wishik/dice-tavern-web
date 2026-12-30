@@ -225,7 +225,8 @@ export const espaciosPorFuerza = (fue: number) => UMBRALES_FUE.filter((u) => fue
 /** Cuántas unidades idénticas van juntas en un hueco suelto de la mochila (munición y diminutos 50, pequeños 2, el resto 1). */
 export const maxPila = (it: Item): number => it.bolsa ? 1 : porHuecoSuelto(it);
 /** Máximo de unidades juntas según dónde esté: en la mochila la pila; en el cinturón y en el equipo, 1 (nada se apila suelto). */
-export const maxEn = (it: Item, zona: 'mochila' | 'cinturon' | 'equipo') => zona === 'mochila' ? maxPila(it) : 1;
+// En la mochila los iguales van en UN montón (sus huecos se cuentan juntos; Катя 30-dic): sin tope por pila.
+export const maxEn = (it: Item, zona: 'mochila' | 'cinturon' | 'equipo') => zona === 'mochila' ? (it.bolsa ? 1 : 9999) : 1;
 /** Huecos que ocupa una pila suelta en la mochila. */
 export const espaciosItem = (it: Item) => huecosSuelto(it);
 /** Mismo objeto (para apilar): todo igual salvo id y cantidad. */
@@ -252,8 +253,8 @@ export function espaciosNuevosMochila(p: Personaje, it: Item): number {
 export function compactarPilas(lista: Item[]): Item[] {
   const out: Item[] = [];
   for (const it of lista) {
-    if (it.bolsa || it.tipo === 'municion' || it.envase || !esApilable(it) || (['contenedor', 'contenedorMunicion', 'mochila'].includes(it.tipo) && !contenedorVacio(it))) { out.push(it); continue; }
-    const max = maxPila(it); let resto = it.cantidad || 1;
+    if (it.bolsa || it.envase || !esApilable(it) || (['contenedor', 'contenedorMunicion', 'mochila'].includes(it.tipo) && !contenedorVacio(it))) { out.push(it); continue; }
+    const max = it.bolsa ? 1 : Infinity; let resto = it.cantidad || 1;
     for (const y of pilasCon(out, it)) { const n = Math.min(resto, Math.max(0, max - y.cantidad)); y.cantidad += n; resto -= n; if (!resto) break; }
     if (resto) out.push({ ...it, cantidad: resto });
   }
@@ -268,7 +269,8 @@ export function meterEnMochila(p: Personaje, it: Item, excluir?: string) {
     if (!esApilable(it) && !['contenedor', 'mochila'].includes(it.tipo) && (it.cantidad || 1) > 1) { for (let k = 0; k < it.cantidad; k++) p.mochila.push({ ...structuredClone(it), id: k ? uid() : it.id, cantidad: 1 }); return; }
     p.mochila.push(it); return;
   }
-  const max = maxPila(it);
+  // Los iguales se juntan en un solo montón, sin tope (los huecos se cuentan con huecosSueltos; Катя 30-dic).
+  const max = Infinity;
   // La munición llena primero los contenedores (aljabas…) que haya en la mochila.
   let resto = it.tipo === 'municion' ? llenarContenedores(p.mochila, it, it.cantidad, excluir) : it.cantidad || 1;
   if (!resto) return;
